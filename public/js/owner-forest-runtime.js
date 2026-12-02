@@ -169,6 +169,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   function closeMore() {
     if (!morePanel) return;
     morePanel.hidden = true;
+    morePanel.querySelector('details[name="forest-more-actions"][open]')?.removeAttribute('open');
     more.setAttribute('aria-expanded', 'false');
     viewport.dataset.moreOpen = 'false';
   }
@@ -212,6 +213,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
 
   const extensionApi = {
     navigation,
+    worldSeed: bootstrap.environment?.seed,
+    closeMore,
     state: () => ({ player: { ...player }, camera, terrain, facingRadians: playerMotion.targetFacingRadians, playerMotion,
       reducedMotion: reducedMotion.matches,
       placements: [...placementsById.values()],

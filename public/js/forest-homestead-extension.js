@@ -12,6 +12,7 @@ import { cartDefinition, cartFootprint, cartPoseClear, cartDismount, stepForestC
 import { paintStudyHome, paintStudyCart, studyCartDepthItems, paintStudyCartSupport, paintStudyCartRiderRow,
   paintStudyDestination, paintStudyPaths, paintAmberTrail, paintAmberClearingStone } from '/js/forest-homestead-paint.js';
 import { amberClearingBend, amberClearingStone, amberClearingStoneFootprint } from '/js/forest-amber-clearing.js';
+import { compactForestHomesteadDock } from '/js/forest-homestead-dock.js';
 import { createCliffView } from '/js/forest-cliff-view.js';
 import { rockyCliffOverlaps, rockyCliffWalkAllowed } from '/js/forest-rocky-cliff.js';
 import { rockyEdgePlacementAllowed } from '/js/forest-rocky-edge.js';
@@ -55,6 +56,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   careful.type = 'button'; careful.dataset.studyCareful = ''; careful.hidden = true;
   careful.textContent = 'Careful driving'; careful.title = 'Slow manual steering for bridges and tight spaces'; careful.setAttribute('aria-pressed', 'false');
   const carefulHelp = document.createElement('p'); carefulHelp.hidden = true;
+  carefulHelp.dataset.studyCarefulHelp = '';
   carefulHelp.style.flexBasis = '100%'; carefulHelp.textContent = 'Careful driving: ↑/↓ or W/S roll forward/back; ←/→ or A/D steer. On touch, drag up/down to roll and left/right to steer. Align before entering a bridge.';
   bar.append(careful, carefulHelp);
   careful.addEventListener('click', () => {
@@ -64,6 +66,9 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   });
   dock.prepend(bar);
   const guide = bar.querySelector('[data-study-guide]'), mount = bar.querySelector('[data-study-mount]');
+  const workshop = bar.querySelector('.home-study-workshop');
+  const workshopHelp = workshop.querySelector('[data-study-workshop-help]');
+  const workshopButtons = workshop.querySelectorAll('[data-study-edit]');
   const inspection = stone ? document.createElement('div') : null;
   if (inspection) {
     inspection.className = 'amber-clearing-inspection';
@@ -103,10 +108,10 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   const supplies = document.createElement('button');
   supplies.type = 'button'; supplies.textContent = 'Unpack starter supplies'; supplies.hidden = true;
   supplies.dataset.homesteadSupplies = '';
-  if (guidedStart) bar.querySelector('.home-study-workshop').prepend(supplies);
+  if (guidedStart) workshop.prepend(supplies);
   const fitTrim = document.createElement('button');
   fitTrim.type = 'button'; fitTrim.hidden = true; fitTrim.dataset.studyTrim = '';
-  if (integrated && api.amberClearingEnabled) bar.querySelector('.home-study-workshop').append(fitTrim);
+  if (integrated && api.amberClearingEnabled) workshop.append(fitTrim);
   const materials = viewport.querySelector('[data-homestead-materials]');
   function updateMaterials(record) {
     if (!materials) return;
@@ -213,7 +218,8 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   });
   if (justEstablished) {
     if (discIntersectsRectangle(api.state().player, house())) api.setPlayer({ worldX: plan.parking.x, worldY: plan.parking.y });
-    say(needsSupplies() ? 'This clearing is yours. Unpack your starter supplies when you’re ready.' : 'This clearing is yours.');
+    say(needsSupplies() ? 'This clearing is yours. Open More → At home to unpack your starter supplies.'
+      : 'This clearing is yours.');
   }
   function clearGround(p, from) {
     if (!api.regionLoaded(p)) { unloaded = true; return false; }
@@ -284,7 +290,6 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       if (!cartPoseClear(cart, clear)) { say('Waiting for a clear, loaded place to enter.'); return; }
       if (mountRequested) { mountRequested = false; actor.stop(); }
       else {
-        cliffView?.leave();
         mountRequested = true; actor.hitch(); say('Mallow is coming to the cart.');
       }
     }
@@ -340,7 +345,12 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   const rockyEdge = integrated && saves ? createRockyEdgeScene({ dock: bar, layout, read: () => previousSaved,
     canAct: canExploreCliff, say }) : null;
   const cliffView = rockyEdge && createCliffView({ api, dock: bar, geometry: rockyEdge.geometry,
-    canUse: canExploreCliff, read: () => previousSaved, say, cart: () => hasCart() ? cart : null });
+    canUse: () => !editor.active && !api.state().busy && !orchard?.plantingActive(), read: () => previousSaved, say,
+    vehicle: () => ({
+      cart: hasCart() ? { ...cart, wovenTrim: hasWovenTrim(previousSaved?.village) } : null,
+      mounted, companion: mounted || companion?.stage === 'joined' ? actor.snapshot() : null,
+      ...presentation, rolling: performance.now() - lastTravelAt < 160
+    }) });
   const canFitTrim = () => canActOnFoot() && !orchard?.plantingActive() && !api.state().busy
     && !saveBlocked() && hasCart() && nearHome() && cartHome();
   fitTrim.addEventListener('click', async () => {
@@ -367,13 +377,14 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       if (saves.snapshot().pending) await saves.retry(); else await saves.refresh();
     }
   });
-  for (const button of bar.querySelectorAll('[data-study-edit]')) button.addEventListener('click', () => {
+  for (const button of workshopButtons) button.addEventListener('click', () => {
     const kind = button.dataset.studyEdit;
     if (mounted || mountRequested || orchard?.plantingActive() || api.state().busy || !nearHome() || (kind === 'cart' && (!cartHome() || needsSupplies()))) return;
     if (viewport.dataset.moreOpen === 'true') document.querySelector('[data-owner-forest-more]').click();
     api.setPlayer(api.state().player);
     actor.cancel(); editor.open(kind, kind === 'home' ? homeDesign : cart.design);
   });
+  const compactDock = integrated ? compactForestHomesteadDock(viewport, dock, bar) : null;
   supplies.addEventListener('click', () => {
     if (!needsSupplies() || !nearHome() || api.state().busy || saveBlocked() || editor.active) return;
     api.focus(); saves.save('supplies');
@@ -432,7 +443,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     advancePerspective: (elapsed, reduce) => cliffView?.advance(elapsed, reduce),
     perspectiveKey: event => cliffView?.key(event),
     navigationRotation: () => cliffView?.rotation(),
-    movementDirection: direction => cliffView?.direction(direction) || direction,
+    movementDirection: direction => !mounted && cliffView ? cliffView.direction(direction) : direction,
     placementAllowed: (p, writer) => homePlacementAllowed(layout, { x: p.worldX, y: p.worldY, radius: 17, writer })
       && (!rockyEdge?.geometry() || rockyEdgePlacementAllowed(rockyEdge.geometry(), { x: p.worldX, y: p.worldY }, 17))
       && orchard?.placementAllowed({ x: p.worldX, y: p.worldY }, 17) !== false
@@ -450,7 +461,9 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       if (api.state().busy || document.hidden || editor.active || mounted && saveBlocked()) return player;
       if (!mounted) { actor.walkAway(); return null; }
       const started = performance.now(); unloaded = false;
-      const result = stepForestCart(cart, { ...direction, reverse: reversing, precision }, elapsed, clear);
+      const result = stepForestCart(cart, {
+        ...direction, reverse: reversing, precision, steering: cliffView?.active()
+      }, elapsed, clear);
       durations.push(performance.now() - started); if (durations.length > 600) durations.shift();
       presentation = advanceCartPresentation(presentation, cart, result.cart, reducedMotion.matches);
       if (result.distance > .01) lastTravelAt = performance.now();
@@ -518,28 +531,28 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       const bearing = Math.atan2(target.y - player.worldY, target.x - player.worldX);
       const arrow = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][(Math.round(bearing / (Math.PI / 4)) + 8) % 8];
       let text = time < messageUntil ? message : unloaded && blocked ? 'Waiting for the nearby forest to load.'
-        : blocked ? precision ? 'Back up and straighten toward clear ground.' : 'Try careful driving to line up, or reverse.' : completed ? 'Home again. Try another cart or explore on foot.'
+        : blocked ? precision || cliffView?.active() ? 'Back up and straighten toward clear ground.' : 'Try careful driving to line up, or reverse.' : completed ? 'Home again. Try another cart or explore on foot.'
           : `${arrow} ${visited ? 'Home' : 'Amber clearing'} · ${Math.round(Math.hypot(target.x - player.worldX, target.y - player.worldY))} steps${distance < 100 && mounted ? ' · Step out to explore' : ''}`;
       if (time >= messageUntil && !blocked && (integrated || api.navigation)) text = '';
       if (!text && stone && mounted && distance < 56) text = 'Amber Clearing · Stop here and step out to visit the split stone.';
-      if (!text && rockyCue) text = rockyCue;
+      if (!text && rockyCue) text = cliffView?.active() ? 'Rocky Edge turnout' : rockyCue;
       const nearCart = Math.hypot(player.worldX - cart.worldX, player.worldY - cart.worldY) <= 85;
       if (time >= messageUntil && guidedStart && hasCart() && !canDrive() && nearCart) text = 'Invite Mallow along to drive your cart.';
-      guide.hidden = !text;
+      guide.hidden = !text || busy;
       if (guide.textContent !== text) guide.textContent = text;
       mountCopy.textContent = mounted ? 'Step out' : mountRequested ? 'Cancel boarding' : 'Enter cart';
       mount.disabled = saveBlocked() || busy || !canDrive() || (!mounted && !nearCart);
       if (integrated) {
         mount.hidden = !canDrive() || !mounted && !mountRequested && !nearCart;
-        bar.querySelector('.home-study-workshop').hidden = mounted || !nearHome();
-        bar.querySelector('[data-study-workshop-help]').hidden = true;
+        workshop.hidden = mounted || !nearHome();
+        workshopHelp.hidden = true;
         document.querySelector('[data-study-recover]').hidden = !hasCart();
         const recovery = saves?.snapshot().record.recoveryRequired;
         if (recovery && !message) say('Your cart needs a clear parking spot. Choose Recover cart at home in More.');
       }
       careful.hidden = !mounted; careful.disabled = saveBlocked(); carefulHelp.hidden = !mounted || !precision;
       reverseButton.hidden = !mounted; reverseButton.textContent = reversing ? 'Reverse: on' : 'Reverse';
-      for (const button of bar.querySelectorAll('[data-study-edit]')) {
+      for (const button of workshopButtons) {
         const editingCart = button.dataset.studyEdit === 'cart';
         if (guidedStart && editingCart) {
           button.hidden = needsSupplies();
@@ -557,8 +570,9 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
         const label = fitted ? 'Remove woven trim' : 'Fit woven trim';
         if (fitTrim.textContent !== label) fitTrim.textContent = label;
       }
-      bar.querySelector('[data-study-workshop-help]').textContent = mounted ? 'Step out to build.'
+      workshopHelp.textContent = mounted ? 'Step out to build.'
         : !nearHome() || !cartHome() ? 'The workshop is at home.' : '';
+      compactDock?.update(mounted);
       bar.hidden = busy; viewport.dataset.studyMounted = String(mounted);
       if (diagnostics) diagnostics.textContent = durable ? `Saved revision ${saves.snapshot().record.revision} · Materials: ${saves.snapshot().record.holdings.timber} timber, ${saves.snapshot().record.holdings.cloth} cloth available` : `Terrain ${study.generation || 'off'} · ${plan.metrics.homeAttempts} site attempts · ${plan.metrics.terrainSamples} samples · ${plan.metrics.elapsedMs}ms allocation · traveled ${Math.round(travel.distance)} · ${blocked ? 'blocked' : 'clear'}`;
     },

@@ -15,6 +15,7 @@ const ROOF = { moss: ['#667451', '#506348', '#8c9870'], rust: ['#ac7552', '#8655
   slate: ['#6e8790', '#4f6975', '#97a8a6'] };
 const CLOTH = { ochre: ['#d3ae61', '#b88a43', '#ecd393'], moss: ['#8fa17a', '#637e5e', '#b7c19a'],
   indigo: ['#879da9', '#587786', '#b1c2c2'], ...ORCHARD_DYE_PALETTES };
+export const forestCartPalette = design => ({ wood: WOOD[design.wood], cloth: CLOTH[design.cloth] });
 function polygon(ctx, points, color, stroke = '#4d4b37') {
   ctx.beginPath(); points.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
   ctx.closePath(); ctx.fillStyle = color; ctx.fill();
@@ -218,7 +219,8 @@ export function paintStudyCart(ctx, cart, camera, mounted, elevation = 0, motion
     return;
   }
   const d = cartDefinition(cart), design = cart.design;
-  const c = Math.cos(cart.heading), s = Math.sin(cart.heading), wood = WOOD[design.wood], cloth = CLOTH[design.cloth];
+  const c = Math.cos(cart.heading), s = Math.sin(cart.heading);
+  const { wood, cloth } = forestCartPalette(design);
   const p = (x, y, z = 0) => ({ x: Math.round(cart.worldX + c * x - s * y - camera.x),
     y: Math.round(cart.worldY + s * x + c * y - camera.y - z - elevation) });
   const hasCanopy = design.canopy !== 'none';

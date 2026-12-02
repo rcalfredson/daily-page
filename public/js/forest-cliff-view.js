@@ -1,3 +1,5 @@
+import { cliffCartSeat } from './forest-cliff-vehicle.js';
+import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
 import { CLIFF_FOLLOW_DISTANCE, createCliffRenderer, forestCliffCamera } from './forest-cliff-renderer.js';
 import { rockyCliffHeight, rockyCliffOverlaps } from './forest-rocky-cliff.js';
 
@@ -10,7 +12,15 @@ function ease(current, target, elapsed, rate) {
     : current + (target - current) * (1 - Math.exp(-elapsed * rate));
 }
 
-export function createCliffView({ api, dock, geometry, canUse, read, say, cart }) {
+export function rockyEdgeInPerspectiveArea(site, player, margin = 0) {
+  if (!site?.cliff) return false;
+  const p = { x: player.worldX, y: player.worldY };
+  return rockyCliffOverlaps(site.cliff, { ...player, radius: 110 + margin })
+    || site.drive.slice(1).some((end, i) => terrainPointSegmentDistance(p, site.drive[i], end) < 112 + margin)
+    || site.walk.some(point => distance(point, player) < 126 + margin);
+}
+
+export function createCliffView({ api, dock, geometry, canUse, read, say, vehicle }) {
   const viewport = dock.closest('[data-owner-forest-viewport]');
   const wholeDock = dock.closest('[data-owner-forest-dock]') || dock;
   const canvas = document.createElement('canvas');
@@ -18,40 +28,85 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, cart }
   canvas.setAttribute('aria-hidden', 'true');
   canvas.hidden = true;
   viewport.querySelector('[data-owner-forest-canvas]').after(canvas);
-  const controls = document.createElement('div');
+  const actions = wholeDock.querySelector('.owner-forest__hud-actions') || dock;
+  const moreToggle = wholeDock.querySelector('[data-owner-forest-more]');
+  const controls = document.createElement('section');
+  controls.id = 'forest-cliff-view-controls';
   controls.className = 'forest-cliff-controls';
+  controls.setAttribute('aria-label', 'View controls');
   controls.hidden = true;
-  const button = (name, action, parent = controls) => {
+  const button = (name, action, parent = controls, returnToScene = true) => {
     const control = document.createElement('button');
     control.type = 'button';
     control.textContent = name;
-    control.addEventListener('click', () => { action(); api.focus(); });
+    control.addEventListener('click', () => { action(); if (returnToScene) api.focus(); });
     parent.append(control);
     return control;
   };
   const activate = button('Explore Rocky Edge in 3D', () => enter(), dock);
   activate.hidden = true;
-  const perspective = button('First person', () => switchCamera());
+  const perspective = button('First person', () => { switchCamera(); closeView(); });
   button('Top-down view', () => leave());
-  const look = button('Look down at the road', () => viewRoad());
+  const look = button('Look down at the road', () => viewRoad(), actions);
   look.hidden = true;
   const arrows = document.createElement('div');
   arrows.className = 'forest-cliff-look';
   for (const [symbol, label, x, y] of [['↶', 'Turn left', -0.26, 0], ['↷', 'Turn right', 0.26, 0],
     ['↑', 'Look up', 0, 0.17], ['↓', 'Look down', 0, -0.17]]) {
-    button(symbol, () => rotate(x, y), arrows).setAttribute('aria-label', label);
+    const nudge = button(symbol, () => rotate(x, y), arrows, false);
+    nudge.setAttribute('aria-label', label);
+    nudge.title = label;
   }
   controls.append(arrows);
-  dock.append(controls);
+  wholeDock.append(controls);
+  const viewToggle = document.createElement('button');
+  viewToggle.type = 'button';
+  viewToggle.textContent = 'View';
+  viewToggle.hidden = true;
+  viewToggle.dataset.cliffViewToggle = '';
+  viewToggle.setAttribute('aria-controls', controls.id);
+  viewToggle.setAttribute('aria-expanded', 'false');
+  actions.insertBefore(viewToggle, moreToggle);
+  actions.insertBefore(look, viewToggle);
+  viewToggle.addEventListener('click', () => {
+    if (!controls.hidden) { closeView(); return; }
+    api.closeMore?.();
+    controls.hidden = false;
+    viewToggle.setAttribute('aria-expanded', 'true');
+    perspective.focus({ preventScroll: true });
+  });
+  moreToggle?.addEventListener('click', closeView);
+
+  function closeView() {
+    controls.hidden = true;
+    viewToggle.setAttribute('aria-expanded', 'false');
+  }
+  viewport.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || controls.hidden) return;
+    closeView();
+    viewToggle.focus({ preventScroll: true });
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  viewport.addEventListener('pointerdown', event => {
+    if (!controls.hidden && !controls.contains(event.target) && !viewToggle.contains(event.target)) closeView();
+  }, true);
 
   let renderer, yaw = 0, pitch = 0, follow = CLIFF_FOLLOW_DISTANCE;
   let aimYaw = 0, aimPitch = 0, aimFollow = follow;
   let active = false, unavailable = false;
   const held = new Set();
-  let sceneKey = '', drag, checkedAt = -Infinity;
-  const inArea = (site, player, margin = 0) => Boolean(site?.cliff)
-    && (rockyCliffOverlaps(site.cliff, { ...player, radius: 110 + margin })
-      || site.walk.some(p => distance(p, player) < 126 + margin));
+  let sceneKey = '', drag, checkedAt = -Infinity, focus, lastHeading;
+  const inArea = rockyEdgeInPerspectiveArea;
+  const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+
+  function focusTarget(player, travel) {
+    if (!travel.mounted) return { worldX: player.worldX, worldY: player.worldY, cameraHeight: 0, followScale: 1 };
+    const { cart } = travel, seat = cliffCartSeat(cart);
+    const nearSeat = 1 - Math.min(1, follow / CLIFF_FOLLOW_DISTANCE);
+    return { worldX: cart.worldX + (seat.worldX - cart.worldX) * nearSeat,
+      worldY: cart.worldY + (seat.worldY - cart.worldY) * nearSeat, cameraHeight: 20 + 18 * (1 - nearSeat), followScale: 1.32 };
+  }
   function rotate(x, y) {
     aimYaw += x;
     aimPitch = bounded(aimPitch + y);
@@ -73,7 +128,7 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, cart }
     const edge = geometry(), { player } = api.state();
     if (!active || !edge?.cliff) return;
     const bearing = Math.atan2(edge.bay.y - player.worldY, edge.bay.x - player.worldX);
-    aimYaw = yaw + Math.atan2(Math.sin(bearing - yaw), Math.cos(bearing - yaw));
+    aimYaw = yaw + angleDelta(yaw, bearing);
     aimPitch = bounded(-Math.atan2(rockyCliffHeight(edge.cliff, player) + 26 + aimFollow / 6, distance(edge.bay, player)));
     api.requestRender();
   }
@@ -83,7 +138,10 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, cart }
     clearInput();
     canvas.hidden = true;
     delete viewport.dataset.cliffView;
-    controls.hidden = true;
+    closeView();
+    api.closeMore?.();
+    viewToggle.hidden = true;
+    look.hidden = true;
     api.requestRender();
   }
   function fail() {
@@ -95,19 +153,28 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, cart }
     const site = geometry(), { player } = api.state();
     if (unavailable || !canUse() || !inArea(site, player)) return;
     try { renderer ||= createCliffRenderer(canvas); } catch { fail(); return; }
-    const facing = distance(site.cliff.origin, player) >= 105 ? site.cliff.origin : site.cliff.lookout;
-    aimYaw = yaw = Math.atan2(facing.y - player.worldY, facing.x - player.worldX);
-    aimPitch = pitch = -0.27;
+    const travel = vehicle();
+    const facing = distance(site.turn, player) >= 125 && distance(site.bay, player) >= 110
+      && distance(site.cliff.origin, player) >= 220 ? site.turn
+      : distance(site.cliff.origin, player) >= 105 ? site.cliff.origin : site.cliff.lookout;
+    aimYaw = yaw = travel.mounted ? travel.cart.heading
+      : Math.atan2(facing.y - player.worldY, facing.x - player.worldX);
+    aimPitch = pitch = travel.mounted ? -0.35 : -0.27;
     follow = aimFollow;
+    lastHeading = travel.mounted ? travel.cart.heading : undefined;
+    focus = focusTarget(player, travel);
     active = true;
     checkedAt = -Infinity;
     canvas.hidden = false;
     viewport.dataset.cliffView = 'true';
-    controls.hidden = false;
+    viewToggle.hidden = false;
     activate.hidden = true;
-    say(window.matchMedia?.('(pointer: coarse)').matches
-      ? 'Drag on the left to walk and on the right to look around.'
-      : 'Walk with WASD or the arrows. Drag to look around. Scroll to change camera distance.');
+    const touch = window.matchMedia?.('(pointer: coarse)').matches;
+    say(travel.mounted
+      ? touch ? 'Drag on the left to steer and roll. Drag on the right to look around.'
+        : 'Use A/D to steer and W/S to roll. Drag to look around.'
+      : touch ? 'Drag on the left to walk and on the right to look around.'
+        : 'Walk with WASD or the arrows. Drag to look around. Scroll to change camera distance.');
     api.requestRender();
   }
 
@@ -153,6 +220,12 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, cart }
     },
     advance(elapsed, reducedMotion) {
       if (!active) return false;
+      const travel = vehicle();
+      if (travel.mounted) {
+        const heading = travel.cart.heading;
+        aimYaw += lastHeading === undefined ? angleDelta(aimYaw, heading) : angleDelta(lastHeading, heading);
+        lastHeading = heading;
+      } else lastHeading = undefined;
       for (const key of held) {
         const [x, y] = LOOK_KEYS[key];
         aimYaw += x * 1.9 * elapsed;
@@ -161,10 +234,16 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, cart }
       const nextYaw = reducedMotion ? aimYaw : ease(yaw, aimYaw, elapsed, 24);
       const nextPitch = reducedMotion ? aimPitch : ease(pitch, aimPitch, elapsed, 24);
       const nextFollow = reducedMotion ? aimFollow : ease(follow, aimFollow, elapsed, 12);
-      const changed = yaw !== nextYaw || pitch !== nextPitch || follow !== nextFollow;
+      let changed = yaw !== nextYaw || pitch !== nextPitch || follow !== nextFollow;
       yaw = nextYaw;
       pitch = nextPitch;
       follow = nextFollow;
+      const target = focusTarget(api.state().player, travel);
+      for (const key of ['worldX', 'worldY', 'cameraHeight', 'followScale']) {
+        const next = reducedMotion ? target[key] : ease(focus[key], target[key], elapsed, 17);
+        changed ||= focus[key] !== next;
+        focus[key] = next;
+      }
       return changed;
     },
     key(event) {
@@ -190,7 +269,8 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, cart }
       const site = geometry();
       if (active && (!canUse() || !inArea(site, player, 35))) leave();
       activate.hidden = active || unavailable || !canUse() || !inArea(site, player);
-      look.hidden = !active || distance(site.cliff.lookout, player) > 32;
+      const mounted = active && vehicle().mounted;
+      look.hidden = !active || mounted || distance(site.cliff.lookout, player) > 32;
     },
     render({ player, placements, terrain, playerMotion, reducedMotion, gesture }) {
       if (!active) return false;
@@ -206,13 +286,13 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, cart }
           const record = read().rockyEdge;
           const key = `${record.seed}:${record.cliff}:${rocks.map(p => p.id).join(',')}:${placements.map(p => p.id).join(',')}`;
           if (key !== sceneKey) {
-            renderer.build(site, record.seed, placements, rocks);
+            renderer.build(site, record.seed, placements, rocks, api.worldSeed);
             sceneKey = key;
           }
         }
-        const view = forestCliffCamera(player, site.cliff, yaw, pitch, follow);
+        const view = forestCliffCamera(focus, site.cliff, yaw, pitch, follow * focus.followScale);
         if (!renderer.render(site, player, view, { motion: playerMotion, reducedMotion, gesture },
-          cart(), wholeDock.offsetHeight)) {
+          { ...vehicle(), elevationAt: p => terrain.elevation(p) }, wholeDock.offsetHeight)) {
           fail();
           return false;
         }

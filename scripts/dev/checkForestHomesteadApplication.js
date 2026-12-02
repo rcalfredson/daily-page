@@ -29,11 +29,25 @@ try {
     select.value = '${value}'; select.dispatchEvent(new Event('change', { bubbles: true }));
     return select.value;
   })()`);
-  const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click();true`);
+  const click = selector => evaluate(`(() => {
+    const button = document.querySelector(${JSON.stringify(selector)});
+    const more = document.querySelector('[data-owner-forest-more-panel]');
+    if (more?.contains(button)) {
+      if (more.hidden) document.querySelector('[data-owner-forest-more]').click();
+      for (let parent = button.parentElement; parent && parent !== more; parent = parent.parentElement) {
+        if (parent.tagName === 'DETAILS') parent.open = true;
+      }
+    }
+    button.click(); return true;
+  })()`);
   const read = () => evaluate(`fetch('/api/v1/forest/homestead').then(r=>r.text())`).then(JSON.parse);
   const navigate = () => send('browsingContext.navigate', { context, url: `${base}/en/forest`, wait: 'complete' });
   const enabled = selector => `Boolean(document.querySelector('${selector}')?.getClientRects().length)
     && !document.querySelector('${selector}').disabled`;
+  const actionAvailable = (selector, group) => `(() => {
+    const action = document.querySelector('${selector}');
+    return action && !action.hidden && !action.disabled && !action.closest('${group}').hidden;
+  })()`;
   async function recoverForCart() {
     const revision = (await read()).revision;
     await click('[data-owner-forest-more]'); await click('[data-study-recover]');
@@ -46,7 +60,7 @@ try {
       }
       return false;
     })()`), true, 'Recovery saved before using the workshop');
-    await wait(`document.querySelector('[data-save-status]').textContent === '' && ${enabled('[data-study-edit="cart"]')}`);
+    await wait(`document.querySelector('[data-save-status]').textContent === '' && ${actionAvailable('[data-study-edit="cart"]', '.home-study-workshop')}`);
   }
   const holdKeys = (keys, duration) => send('input.performActions', { context, actions: [{ type: 'key', id: 'keyboard', actions: [
     ...keys.map(value => ({ type: 'keyDown', value })),
@@ -215,10 +229,10 @@ try {
   if (saved.schemaVersion === 3 && (!saved.cartDesign || saved.companion?.stage !== 'joined')) {
     if (!saved.cartDesign) {
       await guideTo('home');
-      await followCompass(enabled('[data-study-edit="home"]'));
+      await followCompass(actionAvailable('[data-study-edit="home"]', '.home-study-workshop'));
       if (!saved.starterSuppliesClaimed) {
         await click('[data-homestead-supplies]');
-        await wait(enabled('[data-study-edit="cart"]'));
+        await wait(actionAvailable('[data-study-edit="cart"]', '.home-study-workshop'));
         assert.deepEqual((await read()).holdings, { timber: 96, cloth: 24 });
       }
       await click('[data-study-edit="cart"]');
@@ -234,10 +248,10 @@ try {
     if (saved.companion?.stage !== 'joined') {
       assert.equal(await evaluate(enabled('[data-study-mount]')), false);
       await guideTo('mallow');
-      await followCompass(enabled('[data-companion-action]'));
+      await followCompass(actionAvailable('[data-companion-action]', '.forest-companion-actions'));
       if (!saved.companion) {
         await click('[data-companion-action]');
-        await wait(enabled('[data-companion-follow]'));
+        await wait(actionAvailable('[data-companion-follow]', '.forest-companion-actions'));
         assert.equal((await read()).companion.stage, 'acquainted');
       }
       await click('[data-companion-follow]');

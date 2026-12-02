@@ -1,5 +1,6 @@
 import { CLIFF_LIMITS, createRockyCliff, ROCKY_CLIFF_LAYOUTS, rockyCliffOverlaps } from './forest-rocky-cliff.js';
 import { FOREST_ROCK_PALETTES } from './forest-environment.js';
+import { amberClearingStone } from './forest-amber-clearing.js';
 import { orchardRoad } from './forest-orchard.js';
 import { outingBlocks, reservationsAllow, worldPoint } from './forest-orchard-outing.js';
 import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
@@ -30,7 +31,7 @@ export function validRockyEdge(site) {
 }
 
 export function rockyEdgeGeometry(layout, orchardSite, site) {
-  const { fork, route } = orchardRoad(layout, orchardSite);
+  const { fork, cairn, route } = orchardRoad(layout, orchardSite);
   const previous = route.at(-2);
   const heading = Math.atan2(fork.y - previous.y, fork.x - previous.x);
   const angle = heading + site.angle * Math.PI / 180;
@@ -60,6 +61,9 @@ export function rockyEdgeGeometry(layout, orchardSite, site) {
     return [main, shoulder];
   });
   const road = [turn, bay];
+  const approachLength = Math.min(440, Math.hypot(turn.x - previous.x, turn.y - previous.y));
+  const drive = [{ x: turn.x - Math.cos(heading) * approachLength,
+    y: turn.y - Math.sin(heading) * approachLength }, turn, bay];
   const walk = [turn, shoulder, trailhead, approach, gap, clearing];
   const reservations = [
     { a: turn, b: bay, width: 48 },
@@ -69,7 +73,8 @@ export function rockyEdgeGeometry(layout, orchardSite, site) {
     ...rocks.map(p => ({ a: p, b: p, width: p.radius }))
   ];
   const cliff = site.version === ROCKY_CLIFF_VERSION ? createRockyCliff(clearing, angle, site.cliff, site.seed) : null;
-  return { trunk: route, road, walk, bay, turn, trailhead, gap, clearing, sign, rocks, reservations, cliff,
+  return { trunk: route, drive, road, walk, bay, turn, trailhead, gap, clearing, sign, rocks, reservations, cliff,
+    cairn, amberStone: amberClearingStone(layout.route),
     solids: rocks.map(rock => worldPoint(rock, rock.radius)) };
 }
 

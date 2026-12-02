@@ -65,16 +65,19 @@ export function stepForestCart(cart, input, elapsedSeconds, clearDisc) {
   const dt = Math.max(0, Math.min(0.1, elapsedSeconds));
   const magnitude = Math.min(1, Math.hypot(input.x, input.y));
   if (!magnitude || !dt) return { cart, blocked: false, distance: 0 };
-  // Careful driving keeps a freely chosen heading: left/right steer, up/down roll.
-  // It never snaps to a bridge or relaxes the authoritative collision footprint.
-  const target = input.precision ? cart.heading + Math.max(-1, Math.min(1, input.x)) * .9 * dt
+  // In perspective and careful driving, horizontal input steers relative to
+  // the cart, and vertical input rolls it. Both modes use the same sweep.
+  const steering = input.precision || input.steering;
+  const steeringRate = input.precision ? .9 : 1.6;
+  const target = steering ? cart.heading + Math.max(-1, Math.min(1, input.x)) * steeringRate * dt
     : Math.atan2(input.y, input.x) + (input.reverse ? Math.PI : 0);
   const delta = angleDelta(cart.heading, target);
   const turn = Math.max(-CART_TURN_RATE * dt, Math.min(CART_TURN_RATE * dt, delta));
   const turned = { ...cart, heading: cart.heading + turn };
   let next = cartSweepClear(cart, turned, clearDisc) ? turned : cart;
   const alignment = Math.max(0, Math.cos(angleDelta(next.heading, target)));
-  const travel = input.precision ? 72 * dt * Math.max(-1, Math.min(1, -input.y)) * (input.reverse ? -1 : 1)
+  const rolling = Math.max(-1, Math.min(1, -input.y)) * (input.reverse ? -1 : 1);
+  const travel = steering ? (input.precision ? 72 : d.speed) * dt * rolling * (rolling < 0 && !input.precision ? .6 : 1)
     : d.speed * dt * magnitude * alignment * (input.reverse ? -0.6 : 1);
   const destination = { ...next,
     worldX: next.worldX + Math.cos(next.heading) * travel,

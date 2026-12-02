@@ -328,24 +328,37 @@ transaction that commits both sides together.
 
 ### Rocky Edge cliff and 3D view
 
+The development homestead shares a compact dock across both views. The cart action is available
+directly when nearby. Open **More → At home** for the workshop, starter supplies, and fruit-tree
+planting choices. **More** opens a bottom strip that scrolls sideways on narrow screens. Choosing
+a group such as **Navigate** or **Mallow** opens its controls just above the strip.
+
 Use the walled orchard preview above with a mapped orchard and
 [live terrain](../testing/forest-live-terrain-walkthrough.md). Restart the preview to pick up
 server changes. It accepts an already activated development save. The forest prepares the cliff
 on entry when there is a safe fit. A saved two-rock pass keeps its turnout, trail, and rocks when
 the cliff fits beyond it. The chosen cliff layout is saved before the visit begins.
 
-1. Choose **Rocky Edge turnout** in Navigate while mounted. Park and step out. Use
-   **Explore Rocky Edge in 3D** near the road or trailhead to see the cliff from the approach.
+1. Choose **Rocky Edge turnout** in Navigate while mounted. **Explore Rocky Edge in 3D**
+   becomes available on the last stretch of the cart road. In 3D, use A/D or left/right to
+   steer and W/S or up/down to roll. Use **More → Driving → Careful driving** for a tighter
+   approach.
+   Park at the turnout and choose **Step out**. The view stays in 3D during the parking save,
+   as you dismount, and when you board again.
 2. Follow the narrow trail up the cliff with WASD, the arrow keys, or the touch movement control.
    The original pixel-art avatar appears in third person with softened outlines and scene lighting.
    Drag to look around while walking with the keyboard. On touch, drag on the left to walk and on
    the right to look.
-   Scroll to move the camera smoothly in or out, or use **First person** to move all the way in.
+   Scroll to move the camera smoothly in or out, or choose **View → First person** to move all
+   the way in. **More** also holds the Satchel and Mallow’s nearby actions.
    Hold the bracket keys to turn or Page Up and Page Down to tilt the camera.
 3. On the ledge, choose **Look down at the road** and find the turnout or cart below. Use
-   **Parked cart** for the return. Use **Top-down view** or Escape to switch back at the same spot.
+   **Parked cart** for the return. Use **View → Top-down view** or Escape to switch back at the
+   same spot.
 4. Reload and revisit in both views. The cliff, trail, and outlook should agree across visits.
    Existing orchard routes and writing or marker return links still use the ordinary forest.
 
-The prototype uses simplified 3D scenery around the cliff. The live terrain, avatar position,
-parking, and compass continue to use the existing forest coordinates.
+The prototype uses simplified 3D scenery beyond the final road approach, turnout, and cliff.
+The road follows its saved coordinates, and the ground colors use the forest's existing habitat
+sample. The live terrain, cart clearance, parking, and compass use the same world coordinates
+as the top-down view.
