@@ -12,6 +12,7 @@ import { DEFAULT_HOME_DESIGN, DEFAULT_CART_DESIGN, validateConstructionDesign,
 import { homeLayoutFromPlan } from '../../public/js/forest-home-reservations.js';
 import { advanceCompanionEncounter, COMPANION_ENCOUNTERS } from '../../public/js/forest-companion.js';
 import { ORCHARD_ACTIONS, ORCHARD_STAGES, ORCHARD_DYE_PALETTES, availableOrchardDyes, orchardPlanting } from '../../public/js/forest-orchard.js';
+import { ROCKY_CLIFF_VERSION } from '../../public/js/forest-rocky-edge.js';
 import { PROVISIONER_SIDES, VILLAGE_ACTIONS, quinceIsRipe, quincePickingDay } from '../../public/js/forest-orchard-outing.js';
 import { addPreserves, applyVillageGoodsCommand, GOODS_ARGUMENTS, validGoodsCommand, villageGoodsView } from './forestVillageGoods.js';
 import { replaceConstructionCommitment, checkConstructionRevision } from './forestConstructionAccounting.js';
@@ -42,7 +43,7 @@ export function canonicalHomesteadCommand(input) {
   if (goodsAction) fields.push('provisionerSide', ...GOODS_ARGUMENTS[input.action]);
   if (input?.action === 'establish' && Object.hasOwn(input, 'site')) fields.push('site');
   if (!input || typeof input !== 'object' || Array.isArray(input)
-    || !['establish', 'supplies', 'home', 'cart', 'park', 'recover', 'companion', 'orchard-outing', ...ORCHARD_ACTIONS,
+    || !['establish', 'supplies', 'home', 'cart', 'park', 'recover', 'companion', 'orchard-outing', 'rocky-edge', 'rocky-cliff', ...ORCHARD_ACTIONS,
       ...VILLAGE_ACTIONS].includes(input.action) && !goodsAction
     || Object.keys(input).length !== fields.length || fields.some(f => !Object.hasOwn(input, f))
     || !HOMESTEAD_UUID.test(input.operationId) || !HOMESTEAD_UUID.test(input.forestId)
@@ -71,7 +72,7 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
   DeletionModel = AccountDeletionRequest, transactionRunner = transact, acquireFence = acquireForestLedgerFence,
   enabled = () => false, guidedStart = false, planSite = unsupported, validatePlacement = unsupported,
   orchardEnabled = () => false, planOrchard = unsupported, planOuting = unsupported, validateOrchardPlanting = unsupported,
-  villageAvailable = unsupported,
+  villageAvailable = unsupported, planEdge = unsupported,
   clock = () => new Date(), generateId = () => crypto.randomUUID() } = {}) {
   async function authority(ownerUserId, session) {
     if (typeof ownerUserId !== 'string' || !/^[a-f0-9]{24}$/.test(ownerUserId)) fail('HOME_INVALID_INPUT');
@@ -108,7 +109,7 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
     if (enabled() !== true && command.action !== 'recover') fail('HOME_DISABLED');
     const goodsAction = Object.hasOwn(GOODS_ARGUMENTS, command.action);
     const villageAction = VILLAGE_ACTIONS.includes(command.action) || goodsAction;
-    if ((villageAction || command.action === 'orchard-outing' || ORCHARD_ACTIONS.includes(command.action))
+    if ((villageAction || command.action === 'orchard-outing' || ['rocky-edge', 'rocky-cliff'].includes(command.action) || ORCHARD_ACTIONS.includes(command.action))
       && !orchardEnabled(ownerUserId)) fail('HOME_DISABLED');
     const digest = crypto.createHash('sha256').update(JSON.stringify(command)).digest('base64url');
     return transactionRunner(async session => {
@@ -175,6 +176,15 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
           if (!spurLength) fail('HOME_OUTING_UNAVAILABLE');
           next.orchard ||= { site, stages: ['undiscovered', 'undiscovered'] };
           next.orchard.outing = { version: 1, provisionerSide, spurLength };
+        }
+        if (['rocky-edge', 'rocky-cliff'].includes(command.action)) {
+          const cliff = command.action === 'rocky-cliff';
+          if (previous.rockyEdge && (!cliff || previous.rockyEdge.version === ROCKY_CLIFF_VERSION)) {
+            fail('HOME_ROCKY_EDGE_CHANGED');
+          }
+          const site = await planEdge({ ...scope, world, record: previous, session, cliff });
+          if (!site) fail('HOME_ROCKY_EDGE_UNAVAILABLE');
+          next.rockyEdge = site;
         }
         if (command.branch !== undefined) {
           const stage = ORCHARD_ACTIONS.indexOf(command.action) - 1;

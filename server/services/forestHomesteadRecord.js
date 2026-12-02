@@ -4,6 +4,7 @@ import { validForestCompanion } from '../../public/js/forest-companion.js';
 import { ORCHARD_STAGES, ORCHARD_FORK_DISTANCES, ORCHARD_BRANCH_DISTANCES, ORCHARD_FORK_CANDIDATES,
   ORCHARD_BRANCH_CANDIDATES, ORCHARD_DYE_PALETTES, availableOrchardDyes, orchardForkFits, orchardYardContains } from '../../public/js/forest-orchard.js';
 import { ORCHARD_SPUR_LENGTHS, PROVISIONER_SIDES, preservingHearth, provisionerSite } from '../../public/js/forest-orchard-outing.js';
+import { validRockyEdge } from '../../public/js/forest-rocky-edge.js';
 import { validVillageGoods } from './forestVillageGoods.js';
 
 export const HOMESTEAD_RECEIPT_LIMIT = 64;
@@ -72,8 +73,9 @@ export function validateHomestead(record, scope) {
   const hasCompanion = record.schemaVersion === 2 || onboarding && Object.hasOwn(record, 'companion');
   const hasOrchard = Object.hasOwn(record, 'orchard');
   const hasVillage = Object.hasOwn(record, 'village');
+  const hasRockyEdge = Object.hasOwn(record, 'rockyEdge');
   const expected = [...fields, ...(onboarding ? ['starterSuppliesClaimed'] : []), ...(hasCompanion ? ['companion'] : []),
-    ...(hasOrchard ? ['orchard'] : []), ...(hasVillage ? ['village'] : [])];
+    ...(hasOrchard ? ['orchard'] : []), ...(hasVillage ? ['village'] : []), ...(hasRockyEdge ? ['rockyEdge'] : [])];
   const built = hasHomesteadCart(record);
   if (!exact(Object.fromEntries(Object.entries(record).filter(([k]) => k !== '_id')), expected)
     || onboarding && (typeof record.starterSuppliesClaimed !== 'boolean'
@@ -87,6 +89,7 @@ export function validateHomestead(record, scope) {
     || !validateHomeLayout(record.layout) || !validateConstructionDesign('home', record.homeDesign)
     || ((!onboarding || built) && !validateConstructionDesign('cart', record.cartDesign)) || !validHomesteadParking(record.parking)
     || hasOrchard && !validOrchard(record.orchard, record.layout)
+    || hasRockyEdge && (!record.orchard?.outing || !validRockyEdge(record.rockyEdge))
     || hasVillage && !validVillage(record)
     || built && Object.hasOwn(ORCHARD_DYE_PALETTES, record.cartDesign.cloth) && !availableOrchardDyes(record).includes(record.cartDesign.cloth)
     || !materials(record.holdings) || !materials(record.cartCommitment)

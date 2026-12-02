@@ -196,7 +196,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   const navigation = unifiedNavigation ? createForestNavigation({
     dock: document.querySelector('[data-owner-forest-dock]'), more: morePanel,
     focus: () => viewport.focus({ preventScroll: true }),
-    state: () => ({ player, available: !returnArrivalPending && !placement.active && !inspectedTreeId && !inspectedMarkerId
+    state: () => ({ player, rotation: extension?.navigationRotation?.(),
+      available: !returnArrivalPending && !placement.active && !inspectedTreeId && !inspectedMarkerId
       && document.querySelector('[data-forest-garden]').hidden && document.querySelector('[data-garden-toolbar]').hidden })
   }) : null;
   const garden = createOwnerForestGarden({
@@ -211,7 +212,9 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
 
   const extensionApi = {
     navigation,
-    state: () => ({ player: { ...player }, camera, terrain, facingRadians: playerMotion.targetFacingRadians, placements: [...placementsById.values()],
+    state: () => ({ player: { ...player }, camera, terrain, facingRadians: playerMotion.targetFacingRadians, playerMotion,
+      reducedMotion: reducedMotion.matches,
+      placements: [...placementsById.values()],
       busy: Boolean(inspectedTreeId || inspectedMarkerId || placement.active || returnArrivalPending || traveler?.open())
         || !document.querySelector('[data-forest-garden]').hidden
         || !document.querySelector('[data-garden-toolbar]').hidden }),
@@ -748,7 +751,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       if (returnArrivalPending) {
         const arrival = ownerForestReturnSpawn(
           bootstrap.spawn, placementsById.get(returnedTreeId), [...placementsById.values()],
-          candidate => terrain.sample(candidate).walkable
+          candidate => terrain.sample(candidate).walkable && extension?.returnClear?.(candidate) !== false
         );
         player = { ...(arrival || bootstrap.spawn) };
         returnArrivalPending = false;
@@ -978,6 +981,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     if (document.hidden) return;
     lastPaintTime = time;
     context.imageSmoothingEnabled = false;
+    if (extension?.paintPerspective?.()) return;
     const view = traveler?.frameConversation(camera, player) || camera;
     paintGround(view);
     terrain.paintGround(context, view, time, reducedMotion.matches);
@@ -1464,16 +1468,18 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     garden.update(time);
     extension?.update?.(time);
     traveler?.update(time);
+    const cameraMoved = extension?.advancePerspective?.(elapsed, reducedMotion.matches);
     const keyboardDirection = normalizedMovement(keys);
     const pointerDirection = pointer.id === null ? { x: 0, y: 0 } : touchMovement(
       pointer.x - pointer.originX,
       pointer.y - pointer.originY
     );
-    const direction = ownerForestMovementDirection({
+    const inputDirection = ownerForestMovementDirection({
       inspectionOpen: returnArrivalPending || Boolean(inspectedTreeId || inspectedMarkerId || traveler?.open()),
       keyboardDirection,
       pointerDirection
     });
+    const direction = extension?.movementDirection?.(inputDirection) || inputDirection;
     if (direction.x || direction.y) {
       returnedTreeId = null;
       returnedMarkerId = null;
@@ -1505,7 +1511,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     }
     navigation?.update(time);
     // Keep movement responsive, but ambient foliage/water need only 30 paints per second.
-    if (direction.x || direction.y || (!reducedMotion.matches && time - lastPaintTime >= 1000 / 30 - 1)) render(time);
+    if (cameraMoved || direction.x || direction.y || (!reducedMotion.matches && time - lastPaintTime >= 1000 / 30 - 1)) render(time);
     window.requestAnimationFrame(tick);
   }
 
@@ -1514,6 +1520,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     s: 'down', S: 'down' })[key];
   viewport.addEventListener('keydown', (event) => {
     if (event.target !== viewport) return;
+    if (extension?.perspectiveKey?.(event)) { event.preventDefault(); return; }
     if (extension?.plantingKey?.(event)) { event.preventDefault(); return; }
     if (traveler?.open()) {
       if (event.key === 'Escape') traveler.close();
@@ -1585,7 +1592,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     updatePointer(event);
     const wasTap = forestTouchGestureIntent(pointer.maximumDistance) === 'tap';
     clearPointer();
-    if (wasTap && !placement.active && !extension?.plantingActive?.()) {
+    if (wasTap && !placement.active && !extension?.plantingActive?.() && !extension?.perspectiveActive?.()) {
       const bounds = viewport.getBoundingClientRect();
       const point = {
         worldX: event.clientX - bounds.left + camera.x,

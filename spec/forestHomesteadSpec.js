@@ -88,6 +88,43 @@ describe('transactional homestead authority', () => {
     expect(read.cartId).toBe(first.cartId); expect(read.layout).toEqual(first.layout);
     await expectAsync(mutate(h, command('establish', 1))).toBeRejectedWithError('HOME_ALREADY_ESTABLISHED');
   });
+  it('maps one rocky edge without replacing an orchard or parking and replays an equal retry', async () => {
+    const clear = { obstacles: [], terrainAt: () => ({ walkable: true, placeable: true }) };
+    const edge = { version: 1, offset: 0, angle: 62, distance: 400, seed: 23 };
+    const planEdge = jasmine.createSpy('plan edge').and.resolveTo(edge);
+    const h = harness({ orchardEnabled: () => true, planEdge,
+      planOrchard: async ({ record }) => planForestOrchard(record.layout, record.parking, clear, clear),
+      planOuting: async () => 580 });
+    const home = await establish(h);
+    const outing = await mutate(h, command('orchard-outing', home.revision, { provisionerSide: 1 }));
+    const input = command('rocky-edge', outing.revision);
+    const mapped = await mutate(h, input);
+    expect(mapped.rockyEdge).toEqual(edge);
+    expect(mapped.orchard).toEqual(outing.orchard);
+    expect(mapped.parking).toEqual(outing.parking);
+    expect((await mutate(h, input)).operation.replayed).toBeTrue();
+    expect(planEdge).toHaveBeenCalledTimes(1);
+    await expectAsync(mutate(h, command('rocky-edge', mapped.revision))).toBeRejectedWithError('HOME_ROCKY_EDGE_CHANGED');
+  });
+  it('can prepare the cliff during forest entry without changing the old rocky-edge choice', async () => {
+    const clear = { obstacles: [], terrainAt: () => ({ walkable: true, placeable: true }) };
+    const edge = { version: 1, offset: 0, angle: 62, distance: 400, seed: 23 };
+    const cliff = { ...edge, version: 2, cliff: 0 };
+    const planEdge = jasmine.createSpy('plan edge').and.callFake(async options => options.cliff ? cliff : edge);
+    const h = harness({ orchardEnabled: () => true, planEdge,
+      planOrchard: async ({ record }) => planForestOrchard(record.layout, record.parking, clear, clear),
+      planOuting: async () => 580 });
+    const home = await establish(h);
+    const outing = await mutate(h, command('orchard-outing', home.revision, { provisionerSide: 1 }));
+    const pass = await mutate(h, command('rocky-edge', outing.revision));
+    const input = command('rocky-cliff', pass.revision);
+    const prepared = await mutate(h, input);
+    expect(prepared.rockyEdge).toEqual(cliff);
+    expect(prepared.orchard).toEqual(pass.orchard);
+    expect(prepared.parking).toEqual(pass.parking);
+    expect((await mutate(h, input)).operation.replayed).toBeTrue();
+    expect(planEdge).toHaveBeenCalledTimes(2);
+  });
   it('adds a bounded orchard to an existing home and unlocks only a locally harvested canopy dye', async () => {
     const clear = { obstacles: [], terrainAt: () => ({ walkable: true, placeable: true }) };
     const h = harness({ orchardEnabled: () => true,
