@@ -1,4 +1,5 @@
 import { startOwnerForest } from './owner-forest-runtime.js';
+import { ROCKY_CLIFF_VERSION } from './forest-rocky-edge.js';
 import { createHomesteadClient } from './forest-homestead-client.js';
 
 const start = document.querySelector('[data-homestead-start]');
@@ -116,12 +117,21 @@ else {
       update();
     };
   }
+  async function prepareCliff(record) {
+    if (!document.querySelector('[data-forest-traveler-dialog]') || !record.terrainToken || !record.orchard?.outing
+      || record.rockyEdge?.version === ROCKY_CLIFF_VERSION) return record;
+    const client = createHomesteadClient({ initial: record });
+    if (client.snapshot().pending) return record;
+    copy.textContent = 'Preparing the rocky terrain…';
+    await client.save('rocky-cliff');
+    return client.snapshot().record;
+  }
   async function open() {
     action.disabled = true;
     try {
       const response = await fetch('/api/v1/forest/homestead', { credentials: 'same-origin', cache: 'no-store' });
       if (!response.ok) throw new Error('Home unavailable');
-      const record = await response.json();
+      const record = await prepareCliff(await response.json());
       const [{ createHomesteadExtension }, { createForestTraveler }] = await Promise.all([
         import('./forest-homestead-extension.js'),
         document.querySelector('[data-forest-traveler-dialog]') ? import('./forest-traveler.js') : {}

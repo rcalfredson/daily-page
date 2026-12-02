@@ -1,4 +1,7 @@
 import { supportedForestOwnerWorld } from '../db/schemas/ForestOwnerWorldSchema.js';
+import { rockyCliffOverlaps } from '../../public/js/forest-rocky-cliff.js';
+import { rockyEdgeBlocks, rockyEdgeGeometry } from '../../public/js/forest-rocky-edge.js';
+import { readForestHomesteadStore } from './forestHomesteadStore.js';
 import ForestTerrainProtection from '../db/models/ForestTerrainProtection.js';
 import { OWNER_TERRAIN_PROOF_CONFIG }
   from '../../public/js/owner-forest-terrain.js';
@@ -127,12 +130,15 @@ export async function inspectForestTerrainPlacement({ ownerUserId, world, worldX
 }
 
 export async function forestTerrainReturnPredicate({ ownerUserId, world, position,
-  readTerrain = readForestOwnerTerrain }) {
+  readTerrain = readForestOwnerTerrain, readHomestead = readForestHomesteadStore }) {
   if (!world?.terrain || validateForestOwnerTerrain(world.terrain).state !== 'active') return () => true;
   const scene = await readTerrain({ ownerUserId, world, bounds: {
     minX: position.worldX - 120, maxX: position.worldX + 120,
     minY: position.worldY - 120, maxY: position.worldY + 120
   } });
+  const home = world.schemaVersion === 2 ? await readHomestead({ ownerUserId, world }) : null;
+  const edge = home?.rockyEdge && rockyEdgeGeometry(home.layout, home.orchard.site, home.rockyEdge);
   return candidate => sampleTerrainProof(scene,
-    { x: candidate.worldX, y: candidate.worldY }, candidate.radius).walkable;
+    { x: candidate.worldX, y: candidate.worldY }, candidate.radius).walkable
+    && (!edge || !rockyEdgeBlocks(edge, candidate)) && !rockyCliffOverlaps(edge?.cliff, candidate);
 }

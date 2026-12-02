@@ -130,12 +130,57 @@ function paintPixelArm(context, profile, shoulderX, shoulderY, elbowX, elbowY, h
   context.fillRect(Math.round(handX) - 1, Math.round(handY) - 1, 3, 3);
 }
 
+function paintForestAngledHead(context, x, footY, profile, direction, view) {
+  const tile = (color, dx, dy, width, height) => {
+    context.fillStyle = color;
+    context.fillRect(x + (direction > 0 ? dx : -dx - width), footY + dy, width, height);
+  };
+  const { hair, hairHighlight, skin, skinShadow, headwear, headwearShadow, headwearHighlight } = profile;
+  const side = view === 'side', back = view === 'back';
+  const headLeft = side ? -5 : -6;
+
+  tile(hair, headLeft, -32, side ? 10 : 12, 12);
+  tile(hair, headLeft - 1, -28, 3, 6);
+  tile(hairHighlight, headLeft + 1, -30, 2, 4);
+  if (back) {
+    tile(hair, headLeft + 1, -22, 8, 2);
+    tile(skinShadow, 4, -28, 2, 4);
+    tile(skin, 5, -28, 1, 2);
+  } else {
+    // Keep the ear, scruff and nose tucked into the same stepped silhouette.
+    tile(skinShadow, side ? -1 : -3, -30, side ? 6 : 9, 8);
+    tile(skin, side ? 0 : -2, -30, side ? 5 : 8, 5);
+    tile(skin, side ? 1 : -2, -25, side ? 4 : 7, 1);
+    tile(skinShadow, -3, -27, 2, 3);
+    tile(skin, -3, -27, 1, 2);
+    tile(hair, side ? 0 : -1, -23, side ? 5 : 6, 2);
+    tile(hair, side ? 1 : 0, -21, side ? 3 : 4, 1);
+    tile(skinShadow, side ? 5 : 6, -26, 1, 2);
+    // Put the profile eye entirely on the cheek. The far eye only peeks
+    // around the bridge of the nose in the front three-quarter view.
+    tile('#f2ead8', side ? 2 : 0, -28, side ? 2 : 3, 2);
+    tile('#27302e', side ? 3 : 2, -28, 1, 2);
+    if (!side) {
+      tile('#27302e', 5, -28, 1, 1);
+      tile(skinShadow, 3, -25, 2, 1);
+    }
+  }
+
+  tile(headwearShadow, headLeft - 1, -34, side ? 13 : 15, 3);
+  tile(headwear, headLeft, -37, side ? 11 : 13, 3);
+  tile(headwear, headLeft + 2, -39, side ? 7 : 9, 2);
+  tile(headwearHighlight, headLeft + 2, -36, 4, 1);
+  tile(headwear, headLeft - 1, -34, side ? 13 : 15, 1);
+}
+
 export function paintForestHumanoid(context, x, y, {
   profile = FOREST_HUMANOID_PROFILES.player,
   motion = createForestHumanoidMotion(),
   reducedMotion = false,
   resting = false,
-  gesture = null
+  gesture = null,
+  shadow = true,
+  angledPortraits = false
 } = {}) {
   const gait = forestHumanoidGait(motion, reducedMotion || resting || Boolean(gesture));
   const bob = resting ? 0 : gait.bob;
@@ -149,20 +194,26 @@ export function paintForestHumanoid(context, x, y, {
   const bodyWidth = 11 + Math.round(frontness * 3);
   const headWidth = 10 + Math.round(frontness * 3);
   const footY = y - bob;
+  const angled = angledPortraits && sideFacing;
+  const profileView = angled && frontness < 0.3;
+  const viewSide = Math.sign(forwardX);
 
-  context.fillStyle = 'rgba(22, 35, 31, 0.27)';
-  context.fillRect(x - (resting ? 8 : 9), y - 3, resting ? 16 : 18, 4);
+  if (shadow) {
+    context.fillStyle = 'rgba(22, 35, 31, 0.27)';
+    context.fillRect(x - (resting ? 8 : 9), y - 3, resting ? 16 : 18, 4);
+  }
 
   const legs = [
     { side: -3.2, forward: gait.leftForward },
     { side: 3.2, forward: gait.rightForward }
   ].map(leg => ({
-    hipX: x + (lateralX * leg.side),
+    side: leg.side,
+    hipX: x + (profileView ? -leg.side * 0.32 : lateralX * leg.side),
     hipY: footY - 10 + (lateralY * leg.side * 0.25),
-    footX: x + (lateralX * leg.side) + (forwardX * leg.forward),
+    footX: x + (profileView ? -leg.side * 0.65 - viewSide : lateralX * leg.side) + (forwardX * leg.forward),
     footY: footY - 2 + (lateralY * leg.side * 0.3) + (forwardY * leg.forward * 0.55),
     rearBend: Math.min(1.6, Math.abs(leg.forward) * 0.4)
-  })).sort((left, right) => left.footY - right.footY);
+  })).sort((left, right) => angled ? viewSide * (left.side - right.side) : left.footY - right.footY);
   legs.forEach((leg) => {
     const knee = {
       x: ((leg.hipX + leg.footX) / 2) - (forwardX * leg.rearBend),
@@ -172,7 +223,7 @@ export function paintForestHumanoid(context, x, y, {
     paintPixelLimb(context, knee.x, knee.y, leg.footX, leg.footY, profile.outline, 4, 1);
     paintPixelLimb(context, leg.hipX, leg.hipY, knee.x, knee.y, profile.legs, 4);
     paintPixelLimb(context, knee.x, knee.y, leg.footX, leg.footY, profile.legs, 4);
-    context.fillStyle = profile.legHighlight;
+    context.fillStyle = angled && Math.sign(leg.side) !== viewSide ? profile.legs : profile.legHighlight;
     context.fillRect(Math.round(knee.x) - 1, Math.round(knee.y) - 1, 2, 2);
     const shoeX = Math.round(leg.footX);
     const shoeY = Math.round(leg.footY);
@@ -211,16 +262,19 @@ export function paintForestHumanoid(context, x, y, {
     context.fillStyle = '#b18c5c';
     context.fillRect(Math.round(staffX) - 1, Math.round(staffTopY), 2, 2);
   }
-  arms.forEach((arm) => {
+  function paintArm(arm, near = false) {
     if (gesture && arm.side === activeSide) return;
-    const shoulderX = x + (lateralX * arm.side * ((bodyWidth / 2) + 1));
+    const profileShoulder = viewSide * (near ? -2 : 2);
+    const shoulderX = x + (profileView ? profileShoulder : lateralX * arm.side * ((bodyWidth / 2) + 1));
     const shoulderY = footY - 20 + (lateralY * arm.side * 0.4);
     const handX = shoulderX + (forwardX * arm.forward);
     const handY = footY - 13 + (forwardY * arm.forward * 0.45);
     const elbowX = shoulderX + ((handX - shoulderX) * 0.52);
     const elbowY = shoulderY + ((handY - shoulderY) * 0.52);
-    paintPixelArm(context, profile, shoulderX, shoulderY, elbowX, elbowY, handX, handY, profile.torsoShadow);
-  });
+    paintPixelArm(context, profile, shoulderX, shoulderY, elbowX, elbowY, handX, handY,
+      profile.torsoShadow);
+  }
+  arms.filter(arm => !angled || arm.side !== viewSide).forEach(arm => paintArm(arm));
   if (gesture && rearFacing) paintGestureArm();
 
   const torsoLeft = x - Math.ceil(bodyWidth / 2);
@@ -259,6 +313,13 @@ export function paintForestHumanoid(context, x, y, {
     context.fillRect(x + 1, footY - 15, 3, 2);
     context.fillStyle = '#c3a875';
     context.fillRect(x + 2, footY - 15, 1, 1);
+  }
+
+  if (angled) {
+    paintArm(arms.find(arm => arm.side === viewSide), true);
+    paintForestAngledHead(context, x, footY, profile, viewSide, profileView ? 'side' : rearFacing ? 'back' : 'front');
+    if (gesture && !rearFacing) paintGestureArm();
+    return gait;
   }
 
   const headLeft = x - Math.ceil(headWidth / 2);

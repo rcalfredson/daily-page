@@ -1,3 +1,4 @@
+import { rockyCliffTerrainProtections, rockyEdgeGeometry, rockyEdgePlacementAllowed } from '../../public/js/forest-rocky-edge.js';
 import ForestHomestead from '../db/models/ForestHomestead.js';
 import { validateHomestead, ForestHomesteadError } from './forestHomesteadRecord.js';
 import { homePlacementAllowed } from '../../public/js/forest-home-reservations.js';
@@ -24,6 +25,7 @@ export function homesteadPlacementAllowed(home, { worldX, worldY, radius = 17, w
     && homePlacementAllowed(home.layout, { x: worldX, y: worldY, radius, writer })
     && (!home.orchard || orchardPlacementAllowed(home.layout, home.orchard, point, radius))
     && (!home.orchard?.outing || outingPlacementAllowed(home.layout, home.orchard, point, radius))
+    && (!home.rockyEdge || rockyEdgePlacementAllowed(rockyEdgeGeometry(home.layout, home.orchard.site, home.rockyEdge), point, radius))
     && (!home.village || reservationsAllow(villageReservations(home.layout, home.village.provisionerSide,
       Boolean(home.orchard?.outing)), point, radius));
 }
@@ -58,6 +60,11 @@ export function homesteadTerrainProtections(home) {
   const reservations = outing ? outingReservations(provisionerSite(layout, outing.provisionerSide),
     walledOrchardSite(layout, home.orchard.site, outing.spurLength)) : [];
   if (home.village) reservations.push(...villageReservations(layout, home.village.provisionerSide, Boolean(outing)));
+  if (home.rockyEdge) {
+    const edge = rockyEdgeGeometry(layout, home.orchard.site, home.rockyEdge);
+    reservations.push(...edge.reservations);
+    for (const p of rockyCliffTerrainProtections(edge.cliff)) add(Math.round(p.x), Math.round(p.y), p.radius);
+  }
   for (const { a, b, width } of reservations) {
     const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 120));
     for (let j = 0; j <= (a === b ? 0 : n); j++) {

@@ -52,7 +52,7 @@ export function createForestNavigation({ dock, more, state, focus }) {
       select.value = destinations.some(p => p.id === chosen) ? chosen : '';
     }
     go.disabled = !select.value;
-    const { player, available } = state(), current = model.snapshot(player);
+    const { player, available, rotation = 0 } = state(), current = model.snapshot(player);
     if (current.removed) {
       notice.textContent = 'That destination is no longer available. Choose another place.';
       announcer.textContent = notice.textContent;
@@ -62,7 +62,7 @@ export function createForestNavigation({ dock, more, state, focus }) {
       const text = `${current.target.label} · ${current.waypoint ? `${current.waypoint.label || 'Bend'} in ` : ''}${current.nearby ? 'Nearby' : `${Math.round(current.distance)} steps`}`;
       if (copy.textContent !== text) copy.textContent = text;
       arrow.setAttribute('aria-label', `Direction: ${current.direction}`);
-      arrow.style.transform = `rotate(${current.degrees}deg)`;
+      arrow.style.transform = `rotate(${current.degrees - rotation}deg)`;
     }
   }
   function navigate(id) {

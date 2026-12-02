@@ -41,6 +41,8 @@ export function createHomesteadClient({ initial, request = (...args) => globalTh
         status = 'conflict'; message = action === 'establish' ? 'Find the suggested clearing again.'
           : action === 'companion' ? 'This encounter changed in another visit or could not be saved. Review the current encounter and try again.'
           : error.message === 'HOME_ORCHARD_UNAVAILABLE' ? 'There’s no clear orchard road and planting space off this homestead.'
+          : error.message === 'HOME_ROCKY_EDGE_UNAVAILABLE' ? 'There’s no clear rocky-edge trail from this road.'
+          : error.message === 'HOME_ROCKY_EDGE_CHANGED' ? 'The rocky-edge trail was already mapped. Look for Rocky Edge in Navigate.'
           : error.message === 'HOME_OUTING_UNAVAILABLE' ? 'There’s no clear way from this road to the walled orchard.'
           : error.message === 'HOME_VILLAGE_UNAVAILABLE' ? 'The preserving hearth is unavailable. Your Satchel is unchanged.'
           : error.message === 'HOME_VILLAGE_CHANGED' ? 'The hearth or quince tree has changed. Check what’s available and try again.'

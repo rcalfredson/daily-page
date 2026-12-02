@@ -15,6 +15,9 @@ import { hearthFits, hearthObstacleDiscs, outingBounds, planWalledOrchard, provi
   walledOrchardBounds } from './forestOrchardOutingPlanner.js';
 import { outingBlocks, outingReservations, reservationsAllow, PROVISIONER_SIDES, preservingHearth, provisionerSite,
   walledOrchardSite } from '../../public/js/forest-orchard-outing.js';
+import { ROCKY_EDGE_BOUNDS, rockyEdgeGeometry } from '../../public/js/forest-rocky-edge.js';
+import { rockyCliffOverlaps } from '../../public/js/forest-rocky-cliff.js';
+import { planRockyCliff, planRockyEdge } from './forestRockyEdgePlanner.js';
 import { planHomeCartSite } from './forestHomeSitePlanner.js';
 import { ForestHomesteadError } from './forestHomesteadRecord.js';
 
@@ -143,6 +146,17 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
       throw error;
     }
   }
+  async function planEdge({ record, cliff, ...args }) {
+    if (!record.orchard?.outing || args.world.terrain?.state !== 'active') return null;
+    const { fork } = orchardRoad(record.layout, record.orchard.site);
+    try {
+      const land = await geography(args, outingBounds([fork], ROCKY_EDGE_BOUNDS));
+      return (cliff ? planRockyCliff : planRockyEdge)(record, args.world.worldSeed, withHearthObstacles(land, record));
+    } catch (error) {
+      if (error.code === 'HOME_GEOGRAPHY_UNAVAILABLE') return null;
+      throw error;
+    }
+  }
   async function arrival({ next, ...args }) {
     const { worldX: x, worldY: y } = next.parking;
     const landscape = await geography(args, { minX: x - 160, maxX: x + 160, minY: y - 160, maxY: y + 160 });
@@ -157,19 +171,22 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
     const outing = next.orchard?.outing;
     const side = outing?.provisionerSide ?? next.village?.provisionerSide, enabled = amberClearingEnabled(args.ownerUserId);
     const stall = side != null && provisionerSite(next.layout, side);
+    const edge = next.rockyEdge && rockyEdgeGeometry(next.layout, next.orchard.site, next.rockyEdge);
     const outingSolids = [
       ...(stall && enabled ? stall.solids : outing ? stall.solids.slice(0, 1) : []),
       ...(outing ? walledOrchardSite(next.layout, next.orchard.site, outing.spurLength).solids : []),
+      ...(edge?.solids || []),
       ...(enabled && next.village ? [preservingHearth(next.layout, side).solid] : [])
     ];
     const clear = p => Math.abs(p.worldX) + p.radius < 999_980_000 && Math.abs(p.worldY) + p.radius < 999_980_000
       && !discIntersectsRectangle(p, house) && (!stone || !discIntersectsRectangle(p, stone)) && landscape.terrainAt(p).walkable
       && (!orchardRoadLayout || !orchardCairnBlocks(orchardRoadLayout.cairn, p))
       && landscape.obstacles.every(o => Math.hypot(o.x - p.worldX, o.y - p.worldY) > o.collisionRadius + p.radius)
-      && orchardTrees.every(tree => !orchardTreeBlocks(tree, p)) && !outingBlocks(outingSolids, p);
+      && orchardTrees.every(tree => !orchardTreeBlocks(tree, p)) && !outingBlocks(outingSolids, p)
+      && !rockyCliffOverlaps(edge?.cliff, p);
     const cart = { ...next.parking, design: next.cartDesign || DEFAULT_CART_DESIGN };
     return cartPoseClear(cart, clear) ? cartDismount(cart, clear) : null;
   }
-  return { planSite, planOrchard, planOuting, suggestProvisioner, villageAvailable, validateOrchardPlanting, arrival,
+  return { planSite, planOrchard, planOuting, planEdge, suggestProvisioner, villageAvailable, validateOrchardPlanting, arrival,
     validatePlacement: async args => Boolean(await arrival(args)) };
 }

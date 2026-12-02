@@ -8,6 +8,7 @@ import { initMongooseConnection } from '../../server/db/mongoose.js';
 import User from '../../server/db/models/User.js';
 import Block from '../../server/db/models/Block.js';
 import { createForestWritingTree } from '../../server/services/forestWritingTreeCreation.js';
+import ForestOwnerWorld from '../../server/db/models/ForestOwnerWorld.js';
 import ForestHomestead from '../../server/db/models/ForestHomestead.js';
 import { forestGarden } from '../../server/services/forestGarden.js';
 import { buildForestHomesteadApplication, forestHomesteadApplication } from '../../server/services/forestHomesteadApplication.js';
@@ -69,8 +70,10 @@ export async function createHomesteadApplicationPreview({ orchardReview = false,
   if (!user) await User.create({ _id: ownerUserId, username, email: `${username}@example.test`,
     password: crypto.randomBytes(32).toString('base64url'), verified: true, forestLedgerFence: 0 });
   await ForestHomestead.init();
-  await forestGarden.mutate({ ownerUserId,
-    command: { action: 'establish', expectedRevision: 0, terrainToken: null } });
+  if (!await ForestOwnerWorld.exists({ ownerUserId, worldRole: 'primary' })) {
+    await forestGarden.mutate({ ownerUserId,
+      command: { action: 'establish', expectedRevision: 0, terrainToken: null } });
+  }
   process.env.FOREST_HOMESTEAD_DEV_OWNER_IDS = ownerUserId;
   if (orchardReview || outingReview || barterReview) await prepareOrchardReview(ownerUserId, barterReview);
   // One real writing projection exercises the same renderer, inspection and return resolver.
