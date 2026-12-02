@@ -4,8 +4,10 @@ import { queryOwnerTerrain, sampleOwnerTerrain } from '../public/js/owner-forest
 import { rockyEdgeBlocks, rockyEdgeGeometry, rockyEdgeWaypoint, validRockyEdge } from '../public/js/forest-rocky-edge.js';
 import { sampleOwnerForestEnvironment } from '../public/js/owner-forest-environment.js';
 import { DEFAULT_CART_DESIGN, DEFAULT_HOME_DESIGN } from '../public/js/forest-construction-design.js';
-import { cartPoseClear, cartSweepClear } from '../public/js/forest-cart-motion.js';
+import { cartDismount, cartPoseClear, cartSweepClear, stepForestCart } from '../public/js/forest-cart-motion.js';
 import { rockyCliffHeight, rockyCliffOverlaps, rockyCliffWalkAllowed } from '../public/js/forest-rocky-cliff.js';
+import { rockyEdgeInPerspectiveArea } from '../public/js/forest-cliff-view.js';
+import { cliffCartSeat, paintCliffCart, paintCliffMallow } from '../public/js/forest-cliff-vehicle.js';
 import { cliffAvatarFacing, softenCliffAvatarInk } from '../public/js/forest-cliff-avatar.js';
 import { forestCliffCamera } from '../public/js/forest-cliff-renderer.js';
 import { worldPoint } from '../public/js/forest-orchard-outing.js';
@@ -89,6 +91,59 @@ describe('Rocky Edge cliff', () => {
     expect(frame.data[7]).toBe(255);
     expect([...frame.data.slice(0, 4)]).toEqual(original.slice(0, 4));
     expect([...frame.data.slice(8)]).toEqual(original.slice(8));
+  });
+
+  it('keeps the whole drive, parking, and dismount in one perspective area', () => {
+    const land = ground(seedA);
+    const edge = geometry(planRockyCliff(record, seedA, land));
+    const [start, turn, bay] = edge.drive;
+    const bearing = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+    let cart = { ...worldPoint(start), design: DEFAULT_CART_DESIGN, heading: bearing(start, turn) };
+    const clear = p => land.terrainAt(p).walkable && !rockyEdgeBlocks(edge, p) && !rockyCliffOverlaps(edge.cliff, p);
+    const roll = to => {
+      const elapsed = Math.hypot(to.x - cart.worldX, to.y - cart.worldY) / 224;
+      const steps = Math.ceil(elapsed / .03);
+      for (let i = 0; i < steps; i++) {
+        const result = stepForestCart(cart, { x: 0, y: -1, steering: true }, elapsed / steps, clear);
+        expect(result.blocked).toBeFalse();
+        expect(rockyEdgeInPerspectiveArea(edge, result.cart)).toBeTrue();
+        cart = result.cart;
+      }
+    };
+    roll(turn);
+    const heading = bearing(turn, bay);
+    const change = Math.atan2(Math.sin(heading - cart.heading), Math.cos(heading - cart.heading));
+    const turnTime = Math.abs(change) / 1.6;
+    const steps = Math.ceil(turnTime / .03);
+    for (let i = 0; i < steps; i++) {
+      const result = stepForestCart(cart, { x: Math.sign(change), y: 0, steering: true }, turnTime / steps, clear);
+      expect(result.blocked).toBeFalse();
+      cart = result.cart;
+    }
+    roll(bay);
+    expect(cart.worldX).toBeCloseTo(bay.x);
+    expect(cart.worldY).toBeCloseTo(bay.y);
+    const onFoot = cartDismount(cart, clear);
+    expect(onFoot).not.toBeNull();
+    expect(rockyEdgeInPerspectiveArea(edge, onFoot)).toBeTrue();
+    expect(rockyEdgeInPerspectiveArea(edge, worldPoint(edge.cliff.lookout))).toBeTrue();
+    expect(rockyEdgeInPerspectiveArea(edge, { worldX: start.x - 1800, worldY: start.y })).toBeFalse();
+  });
+
+  it('draws the saved vehicle design and uses its heading for the rider and harness', () => {
+    const cart = { worldX: 20, worldY: 50, heading: Math.PI / 2, design: DEFAULT_CART_DESIGN };
+    expect(cliffCartSeat(cart)).toEqual({ worldX: 20, worldY: 72 });
+    const points = [];
+    const mesh = { box: p => points.push(p), quad: (...args) => points.push(...args.slice(0, 4)),
+      triangle: (...args) => points.push(...args.slice(0, 3)) };
+    paintCliffCart(mesh, { x: 20, y: 50 }, cart, { mounted: true, wheel: 1 });
+    const rigLength = points.length;
+    expect(rigLength).toBeGreaterThan(200);
+    expect(Math.max(...points.map(p => p[1]))).toBe(63);
+    paintCliffMallow(mesh, { x: 20, y: 50 }, { cart, companion: { worldX: 400, worldY: 900, heading: 0 },
+      mounted: true, rolling: true, gait: 1, elevationAt: () => 0 });
+    expect(points.length).toBeGreaterThan(rigLength);
+    expect(Math.max(...points.map(p => p[2]))).toBeLessThan(100);
   });
 
   it('uses the existing approach and refuses an upgrade that would cover the saved lookout site', () => {

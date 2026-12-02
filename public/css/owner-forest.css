@@ -606,3 +606,90 @@
 .forest-navigation-picker p:empty { display: none; }
 [data-forest-navigation] button { width: auto; min-width: 54px; padding: 0.4rem 0.65rem; font-size: inherit; }
 .owner-forest__viewport[data-more-open='true'] [data-forest-navigation] { display: none; }
+
+/* Share the small exploration dock between both views of the homestead. */
+[data-forest-compact-dock] .owner-forest__dock {
+  width: max-content;
+  max-width: calc(100% - 16px);
+  overflow: visible;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 10px;
+}
+[data-forest-compact-dock] .owner-forest__hud-actions { justify-content: center; gap: 5px; }
+[data-forest-compact-dock] .owner-forest__hud-actions button { flex: 0 1 auto; }
+[data-forest-compact-dock] .home-study-bar:not(:has(> :not([hidden]))) { display: none; }
+[data-forest-compact-dock] [data-study-guide]:not([hidden]) {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #243b30;
+  color: #f6efdb;
+  font-size: 0.8rem;
+}
+[data-forest-compact-dock] :is(.forest-more-detail, .forest-cliff-controls) {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(286px, calc(100vw - 32px));
+  max-height: min(320px, 42vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid #819b82;
+  border-radius: 10px;
+  background: #243b30;
+  color: #f6efdb;
+}
+[data-forest-compact-dock] .owner-forest__more:not([hidden]) {
+  display: flex;
+  gap: 5px;
+  align-items: flex-start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #819b82 #243b30;
+  touch-action: pan-x;
+  margin: 0;
+  padding: 3px 3px 6px;
+}
+[data-forest-compact-dock] .owner-forest__more > :is(button, details) {
+  flex: none;
+  width: auto;
+  margin: 0;
+  white-space: nowrap;
+}
+[data-forest-compact-dock] .owner-forest__more > details > summary {
+  box-sizing: border-box;
+  gap: 0.5rem;
+  padding: 0 0.65rem;
+  border: 1px solid #819b82;
+  border-radius: 8px;
+  background: #31513f;
+}
+[data-forest-compact-dock] .owner-forest__more > details[open] > summary {
+  background: #456944;
+}
+[data-forest-compact-dock] .forest-more-detail {
+  width: min(350px, calc(100% - 8px));
+  white-space: normal;
+  touch-action: pan-y;
+}
+[data-forest-compact-dock] .owner-forest__more .forest-companion-actions {
+  margin: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.forest-homestead-dock-group [hidden] { display: none; }
+[data-forest-compact-dock] .forest-homestead-dock-group button { width: auto; margin: 0 5px 5px 0; }
+
+[data-forest-compact-dock] .forest-homestead-dock-group .home-study-workshop {
+  width: auto;
+  margin-bottom: 5px;
+}
+[data-forest-compact-dock] .forest-homestead-dock-group [data-orchard-choose] { width: 100%; }

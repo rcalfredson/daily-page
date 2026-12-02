@@ -1,6 +1,7 @@
 import { paintAmberTrail } from './forest-homestead-paint.js';
 import { paintForestBoulder } from './forest-terrain-paint.js';
 import { rockyEdgeBlocks, rockyEdgeGeometry, rockyEdgeOnBranch, rockyEdgeWaypoint } from './forest-rocky-edge.js';
+import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
 import { CLIFF_LIMITS } from './forest-rocky-cliff.js';
 import { worldPoint } from './forest-orchard-outing.js';
 
@@ -44,9 +45,17 @@ export function createRockyEdgeScene({ dock, layout, read, canAct, say }) {
       const path = mounted ? site.road : [...site.walk, ...(site.cliff?.path || [])];
       return { id: 'rocky-edge', label: mounted ? 'Rocky Edge turnout' : 'Rocky Edge', ...worldPoint(arrival),
         nearbyRadius: mounted ? 34 : 32,
-        waypoint: player => rockyEdgeOnBranch(site, player) || range(site.turn, player) < 28
-          ? rockyEdgeWaypoint(path, player)
-          : approach(player) || { ...worldPoint(site.turn), label: 'Turn for Rocky Edge' } };
+        waypoint: player => {
+          const p = asPoint(player);
+          const alongRoad = terrainPointSegmentDistance(p, site.drive[0], site.turn);
+          const offshoot = terrainPointSegmentDistance(p, site.turn, site.bay);
+          if (alongRoad < 52 && alongRoad < offshoot && range(site.turn, player) > 28) {
+            return { ...worldPoint(site.turn), label: 'Turn for Rocky Edge' };
+          }
+          return rockyEdgeOnBranch(site, player) || range(site.turn, player) < 28
+            ? rockyEdgeWaypoint(path, player)
+            : approach(player) || { ...worldPoint(site.turn), label: 'Turn for Rocky Edge' };
+        } };
     },
     wayOut(player, target, mounted) {
       const site = geometry();

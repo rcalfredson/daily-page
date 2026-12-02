@@ -48,15 +48,17 @@ export function cliffAvatarFacing({ motion, gesture }, yaw) {
   return ((sector + 8) % 8) * FRAME_ANGLE;
 }
 
-export function paintCliffAvatar(context, { motion, gesture, reducedMotion }, facing) {
+export function paintCliffAvatar(context, { motion, gesture, reducedMotion }, facing, seated = false) {
   context.clearRect(0, 0, CLIFF_AVATAR_SIZE, CLIFF_AVATAR_SIZE);
   paintForestHumanoid(context, CLIFF_AVATAR_SIZE / 2, CLIFF_AVATAR_FEET, {
     motion: { ...motion, facingRadians: facing },
     gesture: gesture && { ...gesture, facingRadians: facing },
     reducedMotion,
+    resting: seated,
     shadow: false,
     angledPortraits: true
   });
+  if (seated) context.clearRect(0, CLIFF_AVATAR_FEET - 10, CLIFF_AVATAR_SIZE, 20);
   const frame = context.getImageData(0, 0, CLIFF_AVATAR_SIZE, CLIFF_AVATAR_SIZE);
   softenCliffAvatarInk(frame);
   context.putImageData(frame, 0, 0);

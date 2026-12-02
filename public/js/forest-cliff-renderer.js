@@ -1,5 +1,8 @@
 import { CLIFF_AVATAR_FEET, CLIFF_AVATAR_SIZE, cliffAvatarFacing, paintCliffAvatar } from './forest-cliff-avatar.js';
+import { cliffCartSeat, paintCliffCart, paintCliffMallow } from './forest-cliff-vehicle.js';
 import { CLIFF_LIMITS, rockyCliffHeight } from './forest-rocky-cliff.js';
+import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
+import { sampleOwnerForestEnvironment } from './owner-forest-environment.js';
 import { rockyEdgeSeed } from './forest-rocky-edge.js';
 
 const add = (a, b) => a.map((x, i) => x + b[i]);
@@ -107,14 +110,24 @@ function mesh() {
   return { vertices, triangle, quad, box, crown };
 }
 
-function scenery(edge, seed, trees, terrainRocks) {
+function scenery(edge, seed, trees, terrainRocks, worldSeed) {
   const { cliff } = edge, model = mesh();
-  const grass = [0.43, 0.52, 0.34];
+  const grass = [0.43, 0.52, 0.34], upland = [0.49, 0.49, 0.38];
+  const samples = new Map();
+  const environment = (x, z) => {
+    if (!worldSeed) return null;
+    const worldX = Math.round(cliff.origin.x + x), worldY = Math.round(cliff.origin.y + z);
+    const key = `${worldX}:${worldY}`;
+    if (!samples.has(key)) samples.set(key, sampleOwnerForestEnvironment({ worldSeed, worldX, worldY }));
+    return samples.get(key);
+  };
   const noise = (x, z, version = 0) => rockyEdgeSeed(`${seed}:${Math.round(x)}:${Math.round(z)}:${version}`) / 0xffffffff;
   const groundColor = (x, z) => {
     const broad = Math.sin(x / 105 + Math.cos(z / 74)) * Math.cos(z / 137 + x / 190);
     const mottling = Math.sin((x + z) / 38) * Math.cos(z / 31);
-    return scale(grass, 0.98 + broad * 0.11 + mottling * 0.036 + (noise(x, z) - 0.5) * 0.023);
+    const rockiness = Math.max(0, Math.min(1, ((environment(x, z)?.rockinessPermille ?? 450) - 350) / 370));
+    const pigment = grass.map((green, i) => green + (upland[i] - green) * rockiness);
+    return scale(pigment, 0.98 + broad * 0.11 + mottling * 0.036 + (noise(x, z) - 0.5) * 0.023);
   };
   const groundPigment = ([x, , z]) => groundColor(x, z);
   const locate = (p, elevation) => [p.x - cliff.origin.x, elevation, p.y - cliff.origin.y];
@@ -144,7 +157,7 @@ function scenery(edge, seed, trees, terrainRocks) {
       face(c, b, d);
     }
   }
-  function trail(path, width, color) {
+  function trail(path, width, color, elevation) {
     const unitSide = (a, b) => {
       const distance = Math.hypot(b.x - a.x, b.y - a.y) || 1;
       return [-(b.y - a.y) / distance, (b.x - a.x) / distance];
@@ -162,26 +175,37 @@ function scenery(edge, seed, trees, terrainRocks) {
         const t = n / count;
         const [sx, sy] = add(scale(sides[i - 1], 1 - t), scale(sides[i], t));
         const x = a.x + (b.x - a.x) * t + sx * side, y = a.y + (b.y - a.y) * t + sy * side;
-        return locate({ x, y }, rockyCliffHeight(cliff, { worldX: x, worldY: y }) + 0.85);
+        return locate({ x, y }, rockyCliffHeight(cliff, { worldX: x, worldY: y }) + elevation);
       };
       for (let n = 0; n < count; n++) {
         model.quad(point(n, -1), point(n, 1), point(n + 1, 1), point(n + 1, -1), color, false);
       }
     }
   }
-  trail(edge.trunk, 13, [0.56, 0.50, 0.36]);
-  trail(edge.road, 16, [0.60, 0.54, 0.41]);
-  trail([...edge.walk, ...cliff.path], 9, [0.64, 0.58, 0.45]);
+  trail(edge.trunk, 19, [0.56, 0.50, 0.36], .75);
+  const turnoutAngle = Math.atan2(edge.bay.y - edge.turn.y, edge.bay.x - edge.turn.x);
+  const turnoutRim = index => {
+    const angle = index * Math.PI / 10;
+    const along = Math.cos(angle) * 55, side = Math.sin(angle) * 41;
+    return locate({ x: edge.bay.x + Math.cos(turnoutAngle) * along - Math.sin(turnoutAngle) * side,
+      y: edge.bay.y + Math.sin(turnoutAngle) * along + Math.cos(turnoutAngle) * side }, 0.55);
+  };
+  for (let i = 0; i < 20; i++) {
+    model.triangle(locate(edge.bay, 0.55), turnoutRim(i), turnoutRim(i + 1), [0.55, 0.50, 0.38], false);
+  }
+  trail(edge.road, 21, [0.60, 0.54, 0.41], .92);
+  trail([...edge.walk, ...cliff.path], 9, [0.64, 0.58, 0.45], 1.04);
   const marker = (p, h = 21) => model.box(locate(p, rockyCliffHeight(cliff, { worldX: p.x, worldY: p.y })), 2, h, 2,
     [0.42, 0.31, 0.20], cliff.angle);
   marker(edge.sign);
-  const rock = ({ x, y, radius, height = radius * 0.84 }, color) => {
+  model.box(locate(edge.sign, 17), 2, 10, 12, [0.51, 0.37, 0.23], turnoutAngle);
+  const rock = ({ x, y, radius, height = radius * 0.84, depthScale = 1 }, color) => {
     const p = locate({ x, y }, rockyCliffHeight(cliff, { worldX: x, worldY: y }));
     const facets = 7, spin = noise(x, y, 6) * Math.PI * 2;
     const ring = (level, size) => Array.from({ length: facets }, (_, i) => {
       const angle = spin + i * Math.PI * 2 / facets;
       const r = radius * size * (0.85 + 0.15 * noise(x, y, i + 12));
-      return add(p, [Math.cos(angle) * r + level * radius * 0.18, height * level, Math.sin(angle) * r]);
+      return add(p, [Math.cos(angle) * r + level * radius * 0.18, height * level, Math.sin(angle) * r * depthScale]);
     });
     const base = ring(0, 0.84), belly = ring(0.40, 1), shoulder = ring(0.83, 0.71), crown = ring(1, 0.44);
     for (let i = 0; i < facets; i++) {
@@ -193,6 +217,10 @@ function scenery(edge, seed, trees, terrainRocks) {
     }
   };
   for (const p of edge.rocks) rock(p, [0.54, 0.51, 0.42]);
+  rock({ ...edge.amberStone, radius: 25, height: 31, depthScale: .44 }, [0.51, 0.54, 0.44]);
+  for (const [height, width, depth] of [[0, 12, 9], [8, 9, 6], [14, 5, 4]]) {
+    model.box(locate(edge.cairn, height), width, 7, depth, [0.53, 0.51, 0.43], turnoutAngle - height * 0.08);
+  }
   for (const p of terrainRocks) {
     if (Math.hypot(p.x - cliff.origin.x, p.y - cliff.origin.y) < 950) rock(p, [0.48, 0.50, 0.44]);
   }
@@ -201,12 +229,19 @@ function scenery(edge, seed, trees, terrainRocks) {
     for (let i = 0; i < 3; i++) model.crown(add(p, [0, height * (0.30 + 0.18 * i), 0]),
       height * (0.25 - 0.045 * i), height * (0.43 - 0.04 * i), scale(hue, 0.88 + i * 0.10), 6);
   }
-  // Distant silhouettes frame the valley. Local writing trees use their real positions.
+  // Keep decorative silhouettes away from traversable roads and preserve
+  // the sight line. The loaded writing trees use their real positions.
+  const nearbyTracks = [edge.trunk, edge.road, edge.walk].flatMap(path =>
+    path.slice(1).map((b, i) => [path[i], b]));
   for (let x = -980; x < 980; x += 64) {
     for (let z = -980; z < 980; z += 64) {
-      if (Math.hypot(x, z) < 525 || noise(x, z, 3) < 0.33) continue;
+      const density = environment(x, z)?.treeDensityPermille ?? 880;
+      if (Math.hypot(x, z) < 525 || noise(x, z, 3) > density * 0.76 / 1000) continue;
+      const px = x + noise(x, z, 1) * 47, pz = z + noise(x, z, 2) * 47;
+      const world = { x: cliff.origin.x + px, y: cliff.origin.y + pz };
+      if (nearbyTracks.some(([a, b]) => terrainPointSegmentDistance(world, a, b) < 82)) continue;
       const color = [0.27, 0.43, 0.32], height = 38 + noise(x, z, 9) * 58;
-      tree([x + noise(x, z, 1) * 47, 0, z + noise(x, z, 2) * 47], height, color);
+      tree([px, 0, pz], height, color);
     }
   }
   for (const p of trees) {
@@ -236,7 +271,7 @@ export function forestCliffCamera(player, cliff, yaw, pitch, follow) {
   const forward = [Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch)];
   const right = [-Math.sin(yaw), 0, Math.cos(yaw)];
   const up = cross(right, forward);
-  const floor = rockyCliffHeight(cliff, player);
+  const floor = rockyCliffHeight(cliff, player) + (player.cameraHeight || 0);
   const x = player.worldX - Math.cos(yaw) * follow, y = player.worldY - Math.sin(yaw) * follow;
   const behind = rockyCliffHeight(cliff, { worldX: x, worldY: y });
   const rise = 43 * Math.min(1, follow / CLIFF_FOLLOW_DISTANCE);
@@ -253,7 +288,7 @@ function contactVertices(base, cliff) {
   const point = (column, row) => {
     const u = column / steps, v = row / steps;
     const [x, , z] = add(base, add(scale(crosswise, (u - 0.5) * 25), scale(away, (v - 0.5) * 19 + 2.6)));
-    const y = rockyCliffHeight(cliff, { worldX: cliff.origin.x + x, worldY: cliff.origin.y + z }) + 1.1;
+    const y = rockyCliffHeight(cliff, { worldX: cliff.origin.x + x, worldY: cliff.origin.y + z }) + 1.38;
     return [x, y, z, u, v];
   };
   const vertices = [];
@@ -307,16 +342,17 @@ export function createCliffRenderer(canvas) {
     gl.vertexAttribPointer(textureCoordinates, 2, gl.FLOAT, false, 20, 12);
     gl.drawArrays(mode, 0, vertices.length / 5);
   }
-  function drawAvatar(base, camera, pose, cliff) {
+  function drawAvatar(base, camera, pose, cliff, mounted = false) {
     const follow = Math.hypot(base[0] - camera.eye[0], base[2] - camera.eye[2]);
     const opacity = Math.max(0, Math.min(1, (follow - 25) / 19));
     if (opacity === 0) return;
     const yaw = Math.atan2(-camera.right[0], camera.right[2]);
     const facing = cliffAvatarFacing(pose, yaw);
-    const frame = [facing, pose.motion.stepPhase, pose.motion.speed, pose.reducedMotion, pose.gesture?.type, pose.gesture?.phase];
+    const frame = [facing, pose.motion.stepPhase, pose.motion.speed, pose.reducedMotion,
+      pose.gesture?.type, pose.gesture?.phase, mounted];
     if (!lastPose || frame.some((value, i) => value !== lastPose[i])) {
       lastPose = frame;
-      paintCliffAvatar(spriteContext, pose, facing);
+      paintCliffAvatar(spriteContext, pose, facing, mounted);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sprite);
     }
     const half = CLIFF_AVATAR_SIZE / 2, below = CLIFF_AVATAR_FEET - CLIFF_AVATAR_SIZE;
@@ -328,9 +364,11 @@ export function createCliffRenderer(canvas) {
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
-    gl.uniform1f(uniforms.contactOpacity, 0.46 * opacity);
-    drawOverlay(contactVertices(base, cliff), gl.TRIANGLES);
-    gl.uniform1f(uniforms.contactOpacity, 0);
+    if (!mounted) {
+      gl.uniform1f(uniforms.contactOpacity, 0.46 * opacity);
+      drawOverlay(contactVertices(base, cliff), gl.TRIANGLES);
+      gl.uniform1f(uniforms.contactOpacity, 0);
+    }
     gl.uniform1f(uniforms.avatarOpacity, opacity);
     gl.uniform3fv(uniforms.avatarSun, [dot(camera.right, SUN), SUN[1], dot([-Math.cos(yaw), 0, -Math.sin(yaw)], SUN)]);
     drawOverlay(points, gl.TRIANGLE_STRIP);
@@ -353,10 +391,10 @@ export function createCliffRenderer(canvas) {
   };
   let surfaces = 0;
   return {
-    build(edge, seed, trees, rocks) {
-      surfaces = upload(worldBuffer, scenery(edge, seed, trees, rocks), gl.STATIC_DRAW);
+    build(edge, seed, trees, rocks, worldSeed) {
+      surfaces = upload(worldBuffer, scenery(edge, seed, trees, rocks, worldSeed), gl.STATIC_DRAW);
     },
-    render(edge, player, camera, pose, cart, dockHeight = 0) {
+    render(edge, player, camera, pose, travel, dockHeight = 0) {
       if (gl.isContextLost()) return false;
       const ratio = Math.min(1.5, window.devicePixelRatio || 1);
       const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
@@ -371,17 +409,18 @@ export function createCliffRenderer(canvas) {
       draw(worldBuffer, surfaces);
       const actors = mesh();
       const { cliff } = edge;
-      if (cart && Math.hypot(cart.worldX - cliff.origin.x, cart.worldY - cliff.origin.y) < 650) {
-        const p = [cart.worldX - cliff.origin.x, 2, cart.worldY - cliff.origin.y], yaw = cart.heading;
-        actors.box(p, 25, 16, 16, [0.50, 0.35, 0.20], yaw);
-        actors.box(add(p, [0, 16, 0]), 25, 14, 15, [0.26, 0.40, 0.49], yaw);
-        for (const side of [-1, 1]) {
-          const wheel = add(p, [-Math.sin(yaw) * 17 * side, 0, Math.cos(yaw) * 17 * side]);
-          actors.box(wheel, 11, 16, 3, [0.25, 0.22, 0.17], yaw);
-        }
+      const { cart, mounted, companion, wheel, elevationAt } = travel;
+      if (cart && Math.hypot(cart.worldX - player.worldX, cart.worldY - player.worldY) < 850) {
+        paintCliffCart(actors, cliff.origin, cart, { wheel, elevation: elevationAt(cart), mounted });
+      }
+      if (mounted || companion && Math.hypot(companion.worldX - player.worldX, companion.worldY - player.worldY) < 850) {
+        paintCliffMallow(actors, cliff.origin, travel);
       }
       draw(actorBuffer, upload(actorBuffer, actors.vertices, gl.DYNAMIC_DRAW));
-      drawAvatar([player.worldX - cliff.origin.x, rockyCliffHeight(cliff, player), player.worldY - cliff.origin.y], camera, pose, cliff);
+      const position = mounted ? cliffCartSeat(cart) : player;
+      const avatarHeight = mounted ? elevationAt(cart) + 16 : rockyCliffHeight(cliff, player);
+      const avatarPose = mounted ? { ...pose, motion: { ...pose.motion, facingRadians: cart.heading, speed: 0 }, gesture: null } : pose;
+      drawAvatar([position.worldX - cliff.origin.x, avatarHeight, position.worldY - cliff.origin.y], camera, avatarPose, cliff, mounted);
       return true;
     }
   };
