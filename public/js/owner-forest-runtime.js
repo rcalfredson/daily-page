@@ -215,12 +215,16 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     navigation,
     worldSeed: bootstrap.environment?.seed,
     closeMore,
-    state: () => ({ player: { ...player }, camera, terrain, facingRadians: playerMotion.targetFacingRadians, playerMotion,
-      reducedMotion: reducedMotion.matches,
-      placements: [...placementsById.values()],
-      busy: Boolean(inspectedTreeId || inspectedMarkerId || placement.active || returnArrivalPending || traveler?.open())
+    state() {
+      const walkingBlocked = Boolean(inspectedTreeId || inspectedMarkerId || returnArrivalPending || traveler?.open())
         || !document.querySelector('[data-forest-garden]').hidden
-        || !document.querySelector('[data-garden-toolbar]').hidden }),
+        || !document.querySelector('[data-garden-toolbar]').hidden;
+      return {
+        player: { ...player }, camera, terrain, facingRadians: playerMotion.targetFacingRadians, playerMotion,
+        reducedMotion: reducedMotion.matches, placements: [...placementsById.values()],
+        walkingBlocked, busy: walkingBlocked || placement.active
+      };
+    },
     occupied: p => garden.intersects(p) || [...markersById.values()].some(m =>
       Math.hypot(m.worldX - p.worldX, m.worldY - p.worldY) <= 9 + p.radius),
     travelerClear: p => !traveler?.blocksMovement(p),

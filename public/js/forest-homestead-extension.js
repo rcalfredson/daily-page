@@ -458,7 +458,8 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       actor.cancel(); return false;
     } : recover,
     move(player, direction, elapsed) {
-      if (api.state().busy || document.hidden || editor.active || mounted && saveBlocked()) return player;
+      const { busy, walkingBlocked } = api.state();
+      if (document.hidden || editor.active || (mounted ? busy || saveBlocked() : walkingBlocked)) return player;
       if (!mounted) { actor.walkAway(); return null; }
       const started = performance.now(); unloaded = false;
       const result = stepForestCart(cart, {
