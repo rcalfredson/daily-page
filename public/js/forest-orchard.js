@@ -12,6 +12,8 @@ export const ORCHARD_TREE_RADIUS = 16;
 export const ORCHARD_CAIRN_RADIUS = 16;
 export const ORCHARD_CAIRN_ADVANCE = 140;
 export const ORCHARD_PLANTING_RADIUS = 24;
+const ORCHARD_HOME_HALF_WIDTH = 235;
+const ORCHARD_HOME_HALF_HEIGHT = 216;
 export const ORCHARD_STAGES = ['undiscovered', 'seed', 'planted', 'harvested'];
 export const ORCHARD_ACTIONS = ['orchard-survey', 'orchard-collect', 'orchard-plant', 'orchard-harvest'];
 
@@ -44,10 +46,36 @@ export function orchardVariety(forestId, index) {
   return { name, dye, palette, leaf: family.leaf, variant };
 }
 
-export function orchardTreeForm(forestId, index, point) {
-  const seed = orchardHash(`${forestId}:orchard-tree:${index}:${point.x}:${point.y}`);
-  return { width: .89 + (seed & 255) / 255 * .22, height: .9 + ((seed >>> 8) & 255) / 255 * .2,
-    lean: (((seed >>> 16) & 255) / 255 - .5) * .2 };
+// Each crown has a different branch structure. The individual lobes then
+// vary around the fork tips so trees of the same silhouette still differ.
+const crownShapes = [
+  [[-28, -46, -22, 20, 17], [24, -51, -26, 24, 17], [-15, -67, -34, 22, 20], [13, -69, -39, 20, 19], [-2, -81, -47, 17, 13]],
+  [[-21, -52, -28, 18, 14], [22, -59, -34, 17, 15], [-12, -72, -44, 17, 17], [9, -87, -48, 17, 20]],
+  [[-30, -48, -23, 18, 15], [16, -56, -30, 20, 18], [33, -76, -44, 25, 22]]
+];
+
+export function orchardTreeForm(forestId, index, tree) {
+  let seed = orchardHash(`${forestId}:orchard-tree:${index}:${tree}`);
+  const next = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const shape = crownShapes[Math.floor(next() * crownShapes.length)];
+  const mirror = next() < .5 ? -1 : 1;
+  const spread = (index ? .82 : 1) * (.91 + next() * .22);
+  const height = (index ? 1.11 : 1) * (.92 + next() * .16);
+  const bend = mirror * (2 + next() * 10);
+  const forks = shape.map(([x, y, start, width, depth]) => ({
+    x: mirror * (x + next() * 9 - 4.5) * spread,
+    y: (y + next() * 9 - 4.5) * height,
+    start: start * height,
+    width: width * (.84 + next() * .32) * spread,
+    depth: depth * (.84 + next() * .32) * height,
+    tilt: mirror * (next() * .8 - .4),
+    lobe: next() * 1.4 - .7,
+    fruit: [next() * 1.2 - .6, next() * .7 - .2]
+  }));
+  return { bend, forks };
 }
 
 export function availableOrchardDyes(record) {
@@ -88,9 +116,9 @@ export function orchardPlanting(orchard, index) {
   return orchard.plantings ? orchard.plantings[index] : orchard.site.plots[index];
 }
 
-export function orchardYardContains(home, point) {
-  return Math.abs(point.x - home.x) <= 140
-    && Math.abs(point.y - home.y) <= 180 - ORCHARD_PLANTING_RADIUS;
+export function orchardHomeAreaContains(home, point) {
+  return Math.abs(point.x - home.x) <= ORCHARD_HOME_HALF_WIDTH
+    && Math.abs(point.y - home.y) <= ORCHARD_HOME_HALF_HEIGHT;
 }
 
 export function orchardPlacementAllowed(layout, orchard, point, radius) {

@@ -1599,6 +1599,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     updatePointer(event);
     const wasTap = forestTouchGestureIntent(pointer.maximumDistance) === 'tap';
     clearPointer();
+    event.preventDefault();
+    if (wasTap && extension?.plantingClick?.(event)) return;
     if (wasTap && !placement.active && !extension?.plantingActive?.() && !extension?.perspectiveActive?.()) {
       const bounds = viewport.getBoundingClientRect();
       const point = {
@@ -1632,7 +1634,6 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         requestRender();
       }
     }
-    event.preventDefault();
   };
   viewport.addEventListener('pointerup', stopPointer);
   viewport.addEventListener('pointercancel', (event) => {

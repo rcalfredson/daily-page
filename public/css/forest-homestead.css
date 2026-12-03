@@ -66,7 +66,7 @@
   padding: 12px; background: #25392f; color: #f4eed8; border: 1px solid #71826b; border-radius: 12px; }
 .owner-forest__homestead-status[hidden], .forest-homestead-save:empty { display: none; }
 .owner-forest__homestead-status button { margin-left: 8px; min-height: 44px; }
-.forest-homestead-save { width: 100%; font-size: 13px; }
+.forest-homestead-save [data-save-retry] { margin-inline-start: 0.5rem; pointer-events: auto; }
 .forest-homestead-save [hidden] { display: none; }
 .forest-homestead-save:has([data-save-status]:empty):has([data-save-retry][hidden]) { display: none; }
 .forest-traveler-dialog {

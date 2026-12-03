@@ -141,7 +141,7 @@ describe('Tansy’s offer after a save error', () => {
     expect(choices()).toContain('I brought back a seed');
     control('orchard-progress').click();
     expect(control('line').textContent).toContain('Honey quince');
-    expect(choices()).toContain('Guide me to a planting spot');
+    expect(choices()).toContain('Guide me to the suggested spot');
     control('map-orchard').click();
     expect(navigate).toHaveBeenCalledOnceWith('orchard-plot-0');
     expect(control('dialog').open).toBeFalse();

@@ -1,6 +1,9 @@
 // Shared spatial contract. Publication/ownership/terrain checks belong to the server transaction.
 import { constructionHomeFootprint, DEFAULT_HOME_DESIGN } from './forest-construction-design.js';
-import { orchardPlacementAllowed, orchardYardContains, ORCHARD_PLANTING_RADIUS } from './forest-orchard.js';
+import { orchardPlacementAllowed, orchardRoad, ORCHARD_PLANTING_RADIUS, ORCHARD_TREE_RADIUS } from './forest-orchard.js';
+import { outingPlacementAllowed, reservationsAllow, villageReservations } from './forest-orchard-outing.js';
+import { rockyEdgeGeometry, rockyEdgePlacementAllowed } from './forest-rocky-edge.js';
+import { OWNER_FOREST_COORDINATE_LIMIT } from './owner-forest-scene.js';
 
 export const HOME_LAYOUT_VERSION = 1;
 const point = p => p && Object.keys(p).length === 2 && ['x', 'y'].every(k =>
@@ -65,10 +68,25 @@ export function homeTerrainBounds(layout) {
     maxY: Math.max(layout.home.y + 180, ...points.map(p => p.y + 84)) };
 }
 
-export function orchardPlantingSpace(layout, parking, orchard, point) {
+export function homesteadPlacementAllowed(home, { worldX, worldY, radius = 17, writer = 'marker' }, edge) {
+  if (!home) return true;
+  const { layout, parking, orchard, rockyEdge, village } = home;
+  const point = { x: worldX, y: worldY };
+  // This apron covers the entire compound cart and every supported dismount path.
+  return Math.hypot(worldX - parking.worldX, worldY - parking.worldY) > 110 + radius
+    && homePlacementAllowed(layout, { ...point, radius, writer })
+    && (!orchard || orchardPlacementAllowed(layout, orchard, point, radius))
+    && (!orchard?.outing || outingPlacementAllowed(layout, orchard, point, radius))
+    && (!rockyEdge || rockyEdgePlacementAllowed(edge ?? rockyEdgeGeometry(layout, orchard.site, rockyEdge), point, radius))
+    && (!village || reservationsAllow(villageReservations(layout, village.provisionerSide, Boolean(orchard?.outing)), point, radius));
+}
+
+export function orchardPlantingSpace(home, point, edge) {
   const radius = ORCHARD_PLANTING_RADIUS;
-  return orchardYardContains(layout.home, point)
-    && homePlacementAllowed(layout, { ...point, radius, writer: 'garden' })
-    && Math.hypot(point.x - parking.worldX, point.y - parking.worldY) > 110 + radius
-    && (!orchard || orchardPlacementAllowed(layout, orchard, point, radius));
+  const { layout, orchard } = home;
+  return Math.abs(point.x) + radius <= OWNER_FOREST_COORDINATE_LIMIT
+    && Math.abs(point.y) + radius <= OWNER_FOREST_COORDINATE_LIMIT
+    && homesteadPlacementAllowed(home, { worldX: point.x, worldY: point.y, radius, writer: 'garden' }, edge)
+    && (!orchard || orchardRoad(layout, orchard.site).branches.every(({ tree }) =>
+      Math.hypot(point.x - tree.x, point.y - tree.y) > radius + ORCHARD_TREE_RADIUS));
 }

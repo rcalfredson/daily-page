@@ -14,7 +14,7 @@ export function orchardGroundAllows(land, point, radius = ORCHARD_PLANTING_RADIU
 export function planForestOrchard(layout, parking, roadLand, yardLand) {
   const plotCandidates = [1, -1].flatMap(sign => [125, 140, 105, 82, 58, 32, 0].flatMap(x =>
     [-54, -106, 0, 43, -151, 144].map(y => ({ x: layout.home.x + sign * x, y: layout.home.y + y }))));
-  const plots = plotCandidates.filter(p => orchardPlantingSpace(layout, parking, null, p) && orchardGroundAllows(yardLand, p));
+  const plots = plotCandidates.filter(p => orchardPlantingSpace({ layout, parking }, p) && orchardGroundAllows(yardLand, p));
   if (!plots.some(p => plots.some(q => Math.hypot(p.x - q.x, p.y - q.y) >= 52))) return null;
 
   function clearRoad(a, b, width) {
@@ -54,7 +54,7 @@ export function planForestOrchard(layout, parking, roadLand, yardLand) {
     }));
     if (!branchDistances.every(Boolean)) continue;
     const site = { version: 2, forkDistance, branchDistances, plots: [] };
-    const available = plots.filter(p => orchardPlantingSpace(layout, parking, { site, stages: [] }, p));
+    const available = plots.filter(p => orchardPlantingSpace({ layout, parking, orchard: { site, stages: [] } }, p));
     const first = available.find(p => available.some(q => Math.hypot(p.x - q.x, p.y - q.y) >= 52));
     if (first) return { ...site, plots: [first, available.find(p => Math.hypot(p.x - first.x, p.y - first.y) >= 52)] };
   }
