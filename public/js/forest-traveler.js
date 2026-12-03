@@ -185,7 +185,7 @@ export function createForestTraveler(api) {
     progressDestination = progress.destination;
     const names = progress.names.join(' and ').toLowerCase();
     if (progress.stage === 'seed') {
-      line.textContent = `“${names[0].toUpperCase() + names.slice(1)}! Good find. Look for Choose spot when you’re in your yard. Try somewhere you’ll see the tree from your door.”`;
+      line.textContent = `“${names[0].toUpperCase() + names.slice(1)}! Good find. Open your Satchel in the yard and choose a spot for the seed. Try somewhere you’ll see the tree from your door.”`;
       mapOrchard.textContent = 'Guide me to a planting spot';
     } else if (progress.stage === 'planted') {
       line.textContent = `“So you planted ${names}. Look among the leaves when you get home. You can pick the first fruit when you’re ready.”`;

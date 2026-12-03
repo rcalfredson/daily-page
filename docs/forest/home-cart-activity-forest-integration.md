@@ -213,9 +213,10 @@ described above.
    fade near the fork. Look for a worn parking patch and a fruit tree beyond it. Step out and
    collect a seed.
 3. Choose **Home** or **Suggested orchard spot**. While mounted, the compass can lead back
-   through the fork and the bend. In the yard, select **Choose spot** for the seed you want to
-   plant. Walk or turn to move the tree preview. Small stones mark the suggested spot, and
-   **Suggested spot** snaps the preview there when you’re close. Choose **Plant here** or press
+   through the fork and the bend. On foot in the yard, open **More → Satchel** and select
+   **Choose spot** beside the seed you want to plant. Walk or turn to move the tree preview.
+   Small stones mark the suggested spot, and **Suggested spot** snaps the preview there
+   when you’re close. Choose **Plant here** or press
    **Enter** to confirm. **Cancel** or **Escape** puts the seed away. Pick the tree’s first fruit.
 4. Open **Customize cart** at the workshop, choose a cover and the new option under **Cloth
    color**, and save. Reload to check the tree and the canopy. The other branch stays open
@@ -329,9 +330,10 @@ transaction that commits both sides together.
 ### Rocky Edge cliff and 3D view
 
 The development homestead shares a compact dock across both views. The cart action is available
-directly when nearby. Open **More → At home** for the workshop, starter supplies, and fruit-tree
-planting choices. **More** opens a bottom strip that scrolls sideways on narrow screens. Choosing
-a group such as **Navigate** or **Mallow** opens its controls just above the strip.
+directly when nearby. Open **More → At home** for the workshop and starter supplies, and
+**More → Satchel** to choose a planting spot for a seed. **More** opens a bottom strip that
+scrolls sideways on narrow screens. Choosing a group such as **Navigate** or **Mallow**
+opens its controls just above the strip.
 
 Use the walled orchard preview above with a mapped orchard and
 [live terrain](../testing/forest-live-terrain-walkthrough.md). Restart the preview to pick up

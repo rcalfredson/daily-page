@@ -4,30 +4,38 @@ import { orchardRoad } from '../public/js/forest-orchard.js';
 import { preservingHearth, quincePickingDay, walledOrchardSite } from '../public/js/forest-orchard-outing.js';
 import { QUINCE_JAM, TANSY_OFFER, WOVEN_TRIM } from '../public/js/forest-village-goods.js';
 
-const layout = { home: { x: 400, y: 0 }, route: [{ x: 400, y: 90 }, { x: 1600, y: 90 }, { x: 1600, y: 990 }] };
+const layout = { version: 1, home: { x: 400, y: 0 }, parking: { x: 400, y: 90 },
+  approach: [{ x: 400, y: 0 }, { x: 400, y: 90 }],
+  route: [{ x: 400, y: 90 }, { x: 1600, y: 90 }, { x: 1600, y: 990 }] };
 const site = { forkDistance: 840, branchDistances: [490, 490],
   plots: [{ x: 525, y: -54 }, { x: 275, y: -54 }] };
 const road = orchardRoad(layout, site), wall = walledOrchardSite(layout, site, 580);
 
 describe('Orchard tree interactions', () => {
-  let dom, previous, player, record, scene, save, say, action;
+  let dom, previous, player, record, scene, save, say, action, satchelPanel, onFoot;
 
   beforeEach(() => {
     dom = new JSDOM('<div data-owner-forest-viewport><div id="dock"></div></div><section data-forest-garden hidden><button data-garden-close></button><p data-orchard-satchel></p></section>');
     previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
     globalThis.document = dom.window.document;
+    satchelPanel = document.querySelector('[data-forest-garden]');
+    satchelPanel.querySelector('[data-garden-close]').onclick = () => { satchelPanel.hidden = true; };
+    onFoot = true;
     record = { forestId: '11111111-1111-4111-8111-111111111111', orchard: { site,
-      stages: ['undiscovered', 'undiscovered'], outing: { provisionerSide: -1, spurLength: 580 } } };
+      stages: ['undiscovered', 'undiscovered'], outing: { provisionerSide: -1, spurLength: 580 } },
+    parking: { worldX: layout.parking.x, worldY: layout.parking.y } };
     say = jasmine.createSpy('say');
-    save = jasmine.createSpy('save').and.callFake(async (_action, { branch }) => {
+    save = jasmine.createSpy('save').and.callFake(async (command, { branch }) => {
       const stages = [...record.orchard.stages];
-      stages[branch] = 'seed';
+      stages[branch] = command === 'orchard-plant' ? 'planted' : 'seed';
       record = { ...record, orchard: { ...record.orchard, stages } };
       return true;
     });
+    const terrain = { ready: () => true, sample: () => ({ placeable: true }) };
     scene = createForestOrchardScene({ api: { amberClearingEnabled: true, regionLoaded: () => true,
-      state: () => ({ player }), focus() {} }, dock: document.getElementById('dock'), layout, read: () => record,
-    canAct: () => true, canEat: () => true, blocked: () => false, save, say });
+      state: () => ({ player, terrain, placements: [], facingRadians: 0 }), focus() {}, requestRender() {},
+      occupied: () => false, travelerClear: () => true }, dock: document.getElementById('dock'), layout, read: () => record,
+    canAct: () => onFoot && satchelPanel.hidden, canActOnFoot: () => onFoot, canEat: () => true, blocked: () => false, save, say });
     action = document.querySelector('[data-orchard-action]');
   });
 
@@ -90,6 +98,38 @@ describe('Orchard tree interactions', () => {
       ['orchard-plot-1', jasmine.stringMatching(/^Plant .*damson$/)]
     ]);
     expect(scene.progress()).toEqual(jasmine.objectContaining({ stage: 'seed', destination: 'orchard-plot-0' }));
+  });
+
+  it('lists carried seeds in the Satchel and starts planting the chosen seed on foot at home', async () => {
+    record.orchard.stages = ['seed', 'seed'];
+    satchelPanel.hidden = false;
+    approach(wall.tree);
+    const [quince, damson] = satchelPanel.querySelectorAll('[data-orchard-choose]');
+    expect(quince.getAttribute('aria-label')).toMatch(/^Choose spot for .*quince seed$/);
+    expect(damson.getAttribute('aria-label')).toMatch(/^Choose spot for .*damson seed$/);
+    expect(quince.disabled).toBeTrue();
+
+    onFoot = false;
+    approach(site.plots[1]);
+    expect(damson.disabled).toBeTrue();
+    onFoot = true;
+    scene.update(player);
+    expect(damson.disabled).toBeFalse();
+    damson.click();
+    expect(satchelPanel.hidden).toBeTrue();
+    expect(scene.plantingActive()).toBeTrue();
+    document.querySelector('[data-orchard-cancel]').click();
+    expect(save).not.toHaveBeenCalled();
+
+    satchelPanel.hidden = false;
+    scene.update(player);
+    damson.click();
+    document.querySelector('[data-orchard-confirm]').click();
+    await Promise.resolve();
+    expect(save).toHaveBeenCalledOnceWith('orchard-plant', { branch: 1, plot: site.plots[1] });
+    scene.update(player);
+    expect(damson.closest('li').hidden).toBeTrue();
+    expect(quince.closest('li').hidden).toBeFalse();
   });
 
   it('shows the hearth before the orchard is mapped, and offers a choice when a quince is carried', async () => {

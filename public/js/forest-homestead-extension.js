@@ -339,7 +339,8 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   });
   const canActOnFoot = () => !mounted && !mountRequested && !editor.active;
   const orchard = integrated && saves ? createForestOrchardScene({ api, dock: bar, layout, read: () => previousSaved,
-    canAct: () => canActOnFoot() && !api.state().busy, canEat: () => canActOnFoot() && !orchard?.plantingActive(),
+    canAct: () => canActOnFoot() && !api.state().busy, canActOnFoot,
+    canEat: () => canActOnFoot() && !orchard?.plantingActive(),
     blocked: saveBlocked, save: (action, extra) => saves.save(action, extra), say }) : null;
   const canExploreCliff = () => canActOnFoot() && !api.state().busy && !orchard?.plantingActive();
   const rockyEdge = integrated && saves ? createRockyEdgeScene({ dock: bar, layout, read: () => previousSaved,
