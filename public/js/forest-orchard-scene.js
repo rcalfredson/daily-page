@@ -1,8 +1,8 @@
 import { availableOrchardDyes, orchardCairnBlocks, orchardPlacementAllowed, orchardPlotApproach, orchardReturnWaypoint, orchardRoad,
-  orchardStonePassage, orchardTreeBlocks, orchardTreeForm, orchardVariety, orchardPlanting, orchardYardContains,
+  orchardStonePassage, orchardTreeBlocks, orchardTreeForm, orchardVariety, orchardPlanting, orchardHomeAreaContains,
   ORCHARD_PLANTING_RADIUS } from './forest-orchard.js';
 import { orchardPlantingSpace } from './forest-home-reservations.js';
-import { ownerForestPlacementPoint } from './owner-forest-scene.js';
+import { ownerForestPlacementPoint, OWNER_FOREST_MARKER_PREVIEW_DISTANCE } from './owner-forest-scene.js';
 import { amberClearingBend } from './forest-amber-clearing.js';
 import { paintAmberTrail } from './forest-homestead-paint.js';
 import { outingBlocks, outingPlacementAllowed, preservingHearth, provisionerSite, quinceIsRipe,
@@ -22,30 +22,37 @@ function ellipse(ctx, x, y, width, height, color, angle = 0) {
   ctx.fillStyle = color; ctx.fill();
 }
 
-function paintTree(ctx, x, y, { palette, leaf, variant }, form, index, garden, bare) {
+function paintTree(ctx, x, y, { palette, leaf }, { bend, forks }, index, garden, bare) {
   const size = garden ? .76 : 1;
   ctx.save(); ctx.translate(x, y); ctx.scale(size, size);
   ellipse(ctx, 6, 2, 34, 11, 'rgba(20,30,21,.23)', -.08);
-  ctx.transform(form.width, 0, form.lean, form.height, 0, 0);
-  const spread = index === 0 ? 1 : .77;
-  const top = index === 0 ? 60 + variant * 4 : 75 + variant * 3;
+  const trunk = Math.min(...forks.map(fork => fork.start)) - 6;
   ctx.lineCap = 'round'; ctx.strokeStyle = '#75573e';
-  ctx.beginPath(); ctx.moveTo(2, 1); ctx.quadraticCurveTo(-6, -22, 3, -47); ctx.lineWidth = 10; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-1, -18); ctx.lineTo(-21 * spread, -43); ctx.moveTo(0, -25);
-  ctx.lineTo(22 * spread, -49); ctx.lineWidth = 5; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(3, -1); ctx.quadraticCurveTo(-2, -17, 0, -29);
+  ctx.beginPath(); ctx.moveTo(0, 1); ctx.quadraticCurveTo(-bend * .45, trunk * .52, bend, trunk);
+  ctx.lineWidth = 10; ctx.stroke();
+  ctx.beginPath();
+  for (const { x: tipX, y: tipY, start } of forks) {
+    const progress = start / trunk;
+    const root = bend * (progress ** 2 - .9 * progress * (1 - progress));
+    ctx.moveTo(root, start);
+    ctx.quadraticCurveTo((root + tipX) * .52, start - 5, tipX, tipY);
+  }
+  ctx.lineWidth = 5; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(2, -1); ctx.quadraticCurveTo(-bend * .23, trunk * .22, bend * .2 + 2, trunk * .57);
   ctx.lineWidth = 2; ctx.strokeStyle = '#a78358'; ctx.stroke();
-  const canopy = [[-23, -43, 23, 20], [15, -44, 28, 22], [-13, -57, 24, 22],
-    [13, -top, 24, 18], [-13, -top + 4, 21, 19], [26, -top + 14, 12, 16]];
-  canopy.forEach(([cx, cy, w, h], i) => ellipse(ctx, cx * spread, cy, w * spread, h, leaf[i < 2 ? 0 : i < 4 ? 1 : 2], -.28));
-  [[-35, -57, 10], [-18, -top - 9, 12], [4, -top - 11, 8], [24, -top - 2, 13], [34, -49, 9]]
-    .forEach(([cx, cy, w], i) => ellipse(ctx, cx * spread, cy, w * spread, 5 + i % 3, leaf[(i + 1) % 3], -.32));
-  [[-29, -51], [-20, -42], [-7, -top + 2], [12, -top - 5], [24, -top + 17], [15, -47],
-    [5, -36], [-31, -60], [31, -43]].forEach(([fx, fy], i) => {
-    if (bare || garden && i % 2) return;
-    ellipse(ctx, fx * spread, fy, index ? 3.6 : 4.7, index ? 4.6 : 5, palette[i % 2]);
-    ellipse(ctx, fx * spread - 1, fy - 1.6, 1.6, 1.2, palette[2]);
-  });
+  for (const { x: cx, y: cy, width, depth, tilt, lobe } of forks) {
+    ellipse(ctx, cx, cy, width, depth, leaf[0], tilt);
+    ellipse(ctx, cx + lobe * width, cy - depth * .32, width * .69, depth * .72, leaf[1], tilt);
+    ellipse(ctx, cx + lobe * width * .85, cy - depth * .62, width * .45, depth * .38, leaf[2], tilt);
+  }
+  if (!bare) {
+    forks.forEach(({ x: cx, y: cy, width, depth, fruit }, i) => {
+      const fx = cx + fruit[0] * width, fy = cy + fruit[1] * depth;
+      ellipse(ctx, fx, fy, index ? 3.6 : 4.7, index ? 4.6 : 5, palette[i % 2]);
+      ellipse(ctx, fx - 1, fy - 1.6, 1.6, 1.2, palette[2]);
+      if (!garden) ellipse(ctx, cx - fruit[0] * width, cy + depth * .55, 3.2, 3.8, palette[(i + 1) % 2]);
+    });
+  }
   ctx.restore();
 }
 
@@ -150,8 +157,9 @@ function paintJarSign(ctx, x, y) {
   ctx.fillStyle = '#e0c89b'; ctx.fillRect(x - 4, y - 25, 8, 9); ctx.fillRect(x - 3, y - 27, 6, 1);
 }
 
-export function createForestOrchardScene({ api, dock, layout, read, canAct, canActOnFoot, canEat, blocked, save, say }) {
+export function createForestOrchardScene({ api, dock, layout, read, canAct, canActOnFoot, canEat, blocked, save, say, rockyGeometry }) {
   const viewport = dock.closest('[data-owner-forest-viewport]');
+  const canvas = viewport.querySelector('[data-owner-forest-canvas]');
   const action = document.createElement('button');
   action.type = 'button'; action.hidden = true; action.dataset.orchardAction = '';
   const villageAction = document.createElement('button'), keepQuince = document.createElement('button');
@@ -166,6 +174,7 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
   toolbar.innerHTML = '<p role="status" aria-live="polite" data-orchard-preview></p><div class="owner-forest__garden-actions"><button type="button" data-orchard-confirm>Plant here</button><button type="button" data-orchard-suggest>Suggested spot</button><button type="button" data-orchard-cancel>Cancel</button></div>';
   const copy = toolbar.querySelector('p'), confirm = toolbar.querySelector('[data-orchard-confirm]');
   const suggest = toolbar.querySelector('[data-orchard-suggest]');
+  const cancel = toolbar.querySelector('[data-orchard-cancel]');
   if (api.amberClearingEnabled) dock.append(action, villageAction, keepQuince, toolbar);
   const satchel = document.querySelector('[data-orchard-satchel]');
   const gardenPanel = satchel?.closest('[data-forest-garden]');
@@ -175,7 +184,7 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
     seedSection.hidden = true;
     seedSection.className = 'forest-satchel-seeds';
     seedSection.setAttribute('aria-label', 'Orchard seeds');
-    seedSection.innerHTML = '<p hidden>Plant seeds on foot in your homestead yard.</p><ul role="list"></ul>';
+    seedSection.innerHTML = '<p hidden>Step out of the cart to plant a seed.</p><ul role="list"></ul>';
     seedHelp = seedSection.querySelector('p');
     const list = seedSection.querySelector('ul');
     seedRows = [0, 1].map(index => {
@@ -204,7 +213,7 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
       ? preservingHearth(layout, provisionerSide) : null;
     wall = outing ? walledOrchardSite(layout, record.orchard.site, outing.spurLength) : null;
     walledTree = wall && { point: wall.tree, index: 0, variety: orchardVariety(record.forestId, 0),
-      form: orchardTreeForm(record.forestId, 0, wall.tree) };
+      form: orchardTreeForm(record.forestId, 0, 'walled') };
   }
   function scene() {
     const record = read(), site = record?.orchard?.site;
@@ -214,8 +223,8 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
       const road = orchardRoad(layout, site);
       const trees = site.plots.map((_, i) => orchardPlanting(record.orchard, i));
       cached = { road, varieties: site.plots.map((_, i) => orchardVariety(record.forestId, i)),
-        wildForms: road.branches.map(({ tree }, i) => orchardTreeForm(record.forestId, i, tree)),
-        trees, yardForms: trees.map((plot, i) => plot && orchardTreeForm(record.forestId, i, plot)) };
+        wildForms: road.branches.map((_, i) => orchardTreeForm(record.forestId, i, 'wild')),
+        trees, yardForms: site.plots.map((_, i) => orchardTreeForm(record.forestId, i, 'yard')) };
     }
     return cached;
   }
@@ -249,12 +258,12 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
   function collection(branch, at) {
     const name = scene().varieties[branch].name;
     return { branch, kind: 'collect', label: `Collect the ${name.toLowerCase()} seed`, at,
-      notice: `${name} seed in your Satchel. Open the Satchel at home to choose a planting spot, or ask Tansy on the way back.` };
+      notice: `${name} seed in your Satchel. Open it on foot to choose a spot, or ask Tansy about the suggested spot at home.` };
   }
   function wildTreeNotice(branch, stage) {
     const kind = branch === 0 ? 'quince' : 'damson';
-    if (stage === 'seed') return `You can smell the ${kind} here. Its seed is in your Satchel, ready to plant at home.`;
-    if (stage === 'planted') return `The wild ${kind} is still here. The tree you planted at home has its first fruit.`;
+    if (stage === 'seed') return `You can smell the ${kind} here. Its seed is in your Satchel, ready to plant.`;
+    if (stage === 'planted') return `The wild ${kind} is still here. The tree you planted has its first fruit.`;
     return `The wild ${kind} is still here. The fruit from your own tree has given you a dye for your cart cover.`;
   }
   function walledTreeNotice(stage) {
@@ -302,7 +311,6 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
     api.focus();
     if (current.kind === 'inspect' || await save(`orchard-${current.kind}`, { branch: current.branch })) say(current.notice);
   });
-  const canChoose = player => canActOnFoot() && range(layout.home, player) <= 205;
   function stopPlanting(restoreFocus = true) {
     planting = preview = null;
     toolbar.hidden = true;
@@ -310,67 +318,112 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
     if (restoreFocus) api.focus();
     api.requestRender();
   }
-  function updatePreview() {
-    if (!planting) return;
-    const record = read(), { player, terrain, facingRadians, placements } = api.state();
+  function pointerPlacement(player, camera, facingRadians) {
+    const aim = planting.aim, bounds = aim && canvas?.getBoundingClientRect();
+    if (bounds?.width && bounds.height) {
+      const dx = camera.x + (aim.x - bounds.left) * camera.width / bounds.width - player.worldX;
+      const dy = camera.y + (aim.y - bounds.top) * camera.height / bounds.height - player.worldY;
+      const distance = Math.hypot(dx, dy);
+      if (distance >= 1) {
+        const reach = Math.max(OWNER_FOREST_MARKER_PREVIEW_DISTANCE, Math.min(96, distance));
+        return { worldX: Math.round(player.worldX + dx * reach / distance),
+          worldY: Math.round(player.worldY + dy * reach / distance) };
+      }
+    }
+    return ownerForestPlacementPoint(player, facingRadians);
+  }
+  function updatePreview(redraw = true) {
+    if (!planting || planting.saving) return;
+    const record = read(), { player, camera, terrain, facingRadians, placements } = api.state();
     if (record.orchard.stages[planting.branch] !== 'seed') { stopPlanting(); return; }
     const offered = record.orchard.site.plots[planting.branch];
     const canSuggest = range(offered, player) <= 92;
     if (planting.origin && (player.worldX !== planting.origin.worldX || player.worldY !== planting.origin.worldY
       || facingRadians !== planting.origin.facingRadians)) planting.origin = null;
-    const p = planting.origin && canSuggest ? nearby(offered) : ownerForestPlacementPoint(player, facingRadians);
+    const p = planting.origin && canSuggest ? nearby(offered) : pointerPlacement(player, camera, facingRadians);
     const disc = { ...p, radius: ORCHARD_PLANTING_RADIUS }, point = { x: p.worldX, y: p.worldY };
-    const reason = !orchardYardContains(layout.home, point) ? 'Choose a spot within the homestead yard.'
-      : !api.regionLoaded(disc) || !terrain.ready(disc) ? 'Waiting for the ground here to load.'
-      : !orchardPlantingSpace(layout, record.parking, record.orchard, point) ? 'Leave room for the house, trees, and cart access.'
+    const reason = !api.regionLoaded(disc) || !terrain.ready(disc) ? 'Waiting for the ground here to load.'
+      : !orchardPlantingSpace(record, point, rockyGeometry?.()) ? 'Leave room around trees, buildings, and paths.'
       : !terrain.sample(disc).placeable ? 'The tree needs dry, clear ground.'
       : api.occupied(disc) || !api.travelerClear(disc) || placements.some(tree => range(point, tree) <= tree.collisionRadius + disc.radius)
         ? 'Leave room around the existing trees, plants, and objects.' : '';
     const valid = !reason;
-    if (preview?.worldX !== p.worldX || preview?.worldY !== p.worldY || preview?.valid !== valid) api.requestRender();
-    preview = { ...p, valid, form: orchardTreeForm(record.forestId, planting.branch, point) };
+    if (redraw && (preview?.worldX !== p.worldX || preview?.worldY !== p.worldY || preview?.valid !== valid)) api.requestRender();
+    preview = { ...p, valid };
     confirm.disabled = !valid || blocked();
     suggest.hidden = !canSuggest;
     suggest.disabled = blocked();
-    const text = reason || 'Walk or turn to move the preview. Plant here when the tree fits.';
+    const text = reason || (planting.aim ? 'Click or press Enter to plant. Walk to reach farther.'
+      : 'Walk or turn to move the preview, or aim with the mouse and click to plant.');
     if (copy.textContent !== text) copy.textContent = text;
   }
   const useSuggestion = () => {
-    if (!planting || blocked()) return;
+    if (!planting || planting.saving || blocked()) return;
     const { player, facingRadians } = api.state();
     planting.origin = { ...player, facingRadians };
+    planting.aim = null;
     api.focus(); updatePreview();
   };
+  const overScene = target => target === canvas || target === viewport;
+  const aimAtPointer = event => {
+    planting.origin = null;
+    planting.aim = { x: event.clientX, y: event.clientY };
+  };
+  viewport.addEventListener('pointermove', event => {
+    if (!planting || planting.saving || event.pointerType !== 'mouse' || event.buttons || !overScene(event.target)) return;
+    aimAtPointer(event);
+    updatePreview();
+  });
+  viewport.addEventListener('pointerdown', event => {
+    if (!planting?.aim || planting.saving || event.pointerType === 'mouse' || !overScene(event.target)) return;
+    planting.aim = null;
+    updatePreview();
+  });
   seedRows.forEach(({ button }, branch) => button.addEventListener('click', () => {
-    if (gardenPanel.hidden || planting || !canChoose(api.state().player) || blocked()
+    if (gardenPanel.hidden || planting || !canActOnFoot() || blocked()
       || read()?.orchard?.stages[branch] !== 'seed') return;
     gardenPanel.querySelector('[data-garden-close]').click();
     if (!canAct()) return;
-    planting = { branch, origin: null };
+    planting = { branch, form: scene().yardForms[branch], origin: null, aim: null, saving: false };
     toolbar.hidden = false;
     viewport.dataset.orchardPlanting = 'true';
     useSuggestion();
   }));
-  toolbar.querySelector('[data-orchard-cancel]').addEventListener('click', () => stopPlanting());
+  cancel.addEventListener('click', () => stopPlanting());
   suggest.addEventListener('click', useSuggestion);
   async function plantHere() {
     updatePreview();
-    if (!planting || !preview?.valid || !canAct() || blocked()) return;
-    const { branch } = planting, plot = { x: preview.worldX, y: preview.worldY };
-    if (await save('orchard-plant', { branch, plot })) {
-      stopPlanting();
-      say(`${scene().varieties[branch].name} planted. Pick its first fruit when you’re ready.`);
+    if (!planting || planting.saving || !preview?.valid || !canAct() || blocked()) return;
+    const confirmed = planting, { branch } = confirmed, plot = { x: preview.worldX, y: preview.worldY };
+    confirmed.saving = confirm.disabled = suggest.disabled = cancel.disabled = true;
+    let saved;
+    try {
+      saved = await save('orchard-plant', { branch, plot });
+    } finally {
+      confirmed.saving = cancel.disabled = false;
     }
+    if (saved) {
+      if (planting === confirmed) stopPlanting();
+      say(`${scene().varieties[branch].name} planted. Pick its first fruit when you’re ready.`);
+    } else updatePreview();
   }
   confirm.addEventListener('click', plantHere);
   toolbar.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { stopPlanting(); event.preventDefault(); event.stopPropagation(); }
+    if (event.key === 'Escape') { if (!planting?.saving) stopPlanting(); event.preventDefault(); event.stopPropagation(); }
   });
   return {
     plantingActive: () => Boolean(planting),
+    plantingClick(event) {
+      if (!planting || event.pointerType !== 'mouse' || event.button !== 0) return false;
+      if (!planting.saving) {
+        aimAtPointer(event);
+        plantHere();
+      }
+      return true;
+    },
     plantingKey(event) {
       if (!planting) return false;
-      if (event.key === 'Escape') { stopPlanting(); return true; }
+      if (event.key === 'Escape') { if (!planting.saving) stopPlanting(); return true; }
       if (['Enter', ' '].includes(event.key)) { if (!event.repeat) plantHere(); return true; }
       return event.key.toLowerCase() === 'e';
     },
@@ -393,7 +446,7 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
         nearShelf: villageNearby && range(stall.stall, player) <= 62 });
       const data = scene(), record = read();
       if (seedSection) {
-        const canPlant = canChoose(player);
+        const canPlant = canActOnFoot();
         seedHelp.hidden = canPlant;
         for (const [index, { row, name, button }] of seedRows.entries()) {
           row.hidden = record?.orchard?.stages[index] !== 'seed';
@@ -457,14 +510,15 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
       if (!data) return provisioner;
       const { road } = data, orchard = read().orchard;
       const plots = orchard.stages.flatMap((stage, branch) => {
-        if (!['seed', 'planted'].includes(stage)) return [];
+        if (stage === 'undiscovered') return [];
         const suggested = orchard.site.plots[branch], plot = data.trees[branch] || suggested;
         const isSuggested = suggested.x === plot.x && suggested.y === plot.y;
+        const name = data.varieties[branch].name;
         return [{ id: `orchard-plot-${branch}`,
-          label: stage === 'seed' ? `Plant ${data.varieties[branch].name.toLowerCase()}` : `${data.varieties[branch].name} tree at home`,
+          label: stage === 'seed' ? `Suggested spot for ${name.toLowerCase()}` : `Your ${name.toLowerCase()} tree`,
           ...nearby(plot), nearbyRadius: 49,
-          waypoint: player => mounted ? this.wayHome(player, true)
-            : isSuggested && range(layout.home, player) <= 280 ? orchardPlotApproach(layout.home, plot, player) : null }];
+          waypoint: player => mounted && orchardHomeAreaContains(layout.home, plot) ? this.wayHome(player, true)
+            : !mounted && isSuggested && range(layout.home, player) <= 280 ? orchardPlotApproach(layout.home, plot, player) : null }];
       });
       return [...provisioner, { id: 'orchard-fork', label: 'Orchard Fork', ...nearby(road.fork), nearbyRadius: 64,
         waypoint: player => mounted ? this.stallExit(player) || orchardReturnWaypoint(road, player) || orchardStonePassage(road, player, false)
@@ -522,6 +576,7 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
       return Math.min(outingDistance, ...data.road.branches.map(branch => range(branch.tree, player)), ...revealed.map(p => range(p, player)));
     },
     paintGround(ctx, camera) {
+      updatePreview(false);
       refreshOuting();
       if (stall) {
         paintAmberTrail(ctx, [stall.turn, stall.bay], camera);
@@ -598,7 +653,7 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
         ? [{ point, index, variety: varieties[index], form: yardForms[index], garden: true,
           bare: read().orchard.stages[index] === 'harvested' }] : []);
       const ghost = preview && planting ? [{ point: { x: preview.worldX, y: preview.worldY }, garden: true, ghost: true,
-        index: planting.branch, variety: varieties[planting.branch], form: preview.form }] : [];
+        index: planting.branch, variety: varieties[planting.branch], form: planting.form }] : [];
       return items([{ point: road.cairn, cairn: true }, { point: road.branches[1].cue, cue: true }, ...trees, ...planted, ...ghost, ...outing]);
     },
     paint(ctx, item, camera) {

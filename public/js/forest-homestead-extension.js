@@ -34,9 +34,17 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   const durable = Boolean(study.saved);
   const viewport = document.querySelector('[data-owner-forest-viewport]');
   const dock = document.querySelector('[data-owner-forest-dock]');
-  let dockInset = 0;
+  let dockInset = 0, plantingFrame = null;
   // Keep nearby expedition landmarks above the dock as their actions appear.
   function updateDockInset({ camera, player }) {
+    if (orchard?.plantingActive()) {
+      plantingFrame = { worldX: player.worldX, worldY: player.worldY, width: camera.width, height: camera.height };
+      return;
+    }
+    // Keep the confirmed spot framed until the player moves or the view resizes.
+    if (plantingFrame?.worldX === player.worldX && plantingFrame.worldY === player.worldY
+      && plantingFrame.width === camera.width && plantingFrame.height === camera.height) return;
+    plantingFrame = null;
     const distance = Math.min(stone ? Math.hypot(player.worldX - stone.x, player.worldY - stone.y) : Infinity,
       orchard?.distance(player) ?? Infinity);
     const clearingInset = Math.max(0, Math.min(1, (180 - distance) / 80));
@@ -85,9 +93,9 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     const recoverButton = document.createElement('button'); recoverButton.type = 'button';
     recoverButton.dataset.studyRecover = ''; recoverButton.textContent = 'Recover cart at home';
     more.append(recoverButton);
-    const saveNotice = document.createElement('div'); saveNotice.className = 'forest-homestead-save';
+    const saveNotice = document.createElement('div'); saveNotice.className = 'owner-forest__status forest-homestead-save';
     saveNotice.innerHTML = '<span role="status" aria-live="polite" data-save-status></span><button type="button" data-save-retry hidden>Retry save</button>';
-    dock.prepend(saveNotice);
+    viewport.querySelector('.owner-forest__status-stack').append(saveNotice);
   }
   let mounted = false, reversing = false, precision = false, visited = false, completed = false;
   let homeDesign = { ...(study.saved?.homeDesign || DEFAULT_HOME_DESIGN) }, previewHome = null, previewCart = null;
@@ -341,6 +349,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   const orchard = integrated && saves ? createForestOrchardScene({ api, dock: bar, layout, read: () => previousSaved,
     canAct: () => canActOnFoot() && !api.state().busy, canActOnFoot,
     canEat: () => canActOnFoot() && !orchard?.plantingActive(),
+    rockyGeometry: () => rockyEdge?.geometry(),
     blocked: saveBlocked, save: (action, extra) => saves.save(action, extra), say }) : null;
   const canExploreCliff = () => canActOnFoot() && !api.state().busy && !orchard?.plantingActive();
   const rockyEdge = integrated && saves ? createRockyEdgeScene({ dock: bar, layout, read: () => previousSaved,
@@ -428,6 +437,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
           Math.hypot(part.worldX - p.worldX, part.worldY - p.worldY) < part.radius + p.radius + Number(mounted)));
     },
     plantingActive: () => orchard?.plantingActive(),
+    plantingClick: event => orchard?.plantingClick(event),
     plantingKey: event => orchard?.plantingKey(event),
     travelerInteractionAllowed: () => !mounted && !mountRequested && !editor.active && !orchard?.plantingActive(),
     provisioner: () => orchard?.provisioner(),

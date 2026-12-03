@@ -1,9 +1,9 @@
-import { rockyCliffTerrainProtections, rockyEdgeGeometry, rockyEdgePlacementAllowed } from '../../public/js/forest-rocky-edge.js';
+import { rockyCliffTerrainProtections, rockyEdgeGeometry } from '../../public/js/forest-rocky-edge.js';
 import ForestHomestead from '../db/models/ForestHomestead.js';
 import { validateHomestead, ForestHomesteadError } from './forestHomesteadRecord.js';
-import { homePlacementAllowed } from '../../public/js/forest-home-reservations.js';
-import { orchardPaths, orchardPlacementAllowed, orchardPlanting, orchardRoad } from '../../public/js/forest-orchard.js';
-import { outingPlacementAllowed, outingReservations, provisionerSite, reservationsAllow, villageReservations,
+import { homesteadPlacementAllowed } from '../../public/js/forest-home-reservations.js';
+import { orchardPaths, orchardPlanting, orchardRoad } from '../../public/js/forest-orchard.js';
+import { outingReservations, provisionerSite, villageReservations,
   walledOrchardSite } from '../../public/js/forest-orchard-outing.js';
 
 export async function readForestHomesteadStore({ ownerUserId, world, session = null, HomeModel = ForestHomestead }) {
@@ -17,18 +17,7 @@ export async function readForestHomesteadStore({ ownerUserId, world, session = n
   return home;
 }
 
-export function homesteadPlacementAllowed(home, { worldX, worldY, radius = 17, writer = 'marker' }) {
-  if (!home) return true;
-  const point = { x: worldX, y: worldY };
-  // This apron covers the entire compound cart AND every supported dismount path.
-  return Math.hypot(worldX - home.parking.worldX, worldY - home.parking.worldY) > 110 + radius
-    && homePlacementAllowed(home.layout, { x: worldX, y: worldY, radius, writer })
-    && (!home.orchard || orchardPlacementAllowed(home.layout, home.orchard, point, radius))
-    && (!home.orchard?.outing || outingPlacementAllowed(home.layout, home.orchard, point, radius))
-    && (!home.rockyEdge || rockyEdgePlacementAllowed(rockyEdgeGeometry(home.layout, home.orchard.site, home.rockyEdge), point, radius))
-    && (!home.village || reservationsAllow(villageReservations(home.layout, home.village.provisionerSide,
-      Boolean(home.orchard?.outing)), point, radius));
-}
+export { homesteadPlacementAllowed };
 
 export async function inspectForestHomesteadReservation({ ownerUserId, world, session, ...candidate }) {
   return homesteadPlacementAllowed(await readForestHomesteadStore({ ownerUserId, world, session }), candidate);

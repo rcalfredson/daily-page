@@ -2,7 +2,7 @@ import { validateConstructionDesign, constructionCartCost } from '../../public/j
 import { validateHomeLayout } from '../../public/js/forest-home-reservations.js';
 import { validForestCompanion } from '../../public/js/forest-companion.js';
 import { ORCHARD_STAGES, ORCHARD_FORK_DISTANCES, ORCHARD_BRANCH_DISTANCES, ORCHARD_FORK_CANDIDATES,
-  ORCHARD_BRANCH_CANDIDATES, ORCHARD_DYE_PALETTES, availableOrchardDyes, orchardForkFits, orchardYardContains } from '../../public/js/forest-orchard.js';
+  ORCHARD_BRANCH_CANDIDATES, ORCHARD_DYE_PALETTES, availableOrchardDyes, orchardForkFits, orchardHomeAreaContains } from '../../public/js/forest-orchard.js';
 import { ORCHARD_SPUR_LENGTHS, PROVISIONER_SIDES, preservingHearth, provisionerSite } from '../../public/js/forest-orchard-outing.js';
 import { validRockyEdge } from '../../public/js/forest-rocky-edge.js';
 import { validVillageGoods } from './forestVillageGoods.js';
@@ -41,12 +41,12 @@ function validOrchard(orchard, layout) {
         && Array.isArray(site.branchDistances) && site.branchDistances.length === 2
         && [...site.branchDistances].every(distance => ORCHARD_BRANCH_CANDIDATES.includes(distance)))
     && Array.isArray(site.plots) && site.plots.length === 2
-    && [...site.plots].every(p => validOrchardPoint(p) && orchardYardContains(home, p))
+    && [...site.plots].every(p => validOrchardPoint(p) && orchardHomeAreaContains(home, p))
     && Math.hypot(site.plots[0].x - site.plots[1].x, site.plots[0].y - site.plots[1].y) >= 52
     && Array.isArray(orchard.stages) && orchard.stages.length === 2 && [...orchard.stages].every(stage => ORCHARD_STAGES.includes(stage))
     && (hasPlantings ? Array.isArray(orchard.plantings) && orchard.plantings.length === 2
       && [...orchard.plantings].every((p, i) => ['planted', 'harvested'].includes(orchard.stages[i])
-        ? validOrchardPoint(p) && orchardYardContains(home, p) : p === null)
+        ? validOrchardPoint(p) : p === null)
       : legacy || orchard.stages.every(stage => stage === 'undiscovered' || stage === 'seed'));
 }
 

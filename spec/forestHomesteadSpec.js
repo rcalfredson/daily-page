@@ -8,10 +8,9 @@ import { cartDismount, cartPoseClear, cartSweepClear, stepForestCart } from '../
 import { createHomeStudyFixture, planHomeCartSite } from '../scripts/lib/forestHomeCartStudy.js';
 import { availableOrchardDyes, orchardCairnBlocks, orchardPlotApproach, orchardRoad, orchardStonePassage, orchardTreeBlocks,
   orchardVariety } from '../public/js/forest-orchard.js';
-import { orchardGroundAllows, planForestOrchard } from '../server/services/forestOrchardPlanner.js';
+import { planForestOrchard } from '../server/services/forestOrchardPlanner.js';
 import { planWalledOrchard, provisionerFits } from '../server/services/forestOrchardOutingPlanner.js';
 import { homesteadPlacementAllowed, homesteadTerrainProtections } from '../server/services/forestHomesteadStore.js';
-import { orchardPlantingSpace } from '../public/js/forest-home-reservations.js';
 import { outingBlocks, preservingHearth, provisionerSite, quincePickingDay, walledOrchardSite,
   worldPoint } from '../public/js/forest-orchard-outing.js';
 import { itemCount, QUINCE_JAM, quickStepMultiplier, TANSY_OFFER, WOVEN_TRIM } from '../public/js/forest-village-goods.js';
@@ -125,12 +124,14 @@ describe('transactional homestead authority', () => {
     expect((await mutate(h, input)).operation.replayed).toBeTrue();
     expect(planEdge).toHaveBeenCalledTimes(2);
   });
-  it('adds a bounded orchard to an existing home and unlocks only a locally harvested canopy dye', async () => {
+  it('saves an orchard tree away from home and unlocks its canopy dye after harvest', async () => {
     const clear = { obstacles: [], terrainAt: () => ({ walkable: true, placeable: true }) };
+    const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
+    const { validateOrchardPlanting } = buildForestHomesteadGeography({ TreeModel: empty, MarkerModel: empty,
+      readGarden: async () => null });
     const h = harness({ orchardEnabled: () => true,
       planOrchard: async ({ record }) => planForestOrchard(record.layout, record.parking, clear, clear),
-      validateOrchardPlanting: async ({ record, point }) =>
-        orchardPlantingSpace(record.layout, record.parking, record.orchard, point) && orchardGroundAllows(clear, point) });
+      validateOrchardPlanting });
     const initial = await establish(h);
     const opened = await mutate(h, command('orchard-survey', initial.revision));
     expect(opened.layout).toEqual(initial.layout);
@@ -146,9 +147,11 @@ describe('transactional homestead authority', () => {
     expect((await mutate(h, collect)).operation.replayed).toBeTrue();
     const wrong = command('orchard-plant', seed.revision, { branch: 0, plot: initial.layout.parking });
     await expectAsync(mutate(h, wrong)).toBeRejectedWithError('HOME_ORCHARD_PLANTING_BLOCKED');
+    await expectAsync(mutate(h, command('orchard-plant', seed.revision, { branch: 0, plot: branches[0].tree })))
+      .toBeRejectedWithError('HOME_ORCHARD_PLANTING_BLOCKED');
     expect(h.record().orchard.stages[0]).toBe('seed');
     const offered = seed.orchard.site.plots[0];
-    const plot = { x: offered.x, y: offered.y + 9 };
+    const plot = { x: initial.layout.home.x - 805, y: initial.layout.home.y - 687 };
     const plant = command('orchard-plant', seed.revision, { branch: 0, plot });
     const planted = await mutate(h, plant);
     expect((await mutate(h, plant)).operation.replayed).toBeTrue();
@@ -161,7 +164,9 @@ describe('transactional homestead authority', () => {
     const cart = await paint(harvested.revision, quince.dye);
     expect(cart.cartDesign.cloth).toBe(quince.dye);
     expect(cart.holdings).toEqual(initial.holdings);
-    expect((await h.service.read({ ownerUserId: OWNER })).orchard.stages).toEqual(['harvested', 'undiscovered']);
+    const reloaded = await h.service.read({ ownerUserId: OWNER });
+    expect(reloaded.orchard.stages).toEqual(['harvested', 'undiscovered']);
+    expect(reloaded.orchard.plantings).toEqual([plot, null]);
   });
 
   it('can take the fork before Amber Clearing and size each branch independently', () => {

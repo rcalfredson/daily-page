@@ -212,12 +212,14 @@ described above.
    branch for damson. The cairn is solid and sits off the cart's turning area. The wheel tracks
    fade near the fork. Look for a worn parking patch and a fruit tree beyond it. Step out and
    collect a seed.
-3. Choose **Home** or **Suggested orchard spot**. While mounted, the compass can lead back
-   through the fork and the bend. On foot in the yard, open **More → Satchel** and select
-   **Choose spot** beside the seed you want to plant. Walk or turn to move the tree preview.
-   Small stones mark the suggested spot, and **Suggested spot** snaps the preview there
-   when you’re close. Choose **Plant here** or press
-   **Enter** to confirm. **Cancel** or **Escape** puts the seed away. Pick the tree’s first fruit.
+3. Open **More → Satchel** on foot and select **Choose spot** beside a seed. Hover around your
+   avatar to aim the preview, or walk and turn to position it with keys or touch. Plant on
+   clear, dry ground anywhere in your forest. For an easy spot near home, follow the compass
+   to the seed’s suggested spot. Small stones mark it, and **Suggested spot** snaps the preview
+   there when you’re close. Click the ground to plant where you’re aiming, press **Enter**,
+   or choose **Plant here**.
+   **Cancel** or **Escape** puts the seed away. Use **More → Navigate** to find your planted
+   tree again and pick its first fruit.
 4. Open **Customize cart** at the workshop, choose a cover and the new option under **Cloth
    color**, and save. Reload to check the tree and the canopy. The other branch stays open
    for another trip.
@@ -259,8 +261,8 @@ FOREST_APPLICATION_OUTING_REVIEW=true FOREST_APPLICATION_PREVIEW_PORT=44317 npm 
 3. At the cairn, look for the track that carries on beyond the original two branches. Use
    **Orchard wall pull-off** in Navigate if you want a bearing to the parking patch.
 4. Step out and explore the wall on foot. If you find quince and have yet to collect a seed for
-   that family, take one home and choose a planting spot. You can also bring it past the stall
-   and ask Tansy for directions to a suggested spot. You can inspect the wild trees again after
+   that family, collect one and choose a planting spot from your Satchel. You can also bring it
+   past the stall and ask Tansy for directions to a suggested spot at home. You can inspect the wild trees again after
    collecting. Reload to check the saved outing and seed or tree.
 
 The preview retains progress. Existing Orchard Fork saves may add the spur without changing

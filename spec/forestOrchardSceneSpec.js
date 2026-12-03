@@ -1,6 +1,7 @@
 import { JSDOM } from 'jsdom';
 import { createForestOrchardScene } from '../public/js/forest-orchard-scene.js';
-import { orchardRoad } from '../public/js/forest-orchard.js';
+import { orchardRoad, orchardTreeForm } from '../public/js/forest-orchard.js';
+import { createForestNavigationState } from '../public/js/forest-navigation.js';
 import { preservingHearth, quincePickingDay, walledOrchardSite } from '../public/js/forest-orchard-outing.js';
 import { QUINCE_JAM, TANSY_OFFER, WOVEN_TRIM } from '../public/js/forest-village-goods.js';
 
@@ -10,30 +11,33 @@ const layout = { version: 1, home: { x: 400, y: 0 }, parking: { x: 400, y: 90 },
 const site = { forkDistance: 840, branchDistances: [490, 490],
   plots: [{ x: 525, y: -54 }, { x: 275, y: -54 }] };
 const road = orchardRoad(layout, site), wall = walledOrchardSite(layout, site, 580);
+const camera = { x: 100, y: -300, width: 600, height: 600 };
 
 describe('Orchard tree interactions', () => {
-  let dom, previous, player, record, scene, save, say, action, satchelPanel, onFoot;
+  let dom, previous, player, record, scene, save, say, action, satchelPanel, onFoot, terrain;
 
   beforeEach(() => {
-    dom = new JSDOM('<div data-owner-forest-viewport><div id="dock"></div></div><section data-forest-garden hidden><button data-garden-close></button><p data-orchard-satchel></p></section>');
+    dom = new JSDOM('<div data-owner-forest-viewport><canvas data-owner-forest-canvas></canvas><div id="dock"></div></div><section data-forest-garden hidden><button data-garden-close></button><p data-orchard-satchel></p></section>');
     previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
     globalThis.document = dom.window.document;
     satchelPanel = document.querySelector('[data-forest-garden]');
     satchelPanel.querySelector('[data-garden-close]').onclick = () => { satchelPanel.hidden = true; };
     onFoot = true;
-    record = { forestId: '11111111-1111-4111-8111-111111111111', orchard: { site,
+    record = { forestId: '11111111-1111-4111-8111-111111111111', layout, orchard: { site,
       stages: ['undiscovered', 'undiscovered'], outing: { provisionerSide: -1, spurLength: 580 } },
     parking: { worldX: layout.parking.x, worldY: layout.parking.y } };
     say = jasmine.createSpy('say');
-    save = jasmine.createSpy('save').and.callFake(async (command, { branch }) => {
+    save = jasmine.createSpy('save').and.callFake(async (command, { branch, plot }) => {
       const stages = [...record.orchard.stages];
       stages[branch] = command === 'orchard-plant' ? 'planted' : 'seed';
-      record = { ...record, orchard: { ...record.orchard, stages } };
+      const plantings = [...(record.orchard.plantings || [null, null])];
+      if (plot) plantings[branch] = plot;
+      record = { ...record, orchard: { ...record.orchard, stages, plantings } };
       return true;
     });
-    const terrain = { ready: () => true, sample: () => ({ placeable: true }) };
+    terrain = { ready: () => true, sample: () => ({ placeable: true }) };
     scene = createForestOrchardScene({ api: { amberClearingEnabled: true, regionLoaded: () => true,
-      state: () => ({ player, terrain, placements: [], facingRadians: 0 }), focus() {}, requestRender() {},
+      state: () => ({ player, camera, terrain, placements: [], facingRadians: 0 }), focus() {}, requestRender() {},
       occupied: () => false, travelerClear: () => true }, dock: document.getElementById('dock'), layout, read: () => record,
     canAct: () => onFoot && satchelPanel.hidden, canActOnFoot: () => onFoot, canEat: () => true, blocked: () => false, save, say });
     action = document.querySelector('[data-orchard-action]');
@@ -94,8 +98,8 @@ describe('Orchard tree interactions', () => {
     expect(action.textContent).toMatch(/^Look at the wild .*damson$/);
     const plots = scene.destinations(false).filter(destination => destination.id.startsWith('orchard-plot-'));
     expect(plots.map(({ id, label }) => [id, label])).toEqual([
-      ['orchard-plot-0', jasmine.stringMatching(/^Plant .*quince$/)],
-      ['orchard-plot-1', jasmine.stringMatching(/^Plant .*damson$/)]
+      ['orchard-plot-0', jasmine.stringMatching(/^Suggested spot for .*quince$/)],
+      ['orchard-plot-1', jasmine.stringMatching(/^Suggested spot for .*damson$/)]
     ]);
     expect(scene.progress()).toEqual(jasmine.objectContaining({ stage: 'seed', destination: 'orchard-plot-0' }));
   });
@@ -107,7 +111,7 @@ describe('Orchard tree interactions', () => {
     const [quince, damson] = satchelPanel.querySelectorAll('[data-orchard-choose]');
     expect(quince.getAttribute('aria-label')).toMatch(/^Choose spot for .*quince seed$/);
     expect(damson.getAttribute('aria-label')).toMatch(/^Choose spot for .*damson seed$/);
-    expect(quince.disabled).toBeTrue();
+    expect(quince.disabled).toBeFalse();
 
     onFoot = false;
     approach(site.plots[1]);
@@ -130,6 +134,97 @@ describe('Orchard tree interactions', () => {
     scene.update(player);
     expect(damson.closest('li').hidden).toBeTrue();
     expect(quince.closest('li').hidden).toBeFalse();
+  });
+
+  it('aims a stable tree with mouse hover, plants away from home, and guides to the saved spot', async () => {
+    const canvas = document.querySelector('canvas');
+    canvas.getBoundingClientRect = () => ({ left: 20, top: 30, width: 300, height: 300 });
+    const aim = (x, y, pointerType = 'mouse', buttons = 0) => {
+      const event = new dom.window.MouseEvent('pointermove', { bubbles: true, buttons,
+        clientX: 20 + (x - camera.x) / 2, clientY: 30 + (y - camera.y) / 2 });
+      Object.defineProperty(event, 'pointerType', { value: pointerType });
+      canvas.dispatchEvent(event);
+    };
+    const ghostItem = () => scene.depthItems(camera).find(item => item.ghost);
+    const ghost = () => ghostItem().point;
+    record.orchard.stages = ['seed', 'undiscovered'];
+    satchelPanel.hidden = false;
+    player = { worldX: 224, worldY: -230 };
+    scene.update(player);
+    document.querySelector('[data-orchard-choose="0"]').click();
+    expect(ghost()).toEqual({ x: 264, y: -230 });
+    const form = ghostItem().form;
+    for (const [x, y] of [[180, -230], [224, -287], [275, -230], [224, -175], [176, -285]]) {
+      aim(x, y);
+      expect(ghost()).toEqual({ x, y });
+      expect(ghostItem().form).toBe(form);
+    }
+    const confirm = document.querySelector('[data-orchard-confirm]');
+    expect(confirm.disabled).toBeFalse();
+    aim(165, -230, 'touch');
+    aim(165, -230, 'mouse', 1);
+    expect(ghost()).toEqual({ x: 176, y: -285 });
+    player = { worldX: 224, worldY: -240 };
+    scene.update(player);
+    const plot = { x: 176, y: -285 };
+    expect(ghost()).toEqual(plot);
+    const pointer = { clientX: 20 + (plot.x - camera.x) / 2, clientY: 30 + (plot.y - camera.y) / 2 };
+    expect(scene.plantingClick({ ...pointer, pointerType: 'touch', button: 0 })).toBeFalse();
+    expect(scene.plantingClick({ ...pointer, pointerType: 'mouse', button: 2 })).toBeFalse();
+    expect(save).not.toHaveBeenCalled();
+    spyOn(terrain, 'sample').and.returnValue({ placeable: false });
+    expect(scene.plantingClick({ ...pointer, pointerType: 'mouse', button: 0 })).toBeTrue();
+    expect(save).not.toHaveBeenCalled();
+    expect(confirm.disabled).toBeTrue();
+    terrain.sample.and.returnValue({ placeable: true });
+    expect(scene.plantingClick({ ...pointer, pointerType: 'mouse', button: 0 })).toBeTrue();
+    await Promise.resolve();
+    expect(save).toHaveBeenCalledOnceWith('orchard-plant', { branch: 0, plot });
+    const planted = scene.depthItems(camera).find(item => item.garden);
+    expect(planted.point).toEqual(plot);
+    expect(planted.form).toEqual(form);
+    const navigation = createForestNavigationState();
+    navigation.register('orchard', () => scene.destinations(false));
+    expect(navigation.select('orchard-plot-0')).toBeTrue();
+    expect(navigation.snapshot(player).target).toEqual(jasmine.objectContaining({ worldX: plot.x, worldY: plot.y }));
+    record.orchard.stages[0] = 'harvested';
+    expect(navigation.snapshot(player).target).toEqual(jasmine.objectContaining({ worldX: plot.x, worldY: plot.y }));
+    expect(scene.destinations(true).find(target => target.id === 'orchard-plot-0').waypoint(player)).toBeNull();
+  });
+
+  it('varies the forks and canopy layout independently of the fruit variety and planting position', () => {
+    const forms = Array.from({ length: 24 }, (_, i) => orchardTreeForm(`forest-${i}`, 0, 'yard'));
+    expect(new Set(forms.map(form => form.forks.length)).size).toBe(3);
+    expect(orchardTreeForm('forest-0', 0, 'yard')).toEqual(forms[0]);
+    expect(orchardTreeForm('forest-0', 0, 'wild')).not.toEqual(forms[0]);
+  });
+
+  it('keeps the confirmed preview pinned while saving and then draws the planted tree at that spot', async () => {
+    record.orchard.stages = ['seed', 'undiscovered'];
+    satchelPanel.hidden = false;
+    approach(site.plots[0]);
+    document.querySelector('[data-orchard-choose="0"]').click();
+    const confirm = document.querySelector('[data-orchard-confirm]');
+    const cancel = document.querySelector('[data-orchard-cancel]');
+    const getTree = () => scene.depthItems(camera).find(item => item.garden);
+    const plot = getTree().point;
+    let completeSave;
+    save.and.callFake(() => new Promise(resolve => { completeSave = resolve; }));
+    confirm.click();
+
+    player = { worldX: 620, worldY: -80 };
+    scene.update(player);
+    confirm.click();
+    expect(getTree().point).toEqual(plot);
+    expect(cancel.disabled).toBeTrue();
+    expect(save).toHaveBeenCalledOnceWith('orchard-plant', { branch: 0, plot });
+
+    record = { ...record, orchard: { ...record.orchard, stages: ['planted', 'undiscovered'], plantings: [plot, null] } };
+    completeSave(true);
+    await Promise.resolve();
+    expect(scene.plantingActive()).toBeFalse();
+    expect(getTree().ghost).toBeUndefined();
+    expect(getTree().point).toEqual(plot);
   });
 
   it('shows the hearth before the orchard is mapped, and offers a choice when a quince is carried', async () => {

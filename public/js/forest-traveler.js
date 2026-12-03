@@ -170,7 +170,7 @@ export function createForestTraveler(api) {
       : 'Claim a home clearing first, then come back and I’ll point you there.';
     line.textContent = atProvisioner
       ? '“Past the cairn, look for a low wall. There’s a wide patch where you can leave the cart. I’ve smelled quince there. Bring a seed by on your way home if you’d like help finding where to plant it.”'
-      : '“Follow the pale road till you see a low cairn. Take the left branch as you come up the road. The quince tree is beyond a worn patch where you can leave the cart. Bring a seed home. Quince makes a fine cloth dye.”';
+      : '“Follow the pale road till you see a low cairn. Take the left branch as you come up the road. The quince tree is beyond a worn patch where you can leave the cart. Bring a seed with you. Quince makes a fine cloth dye.”';
     (mapOrchard.hidden ? back : mapOrchard).focus({ preventScroll: true });
     api.requestRender();
   }
@@ -185,10 +185,10 @@ export function createForestTraveler(api) {
     progressDestination = progress.destination;
     const names = progress.names.join(' and ').toLowerCase();
     if (progress.stage === 'seed') {
-      line.textContent = `“${names[0].toUpperCase() + names.slice(1)}! Good find. Open your Satchel in the yard and choose a spot for the seed. Try somewhere you’ll see the tree from your door.”`;
-      mapOrchard.textContent = 'Guide me to a planting spot';
+      line.textContent = `“${names[0].toUpperCase() + names.slice(1)}! Good find. Open your Satchel on foot and look for clear, dry ground. I can show you a spot by your house if you like.”`;
+      mapOrchard.textContent = 'Guide me to the suggested spot';
     } else if (progress.stage === 'planted') {
-      line.textContent = `“So you planted ${names}. Look among the leaves when you get home. You can pick the first fruit when you’re ready.”`;
+      line.textContent = `“So you planted ${names}. Look among the leaves when you visit your tree. You can pick the first fruit when you’re ready.”`;
       mapOrchard.textContent = 'Guide me to a fruit tree';
     } else {
       line.textContent = `“You picked ${names}. Try the new dye on a cloth cover at your workshop. Each time you fit a cover, that color will be there for you.”`;
