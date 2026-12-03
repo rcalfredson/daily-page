@@ -22,8 +22,8 @@ export function compactForestHomesteadDock(viewport, dock, bar) {
     if (control) more.insertBefore(control, before);
   }
   const atHome = group('At home');
-  const homeActions = [...bar.querySelectorAll('.home-study-workshop, [data-orchard-choose]')];
-  atHome.append(...homeActions);
+  const workshop = bar.querySelector('.home-study-workshop');
+  atHome.append(workshop);
 
   const driving = group('Driving');
   driving.append(...bar.querySelectorAll('[data-study-reverse], [data-study-careful], [data-study-careful-help]'));
@@ -44,7 +44,7 @@ export function compactForestHomesteadDock(viewport, dock, bar) {
 
   return {
     update(mounted) {
-      atHome.hidden = homeActions.every(control => control.hidden);
+      atHome.hidden = workshop.hidden;
       driving.hidden = !mounted;
       if (companion) {
         companion.hidden = companionActions.hidden;
