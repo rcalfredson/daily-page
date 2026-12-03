@@ -87,6 +87,18 @@ try {
   console.log(`PASS ${eyeCheck.checks} companion eye visibility checks across turns, resting and greeting`);
   if (process.env.FOREST_CART_RENDER_ONLY !== 'true') {
   await capture('01-home-large');
+  await wait('!document.querySelector("[data-owner-forest-place-marker]").disabled');
+  await click('[data-owner-forest-more]');
+  await click('[data-owner-forest-place-marker]');
+  assert.equal(await evaluate('document.querySelector("[data-owner-forest-viewport]").dataset.placing'), 'true');
+  const beforeMarkerWalk = (await snapshot()).player;
+  await holdKey('ArrowDown', 180);
+  assert.ok((await snapshot()).player.worldY > beforeMarkerWalk.worldY, 'Can walk while positioning a marker');
+  await key('Escape');
+  assert.equal(await evaluate('document.querySelector("[data-owner-forest-viewport]").dataset.placing'), 'false');
+  await send('browsingContext.reload', { context, wait: 'complete' });
+  await wait('window.homeCartStudy && window.homeCartStudy.snapshot().regionReady');
+  console.log('PASS walking while positioning a marker');
   await key('c'); await wait('window.homeCartStudy.snapshot().mounted');
   await wait('!document.querySelector("[data-study-careful]").hidden');
   await click('[data-study-careful]');
