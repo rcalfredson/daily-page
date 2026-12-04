@@ -574,17 +574,6 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
         || data.road.branches.some(branch => orchardTreeBlocks(branch.tree, disc, from))
         || data.trees.some(tree => tree && orchardTreeBlocks(tree, disc, from));
     },
-    distance(player) {
-      refreshOuting();
-      const outingDistance = Math.min(stall ? range(stall.stall, player) : Infinity,
-        hearth ? range(hearth.hearth, player) : Infinity,
-        wall ? Math.min(range(wall.apron, player), range(wall.tree, player)) : Infinity);
-      const data = scene();
-      if (!data) return outingDistance;
-      const { site, stages } = read().orchard;
-      const revealed = site.plots.flatMap((plot, index) => data.trees[index] || (stages[index] === 'seed' ? [plot] : []));
-      return Math.min(outingDistance, ...data.road.branches.map(branch => range(branch.tree, player)), ...revealed.map(p => range(p, player)));
-    },
     paintGround(ctx, camera) {
       updatePreview(false);
       refreshOuting();

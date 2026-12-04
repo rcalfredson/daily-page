@@ -26,7 +26,7 @@ snapshots and network simulation. Workshop controls appear near home, boarding a
 cart, and driving controls appear while mounted. **Guide me home**, **Find my cart**, and **Recover
 cart at home** live in More. The center-return action retains its ordinary meaning and asks the
 player to step out if mounted. The companion retains physical greetings/following and the small
-contextual dock. On narrow screens the camera reserves the dock's height. Garden and marker
+contextual dock. The top-down camera leaves room for the dock based on viewport size. Garden and marker
 previews respect home/access/parking reservations locally as well as through server validation.
 
 ## Availability and local review

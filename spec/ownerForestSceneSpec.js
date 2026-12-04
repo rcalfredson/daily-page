@@ -62,6 +62,19 @@ describe('owner forest browser scene policy', () => {
     });
   });
 
+  it('keeps a fixed amount of room for homestead controls as the player walks', () => {
+    const start = { worldX: -40, worldY: -20 };
+    const end = { worldX: 10, worldY: 80 };
+    for (const [width, inset] of [[900, 96], [390, 144]]) {
+      const viewport = { width, height: 500 };
+      const initial = ownerForestCamera(start, viewport, { reserveDock: true });
+      const moved = ownerForestCamera(end, initial, { reserveDock: true });
+      expect(start.worldY - initial.y).toBe((viewport.height - inset) / 2);
+      expect(moved.x - initial.x).toBe(end.worldX - start.worldX);
+      expect(moved.y - initial.y).toBe(end.worldY - start.worldY);
+    }
+  });
+
   it('pauses keyboard and pointer movement while writing inspection is open', () => {
     expect(ownerForestMovementDirection({
       inspectionOpen: true,

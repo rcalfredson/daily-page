@@ -242,7 +242,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     setPlayer: position => {
       player = { ...player, ...position };
       clearPointer(); Object.keys(keys).forEach(key => { keys[key] = false; });
-      Object.assign(camera, ownerForestCamera(player, camera));
+      frameCamera();
       loadNearbyCells(); loadNearbyAuthoredCells(); updateFocus(); requestRender();
     },
     requestRender,
@@ -763,7 +763,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         player = { ...(arrival || bootstrap.spawn) };
         returnArrivalPending = false;
         if (!arrival) { returnedTreeId = null; returnFellBack = true; }
-        Object.assign(camera, ownerForestCamera(player, camera));
+        frameCamera();
       }
       loadFailure = false;
       setStatus(`${placementsById.size} writing trees discovered nearby.`, false, true);
@@ -774,7 +774,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         returnArrivalPending = false;
         returnedTreeId = null;
         player = { ...bootstrap.spawn };
-        Object.assign(camera, ownerForestCamera(player, camera));
+        frameCamera();
         returnFellBack = true;
       }
       loadFailure = true;
@@ -1047,6 +1047,10 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     if (!frame) frame = window.requestAnimationFrame(render);
   }
 
+  function frameCamera() {
+    Object.assign(camera, ownerForestCamera(player, camera, { reserveDock: extension?.reserveDock }));
+  }
+
   function resize() {
     const bounds = viewport.getBoundingClientRect();
     const ratio = Math.min(2, window.devicePixelRatio || 1);
@@ -1055,7 +1059,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     camera.width = Math.round(bounds.width);
     camera.height = Math.round(bounds.height);
-    Object.assign(camera, ownerForestCamera(player, camera));
+    frameCamera();
     requestRender();
   }
 
@@ -1505,7 +1509,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         from: before, to: player, direction, elapsedSeconds: elapsed,
         reducedMotion: reducedMotion.matches
       });
-      Object.assign(camera, ownerForestCamera(player, camera));
+      frameCamera();
       updateFocus();
       loadNearbyCells();
       loadNearbyAuthoredCells();
@@ -1738,7 +1742,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     if (extension?.reset?.() === true) return;
     player = { ...bootstrap.spawn };
     playerMotion = createForestHumanoidMotion('down');
-    Object.assign(camera, ownerForestCamera(player, camera));
+    frameCamera();
     updateFocus();
     loadNearbyCells();
     loadNearbyAuthoredCells();
@@ -1761,5 +1765,11 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   loadNearbyAuthoredCells();
   window.requestAnimationFrame(tick);
   if (loadFailure) setStatus('The forest could not be loaded.', true);
-  return { installExtension(factory) { extension = factory(extensionApi); requestRender(); } };
+  return {
+    installExtension(factory) {
+      extension = factory(extensionApi);
+      frameCamera();
+      requestRender();
+    }
+  };
 }
