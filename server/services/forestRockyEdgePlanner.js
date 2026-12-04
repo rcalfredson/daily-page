@@ -1,6 +1,6 @@
 import { sampleOwnerForestEnvironment } from '../../public/js/owner-forest-environment.js';
 import { amberClearingStone } from '../../public/js/forest-amber-clearing.js';
-import { orchardPlacementAllowed, orchardPlanting, orchardRoad } from '../../public/js/forest-orchard.js';
+import { orchardPlacementAllowed, orchardTrees, orchardRoad } from '../../public/js/forest-orchard.js';
 import { outingPlacementAllowed, provisionerSite, reservationsAllow, villageReservations, walledOrchardSite, worldPoint } from '../../public/js/forest-orchard-outing.js';
 import { CLIFF_LIMITS, ROCKY_CLIFF_LAYOUTS, rockyCliffOverlaps } from '../../public/js/forest-rocky-cliff.js';
 import { ROCKY_CLIFF_VERSION, ROCKY_EDGE_VERSION, rockyEdgeGeometry, rockyEdgePlacementAllowed, rockyEdgeSeed,
@@ -39,7 +39,7 @@ export function planRockyEdge(record, worldSeed, land, withCliff = false) {
   const obstacles = [...land.obstacles, ...built, { ...cairn, radius: 16 },
     { ...amberClearingStone(layout.route), radius: 27 },
     ...branches.map(({ tree }) => ({ ...tree, radius: 16 })),
-    ...[0, 1].map(i => orchardPlanting(orchard, i)).filter(Boolean).map(tree => ({ ...tree, radius: 16 }))];
+    ...orchardTrees(orchard).map(({ point }) => ({ ...point, radius: 16 }))];
   const hearth = village ? villageReservations(layout, village.provisionerSide, true) : [];
   const clear = p => land.terrainAt(p).walkable && !discIntersectsRectangle(p, house) && obstacles.every(o =>
     Math.hypot(p.worldX - o.x, p.worldY - o.y) > p.radius + o.radius);

@@ -2,8 +2,10 @@ import { validateConstructionDesign, constructionCartCost } from '../../public/j
 import { validateHomeLayout } from '../../public/js/forest-home-reservations.js';
 import { validForestCompanion } from '../../public/js/forest-companion.js';
 import { ORCHARD_STAGES, ORCHARD_FORK_DISTANCES, ORCHARD_BRANCH_DISTANCES, ORCHARD_FORK_CANDIDATES,
-  ORCHARD_BRANCH_CANDIDATES, ORCHARD_DYE_PALETTES, availableOrchardDyes, orchardForkFits, orchardHomeAreaContains } from '../../public/js/forest-orchard.js';
-import { ORCHARD_SPUR_LENGTHS, PROVISIONER_SIDES, preservingHearth, provisionerSite } from '../../public/js/forest-orchard-outing.js';
+  ORCHARD_BRANCH_CANDIDATES, ORCHARD_DYE_PALETTES, availableOrchardDyes, orchardForkFits, orchardHomeAreaContains,
+  orchardStarterTreeId, orchardTrees } from '../../public/js/forest-orchard.js';
+import { ORCHARD_SPUR_LENGTHS, PROVISIONER_SIDES, preservingHearth, provisionerSite,
+  quinceTreeIsMature } from '../../public/js/forest-orchard-outing.js';
 import { validRockyEdge } from '../../public/js/forest-rocky-edge.js';
 import { validVillageGoods } from './forestVillageGoods.js';
 
@@ -26,14 +28,52 @@ export const validHomesteadParking = o => exact(o, ['worldX', 'worldY', 'heading
 export const validOrchardPoint = point => exact(point, ['x', 'y']) && [point.x, point.y]
   .every(n => Number.isSafeInteger(n) && Math.abs(n) <= 1e9);
 
+export const validOrchardTreeId = id => typeof id === 'string'
+  && (id === orchardStarterTreeId(0) || id === orchardStarterTreeId(1) || HOMESTEAD_UUID.test(id));
+const planted = stage => stage === 'planted' || stage === 'harvested';
+const validTimestamp = value => Number.isSafeInteger(value) && Number.isFinite(new Date(value).getTime());
+
+function validOrchardTrees(orchard) {
+  const { trees, stages } = orchard;
+  const hasRipeningDay = tree => Object.hasOwn(tree, 'ripensOn');
+  if (!Array.isArray(trees) || ![...trees].every(tree =>
+    tree && exact(tree, ['id', 'branch', 'point', 'stage', 'pickedDay',
+      ...['ripensOn', 'ripensAt', 'pickedAt'].filter(field => Object.hasOwn(tree, field))])
+    && validOrchardTreeId(tree.id)
+    && [0, 1].includes(tree.branch) && validOrchardPoint(tree.point) && planted(tree.stage)
+    && (HOMESTEAD_UUID.test(tree.id) || tree.id === orchardStarterTreeId(tree.branch))
+    && (tree.pickedDay === null || tree.branch === 0 && tree.stage === 'harvested' && Number.isSafeInteger(tree.pickedDay))
+    && (!Object.hasOwn(tree, 'ripensAt') || tree.branch === 0 && !hasRipeningDay(tree) && validTimestamp(tree.ripensAt))
+    && (!Object.hasOwn(tree, 'pickedAt') || tree.branch === 0 && tree.stage === 'harvested' && tree.pickedDay === null
+      && validTimestamp(tree.pickedAt) && quinceTreeIsMature(tree, tree.pickedAt))
+    && (!hasRipeningDay(tree) || tree.branch === 0 && HOMESTEAD_UUID.test(tree.id)
+      && Number.isSafeInteger(tree.ripensOn) && (tree.pickedDay === null || tree.pickedDay >= tree.ripensOn)))
+    || new Set(trees.map(tree => tree.id)).size !== trees.length) return false;
+  return stages.every((stage, branch) => {
+    const starter = trees.find(tree => tree.id === orchardStarterTreeId(branch));
+    return planted(stage) ? starter?.stage === stage : !starter;
+  });
+}
+
+export function orchardWithTreeRecords(orchard) {
+  if (orchard.trees) return orchard;
+  const { plantings, grownQuincePickedDay, ...record } = orchard;
+  void plantings; void grownQuincePickedDay;
+  return { ...record, trees: orchardTrees(orchard) };
+}
+
 function validOrchard(orchard, layout) {
   const { home } = layout;
   const site = orchard?.site;
   const legacy = site?.version === 1, hasPlantings = Object.hasOwn(orchard || {}, 'plantings');
   const hasOuting = Object.hasOwn(orchard || {}, 'outing');
   const hasGrownQuincePicking = Object.hasOwn(orchard || {}, 'grownQuincePickedDay');
+  const hasTrees = Object.hasOwn(orchard || {}, 'trees');
+  const hasSavedQuinceSeed = Object.hasOwn(orchard || {}, 'savedQuinceSeed');
   return exact(orchard, ['site', 'stages', ...(hasPlantings ? ['plantings'] : []), ...(hasOuting ? ['outing'] : []),
-    ...(hasGrownQuincePicking ? ['grownQuincePickedDay'] : [])])
+    ...(hasGrownQuincePicking ? ['grownQuincePickedDay'] : []), ...(hasTrees ? ['trees'] : []),
+    ...(hasSavedQuinceSeed ? ['savedQuinceSeed'] : [])])
+    && (!hasSavedQuinceSeed || hasTrees && orchard.savedQuinceSeed === true)
     && (!hasOuting || exact(orchard.outing, ['version', 'provisionerSide', 'spurLength'])
       && orchard.outing.version === 1 && PROVISIONER_SIDES.includes(orchard.outing.provisionerSide)
       && provisionerSite(layout, orchard.outing.provisionerSide) && ORCHARD_SPUR_LENGTHS.includes(orchard.outing.spurLength))
@@ -46,11 +86,11 @@ function validOrchard(orchard, layout) {
     && [...site.plots].every(p => validOrchardPoint(p) && orchardHomeAreaContains(home, p))
     && Math.hypot(site.plots[0].x - site.plots[1].x, site.plots[0].y - site.plots[1].y) >= 52
     && Array.isArray(orchard.stages) && orchard.stages.length === 2 && [...orchard.stages].every(stage => ORCHARD_STAGES.includes(stage))
-    && (!hasGrownQuincePicking || orchard.stages[0] === 'harvested' && Number.isSafeInteger(orchard.grownQuincePickedDay))
-    && (hasPlantings ? Array.isArray(orchard.plantings) && orchard.plantings.length === 2
-      && [...orchard.plantings].every((p, i) => ['planted', 'harvested'].includes(orchard.stages[i])
-        ? validOrchardPoint(p) : p === null)
-      : legacy || orchard.stages.every(stage => stage === 'undiscovered' || stage === 'seed'));
+    && (hasTrees ? !hasPlantings && !hasGrownQuincePicking && validOrchardTrees(orchard)
+      : (!hasGrownQuincePicking || orchard.stages[0] === 'harvested' && Number.isSafeInteger(orchard.grownQuincePickedDay))
+        && (hasPlantings ? Array.isArray(orchard.plantings) && orchard.plantings.length === 2
+          && [...orchard.plantings].every((p, i) => planted(orchard.stages[i]) ? validOrchardPoint(p) : p === null)
+          : legacy || orchard.stages.every(stage => !planted(stage))));
 }
 
 export class ForestHomesteadError extends Error {
@@ -60,14 +100,16 @@ function validVillage(record) {
   const { village, orchard, layout } = record;
   const goods = village?.version === 2;
   return exact(village, ['version', 'provisionerSide', 'cleanJar', 'batches', 'carryingQuince', 'pickedDay',
+    ...(village && Object.hasOwn(village, 'pickedAt') ? ['pickedAt'] : []),
     ...(goods ? ['goods', 'standArrangement', 'acceptedOffers', 'effects'] : [])])
     && (goods ? validVillageGoods(village) : village.version === 1) && PROVISIONER_SIDES.includes(village.provisionerSide)
     && preservingHearth(layout, village.provisionerSide) && canDriveHomesteadCart(record)
     && typeof village.cleanJar === 'boolean' && typeof village.carryingQuince === 'boolean'
     && Number.isSafeInteger(village.batches) && village.batches >= 0 && village.batches <= record.revision
     && (village.pickedDay === null || Boolean(orchard?.outing) && Number.isSafeInteger(village.pickedDay))
-    && (!village.carryingQuince && village.batches === 0 || village.pickedDay !== null
-      || Number.isSafeInteger(orchard?.grownQuincePickedDay))
+    && (!Object.hasOwn(village, 'pickedAt') || Boolean(orchard?.outing) && village.pickedDay === null && validTimestamp(village.pickedAt))
+    && (!village.carryingQuince && village.batches === 0 || village.pickedDay !== null || village.pickedAt != null
+      || orchardTrees(orchard).some(tree => tree.branch === 0 && (Number.isSafeInteger(tree.pickedDay) || tree.pickedAt != null)))
     && (!orchard?.outing || orchard.outing.provisionerSide === village.provisionerSide);
 }
 export function validateHomestead(record, scope) {

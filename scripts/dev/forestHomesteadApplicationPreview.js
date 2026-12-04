@@ -47,7 +47,8 @@ async function prepareOrchardReview(ownerUserId, barterReview) {
   if (!record.orchard?.outing) await save('orchard-outing', side);
   // Prepare two earlier batches for the reserved owner through the ordinary harvest and craft rules.
   while ((record.village?.batches ?? 0) < 2) {
-    day = Math.max(day, (record.village?.pickedDay ?? day - 1) + 1);
+    const pickedDay = record.village?.pickedAt == null ? record.village?.pickedDay : quincePickingDay(record.village.pickedAt);
+    day = Math.max(day, (pickedDay ?? day - 1) + 1);
     if (!record.village?.carryingQuince) {
       if (!record.village?.cleanJar) await save('village-set-jar', side);
       await save('village-pick-quince', side);

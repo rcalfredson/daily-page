@@ -225,9 +225,9 @@ described above.
    for another trip.
 
 A forest’s stable seed identity picks one variety from each of two tree families. The choices
-vary fruit shade, tree silhouette, and cloth color. First fruit is available at planting for
-this playtest, and the resulting dye remains reusable. Seasons, markets, and trading are outside
-this prototype.
+vary fruit shade, tree silhouette, and cloth color. A newly planted quince bears its first
+fruit after 24 hours. Damson fruit is available at planting. The resulting dye remains reusable.
+Seasons, markets, and trading are outside this prototype.
 
 The updated bounded layout search found an orchard in 22 of 24 synthetic cases with valid
 homesteads, up from 8 in the previous version. It can choose different lengths for the two
@@ -238,6 +238,8 @@ homestead. All 22 selected routes passed swept clearance checks with the largest
 including the branch turns and dismounts. These are synthetic coverage checks. The review
 account uses terrain-free ground.
 Existing mapped routes, planted trees, and dye unlocks keep their saved state.
+Each planted tree has a saved identity, position, and picking history. Older plantings keep
+their original appearance and compass destination. The dye belongs to the variety.
 
 ## Walled orchard outing
 
@@ -283,14 +285,19 @@ At the hearth, choose **Set out a clean jar**. The jar stays on the workbench ac
 if the orchard road is still unmapped.
 
 Inside the orchard wall, **Pick a quince** adds fruit to the Satchel. The tree supplies one quince
-per day (the day changes at midnight UTC), and you can carry one at a time. Picking and collecting
+per day in your browser’s time zone, and you can carry one at a time. Picking and collecting
 a seed are separate actions. Back at the hearth, **Keep the quince** leaves it in the Satchel.
 **Make quince jam** spends it and puts a jar in your Satchel. Each new batch adds its own jar.
 
 The first fruit from a quince you planted still unlocks the cloth dye. Once Tansy’s hearth is
 available, return to your tree on a later day and choose **Pick a quince**. Trees harvested before
-daily picking was introduced start ripe. Your tree and the walled tree each ripen at midnight UTC.
+daily picking was introduced start ripe. After a harvest, your tree and the walled tree each ripen
+at midnight in your browser’s time zone.
 They share the same one-fruit slot in the Satchel, and fruit from either tree uses the same jam recipe.
+With a quince in the Satchel, **Save a seed** uses the fruit and adds a seed you can plant with
+**Choose spot**. You can carry one seed saved from fruit at a time. Planting uses the seed after
+the spot is confirmed. Find the new tree under **More → Navigate**. It bears its first quince
+24 hours after planting and can supply another seed or another batch of jam.
 If an older save showed a jar on Tansy’s stall shelf, walk to the counter and choose
 **Take your jar from Tansy’s shelf**. It stays claimable even after you make another batch.
 

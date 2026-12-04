@@ -1,3 +1,5 @@
+import { QUINCE_CALENDAR_ACTIONS, quinceTimeZone } from './forest-orchard-outing.js';
+
 // One unresolved command at a time. Exact retries remain safe across a page reload.
 export function createHomesteadClient({ initial, request = (...args) => globalThis.fetch(...args),
   storage = globalThis.sessionStorage, uuid = () => globalThis.crypto.randomUUID(), onChange = () => {} }) {
@@ -71,7 +73,8 @@ export function createHomesteadClient({ initial, request = (...args) => globalTh
     async save(action, extra = {}) {
       if (busy || pending || ['stale', 'reload'].includes(status)) return false;
       pending = { action, operationId: uuid(), forestId: record.forestId, expectedRevision: record.revision,
-        terrainToken: record.terrainToken, ...extra };
+        terrainToken: record.terrainToken, ...extra,
+        ...(QUINCE_CALENDAR_ACTIONS.includes(action) ? { timeZone: quinceTimeZone() } : {}) };
       remember(); return retry();
     }
   };

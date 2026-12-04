@@ -1,6 +1,6 @@
 import { cartFootprint } from './forest-cart-motion.js';
 import { DEFAULT_CART_DESIGN } from './forest-construction-design.js';
-import { orchardRoad } from './forest-orchard.js';
+import { orchardRoad, orchardStarterTreeId } from './forest-orchard.js';
 import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
 
 export const PROVISIONER_SIDES = [-1, 1];
@@ -8,11 +8,40 @@ export const ORCHARD_SPUR_LENGTHS = [580, 460, 720];
 export const OUTING_TURN_RADIUS = 84;
 const BAY_WIDTH = 56, SPUR_WIDTH = 52, FOOT_WIDTH = 18;
 export const worldPoint = ({ x, y }, radius) => ({ worldX: x, worldY: y, radius });
-export const VILLAGE_ACTIONS = ['village-set-jar', 'village-pick-quince', 'village-pick-grown-quince', 'village-make-preserves'];
-export const quincePickingDay = (time = Date.now()) => Math.floor(time / 86_400_000);
-export const quinceIsRipe = (village, time) => village?.pickedDay == null || village.pickedDay < quincePickingDay(time);
-export const grownQuinceIsRipe = (orchard, time) => orchard?.stages[0] === 'harvested'
-  && (orchard.grownQuincePickedDay == null || orchard.grownQuincePickedDay < quincePickingDay(time));
+export const VILLAGE_ACTIONS = ['village-set-jar', 'village-pick-quince', 'village-pick-grown-quince',
+  'village-make-preserves', 'village-save-quince-seed'];
+export const QUINCE_FIRST_GROWTH_MS = 86_400_000;
+export const QUINCE_CALENDAR_ACTIONS = ['village-pick-quince', 'village-pick-grown-quince'];
+export const quinceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+export const quincePickingDay = (time = Date.now()) => Math.floor(time / QUINCE_FIRST_GROWTH_MS);
+
+let calendarFormatter, calendarTimeZone;
+function quinceCalendar(timeZone) {
+  if (calendarTimeZone !== timeZone) {
+    calendarFormatter = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' });
+    calendarTimeZone = timeZone;
+  }
+  return calendarFormatter;
+}
+export function validQuinceTimeZone(timeZone) {
+  if (typeof timeZone !== 'string' || !/^[a-z0-9+_/-]{1,64}$/i.test(timeZone)) return false;
+  try { quinceCalendar(timeZone); return true; } catch { return false; }
+}
+function localPickingDay(time, timeZone) {
+  if (timeZone === 'UTC') return quincePickingDay(time);
+  const parts = quinceCalendar(timeZone).formatToParts(time);
+  const value = type => Number(parts.find(part => part.type === type).value);
+  return quincePickingDay(Date.UTC(value('year'), value('month') - 1, value('day')));
+}
+export function quinceIsRipe(fruit, time = Date.now(), timeZone = 'UTC') {
+  if (fruit?.pickedAt != null) return localPickingDay(fruit.pickedAt, timeZone) < localPickingDay(time, timeZone);
+  return fruit?.pickedDay == null || fruit.pickedDay < quincePickingDay(time);
+}
+export const quinceTreeIsMature = (tree, time = Date.now()) => tree.ripensAt != null ? time >= tree.ripensAt
+  : tree.ripensOn == null || tree.ripensOn <= quincePickingDay(time);
+export const grownQuinceIsRipe = (tree, time = Date.now(), timeZone) => tree?.branch === 0
+  && (tree.stage === 'harvested' || tree.id !== orchardStarterTreeId(0))
+  && quinceTreeIsMature(tree, time) && quinceIsRipe(tree, time, timeZone);
 
 function provisionerCoordinates(layout, side) {
   const [home, next] = layout.route;
