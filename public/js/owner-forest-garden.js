@@ -288,8 +288,8 @@ export function createOwnerForestGarden({ navigation: sharedNavigation = null, t
       lastRead = time; read();
     }
   }
-  read();
-  return { update,
+  const initialRead = read();
+  return { update, initialRead,
     intersects: p => gardenIntersects(data?.plants || [], p.worldX, p.worldY, p.radius),
     depthItems(camera) {
       const { player } = state();
