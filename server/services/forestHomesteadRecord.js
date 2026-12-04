@@ -31,7 +31,9 @@ function validOrchard(orchard, layout) {
   const site = orchard?.site;
   const legacy = site?.version === 1, hasPlantings = Object.hasOwn(orchard || {}, 'plantings');
   const hasOuting = Object.hasOwn(orchard || {}, 'outing');
-  return exact(orchard, ['site', 'stages', ...(hasPlantings ? ['plantings'] : []), ...(hasOuting ? ['outing'] : [])])
+  const hasGrownQuincePicking = Object.hasOwn(orchard || {}, 'grownQuincePickedDay');
+  return exact(orchard, ['site', 'stages', ...(hasPlantings ? ['plantings'] : []), ...(hasOuting ? ['outing'] : []),
+    ...(hasGrownQuincePicking ? ['grownQuincePickedDay'] : [])])
     && (!hasOuting || exact(orchard.outing, ['version', 'provisionerSide', 'spurLength'])
       && orchard.outing.version === 1 && PROVISIONER_SIDES.includes(orchard.outing.provisionerSide)
       && provisionerSite(layout, orchard.outing.provisionerSide) && ORCHARD_SPUR_LENGTHS.includes(orchard.outing.spurLength))
@@ -44,6 +46,7 @@ function validOrchard(orchard, layout) {
     && [...site.plots].every(p => validOrchardPoint(p) && orchardHomeAreaContains(home, p))
     && Math.hypot(site.plots[0].x - site.plots[1].x, site.plots[0].y - site.plots[1].y) >= 52
     && Array.isArray(orchard.stages) && orchard.stages.length === 2 && [...orchard.stages].every(stage => ORCHARD_STAGES.includes(stage))
+    && (!hasGrownQuincePicking || orchard.stages[0] === 'harvested' && Number.isSafeInteger(orchard.grownQuincePickedDay))
     && (hasPlantings ? Array.isArray(orchard.plantings) && orchard.plantings.length === 2
       && [...orchard.plantings].every((p, i) => ['planted', 'harvested'].includes(orchard.stages[i])
         ? validOrchardPoint(p) : p === null)
@@ -62,8 +65,9 @@ function validVillage(record) {
     && preservingHearth(layout, village.provisionerSide) && canDriveHomesteadCart(record)
     && typeof village.cleanJar === 'boolean' && typeof village.carryingQuince === 'boolean'
     && Number.isSafeInteger(village.batches) && village.batches >= 0 && village.batches <= record.revision
-    && (village.pickedDay === null ? !village.carryingQuince && village.batches === 0
-      : Boolean(orchard?.outing) && Number.isSafeInteger(village.pickedDay))
+    && (village.pickedDay === null || Boolean(orchard?.outing) && Number.isSafeInteger(village.pickedDay))
+    && (!village.carryingQuince && village.batches === 0 || village.pickedDay !== null
+      || Number.isSafeInteger(orchard?.grownQuincePickedDay))
     && (!orchard?.outing || orchard.outing.provisionerSide === village.provisionerSide);
 }
 export function validateHomestead(record, scope) {

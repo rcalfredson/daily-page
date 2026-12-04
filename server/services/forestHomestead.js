@@ -13,7 +13,7 @@ import { homeLayoutFromPlan } from '../../public/js/forest-home-reservations.js'
 import { advanceCompanionEncounter, COMPANION_ENCOUNTERS } from '../../public/js/forest-companion.js';
 import { ORCHARD_ACTIONS, ORCHARD_STAGES, ORCHARD_DYE_PALETTES, availableOrchardDyes, orchardPlanting } from '../../public/js/forest-orchard.js';
 import { ROCKY_CLIFF_VERSION } from '../../public/js/forest-rocky-edge.js';
-import { PROVISIONER_SIDES, VILLAGE_ACTIONS, quinceIsRipe, quincePickingDay } from '../../public/js/forest-orchard-outing.js';
+import { PROVISIONER_SIDES, VILLAGE_ACTIONS, grownQuinceIsRipe, quinceIsRipe, quincePickingDay } from '../../public/js/forest-orchard-outing.js';
 import { addPreserves, applyVillageGoodsCommand, GOODS_ARGUMENTS, validGoodsCommand, villageGoodsView } from './forestVillageGoods.js';
 import { replaceConstructionCommitment, checkConstructionRevision } from './forestConstructionAccounting.js';
 import { validateHomestead, HOMESTEAD_RECEIPT_LIMIT, HOMESTEAD_MATERIAL_CAPACITY,
@@ -197,6 +197,9 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
             next.orchard.plantings[command.branch] = point;
           }
           next.orchard.stages[command.branch] = ORCHARD_STAGES[stage + 1];
+          if (command.action === 'orchard-harvest' && command.branch === 0) {
+            next.orchard.grownQuincePickedDay = quincePickingDay(time);
+          }
         }
         if (villageAction) {
           const { provisionerSide, action } = command;
@@ -219,6 +222,10 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
             }
             village.carryingQuince = true;
             village.pickedDay = quincePickingDay(time);
+          } else if (action === 'village-pick-grown-quince') {
+            if (village.carryingQuince || !grownQuinceIsRipe(previous.orchard, time)) fail('HOME_VILLAGE_CHANGED');
+            village.carryingQuince = true;
+            next.orchard.grownQuincePickedDay = quincePickingDay(time);
           } else {
             if (!village.carryingQuince) fail('HOME_VILLAGE_CHANGED');
             village.carryingQuince = false;
