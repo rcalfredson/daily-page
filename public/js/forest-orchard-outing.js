@@ -8,9 +8,11 @@ export const ORCHARD_SPUR_LENGTHS = [580, 460, 720];
 export const OUTING_TURN_RADIUS = 84;
 const BAY_WIDTH = 56, SPUR_WIDTH = 52, FOOT_WIDTH = 18;
 export const worldPoint = ({ x, y }, radius) => ({ worldX: x, worldY: y, radius });
-export const VILLAGE_ACTIONS = ['village-set-jar', 'village-pick-quince', 'village-make-preserves'];
+export const VILLAGE_ACTIONS = ['village-set-jar', 'village-pick-quince', 'village-pick-grown-quince', 'village-make-preserves'];
 export const quincePickingDay = (time = Date.now()) => Math.floor(time / 86_400_000);
 export const quinceIsRipe = (village, time) => village?.pickedDay == null || village.pickedDay < quincePickingDay(time);
+export const grownQuinceIsRipe = (orchard, time) => orchard?.stages[0] === 'harvested'
+  && (orchard.grownQuincePickedDay == null || orchard.grownQuincePickedDay < quincePickingDay(time));
 
 function provisionerCoordinates(layout, side) {
   const [home, next] = layout.route;

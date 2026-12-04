@@ -5,7 +5,7 @@ import { orchardPlantingSpace } from './forest-home-reservations.js';
 import { ownerForestPlacementPoint, OWNER_FOREST_MARKER_PREVIEW_DISTANCE } from './owner-forest-scene.js';
 import { amberClearingBend } from './forest-amber-clearing.js';
 import { paintAmberTrail } from './forest-homestead-paint.js';
-import { outingBlocks, outingPlacementAllowed, preservingHearth, provisionerSite, quinceIsRipe,
+import { grownQuinceIsRipe, outingBlocks, outingPlacementAllowed, preservingHearth, provisionerSite, quinceIsRipe,
   reservationsAllow, villageReservations, walledOrchardSite } from './forest-orchard-outing.js';
 import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
 import { displayedItem, itemCount, QUINCE_JAM, WOVEN_TRIM } from './forest-village-goods.js';
@@ -244,7 +244,8 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
       const yard = stage === 'planted' ? { branch, kind: 'harvest', label: `Pick first ${name.toLowerCase()}`, at: data.trees[branch],
         notice: `${name} dye unlocked. At the workshop, fit a cover and look under Cloth color.` }
         : { branch, kind: 'inspect', label: `Check your ${name.toLowerCase()} tree`, at: data.trees[branch],
-          notice: 'You’ve picked the first fruit. Its dye is available whenever you fit a cloth cover at the workshop.' };
+          notice: branch === 0 && hearth ? grownQuinceNotice(orchard, read().village)
+            : 'You’ve picked the first fruit. Its dye is available whenever you fit a cloth cover at the workshop.' };
       return data.trees[branch] ? [wild, yard] : [wild];
     });
     if (wall?.inside(player)) {
@@ -272,10 +273,15 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
     if (hearth && !quinceIsRipe(village)) return 'The quince has been picked today. Check the tree again tomorrow.';
     return wildTreeNotice(0, stage);
   }
+  function grownQuinceNotice(orchard, village) {
+    if (!grownQuinceIsRipe(orchard)) return 'You’ve picked this tree’s quince today. Check the branches again tomorrow.';
+    return village?.carryingQuince ? 'A quince is ripe. Use the one in your Satchel before picking another.'
+      : 'A quince is ripe. You can take it to the hearth by Tansy’s stall to make jam.';
+  }
   function nextVillageAction(player) {
     refreshOuting();
     if (!hearth || planting || !canAct() || !api.regionLoaded(player)) return null;
-    const village = read()?.village;
+    const { village, orchard } = read();
     if (range(hearth.walk.at(-1), player) <= 32) {
       if (village?.carryingQuince) return keptQuinceHere ? null : {
         kind: 'village-make-preserves', label: 'Make quince jam',
@@ -285,9 +291,13 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
         notice: 'The clean jar is ready by the pot.' };
       return null;
     }
-    if (wall?.inside(player) && range(wall.tree, player) <= 52
-      && !village?.carryingQuince && quinceIsRipe(village)) {
-      return { kind: 'village-pick-quince', label: 'Pick a quince',
+    if (village?.carryingQuince) return null;
+    const planted = orchard && orchardPlanting(orchard, 0);
+    const grownNearby = planted && range(planted, player) <= 52 && grownQuinceIsRipe(orchard);
+    const walledNearby = wall?.inside(player) && range(wall.tree, player) <= 52 && quinceIsRipe(village);
+    if (grownNearby || walledNearby) {
+      const pickGrown = grownNearby && (!walledNearby || range(planted, player) <= range(wall.tree, player));
+      return { kind: pickGrown ? 'village-pick-grown-quince' : 'village-pick-quince', label: 'Pick a quince',
         notice: 'A quince is in your Satchel. You can bring it to the hearth by Tansy’s stall.' };
     }
     return null;
@@ -636,7 +646,7 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
     },
     depthItems(camera) {
       refreshOuting();
-      const village = read()?.village;
+      const { village, orchard } = read() || {};
       const outing = [...(stall ? [{ point: stall.stall, stall: true }, { point: stall.sign, sign: true }] : []),
         ...(hearth ? [{ point: hearth.hearth, hearth: true }] : []),
         ...(wall ? [{ ...walledTree, bare: Boolean(hearth && !quinceIsRipe(village)) },
@@ -651,7 +661,7 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
         form: wildForms[index], bare: Boolean(wall && index === 0) }));
       const planted = data.trees.flatMap((point, index) => point
         ? [{ point, index, variety: varieties[index], form: yardForms[index], garden: true,
-          bare: read().orchard.stages[index] === 'harvested' }] : []);
+          bare: orchard.stages[index] === 'harvested' && (index !== 0 || !grownQuinceIsRipe(orchard)) }] : []);
       const ghost = preview && planting ? [{ point: { x: preview.worldX, y: preview.worldY }, garden: true, ghost: true,
         index: planting.branch, variety: varieties[planting.branch], form: planting.form }] : [];
       return items([{ point: road.cairn, cairn: true }, { point: road.branches[1].cue, cue: true }, ...trees, ...planted, ...ghost, ...outing]);

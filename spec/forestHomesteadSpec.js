@@ -129,7 +129,7 @@ describe('transactional homestead authority', () => {
     const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
     const { validateOrchardPlanting } = buildForestHomesteadGeography({ TreeModel: empty, MarkerModel: empty,
       readGarden: async () => null });
-    const h = harness({ orchardEnabled: () => true,
+    const h = harness({ orchardEnabled: () => true, villageAvailable: async () => true,
       planOrchard: async ({ record }) => planForestOrchard(record.layout, record.parking, clear, clear),
       validateOrchardPlanting });
     const initial = await establish(h);
@@ -160,6 +160,10 @@ describe('transactional homestead authority', () => {
     expect(homesteadPlacementAllowed(planted, { worldX: plot.x, worldY: plot.y })).toBeFalse();
     const harvested = await mutate(h, command('orchard-harvest', planted.revision, { branch: 0 }));
     expect(availableOrchardDyes(harvested)).toEqual([quince.dye]);
+    expect(harvested.orchard.grownQuincePickedDay).toBe(quincePickingDay(harvested.changedAt));
+    expect(harvested.village).toBeUndefined();
+    await expectAsync(mutate(h, command('village-pick-grown-quince', harvested.revision, { provisionerSide: -1 })))
+      .toBeRejectedWithError('HOME_VILLAGE_CHANGED');
     await expectAsync(paint(harvested.revision, damson.dye)).toBeRejectedWithError('HOME_ORCHARD_DYE_LOCKED');
     const cart = await paint(harvested.revision, quince.dye);
     expect(cart.cartDesign.cloth).toBe(quince.dye);
@@ -167,6 +171,41 @@ describe('transactional homestead authority', () => {
     const reloaded = await h.service.read({ ownerUserId: OWNER });
     expect(reloaded.orchard.stages).toEqual(['harvested', 'undiscovered']);
     expect(reloaded.orchard.plantings).toEqual([plot, null]);
+  });
+
+  it('lets an existing planted quince supply jam, with its own daily harvest and one fruit in the Satchel', async () => {
+    const clear = { obstacles: [], terrainAt: () => ({ walkable: true, placeable: true }) };
+    let now = new Date('2026-12-03T23:45:00Z');
+    const h = harness({ orchardEnabled: () => true, villageAvailable: async () => true, planOuting: async () => 580,
+      clock: () => now, planOrchard: async ({ record }) => planForestOrchard(record.layout, record.parking, clear, clear) });
+    const initial = await establish(h), side = { provisionerSide: -1 };
+    const mapped = await mutate(h, command('orchard-survey', initial.revision));
+    // Simulate a tree whose first fruit was harvested before daily fruit was tracked.
+    const plot = mapped.orchard.site.plots[0];
+    h.corrupt(record => ({ ...record, orchard: { ...record.orchard, stages: ['harvested', 'undiscovered'],
+      plantings: [plot, null] } }));
+    let saved = await h.service.read({ ownerUserId: OWNER });
+    const next = async action => { saved = await mutate(h, command(action, saved.revision, side)); };
+    const pick = command('village-pick-grown-quince', saved.revision, side);
+    saved = await mutate(h, pick);
+    expect(saved.orchard.grownQuincePickedDay).toBe(quincePickingDay(now));
+    expect(saved.village).toEqual(jasmine.objectContaining({ carryingQuince: true, pickedDay: null }));
+    expect((await mutate(h, pick)).operation.replayed).toBeTrue();
+    expect((await h.service.read({ ownerUserId: OWNER })).village.carryingQuince).toBeTrue();
+    await next('village-make-preserves');
+    expect(itemCount(saved.village, 'satchel', QUINCE_JAM)).toBe(1);
+    await expectAsync(next('village-pick-grown-quince')).toBeRejectedWithError('HOME_VILLAGE_CHANGED');
+    await next('orchard-outing');
+    await next('village-pick-quince');
+    expect(saved.village.pickedDay).toBe(quincePickingDay(now));
+    now = new Date('2026-12-04T00:00:00Z');
+    await expectAsync(next('village-pick-grown-quince')).toBeRejectedWithError('HOME_VILLAGE_CHANGED');
+    await next('village-make-preserves');
+    await next('village-pick-grown-quince');
+    expect(saved.orchard.plantings).toEqual([plot, null]);
+    expect(saved.orchard.grownQuincePickedDay).toBe(quincePickingDay(now));
+    expect(saved.village.pickedDay).toBe(quincePickingDay(now) - 1);
+    expect(availableOrchardDyes(saved)).toEqual([orchardVariety(FOREST, 0).dye]);
   });
 
   it('can take the fork before Amber Clearing and size each branch independently', () => {

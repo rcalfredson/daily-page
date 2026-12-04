@@ -269,6 +269,30 @@ describe('Orchard tree interactions', () => {
     expect(satchel.textContent).not.toContain('1 quince');
   });
 
+  it('offers jam fruit from a previously harvested planted quince and hides it after picking', async () => {
+    const button = document.querySelector('[data-village-action]');
+    record = { ...record, preservingHearthAvailable: true, provisionerSide: -1,
+      orchard: { site, stages: ['harvested', 'undiscovered'] } };
+    save.and.callFake(async () => {
+      record = { ...record, orchard: { ...record.orchard, grownQuincePickedDay: quincePickingDay() },
+        village: { carryingQuince: true, pickedDay: null } };
+      return true;
+    });
+    approach(site.plots[0]);
+    expect(button.hidden).toBeFalse();
+    expect(button.textContent).toBe('Pick a quince');
+    expect(scene.depthItems(camera).find(item => item.garden).bare).toBeFalse();
+    button.click();
+    await Promise.resolve();
+    expect(save).toHaveBeenCalledOnceWith('village-pick-grown-quince', { provisionerSide: -1 });
+    scene.update(player);
+    expect(button.hidden).toBeTrue();
+    expect(scene.depthItems(camera).find(item => item.garden).bare).toBeTrue();
+    expect(document.querySelector('[data-orchard-satchel]').textContent).toContain('Fruit: 1 quince');
+    approach(preservingHearth(layout, -1).walk.at(-1));
+    expect(button.textContent).toBe('Make quince jam');
+  });
+
   it('shows where the remaining jar is after Tansy’s one trade and lets the player display it', async () => {
     const approachPoint = preservingHearth(layout, -1).walk.at(-1);
     record = { ...record, preservingHearthAvailable: true, village: { standArrangement: 'barter-mat',

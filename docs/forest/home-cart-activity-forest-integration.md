@@ -286,6 +286,11 @@ Inside the orchard wall, **Pick a quince** adds fruit to the Satchel. The tree s
 per day (the day changes at midnight UTC), and you can carry one at a time. Picking and collecting
 a seed are separate actions. Back at the hearth, **Keep the quince** leaves it in the Satchel.
 **Make quince jam** spends it and puts a jar in your Satchel. Each new batch adds its own jar.
+
+The first fruit from a quince you planted still unlocks the cloth dye. Once Tansy’s hearth is
+available, return to your tree on a later day and choose **Pick a quince**. Trees harvested before
+daily picking was introduced start ripe. Your tree and the walled tree each ripen at midnight UTC.
+They share the same one-fruit slot in the Satchel, and fruit from either tree uses the same jam recipe.
 If an older save showed a jar on Tansy’s stall shelf, walk to the counter and choose
 **Take your jar from Tansy’s shelf**. It stays claimable even after you make another batch.
 
