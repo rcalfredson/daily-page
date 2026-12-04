@@ -15,7 +15,7 @@ export const ORCHARD_PLANTING_RADIUS = 24;
 const ORCHARD_HOME_HALF_WIDTH = 235;
 const ORCHARD_HOME_HALF_HEIGHT = 216;
 export const ORCHARD_STAGES = ['undiscovered', 'seed', 'planted', 'harvested'];
-export const ORCHARD_ACTIONS = ['orchard-survey', 'orchard-collect', 'orchard-plant', 'orchard-harvest'];
+export const ORCHARD_ACTIONS = ['orchard-survey', 'orchard-collect', 'orchard-plant', 'orchard-harvest', 'orchard-plant-saved-quince'];
 
 const families = [
   { name: 'Quince', leaf: ['#66744b', '#87904d', '#a0a168'], varieties: [
@@ -79,8 +79,9 @@ export function orchardTreeForm(forestId, index, tree) {
 }
 
 export function availableOrchardDyes(record) {
-  return (record?.orchard?.stages || []).flatMap((stage, index) =>
-    stage === 'harvested' ? [orchardVariety(record.forestId, index).dye] : []);
+  const harvested = new Set(orchardTrees(record?.orchard).filter(tree => tree.stage === 'harvested')
+    .map(tree => tree.branch));
+  return [...harvested].sort().map(branch => orchardVariety(record.forestId, branch).dye);
 }
 
 const offset = (point, direction, length) => ({ x: point.x + direction.x * length, y: point.y + direction.y * length });
@@ -111,9 +112,20 @@ export function orchardForkFits(layout, forkDistance) {
   return Math.hypot(a.x - b.x, a.y - b.y) >= 220 - forkDistance;
 }
 
-export function orchardPlanting(orchard, index) {
-  if (!['planted', 'harvested'].includes(orchard.stages[index])) return null;
-  return orchard.plantings ? orchard.plantings[index] : orchard.site.plots[index];
+export const orchardStarterTreeId = branch => `orchard-plot-${branch}`;
+
+export function orchardTrees(orchard) {
+  if (!orchard) return [];
+  return orchard.trees ?? orchard.stages.flatMap((stage, branch) => {
+    if (stage !== 'planted' && stage !== 'harvested') return [];
+    const point = orchard.plantings ? orchard.plantings[branch] : orchard.site.plots[branch];
+    return [{ id: orchardStarterTreeId(branch), branch, point, stage,
+      pickedDay: branch === 0 ? orchard.grownQuincePickedDay ?? null : null }];
+  });
+}
+
+export function plantedOrchardTreeForm(forestId, { id, branch }) {
+  return orchardTreeForm(forestId, branch, id === orchardStarterTreeId(branch) ? 'yard' : id);
 }
 
 export function orchardHomeAreaContains(home, point) {
@@ -125,10 +137,8 @@ export function orchardPlacementAllowed(layout, orchard, point, radius) {
   const { site } = orchard;
   const road = orchardRoad(layout, site);
   if (Math.hypot(road.cairn.x - point.x, road.cairn.y - point.y) <= ORCHARD_CAIRN_RADIUS + radius) return false;
-  if (site.plots.some((_, index) => {
-    const tree = orchardPlanting(orchard, index);
-    return tree && Math.hypot(tree.x - point.x, tree.y - point.y) <= ORCHARD_PLANTING_RADIUS + radius;
-  })) return false;
+  if (orchardTrees(orchard).some(({ point: tree }) =>
+    Math.hypot(tree.x - point.x, tree.y - point.y) <= ORCHARD_PLANTING_RADIUS + radius)) return false;
   if (site.version === 2 && [road.fork, ...road.branches.map(branch => branch.apron)]
     .some(turn => Math.hypot(point.x - turn.x, point.y - turn.y) <= ORCHARD_ROAD_WIDTH + radius)) return false;
   return orchardPaths(layout, site).every(([a, b], index) => {

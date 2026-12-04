@@ -41,9 +41,9 @@
 .forest-satchel-provisions p { margin: .4rem 0; }
 .forest-satchel-provisions [data-eat-status]:empty { display: none; }
 .forest-satchel-seeds { margin-top: 0.8rem; }
-.forest-satchel-seeds p { margin: 0 0 0.4rem; font-size: 0.8rem; }
+.forest-satchel-seeds p, [data-orchard-satchel] p { margin: 0 0 0.4rem; font-size: 0.8rem; }
 .forest-satchel-seeds ul { list-style: none; margin: 0; padding: 0; }
-.forest-satchel-seeds li:not([hidden]) {
+:is(.forest-satchel-seeds li, .forest-satchel-fruit):not([hidden]) {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 0.5rem; padding: 0.4rem 0; border-top: 1px solid #819b82; font-size: 0.85rem;
 }

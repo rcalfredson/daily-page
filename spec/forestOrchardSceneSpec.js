@@ -1,8 +1,8 @@
 import { JSDOM } from 'jsdom';
 import { createForestOrchardScene } from '../public/js/forest-orchard-scene.js';
-import { orchardRoad, orchardTreeForm } from '../public/js/forest-orchard.js';
+import { orchardRoad, orchardStarterTreeId, orchardTreeForm, orchardTrees } from '../public/js/forest-orchard.js';
 import { createForestNavigationState } from '../public/js/forest-navigation.js';
-import { preservingHearth, quincePickingDay, walledOrchardSite } from '../public/js/forest-orchard-outing.js';
+import { preservingHearth, QUINCE_FIRST_GROWTH_MS, quincePickingDay, walledOrchardSite } from '../public/js/forest-orchard-outing.js';
 import { QUINCE_JAM, TANSY_OFFER, WOVEN_TRIM } from '../public/js/forest-village-goods.js';
 
 const layout = { version: 1, home: { x: 400, y: 0 }, parking: { x: 400, y: 90 },
@@ -17,7 +17,7 @@ describe('Orchard tree interactions', () => {
   let dom, previous, player, record, scene, save, say, action, satchelPanel, onFoot, terrain;
 
   beforeEach(() => {
-    dom = new JSDOM('<div data-owner-forest-viewport><canvas data-owner-forest-canvas></canvas><div id="dock"></div></div><section data-forest-garden hidden><button data-garden-close></button><p data-orchard-satchel></p></section>');
+    dom = new JSDOM('<div data-owner-forest-viewport><canvas data-owner-forest-canvas></canvas><div id="dock"></div></div><section data-forest-garden hidden><button data-garden-close></button><div data-orchard-satchel></div></section>');
     previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
     globalThis.document = dom.window.document;
     satchelPanel = document.querySelector('[data-forest-garden]');
@@ -30,9 +30,9 @@ describe('Orchard tree interactions', () => {
     save = jasmine.createSpy('save').and.callFake(async (command, { branch, plot }) => {
       const stages = [...record.orchard.stages];
       stages[branch] = command === 'orchard-plant' ? 'planted' : 'seed';
-      const plantings = [...(record.orchard.plantings || [null, null])];
-      if (plot) plantings[branch] = plot;
-      record = { ...record, orchard: { ...record.orchard, stages, plantings } };
+      const trees = [...orchardTrees(record.orchard)];
+      if (plot) trees.push({ id: orchardStarterTreeId(branch), branch, point: plot, stage: 'planted', pickedDay: null });
+      record = { ...record, orchard: { ...record.orchard, stages, trees } };
       return true;
     });
     terrain = { ready: () => true, sample: () => ({ placeable: true }) };
@@ -82,6 +82,23 @@ describe('Orchard tree interactions', () => {
     expect(say).toHaveBeenCalledWith(jasmine.stringContaining('cloth cover at the workshop'));
     expect(save).not.toHaveBeenCalled();
     expect(scene.progress()).toEqual(jasmine.objectContaining({ stage: 'harvested', destination: 'home' }));
+  });
+
+  it('offers the first quince as soon as a new starter tree matures', () => {
+    const plantedAt = Date.parse('2026-12-03T23:45:00Z');
+    const ripensAt = plantedAt + QUINCE_FIRST_GROWTH_MS;
+    const clock = spyOn(Date, 'now').and.returnValue(ripensAt - 1);
+    const tree = { id: orchardStarterTreeId(0), branch: 0, point: site.plots[0], stage: 'planted', pickedDay: null, ripensAt };
+    record.orchard = { ...record.orchard, stages: ['planted', 'undiscovered'], trees: [tree] };
+    approach(tree.point);
+    expect(action.textContent).toMatch(/^Check your .*quince tree$/);
+    action.click();
+    expect(say).toHaveBeenCalledWith(jasmine.stringContaining('24 hours after planting'));
+    expect(scene.depthItems(camera).find(item => item.id === tree.id).bare).toBeTrue();
+    clock.and.returnValue(ripensAt);
+    scene.update(player);
+    expect(action.textContent).toMatch(/^Pick first .*quince$/);
+    expect(scene.depthItems(camera).find(item => item.id === tree.id).bare).toBeFalse();
   });
 
   it('keeps both seeds collectible on the original route and guides to each planting spot', async () => {
@@ -266,7 +283,7 @@ describe('Orchard tree interactions', () => {
     record = { ...record, village: { cleanJar: false, carryingQuince: false, batches: 1, pickedDay: quincePickingDay() } };
     approach(wall.tree);
     expect(button.hidden).toBeTrue();
-    expect(satchel.textContent).not.toContain('1 quince');
+    expect(satchel.querySelector('[data-orchard-fruit]').hidden).toBeTrue();
   });
 
   it('offers jam fruit from a previously harvested planted quince and hides it after picking', async () => {
@@ -284,13 +301,87 @@ describe('Orchard tree interactions', () => {
     expect(scene.depthItems(camera).find(item => item.garden).bare).toBeFalse();
     button.click();
     await Promise.resolve();
-    expect(save).toHaveBeenCalledOnceWith('village-pick-grown-quince', { provisionerSide: -1 });
+    expect(save).toHaveBeenCalledOnceWith('village-pick-grown-quince', { provisionerSide: -1, treeId: orchardStarterTreeId(0) });
     scene.update(player);
     expect(button.hidden).toBeTrue();
     expect(scene.depthItems(camera).find(item => item.garden).bare).toBeTrue();
     expect(document.querySelector('[data-orchard-satchel]').textContent).toContain('Fruit: 1 quince');
     approach(preservingHearth(layout, -1).walk.at(-1));
     expect(button.textContent).toBe('Make quince jam');
+  });
+
+  it('guides to and picks from the selected tree when two trees share a variety', async () => {
+    const starter = { id: orchardStarterTreeId(0), branch: 0, point: site.plots[0], stage: 'harvested', pickedDay: quincePickingDay() };
+    const second = { ...starter, id: 'cfefe33f-2ebc-462d-ba7f-402a4301da77', point: { x: 312, y: -116 }, pickedDay: null };
+    record = { ...record, preservingHearthAvailable: true, provisionerSide: -1,
+      orchard: { site, stages: ['harvested', 'undiscovered'], trees: [starter, second] } };
+    const button = document.querySelector('[data-village-action]');
+    save.and.resolveTo(true);
+    approach(starter.point);
+    expect(button.hidden).toBeTrue();
+    approach(second.point);
+    const destinations = scene.destinations(false);
+    expect(destinations.find(target => target.id === second.id)).toEqual(jasmine.objectContaining({
+      label: jasmine.stringMatching(/tree 2$/), worldX: second.point.x, worldY: second.point.y
+    }));
+    const trees = scene.depthItems(camera).filter(item => item.garden);
+    expect(trees.map(tree => tree.id)).toEqual([starter.id, second.id]);
+    expect(trees[1].form).not.toEqual(trees[0].form);
+    button.click();
+    await Promise.resolve();
+    expect(save).toHaveBeenCalledOnceWith('village-pick-grown-quince', { provisionerSide: -1, treeId: second.id });
+  });
+
+  it('turns the carried fruit into a seed and plants it through the existing preview', async () => {
+    const starter = { id: orchardStarterTreeId(0), branch: 0, point: site.plots[0], stage: 'harvested', pickedDay: quincePickingDay() };
+    record = { ...record, preservingHearthAvailable: true,
+      orchard: { ...record.orchard, stages: ['harvested', 'undiscovered'], trees: [starter] },
+      village: { carryingQuince: true, provisionerSide: -1 } };
+    save.and.callFake(async (command, args) => {
+      if (command === 'village-save-quince-seed') {
+        record = { ...record, village: { ...record.village, carryingQuince: false },
+          orchard: { ...record.orchard, savedQuinceSeed: true } };
+      } else {
+        record = { ...record, orchard: { site, stages: record.orchard.stages, trees: [starter,
+          { id: args.treeId, branch: 0, point: args.plot, stage: 'planted', pickedDay: null,
+            ripensAt: Date.now() + QUINCE_FIRST_GROWTH_MS }] } };
+      }
+      return true;
+    });
+    satchelPanel.hidden = false;
+    player = { worldX: 224, worldY: -230 };
+    scene.update(player);
+    const fruit = document.querySelector('[data-orchard-fruit]');
+    const saveSeed = document.querySelector('[data-orchard-save-seed]');
+    const choose = document.querySelector('[data-orchard-choose="saved-quince"]');
+    expect(fruit.hidden).toBeFalse();
+    expect(choose.closest('li').hidden).toBeTrue();
+    saveSeed.click();
+    await Promise.resolve();
+    expect(save).toHaveBeenCalledOnceWith('village-save-quince-seed', { provisionerSide: -1 });
+    expect(fruit.hidden).toBeTrue();
+    expect(choose.closest('li').hidden).toBeFalse();
+    expect(document.activeElement).toBe(choose);
+    choose.click();
+    document.querySelector('[data-orchard-cancel]').click();
+    expect(save.calls.count()).toBe(1);
+
+    satchelPanel.hidden = false;
+    scene.update(player);
+    choose.click();
+    const ghost = scene.depthItems(camera).find(item => item.ghost);
+    const confirm = document.querySelector('[data-orchard-confirm]');
+    expect(confirm.disabled).withContext(document.querySelector('[data-orchard-preview]').textContent).toBeFalse();
+    expect(satchelPanel.hidden).toBeTrue();
+    confirm.click();
+    await Promise.resolve();
+    const { treeId } = save.calls.mostRecent().args[1];
+    expect(save.calls.mostRecent().args).toEqual(['orchard-plant-saved-quince', { treeId, plot: ghost.point }]);
+    expect(treeId).not.toBe(starter.id);
+    expect(scene.depthItems(camera).find(item => item.id === treeId)).toEqual(jasmine.objectContaining({
+      point: ghost.point, form: ghost.form, bare: true
+    }));
+    expect(scene.destinations(false).find(target => target.id === treeId).worldX).toBe(ghost.point.x);
   });
 
   it('shows where the remaining jar is after Tansy’s one trade and lets the player display it', async () => {

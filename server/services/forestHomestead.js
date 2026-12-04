@@ -11,13 +11,15 @@ import { DEFAULT_HOME_DESIGN, DEFAULT_CART_DESIGN, validateConstructionDesign,
   HOME_DESIGN_OPTIONS, CART_DESIGN_OPTIONS, TANSY_CART_FRAME } from '../../public/js/forest-construction-design.js';
 import { homeLayoutFromPlan } from '../../public/js/forest-home-reservations.js';
 import { advanceCompanionEncounter, COMPANION_ENCOUNTERS } from '../../public/js/forest-companion.js';
-import { ORCHARD_ACTIONS, ORCHARD_STAGES, ORCHARD_DYE_PALETTES, availableOrchardDyes, orchardPlanting } from '../../public/js/forest-orchard.js';
+import { ORCHARD_ACTIONS, ORCHARD_DYE_PALETTES, availableOrchardDyes, orchardStarterTreeId } from '../../public/js/forest-orchard.js';
 import { ROCKY_CLIFF_VERSION } from '../../public/js/forest-rocky-edge.js';
-import { PROVISIONER_SIDES, VILLAGE_ACTIONS, grownQuinceIsRipe, quinceIsRipe, quincePickingDay } from '../../public/js/forest-orchard-outing.js';
+import { PROVISIONER_SIDES, QUINCE_CALENDAR_ACTIONS, QUINCE_FIRST_GROWTH_MS, VILLAGE_ACTIONS, grownQuinceIsRipe,
+  quinceIsRipe, quinceTreeIsMature, validQuinceTimeZone } from '../../public/js/forest-orchard-outing.js';
 import { addPreserves, applyVillageGoodsCommand, GOODS_ARGUMENTS, validGoodsCommand, villageGoodsView } from './forestVillageGoods.js';
 import { replaceConstructionCommitment, checkConstructionRevision } from './forestConstructionAccounting.js';
 import { validateHomestead, HOMESTEAD_RECEIPT_LIMIT, HOMESTEAD_MATERIAL_CAPACITY,
-  HOMESTEAD_UUID, validHomesteadParking, validOrchardPoint, ForestHomesteadError, homesteadCartCost,
+  HOMESTEAD_UUID, validHomesteadParking, validOrchardPoint, validOrchardTreeId, orchardWithTreeRecords,
+  ForestHomesteadError, homesteadCartCost,
   hasHomesteadCart, canDriveHomesteadCart } from './forestHomesteadRecord.js';
 
 const fail = code => { throw new ForestHomesteadError(code); };
@@ -36,12 +38,18 @@ export function canonicalHomesteadCommand(input) {
   if (['home', 'cart'].includes(input?.action)) fields.push('design');
   if (input?.action === 'park') fields.push('parking');
   if (input?.action === 'companion') fields.push('encounter');
-  if (ORCHARD_ACTIONS.slice(1).includes(input?.action)) fields.push('branch');
-  if (input?.action === 'orchard-plant' && Object.hasOwn(input, 'plot')) fields.push('plot');
+  const plantSavedQuince = input?.action === 'orchard-plant-saved-quince';
+  const hasTreeId = plantSavedQuince
+    || ['orchard-harvest', 'village-pick-grown-quince'].includes(input?.action) && Object.hasOwn(input, 'treeId');
+  if (hasTreeId) fields.push('treeId');
+  if (['orchard-collect', 'orchard-plant'].includes(input?.action)
+    || input?.action === 'orchard-harvest' && !hasTreeId) fields.push('branch');
+  if (plantSavedQuince || input?.action === 'orchard-plant' && Object.hasOwn(input, 'plot')) fields.push('plot');
   if (input?.action === 'orchard-outing' || VILLAGE_ACTIONS.includes(input?.action)) fields.push('provisionerSide');
   const goodsAction = Object.hasOwn(GOODS_ARGUMENTS, input?.action);
   if (goodsAction) fields.push('provisionerSide', ...GOODS_ARGUMENTS[input.action]);
   if (input?.action === 'establish' && Object.hasOwn(input, 'site')) fields.push('site');
+  if (QUINCE_CALENDAR_ACTIONS.includes(input?.action) && Object.hasOwn(input, 'timeZone')) fields.push('timeZone');
   if (!input || typeof input !== 'object' || Array.isArray(input)
     || !['establish', 'supplies', 'home', 'cart', 'park', 'recover', 'companion', 'orchard-outing', 'rocky-edge', 'rocky-cliff', ...ORCHARD_ACTIONS,
       ...VILLAGE_ACTIONS].includes(input.action) && !goodsAction
@@ -53,8 +61,11 @@ export function canonicalHomesteadCommand(input) {
     || fields.includes('design') && !validateConstructionDesign(input.action, input.design)
     || fields.includes('parking') && !validHomesteadParking(input.parking)
     || fields.includes('branch') && ![0, 1].includes(input.branch)
+    || hasTreeId && !validOrchardTreeId(input.treeId)
+    || plantSavedQuince && !HOMESTEAD_UUID.test(input.treeId)
     || fields.includes('plot') && !validOrchardPoint(input.plot)
     || fields.includes('provisionerSide') && !PROVISIONER_SIDES.includes(input.provisionerSide)
+    || fields.includes('timeZone') && !validQuinceTimeZone(input.timeZone)
     || goodsAction && !validGoodsCommand(input)
     || fields.includes('site') && (!input.site || Object.keys(input.site).length !== 2
       || !['x', 'y'].every(key => Number.isSafeInteger(input.site[key]) && Math.abs(input.site[key]) <= 3600))
@@ -83,7 +94,9 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
     return world;
   }
   async function load(scope, session) {
-    return validateHomestead(await HomeModel.findOne(scope).session(session).lean(), scope);
+    const record = validateHomestead(await HomeModel.findOne(scope).session(session).lean(), scope);
+    // Reads project legacy trees. The next successful mutation stores the normalized orchard.
+    return record?.orchard ? { ...record, orchard: orchardWithTreeRecords(record.orchard) } : record;
   }
   function view(record, world, receipt = null, replayed = false) {
     const context = { forestId: world.forestId, terrainToken: forestTerrainDescriptor(world)?.token || null,
@@ -128,6 +141,7 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
       if ((forestTerrainDescriptor(world)?.token || null) !== command.terrainToken) fail('HOME_TERRAIN_CHANGED');
       const revision = checkConstructionRevision(previous?.revision || 0, command.expectedRevision);
       const time = clock();
+      const { timeZone } = command;
       if (!(time instanceof Date) || !Number.isFinite(time.getTime())) fail('HOME_UNAVAILABLE');
       let next;
       if (command.action === 'establish') {
@@ -163,7 +177,7 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
           if (previous.orchard) fail('HOME_ORCHARD_CHANGED');
           const site = await planOrchard({ ...scope, world, record: previous, session });
           if (!site) fail('HOME_ORCHARD_UNAVAILABLE');
-          next.orchard = { site, stages: ['undiscovered', 'undiscovered'] };
+          next.orchard = { site, stages: ['undiscovered', 'undiscovered'], trees: [] };
         }
         if (command.action === 'orchard-outing') {
           if (!canDriveHomesteadCart(previous)) fail('HOME_CART_NOT_READY');
@@ -174,7 +188,7 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
           if (previous.village && previous.village.provisionerSide !== provisionerSide) fail('HOME_OUTING_UNAVAILABLE');
           const spurLength = site && await planOuting({ ...geography, site, provisionerSide });
           if (!spurLength) fail('HOME_OUTING_UNAVAILABLE');
-          next.orchard ||= { site, stages: ['undiscovered', 'undiscovered'] };
+          next.orchard ||= { site, stages: ['undiscovered', 'undiscovered'], trees: [] };
           next.orchard.outing = { version: 1, provisionerSide, spurLength };
         }
         if (['rocky-edge', 'rocky-cliff'].includes(command.action)) {
@@ -186,20 +200,36 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
           if (!site) fail('HOME_ROCKY_EDGE_UNAVAILABLE');
           next.rockyEdge = site;
         }
-        if (command.branch !== undefined) {
-          const stage = ORCHARD_ACTIONS.indexOf(command.action) - 1;
-          if (previous.orchard?.stages[command.branch] !== ORCHARD_STAGES[stage]) fail('HOME_ORCHARD_CHANGED');
-          if (command.action === 'orchard-plant') {
-            // Old queued requests still target the saved suggestion.
-            const point = command.plot || previous.orchard.site.plots[command.branch];
-            if (!await validateOrchardPlanting({ ...scope, world, record: previous, point, session })) fail('HOME_ORCHARD_PLANTING_BLOCKED');
-            next.orchard.plantings ||= [0, 1].map(index => orchardPlanting(previous.orchard, index));
-            next.orchard.plantings[command.branch] = point;
-          }
-          next.orchard.stages[command.branch] = ORCHARD_STAGES[stage + 1];
-          if (command.action === 'orchard-harvest' && command.branch === 0) {
-            next.orchard.grownQuincePickedDay = quincePickingDay(time);
-          }
+        if (command.action === 'orchard-collect') {
+          if (previous.orchard?.stages[command.branch] !== 'undiscovered') fail('HOME_ORCHARD_CHANGED');
+          next.orchard.stages[command.branch] = 'seed';
+        }
+        if (command.action === 'orchard-plant') {
+          const { branch } = command;
+          if (previous.orchard?.stages[branch] !== 'seed') fail('HOME_ORCHARD_CHANGED');
+          // Old queued requests still target the saved suggestion.
+          const point = command.plot || previous.orchard.site.plots[branch];
+          if (!await validateOrchardPlanting({ ...scope, world, record: previous, point, session })) fail('HOME_ORCHARD_PLANTING_BLOCKED');
+          next.orchard.trees.push({ id: orchardStarterTreeId(branch), branch, point, stage: 'planted', pickedDay: null,
+            ...(branch === 0 ? { ripensAt: time.getTime() + QUINCE_FIRST_GROWTH_MS } : {}) });
+          next.orchard.stages[branch] = 'planted';
+        }
+        if (command.action === 'orchard-plant-saved-quince') {
+          const { treeId, plot } = command;
+          if (!next.orchard?.savedQuinceSeed || next.orchard.trees.some(tree => tree.id === treeId)) fail('HOME_ORCHARD_CHANGED');
+          if (!await validateOrchardPlanting({ ...scope, world, record: previous, point: plot, session })) fail('HOME_ORCHARD_PLANTING_BLOCKED');
+          next.orchard.trees.push({ id: treeId, branch: 0, point: plot, stage: 'planted', pickedDay: null,
+            ripensAt: time.getTime() + QUINCE_FIRST_GROWTH_MS });
+          delete next.orchard.savedQuinceSeed;
+        }
+        if (command.action === 'orchard-harvest') {
+          const id = command.treeId ?? orchardStarterTreeId(command.branch);
+          const tree = next.orchard?.trees.find(candidate => candidate.id === id);
+          if (tree?.stage !== 'planted' || tree.id !== orchardStarterTreeId(tree.branch)
+            || !quinceTreeIsMature(tree, time)) fail('HOME_ORCHARD_CHANGED');
+          tree.stage = 'harvested';
+          if (tree.branch === 0) tree.pickedAt = time.getTime();
+          next.orchard.stages[tree.branch] = 'harvested';
         }
         if (villageAction) {
           const { provisionerSide, action } = command;
@@ -217,15 +247,24 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
             if (village.cleanJar || village.carryingQuince) fail('HOME_VILLAGE_CHANGED');
             village.cleanJar = true;
           } else if (action === 'village-pick-quince') {
-            if (!previous.orchard?.outing || village.carryingQuince || !quinceIsRipe(village, time)) {
+            if (!previous.orchard?.outing || village.carryingQuince || !quinceIsRipe(village, time, timeZone)) {
               fail('HOME_VILLAGE_CHANGED');
             }
             village.carryingQuince = true;
-            village.pickedDay = quincePickingDay(time);
+            village.pickedDay = null;
+            village.pickedAt = time.getTime();
           } else if (action === 'village-pick-grown-quince') {
-            if (village.carryingQuince || !grownQuinceIsRipe(previous.orchard, time)) fail('HOME_VILLAGE_CHANGED');
+            const id = command.treeId ?? orchardStarterTreeId(0);
+            const tree = next.orchard?.trees.find(candidate => candidate.id === id);
+            if (village.carryingQuince || !grownQuinceIsRipe(tree, time, timeZone)) fail('HOME_VILLAGE_CHANGED');
             village.carryingQuince = true;
-            next.orchard.grownQuincePickedDay = quincePickingDay(time);
+            tree.stage = 'harvested';
+            tree.pickedDay = null;
+            tree.pickedAt = time.getTime();
+          } else if (action === 'village-save-quince-seed') {
+            if (!village.carryingQuince || !next.orchard || next.orchard.savedQuinceSeed) fail('HOME_VILLAGE_CHANGED');
+            village.carryingQuince = false;
+            next.orchard.savedQuinceSeed = true;
           } else {
             if (!village.carryingQuince) fail('HOME_VILLAGE_CHANGED');
             village.carryingQuince = false;

@@ -188,7 +188,7 @@ export function createForestTraveler(api) {
       line.textContent = `“${names[0].toUpperCase() + names.slice(1)}! Good find. Open your Satchel on foot and look for clear, dry ground. I can show you a spot by your house if you like.”`;
       mapOrchard.textContent = 'Guide me to the suggested spot';
     } else if (progress.stage === 'planted') {
-      line.textContent = `“So you planted ${names}. Look among the leaves when you visit your tree. You can pick the first fruit when you’re ready.”`;
+      line.textContent = `“So you planted ${names}. When the first fruit is ripe, pick it and come see me at the workshop.”`;
       mapOrchard.textContent = 'Guide me to a fruit tree';
     } else {
       line.textContent = `“You picked ${names}. Try the new dye on a cloth cover at your workshop. Each time you fit a cover, that color will be there for you.”`;

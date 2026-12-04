@@ -7,7 +7,7 @@ import { sampleOwnerTerrain } from '../../public/js/owner-forest-terrain-authori
 import { cartPoseClear, cartDismount, discIntersectsRectangle } from '../../public/js/forest-cart-motion.js';
 import { constructionHomeFootprint, DEFAULT_CART_DESIGN } from '../../public/js/forest-construction-design.js';
 import { amberClearingStone, amberClearingStoneFootprint } from '../../public/js/forest-amber-clearing.js';
-import { orchardCairnBlocks, orchardRoad, orchardTreeBlocks, orchardPlanting, orchardPlacementAllowed, ORCHARD_FORK_CANDIDATES,
+import { orchardCairnBlocks, orchardRoad, orchardTreeBlocks, orchardTrees, orchardPlacementAllowed, ORCHARD_FORK_CANDIDATES,
   ORCHARD_BRANCH_CANDIDATES, ORCHARD_CAIRN_ADVANCE, ORCHARD_CAIRN_RADIUS, ORCHARD_PLANTING_RADIUS } from '../../public/js/forest-orchard.js';
 import { homePlacementAllowed, orchardPlantingSpace } from '../../public/js/forest-home-reservations.js';
 import { orchardGroundAllows, planForestOrchard } from './forestOrchardPlanner.js';
@@ -28,8 +28,8 @@ function withHearthObstacles(land, { layout, village }) {
 }
 function withPlantedTrees(land, { orchard }) {
   if (!orchard) return land;
-  const trees = [0, 1].map(index => orchardPlanting(orchard, index)).filter(Boolean);
-  return { ...land, obstacles: [...land.obstacles, ...trees.map(tree => ({ ...tree, radius: ORCHARD_PLANTING_RADIUS }))] };
+  const trees = orchardTrees(orchard).map(({ point }) => ({ ...point, radius: ORCHARD_PLANTING_RADIUS }));
+  return { ...land, obstacles: [...land.obstacles, ...trees] };
 }
 
 export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, MarkerModel = ForestAuthoredObject,
@@ -170,9 +170,9 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
     const stone = amberClearingEnabled(args.ownerUserId)
       ? amberClearingStoneFootprint(amberClearingStone(next.layout.route)) : null;
     const orchardRoadLayout = next.orchard ? orchardRoad(next.layout, next.orchard.site) : null;
-    const orchardTrees = orchardRoadLayout ? [
+    const orchardObstacles = orchardRoadLayout ? [
       ...orchardRoadLayout.branches.map(branch => branch.tree),
-      ...[0, 1].map(index => orchardPlanting(next.orchard, index)).filter(Boolean)
+      ...orchardTrees(next.orchard).map(tree => tree.point)
     ] : [];
     const outing = next.orchard?.outing;
     const side = outing?.provisionerSide ?? next.village?.provisionerSide, enabled = amberClearingEnabled(args.ownerUserId);
@@ -188,7 +188,7 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
       && !discIntersectsRectangle(p, house) && (!stone || !discIntersectsRectangle(p, stone)) && landscape.terrainAt(p).walkable
       && (!orchardRoadLayout || !orchardCairnBlocks(orchardRoadLayout.cairn, p))
       && landscape.obstacles.every(o => Math.hypot(o.x - p.worldX, o.y - p.worldY) > o.collisionRadius + p.radius)
-      && orchardTrees.every(tree => !orchardTreeBlocks(tree, p)) && !outingBlocks(outingSolids, p)
+      && orchardObstacles.every(tree => !orchardTreeBlocks(tree, p)) && !outingBlocks(outingSolids, p)
       && !rockyCliffOverlaps(edge?.cliff, p);
     const cart = { ...next.parking, design: next.cartDesign || DEFAULT_CART_DESIGN };
     return cartPoseClear(cart, clear) ? cartDismount(cart, clear) : null;
