@@ -133,8 +133,9 @@ export function moveOwnerForestPlayer(player, direction, elapsedSeconds, placeme
   return next;
 }
 
-export function ownerForestCamera(player, viewport) {
-  const bottomInset = Math.max(0, Math.min(viewport.height * .65, viewport.bottomInset || 0));
+export function ownerForestCamera(player, viewport, { reserveDock = false } = {}) {
+  // Reserve room based on the viewport so contextual actions cannot move the world.
+  const bottomInset = reserveDock ? Math.min(viewport.height * .65, viewport.width < 700 ? 144 : 96) : 0;
   return {
     ...viewport,
     x: Math.round(player.worldX - (viewport.width / 2)),

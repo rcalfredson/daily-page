@@ -6,7 +6,6 @@ import { createCompanionActor } from '/js/forest-companion-actor.js';
 import { companionHarnessPose } from '/js/forest-companion-motion.js';
 import { paintForestCompanion } from '/js/forest-companion-paint.js';
 /* global performance */
-import { ownerForestCamera } from '/js/owner-forest-scene.js';
 import { cartDefinition, cartFootprint, cartPoseClear, cartDismount, stepForestCart,
   discIntersectsRectangle } from '/js/forest-cart-motion.js';
 import { paintStudyHome, paintStudyCart, studyCartDepthItems, paintStudyCartSupport, paintStudyCartRiderRow,
@@ -34,30 +33,6 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   const durable = Boolean(study.saved);
   const viewport = document.querySelector('[data-owner-forest-viewport]');
   const dock = document.querySelector('[data-owner-forest-dock]');
-  let dockInset = 0, plantingFrame = null;
-  // Keep nearby expedition landmarks above the dock as their actions appear.
-  function updateDockInset({ camera, player }) {
-    if (orchard?.plantingActive()) {
-      plantingFrame = { worldX: player.worldX, worldY: player.worldY, width: camera.width, height: camera.height };
-      return;
-    }
-    // Keep the confirmed spot framed until the player moves or the view resizes.
-    if (plantingFrame?.worldX === player.worldX && plantingFrame.worldY === player.worldY
-      && plantingFrame.width === camera.width && plantingFrame.height === camera.height) return;
-    plantingFrame = null;
-    const distance = Math.min(stone ? Math.hypot(player.worldX - stone.x, player.worldY - stone.y) : Infinity,
-      orchard?.distance(player) ?? Infinity);
-    const clearingInset = Math.max(0, Math.min(1, (180 - distance) / 80));
-    const inset = Math.round(dockInset * (camera.width < 700 ? 1 : clearingInset));
-    if (camera.bottomInset === inset) return;
-    camera.bottomInset = inset;
-    Object.assign(camera, ownerForestCamera(player, camera)); api.requestRender();
-  }
-  const dockObserver = new window.ResizeObserver(() => {
-    dockInset = dock.offsetHeight + 20;
-    updateDockInset(api.state());
-  });
-  dockObserver.observe(dock);
   const bar = document.createElement('section'); bar.className = 'home-study-bar';
   bar.innerHTML = '<p role="status" aria-live="polite" data-study-guide></p><button type="button" data-study-mount><span data-study-mount-copy>Enter cart</span><span class="owner-forest__key-hint"> · C</span></button><button type="button" data-study-reverse hidden aria-pressed="false">Reverse</button><div class="home-study-workshop"><button type="button" data-study-edit="home">Shape house</button><button type="button" data-study-edit="cart">Build cart</button><span data-study-workshop-help></span></div>';
   const careful = document.createElement('button');
@@ -427,6 +402,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     route: plan.route, travel: { ...travel },
     moveP95Ms: percentile(durations), frameP95Ms: percentile(frameTimes) }) };
   return {
+    reserveDock: integrated,
     travelerSiteAllowed(p) {
       const animal = companionPosition();
       return homePlacementAllowed(layout, { x: p.worldX, y: p.worldY, radius: p.radius, writer: 'writing' })
@@ -499,7 +475,6 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     update(time) {
       const elapsed = lastActorTime === null ? 0 : Math.min(.05, (time - lastActorTime) / 1000);
       lastActorTime = time; animalScene = api.state();
-      if (stone || orchard) updateDockInset(animalScene);
       if (mountRequested && Math.hypot(animalScene.player.worldX - cart.worldX, animalScene.player.worldY - cart.worldY) > 90) {
         mountRequested = false; actor.stop();
       }
