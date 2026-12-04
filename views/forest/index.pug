@@ -50,19 +50,20 @@ block content
           aria-describedby='owner-forest-help'
           data-owner-forest-viewport
         )
-          if homesteadEnabled
-            section.owner-forest__homestead-status(data-homestead-start role='status' aria-live='polite')
-              span(data-homestead-start-copy) Opening your clearing…
-              button(type='button' data-homestead-start-action hidden) Try again
-              button(type='button' data-homestead-start-later hidden) Later
           canvas.owner-forest__canvas(data-owner-forest-canvas)
           .owner-forest__joystick(data-owner-forest-joystick hidden aria-hidden='true')
             .owner-forest__joystick-stick(data-owner-forest-joystick-stick)
           .owner-forest__status-stack
-            p.owner-forest__status(data-owner-forest-status role='status' aria-live='polite')
+            if homesteadEnabled
+              section.owner-forest__status.owner-forest__homestead-status(data-homestead-start role='status' aria-live='polite')
+                span(data-homestead-start-copy) Opening your clearing…
+                button(type='button' data-homestead-start-action hidden) Try again
+                button(type='button' data-homestead-start-later hidden) Later
+            p.owner-forest__status(data-owner-forest-status data-state='loading' role='status' aria-live='polite')
               = t('forestScene.loading')
             .owner-forest__authored-status(
               data-owner-forest-authored-status
+              data-state='loading'
               role='status'
               aria-live='polite'
             )
@@ -286,6 +287,7 @@ block content
       script#owner-forest-bootstrap(type='application/json')!= JSON.stringify(bootstrap).replace(/</g, '\u003c')
       -
         const forestCopy = {
+          loading: t('forestScene.loading'),
           terrainUnavailable: t('forestScene.terrainUnavailable'),
           terrainReload: t('forestScene.terrainReload'),
           inspectionLoading: t('forestScene.inspect.loading'),

@@ -43,6 +43,7 @@ import {
   ownerForestMarkerPreview,
   ownerForestMovementDirection,
   ownerForestPlacementAtPoint,
+  ownerForestPositionCollides,
   ownerForestReturnSpawn,
   replaceOwnerForestAuthoredRegion
 } from './owner-forest-scene.js';
@@ -55,6 +56,10 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   if (!payload || !copyPayload || !viewport || !canvas) return;
   const bootstrap = JSON.parse(payload.textContent);
   const copy = JSON.parse(copyPayload.textContent);
+  const forestSeed = bootstrap.environment?.seed;
+  const positionKey = forestSeed && `forest-position:${forestSeed}`;
+  const terrainToken = bootstrap.terrain?.token ?? null;
+  const savedPosition = bootstrap.returnDestination ? null : readSavedPosition();
   const context = canvas.getContext('2d');
   const terrain = createOwnerForestTerrainScene({ descriptor: bootstrap.terrain });
   let terrainRetryAfter = 0;
@@ -64,7 +69,6 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   const assetsByKey = new Map();
   const spritesByKey = new Map();
   const loadedCells = new Set();
-  const pendingCells = new Set();
   const loadedAuthoredCells = new Set();
   const groundSamples = new Map();
   const keys = { left: false, right: false, up: false, down: false };
@@ -78,11 +82,14 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     maximumDistance: 0
   };
   const camera = { x: 0, y: 0, width: 0, height: 0 };
-  let player = { ...(bootstrap.returnDestination?.spawn || bootstrap.spawn) };
+  let player = { ...(bootstrap.returnDestination?.spawn || bootstrap.spawn), ...savedPosition };
   let returnedMarkerId = bootstrap.returnDestination?.markerId || null;
   let markerInspectionRequest = 0;
   let returnedTreeId = bootstrap.returnDestination?.treeId || null;
   let returnArrivalPending = Boolean(returnedTreeId);
+  let restoringPosition = Boolean(savedPosition), gardenLoaded = false;
+  const arrivalPending = () => returnArrivalPending || restoringPosition;
+  let positionToSave = null, nextPositionWrite = 0;
   let playerMotion = createForestHumanoidMotion('down');
   let focusedTree = null;
   let focusedMarker = null;
@@ -91,6 +98,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   let lastPaintTime = -Infinity;
   let loading = false;
   let loadFailure = false;
+  let loadedInitialGrove = false;
+  let retryNearbyAfter = 0;
   let authoredLoading = false;
   let authoredState = 'loading';
   let inspectedTreeId = null;
@@ -198,7 +207,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     dock: document.querySelector('[data-owner-forest-dock]'), more: morePanel,
     focus: () => viewport.focus({ preventScroll: true }),
     state: () => ({ player, rotation: extension?.navigationRotation?.(),
-      available: !returnArrivalPending && !placement.active && !inspectedTreeId && !inspectedMarkerId
+      available: !arrivalPending() && !placement.active && !inspectedTreeId && !inspectedMarkerId
       && document.querySelector('[data-forest-garden]').hidden && document.querySelector('[data-garden-toolbar]').hidden })
   }) : null;
   const garden = createOwnerForestGarden({
@@ -207,7 +216,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     terrain, requestRender, focusViewport: () => viewport.focus({ preventScroll: true }),
     state: () => ({ player, placements: [...placementsById.values()],
       markers: [...markersById.values()], placementAllowed: p => extension?.placementAllowed?.(p, 'garden') !== false, facingRadians: playerMotion.targetFacingRadians,
-      available: !extension?.hidePlayer?.() && !extension?.plantingActive?.() && !returnArrivalPending && !placement.active && !inspectedTreeId && !inspectedMarkerId
+      available: !extension?.hidePlayer?.() && !extension?.plantingActive?.() && !arrivalPending() && !placement.active && !inspectedTreeId && !inspectedMarkerId
         && currentAuthoredCellsReady() && ['ready', 'notice'].includes(authoredState) })
   });
 
@@ -216,7 +225,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     worldSeed: bootstrap.environment?.seed,
     closeMore,
     state() {
-      const walkingBlocked = Boolean(inspectedTreeId || inspectedMarkerId || returnArrivalPending || traveler?.open())
+      const walkingBlocked = Boolean(inspectedTreeId || inspectedMarkerId || arrivalPending() || traveler?.open())
         || !document.querySelector('[data-forest-garden]').hidden
         || !document.querySelector('[data-garden-toolbar]').hidden;
       return {
@@ -240,13 +249,18 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       }));
     },
     setPlayer: position => {
+      const before = player;
       player = { ...player, ...position };
+      if (player.worldX !== before.worldX || player.worldY !== before.worldY) rememberPosition(window.performance.now());
       clearPointer(); Object.keys(keys).forEach(key => { keys[key] = false; });
       frameCamera();
       loadNearbyCells(); loadNearbyAuthoredCells(); updateFocus(); requestRender();
     },
     requestRender,
-    reloadRegions: () => { loadedCells.clear(); loadedAuthoredCells.clear(); loadNearbyCells(); loadNearbyAuthoredCells(); },
+    reloadRegions: () => {
+      loadedCells.clear(); loadedAuthoredCells.clear(); retryNearbyAfter = 0;
+      loadNearbyCells(); loadNearbyAuthoredCells();
+    },
     focus: () => viewport.focus({ preventScroll: true })
   };
   extension = createExtension(extensionApi);
@@ -265,8 +279,34 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     return cells.map(ownerForestCellId).join(',');
   }
 
-  function setStatus(message, failed = false, quiet = false) {
+  function readSavedPosition() {
+    if (!positionKey) return null;
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(positionKey));
+      if (saved?.terrainToken === terrainToken && [saved.worldX, saved.worldY].every(
+        value => Number.isFinite(value) && Math.abs(value) <= OWNER_FOREST_COORDINATE_LIMIT
+      )) return { worldX: saved.worldX, worldY: saved.worldY };
+    } catch { /* The forest can be entered without access to browser storage. */ }
+    return null;
+  }
+
+  function flushPosition(time = window.performance.now()) {
+    if (!positionToSave) return;
+    try { window.localStorage.setItem(positionKey, JSON.stringify(positionToSave)); }
+    catch { /* The forest can be visited without access to browser storage. */ }
+    positionToSave = null;
+    nextPositionWrite = time + 1000;
+  }
+
+  function rememberPosition(time) {
+    if (!positionKey || arrivalPending() || extension?.hidePlayer?.()) return;
+    positionToSave = { worldX: player.worldX, worldY: player.worldY, terrainToken };
+    if (time >= nextPositionWrite) flushPosition(time);
+  }
+
+  function setStatus(message, { failed = false, quiet = false, state = 'notice' } = {}) {
     status.textContent = message;
+    status.dataset.state = state;
     status.dataset.failed = failed ? 'true' : 'false';
     status.hidden = quiet;
     const info = document.querySelector('[data-owner-forest-info]');
@@ -286,7 +326,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     authoredStatus.dataset.state = state;
     authoredStatus.dataset.failed = failed ? 'true' : 'false';
     authoredRetry.hidden = !retry;
-    placeMarker.disabled = returnArrivalPending || placement.active || !currentAuthoredCellsReady()
+    placeMarker.disabled = arrivalPending() || placement.active || !currentAuthoredCellsReady()
       || !['ready', 'notice'].includes(authoredState);
   }
 
@@ -734,6 +774,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       console.error('Owner forest authored-region load failed:', error?.code || 'Error');
     } finally {
       authoredLoading = false;
+      finishPositionRestore(authoredState !== 'ready');
       refreshPlacementAvailability();
       if (!currentAuthoredCellsReady() && authoredState === 'ready') {
         loadNearbyAuthoredCells();
@@ -742,15 +783,13 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   }
 
   async function loadNearbyCells() {
-    if (loading) return;
+    if (loading || window.performance.now() < retryNearbyAfter) return;
     const cells = ownerForestCellsAround(player, bootstrap.spatialIndex.cellSize);
-    const missing = cells.filter(cell => !loadedCells.has(ownerForestCellId(cell))
-      && !pendingCells.has(ownerForestCellId(cell)));
+    const missing = cells.filter(cell => !loadedCells.has(ownerForestCellId(cell)));
     if (!missing.length) return;
     loading = true;
     let returnFellBack = false;
-    missing.forEach(cell => pendingCells.add(ownerForestCellId(cell)));
-    setStatus('Growing the nearby grove…');
+    if (!loadedInitialGrove) setStatus(copy.loading, { state: 'loading' });
     try {
       if (bootstrap.terrain) await terrain.ensure(player);
       await requestCells(missing);
@@ -766,7 +805,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         frameCamera();
       }
       loadFailure = false;
-      setStatus(`${placementsById.size} writing trees discovered nearby.`, false, true);
+      loadedInitialGrove = true;
+      setStatus(`${placementsById.size} writing trees discovered nearby.`, { quiet: true });
       updateFocus();
       requestRender();
     } catch (error) {
@@ -778,12 +818,13 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         returnFellBack = true;
       }
       loadFailure = true;
+      retryNearbyAfter = returnFellBack ? 0 : window.performance.now() + 2000;
       console.error('Owner forest nearby load failed:', error?.name || 'Error');
       setStatus(bootstrap.terrain ? copy.terrainUnavailable
-        : 'The nearby grove could not be loaded. Move or reload to try again.', true);
+        : 'The nearby grove could not be loaded. Move or reload to try again.', { failed: true });
     } finally {
-      missing.forEach(cell => pendingCells.delete(ownerForestCellId(cell)));
       loading = false;
+      finishPositionRestore(loadFailure);
       if (returnFellBack || (!loadFailure && ownerForestCellsAround(player, bootstrap.spatialIndex.cellSize)
         .some(cell => !loadedCells.has(ownerForestCellId(cell))))) {
         loadNearbyCells();
@@ -791,6 +832,31 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         requestRender();
       }
     }
+  }
+
+  function finishPositionRestore(loadFailed = false) {
+    if (!restoringPosition) return;
+    if (!loadFailed && (!gardenLoaded || !currentAuthoredCellsReady()
+      || !ownerForestCellsAround(player, bootstrap.spatialIndex.cellSize)
+        .every(cell => loadedCells.has(ownerForestCellId(cell))))) return;
+    restoringPosition = false;
+    const clear = !loadFailed && terrain.sample(player).walkable
+      && !ownerForestPositionCollides(player, [...placementsById.values()])
+      && !traveler?.blocksMovement(player)
+      && extension?.canWalk?.(player, player) !== false;
+    if (!clear) {
+      if (!loadFailed) {
+        try { window.localStorage.removeItem(positionKey); } catch { /* Storage may be unavailable. */ }
+      }
+      player = { ...bootstrap.spawn };
+      retryNearbyAfter = 0;
+      frameCamera();
+      loadNearbyCells();
+      loadNearbyAuthoredCells();
+    }
+    updateFocus();
+    refreshPlacementAvailability();
+    requestRender();
   }
 
   function groundSample(column, row) {
@@ -954,7 +1020,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   }
 
   function updateFocus() {
-    if (returnArrivalPending) { nearby.hidden = true; return; }
+    if (arrivalPending()) { nearby.hidden = true; return; }
     const availableTrees = [...placementsById.values()].filter(
       placement => assetsByKey.has(placement.assetKey)
     );
@@ -1012,7 +1078,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         kind: 'preview', id: '~preview', marker: placement.preview,
         worldY: placement.preview.worldY
       }] : []),
-      ...(!returnArrivalPending && !extension?.hidePlayer?.()
+      ...(!arrivalPending() && !extension?.hidePlayer?.()
         ? [{ kind: 'player', id: '~player', player: true, worldY: player.worldY + terrain.elevation(player) }] : [])
     ].sort((a, b) => a.worldY - b.worldY || a.kind.localeCompare(b.kind)
       || a.id.localeCompare(b.id));
@@ -1077,7 +1143,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   function refreshPlacementAvailability() {
     const regionReady = currentAuthoredCellsReady()
       && ['ready', 'notice'].includes(authoredState);
-    placeMarker.disabled = returnArrivalPending || placement.active || !regionReady;
+    placeMarker.disabled = arrivalPending() || placement.active || !regionReady;
     markWriting.disabled = !bootstrap.delivery.writingLinkCreationEnabled || !inspectedWritingPath
       || !inspectedTreeId || placement.active || !regionReady;
     if (!placement.active) return;
@@ -1137,7 +1203,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
 
   function beginPlacement(mode, marker = null, writingContext = null) {
     if (mode === 'create' && writingContext && !bootstrap.delivery.writingLinkCreationEnabled) return;
-    if (returnArrivalPending || !currentAuthoredCellsReady() || !['ready', 'notice'].includes(authoredState)) return;
+    if (arrivalPending() || !currentAuthoredCellsReady() || !['ready', 'notice'].includes(authoredState)) return;
     if (inspectedMarkerId) closeMarkerInspection({ restoreFocus: false });
     if (inspectedTreeId) closeInspection({ restoreFocus: false });
     clearPointer();
@@ -1486,7 +1552,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       pointer.y - pointer.originY
     );
     const inputDirection = ownerForestMovementDirection({
-      inspectionOpen: returnArrivalPending || Boolean(inspectedTreeId || inspectedMarkerId || traveler?.open()),
+      inspectionOpen: arrivalPending() || Boolean(inspectedTreeId || inspectedMarkerId || traveler?.open()),
       keyboardDirection,
       pointerDirection
     });
@@ -1498,13 +1564,14 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       if (!terrain.ready(player) && time >= terrainRetryAfter) {
         terrainRetryAfter = time + 2000;
         terrain.ensure(player).then(() => { updatePlacementPreview(); requestRender(); }).catch(() => {
-          setStatus(copy.terrainUnavailable, true);
+          setStatus(copy.terrainUnavailable, { failed: true });
         });
       }
       const extendedPlayer = extension?.move?.(player, direction, elapsed);
       player = extendedPlayer || moveOwnerForestPlayer(player, direction, elapsed, [...placementsById.values()],
         (from, to) => terrain.canMove(from, to) && !traveler?.blocksMovement(to, from)
           && (extension?.canWalk?.(from, to) ?? true), extension?.footSpeedMultiplier?.());
+      if (player.worldX !== before.worldX || player.worldY !== before.worldY) rememberPosition(time);
       playerMotion = advanceForestHumanoidMotion(playerMotion, {
         from: before, to: player, direction, elapsedSeconds: elapsed,
         reducedMotion: reducedMotion.matches
@@ -1520,6 +1587,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         reducedMotion: reducedMotion.matches
       });
     }
+    if (time >= nextPositionWrite) flushPosition(time);
     navigation?.update(time);
     // Keep movement responsive, but ambient foliage/water need only 30 paints per second.
     if (cameraMoved || direction.x || direction.y || (!reducedMotion.matches && time - lastPaintTime >= 1000 / 30 - 1)) render(time);
@@ -1738,9 +1806,11 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     clearPointer();
     returnedTreeId = null;
     returnedMarkerId = null;
-    returnArrivalPending = false;
     if (extension?.reset?.() === true) return;
+    returnArrivalPending = restoringPosition = false;
     player = { ...bootstrap.spawn };
+    rememberPosition(window.performance.now());
+    flushPosition();
     playerMotion = createForestHumanoidMotion('down');
     frameCamera();
     updateFocus();
@@ -1751,8 +1821,9 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   });
   window.addEventListener('resize', resize);
   window.addEventListener('blur', clearPointer);
+  window.addEventListener('pagehide', () => flushPosition());
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clearPointer();
+    if (document.hidden) { clearPointer(); flushPosition(); }
     else requestRender();
   });
   reducedMotion.addEventListener?.('change', requestRender);
@@ -1763,8 +1834,12 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   viewport.focus({ preventScroll: true });
   loadNearbyCells();
   loadNearbyAuthoredCells();
+  Promise.resolve(garden.initialRead).then(() => {
+    gardenLoaded = true;
+    finishPositionRestore();
+  });
   window.requestAnimationFrame(tick);
-  if (loadFailure) setStatus('The forest could not be loaded.', true);
+  if (loadFailure) setStatus('The forest could not be loaded.', { failed: true });
   return {
     installExtension(factory) {
       extension = factory(extensionApi);

@@ -183,6 +183,10 @@
 }
 .owner-forest__sync-actions { display: flex; gap: 0.35rem; }
 .owner-forest__authored-status[data-state='ready'] { display: none; }
+.owner-forest__homestead-status:not([hidden]) ~ :is([data-owner-forest-status], [data-owner-forest-authored-status])[data-state='loading'],
+[data-owner-forest-status][data-state='loading']:not([hidden]) ~ [data-owner-forest-authored-status][data-state='loading'] {
+  display: none;
+}
 .owner-forest__authored-status[data-failed='true'] {
   border-color: #e7a294;
   color: #ffe4dc;
