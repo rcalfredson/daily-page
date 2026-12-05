@@ -1,6 +1,6 @@
 import { CLIFF_AVATAR_FEET, CLIFF_AVATAR_SIZE, cliffAvatarFacing, paintCliffAvatar } from './forest-cliff-avatar.js';
 import { cliffCartSeat, paintCliffCart, paintCliffMallow } from './forest-cliff-vehicle.js';
-import { CLIFF_LIMITS, rockyCliffHeight } from './forest-rocky-cliff.js';
+import { rockyCliffHeight } from './forest-rocky-cliff.js';
 import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
 import { sampleOwnerForestEnvironment } from './owner-forest-environment.js';
 import { rockyEdgeSeed } from './forest-rocky-edge.js';
@@ -50,7 +50,7 @@ void main() {
     gl_FragColor = vec4(0.09, 0.12, 0.08, mask * contactOpacity);
     return;
   }
-  float fog = smoothstep(185.0, 1030.0, distance);
+  float fog = smoothstep(240.0, 1120.0, distance);
   vec3 flecks = floor(landscape * 0.62);
   float grain = fract(dot(flecks, vec3(0.31831, 0.38197, 0.41421)));
   vec3 color = pigment;
@@ -129,16 +129,37 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed) {
     const pigment = grass.map((green, i) => green + (upland[i] - green) * rockiness);
     return scale(pigment, 0.98 + broad * 0.11 + mottling * 0.036 + (noise(x, z) - 0.5) * 0.023);
   };
-  const groundPigment = ([x, , z]) => groundColor(x, z);
+  const groundPigment = ([x, y, z]) => {
+    const pigment = groundColor(x, z);
+    if (!cliff.lowland || y > -45) return pigment;
+    const { u, v } = cliff.local({ x: cliff.origin.x + x, y: cliff.origin.y + z });
+    const creekDistance = Math.abs(u - cliff.lowland.creekAt(v));
+    if (Math.abs(v) <= cliff.lowland.creekHalfLength && creekDistance < 18) {
+      const bank = [0.47, 0.49, 0.40], water = scale([0.22, 0.48, 0.50], .93 + .12 * noise(u, v, 40));
+      const fade = Math.max(0, Math.min(1, (creekDistance - 9) / 7));
+      return water.map((channel, i) => channel + fade * (bank[i] - channel));
+    }
+    const shade = Math.min(1, (-y - 45) / 160);
+    const cool = [0.31, 0.43, 0.34];
+    return pigment.map((channel, i) => channel + shade * (cool[i] - channel));
+  };
   const locate = (p, elevation) => [p.x - cliff.origin.x, elevation, p.y - cliff.origin.y];
   const ground = (u, v) => locate(cliff.world(u, v), cliff.sample(u, v));
-  for (let x = -1120; x < 1120; x += 40) {
-    for (let z = -1120; z < 1120; z += 40) {
-      model.quad([x, -1.4, z], [x, -1.4, z + 40], [x + 40, -1.4, z + 40], [x + 40, -1.4, z],
-        groundPigment, false);
+  const { left, right, low, high } = cliff.limits;
+  const flat = (u, v) => locate(cliff.world(u, v), 0);
+  // Tile the ground around the relief so the old forest floor cannot cover the basin.
+  const horizon = Math.max(1360, right + 320);
+  for (const [uMin, uMax, vMin, vMax] of [
+    [-horizon, left, -horizon, horizon], [right, horizon, -horizon, horizon],
+    [left, right, -horizon, low], [left, right, high, horizon]
+  ]) {
+    for (let u = uMin; u < uMax; u += 40) {
+      for (let v = vMin; v < vMax; v += 40) {
+        const nextU = Math.min(u + 40, uMax), nextV = Math.min(v + 40, vMax);
+        model.quad(flat(u, v), flat(u, nextV), flat(nextU, nextV), flat(nextU, v), groundPigment, false);
+      }
     }
   }
-  const { left, right, low, high } = CLIFF_LIMITS;
   for (let u = left; u < right; u += cliff.step) {
     for (let v = low; v < high; v += cliff.step) {
       const a = ground(u, v), b = ground(u, v + cliff.step);
@@ -146,10 +167,13 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed) {
       function face(p, q, r) {
         const h = (p[1] + q[1] + r[1]) / 3;
         const normal = unit(cross(subtract(q, p), subtract(r, p)));
-        const layered = 0.9 + 0.16 * Math.sin(h / 8 + Math.sin(v / 22)) + 0.09 * noise(u, v, p[1]);
+        const layered = 0.94 + 0.09 * Math.sin(h / 14 + Math.sin(v / 22)) + 0.07 * noise(u, v, p[1]);
         const limestone = [0.57, 0.52, 0.44], slate = [0.42, 0.49, 0.49];
         const stone = seed % 2 ? limestone : slate;
-        const color = h < 4 || normal[1] > 0.94 && h > 85
+        const atFace = cliff.lowland && u < cliff.lowland.rimAt(v) + 49;
+        const grassy = cliff.lowland ? normal[1] > (atFace ? .69 : .46) || h > -4
+          : h < 4 || normal[1] > 0.94 && h > 85;
+        const color = grassy
           ? groundPigment : scale(stone, layered);
         model.triangle(p, q, r, color);
       }
@@ -182,23 +206,24 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed) {
       }
     }
   }
-  trail(edge.trunk, 19, [0.56, 0.50, 0.36], .75);
-  const turnoutAngle = Math.atan2(edge.bay.y - edge.turn.y, edge.bay.x - edge.turn.x);
-  const turnoutRim = index => {
-    const angle = index * Math.PI / 10;
-    const along = Math.cos(angle) * 55, side = Math.sin(angle) * 41;
-    return locate({ x: edge.bay.x + Math.cos(turnoutAngle) * along - Math.sin(turnoutAngle) * side,
-      y: edge.bay.y + Math.sin(turnoutAngle) * along + Math.cos(turnoutAngle) * side }, 0.55);
-  };
-  for (let i = 0; i < 20; i++) {
-    model.triangle(locate(edge.bay, 0.55), turnoutRim(i), turnoutRim(i + 1), [0.55, 0.50, 0.38], false);
+  const tracks = edge.natural ? [] : [edge.trunk, edge.road, [...edge.walk, ...cliff.path]];
+  const turnoutAngle = edge.natural ? 0 : Math.atan2(edge.bay.y - edge.turn.y, edge.bay.x - edge.turn.x);
+  if (!edge.natural) {
+    trail(edge.trunk, 19, [0.56, 0.50, 0.36], .75);
+    const turnoutRim = index => {
+      const angle = index * Math.PI / 10;
+      const along = Math.cos(angle) * 55, side = Math.sin(angle) * 41;
+      return locate({ x: edge.bay.x + Math.cos(turnoutAngle) * along - Math.sin(turnoutAngle) * side,
+        y: edge.bay.y + Math.sin(turnoutAngle) * along + Math.cos(turnoutAngle) * side }, 0.55);
+    };
+    for (let i = 0; i < 20; i++) {
+      model.triangle(locate(edge.bay, 0.55), turnoutRim(i), turnoutRim(i + 1), [0.55, 0.50, 0.38], false);
+    }
+    trail(edge.road, 21, [0.60, 0.54, 0.41], .92);
+    trail(tracks[2], 9, [0.64, 0.58, 0.45], 1.04);
+    model.box(locate(edge.sign, 0), 2, 21, 2, [0.42, 0.31, 0.20], cliff.angle);
+    model.box(locate(edge.sign, 17), 2, 10, 12, [0.51, 0.37, 0.23], turnoutAngle);
   }
-  trail(edge.road, 21, [0.60, 0.54, 0.41], .92);
-  trail([...edge.walk, ...cliff.path], 9, [0.64, 0.58, 0.45], 1.04);
-  const marker = (p, h = 21) => model.box(locate(p, rockyCliffHeight(cliff, { worldX: p.x, worldY: p.y })), 2, h, 2,
-    [0.42, 0.31, 0.20], cliff.angle);
-  marker(edge.sign);
-  model.box(locate(edge.sign, 17), 2, 10, 12, [0.51, 0.37, 0.23], turnoutAngle);
   const rock = ({ x, y, radius, height = radius * 0.84, depthScale = 1 }, color) => {
     const p = locate({ x, y }, rockyCliffHeight(cliff, { worldX: x, worldY: y }));
     const facets = 7, spin = noise(x, y, 6) * Math.PI * 2;
@@ -216,36 +241,50 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed) {
       model.triangle(crown[i], add(p, [0.2 * radius, height, 0]), crown[next], scale(color, 1.2));
     }
   };
-  for (const p of edge.rocks) rock(p, [0.54, 0.51, 0.42]);
-  rock({ ...edge.amberStone, radius: 25, height: 31, depthScale: .44 }, [0.51, 0.54, 0.44]);
-  for (const [height, width, depth] of [[0, 12, 9], [8, 9, 6], [14, 5, 4]]) {
-    model.box(locate(edge.cairn, height), width, 7, depth, [0.53, 0.51, 0.43], turnoutAngle - height * 0.08);
+  if (!edge.natural) {
+    for (const p of edge.rocks) rock(p, [0.54, 0.51, 0.42]);
+    rock({ ...edge.amberStone, radius: 25, height: 31, depthScale: .44 }, [0.51, 0.54, 0.44]);
+    for (const [height, width, depth] of [[0, 12, 9], [8, 9, 6], [14, 5, 4]]) {
+      model.box(locate(edge.cairn, height), width, 7, depth, [0.53, 0.51, 0.43], turnoutAngle - height * 0.08);
+    }
   }
   for (const p of terrainRocks) {
     if (Math.hypot(p.x - cliff.origin.x, p.y - cliff.origin.y) < 950) rock(p, [0.48, 0.50, 0.44]);
+  }
+  if (cliff.lowland) {
+    const rockSpan = cliff.lowland.creekHalfLength - 8;
+    for (let v = -rockSpan; v <= rockSpan; v += 17) {
+      const offset = 32 + 78 * noise(28, v, 31);
+      const p = cliff.world(cliff.lowland.rimAt(v) + offset, v);
+      rock({ ...p, radius: 6 + 13 * noise(28, v, 7) }, [0.47, 0.46, 0.40]);
+    }
   }
   function tree(p, height, hue) {
     model.box(p, height * 0.038, height * 0.56, height * 0.038, [0.33, 0.26, 0.17]);
     for (let i = 0; i < 3; i++) model.crown(add(p, [0, height * (0.30 + 0.18 * i), 0]),
       height * (0.25 - 0.045 * i), height * (0.43 - 0.04 * i), scale(hue, 0.88 + i * 0.10), 6);
   }
+  for (const p of cliff.lowland?.floorTrees ?? []) {
+    tree(locate(p, p.elevation), p.height, scale([.27, .43, .32], .88 + noise(p.x, p.y) * .24));
+  }
   // Keep decorative silhouettes away from traversable roads and preserve
   // the sight line. The loaded writing trees use their real positions.
-  const nearbyTracks = [edge.trunk, edge.road, edge.walk].flatMap(path =>
+  const nearbyTracks = tracks.flatMap(path =>
     path.slice(1).map((b, i) => [path[i], b]));
   for (let x = -980; x < 980; x += 64) {
     for (let z = -980; z < 980; z += 64) {
       const density = environment(x, z)?.treeDensityPermille ?? 880;
-      if (Math.hypot(x, z) < 525 || noise(x, z, 3) > density * 0.76 / 1000) continue;
       const px = x + noise(x, z, 1) * 47, pz = z + noise(x, z, 2) * 47;
       const world = { x: cliff.origin.x + px, y: cliff.origin.y + pz };
+      const floor = rockyCliffHeight(cliff, { worldX: world.x, worldY: world.y });
+      if (cliff.lowland && floor < -2 || Math.hypot(x, z) < 525 || noise(x, z, 3) > density * .76 / 1000) continue;
       if (nearbyTracks.some(([a, b]) => terrainPointSegmentDistance(world, a, b) < 82)) continue;
       const color = [0.27, 0.43, 0.32], height = 38 + noise(x, z, 9) * 58;
-      tree([px, 0, pz], height, color);
+      tree([px, floor, pz], height, color);
     }
   }
   for (const p of trees) {
-    const local = locate({ x: p.worldX, y: p.worldY }, 0);
+    const local = locate({ x: p.worldX, y: p.worldY }, rockyCliffHeight(cliff, p));
     if (Math.hypot(local[0], local[2]) < 950) tree(local, 65 + 33 * noise(local[0], local[2]), [0.32, 0.48, 0.28]);
   }
   // Low vegetation and scree break up the open ground without adding invisible barriers.
@@ -256,6 +295,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed) {
       const wz = z + noise(x, z, 21) * 22 + cliff.origin.y;
       const height = rockyCliffHeight(cliff, { worldX: wx, worldY: wz });
       if (height > 6 && height < 109) continue;
+      if (cliff.lowland && height < -2) continue;
       const color = scale([0.47, 0.54, 0.31], 0.75 + noise(x, z, 22) * 0.55);
       const base = locate({ x: wx, y: wz }, height + 0.1);
       for (let i = -1; i <= 1; i++) {

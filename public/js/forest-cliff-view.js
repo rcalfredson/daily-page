@@ -7,6 +7,14 @@ const distance = (p, player) => Math.hypot(p.x - player.worldX, p.y - player.wor
 const bounded = pitch => Math.max(-1.22, Math.min(1.22, pitch));
 const LOOK_KEYS = Object.freeze({ '[': [-1, 0], ']': [1, 0], PageUp: [0, 1], PageDown: [0, -1] });
 
+function naturalVista(site, player) {
+  const { cliff } = site;
+  const { u, v } = cliff.local({ x: player.worldX, y: player.worldY });
+  const bank = cliff.lowland.creekAt(v), elevation = cliff.sample(bank, v);
+  if (Math.abs(u - cliff.lowland.rimAt(v)) > 50 || elevation > -75) return null;
+  return { ...cliff.world(bank, v), elevation };
+}
+
 function ease(current, target, elapsed, rate) {
   return Math.abs(current - target) < 0.001 ? target
     : current + (target - current) * (1 - Math.exp(-elapsed * rate));
@@ -15,9 +23,9 @@ function ease(current, target, elapsed, rate) {
 export function rockyEdgeInPerspectiveArea(site, player, margin = 0) {
   if (!site?.cliff) return false;
   const p = { x: player.worldX, y: player.worldY };
-  return rockyCliffOverlaps(site.cliff, { ...player, radius: 110 + margin })
-    || site.drive.slice(1).some((end, i) => terrainPointSegmentDistance(p, site.drive[i], end) < 112 + margin)
-    || site.walk.some(point => distance(point, player) < 126 + margin);
+  return rockyCliffOverlaps(site.cliff, { ...player, radius: 110 + margin }) || !site.natural && (
+    site.drive.slice(1).some((end, i) => terrainPointSegmentDistance(p, site.drive[i], end) < 112 + margin)
+    || site.walk.some(point => distance(point, player) < 126 + margin));
 }
 
 export function createCliffView({ api, dock, geometry, canUse, read, say, vehicle }) {
@@ -47,7 +55,7 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
   activate.hidden = true;
   const perspective = button('First person', () => { switchCamera(); closeView(); });
   button('Top-down view', () => leave());
-  const look = button('Look down at the road', () => viewRoad(), actions);
+  const look = button('Look over the rim', () => viewLookout(), actions);
   look.hidden = true;
   const arrows = document.createElement('div');
   arrows.className = 'forest-cliff-look';
@@ -124,12 +132,19 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
     drag = null;
     held.clear();
   }
-  function viewRoad() {
+  function lookoutPitch(player, cliff, target, cameraFollow) {
+    const vertical = rockyCliffHeight(cliff, player) + 26 + 43 * Math.min(1, cameraFollow / CLIFF_FOLLOW_DISTANCE);
+    const pitch = -Math.atan2(vertical - (target.elevation ?? 0), distance(target, player) + cameraFollow);
+    return target.elevation == null ? bounded(pitch) : Math.max(-.47, pitch);
+  }
+  function viewLookout() {
     const edge = geometry(), { player } = api.state();
     if (!active || !edge?.cliff) return;
-    const bearing = Math.atan2(edge.bay.y - player.worldY, edge.bay.x - player.worldX);
+    const target = edge.natural ? naturalVista(edge, player) : edge.cliff.lowland?.view ?? edge.bay;
+    if (!target) return;
+    const bearing = Math.atan2(target.y - player.worldY, target.x - player.worldX);
     aimYaw = yaw + angleDelta(yaw, bearing);
-    aimPitch = bounded(-Math.atan2(rockyCliffHeight(edge.cliff, player) + 26 + aimFollow / 6, distance(edge.bay, player)));
+    aimPitch = lookoutPitch(player, edge.cliff, target, aimFollow);
     api.requestRender();
   }
   function leave() {
@@ -154,12 +169,15 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
     if (unavailable || !canUse() || !inArea(site, player)) return;
     try { renderer ||= createCliffRenderer(canvas); } catch { fail(); return; }
     const travel = vehicle();
-    const facing = distance(site.turn, player) >= 125 && distance(site.bay, player) >= 110
+    const vista = travel.mounted ? null : site.natural ? naturalVista(site, player)
+      : distance(site.cliff.lookout, player) <= 32 ? site.cliff.lowland?.view : null;
+    const approach = site.natural ? site.cliff.lookout : (distance(site.turn, player) >= 125 && distance(site.bay, player) >= 110
       && distance(site.cliff.origin, player) >= 220 ? site.turn
-      : distance(site.cliff.origin, player) >= 105 ? site.cliff.origin : site.cliff.lookout;
+      : distance(site.cliff.origin, player) >= 105 ? site.cliff.origin : site.cliff.lookout);
+    const facing = vista ?? approach;
     aimYaw = yaw = travel.mounted ? travel.cart.heading
       : Math.atan2(facing.y - player.worldY, facing.x - player.worldX);
-    aimPitch = pitch = travel.mounted ? -0.35 : -0.27;
+    aimPitch = pitch = vista ? lookoutPitch(player, site.cliff, vista, aimFollow) : travel.mounted ? -0.35 : -0.27;
     follow = aimFollow;
     lastHeading = travel.mounted ? travel.cart.heading : undefined;
     focus = focusTarget(player, travel);
@@ -269,8 +287,16 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
       const site = geometry();
       if (active && (!canUse() || !inArea(site, player, 35))) leave();
       activate.hidden = active || unavailable || !canUse() || !inArea(site, player);
+      if (!activate.hidden) {
+        const label = site.natural ? 'Explore in 3D' : 'Explore Rocky Edge in 3D';
+        if (activate.textContent !== label) activate.textContent = label;
+      }
       const mounted = active && vehicle().mounted;
-      look.hidden = !active || mounted || distance(site.cliff.lookout, player) > 32;
+      look.hidden = !active || mounted || (site.natural ? !naturalVista(site, player) : distance(site.cliff.lookout, player) > 32);
+      if (!look.hidden) {
+        const label = site.cliff.lowland ? 'Look over the rim' : 'Look down at the road';
+        if (look.textContent !== label) look.textContent = label;
+      }
     },
     render({ player, placements, terrain, playerMotion, reducedMotion, gesture }) {
       if (!active) return false;
@@ -283,8 +309,9 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
           const { origin } = site.cliff;
           const rocks = terrain.depthItems({ x: origin.x - 980, y: origin.y - 980, width: 1960, height: 1960 })
             .flatMap(p => p.rock ? [p.rock] : []);
-          const record = read().rockyEdge;
-          const key = `${record.seed}:${record.cliff}:${rocks.map(p => p.id).join(',')}:${placements.map(p => p.id).join(',')}`;
+          const record = site.natural ? site : read().rockyEdge;
+          const location = site.natural ? site.id : `${record.version}:${record.cliff}`;
+          const key = `${location}:${record.seed}:${rocks.map(p => p.id).join(',')}:${placements.map(p => p.id).join(',')}`;
           if (key !== sceneKey) {
             renderer.build(site, record.seed, placements, rocks, api.worldSeed);
             sceneKey = key;

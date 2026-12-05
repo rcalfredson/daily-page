@@ -4,6 +4,8 @@ import { buildOwnerTerrainWaterPresentation, paintOwnerTerrainWater, ownerForest
 import { paintForestBoulder } from './forest-terrain-paint.js';
 import { buildForestBridgeModel3d, forestBridgeProfileHeight, FOREST_BRIDGE_DEFINITION_ID } from './forest-bridges.js';
 import { projectForestPoint3d } from './forest-projection.js';
+import { createOwnerForestRelief, hasRegionalRelief } from './owner-forest-relief.js';
+import { paintCliffMap } from './forest-relief-paint.js';
 
 const around = p => Array.from({ length: 9 }, (_, i) => ({ column: Math.floor(p.worldX / 1920) + i % 3 - 1,
   row: Math.floor(p.worldY / 1920) + Math.floor(i / 3) - 1 }));
@@ -50,8 +52,10 @@ export function validateRegionalFeature(f) {
 }
 export function createRegionalTerrainScene({ descriptor, fetchRegion }) {
   const cells = new Map(), features = new Map();
+  const relief = hasRegionalRelief(descriptor.generationVersion) ? createOwnerForestRelief(descriptor.reliefSeed, descriptor.generationVersion) : null;
   let pending;
-  const scene = () => ({ generationVersion: 4, districts: [...cells.values()], features: [...features.values()].map(e => e.feature) });
+  const scene = () => ({ generationVersion: descriptor.generationVersion, relief,
+    districts: [...cells.values()], features: [...features.values()].map(e => e.feature) });
   const ready = p => around(p).every(d => cells.has(key(d)));
   const sample = p => {
     try { return sampleRegionalTerrain(scene(), { x: p.worldX, y: p.worldY }, p.radius ?? 11); }
@@ -64,7 +68,7 @@ export function createRegionalTerrainScene({ descriptor, fetchRegion }) {
     pending = (async () => {
       const query = new URLSearchParams({ districts: requested.map(key).join(','), token: descriptor.token });
       const response = await fetchRegion(`${descriptor.regionPath}?${query}`);
-      if (response.schemaVersion !== 1 || response.generationVersion !== 4 || response.token !== descriptor.token
+      if (response.schemaVersion !== 1 || response.generationVersion !== descriptor.generationVersion || response.token !== descriptor.token
         || !Array.isArray(response.districts) || response.districts.length !== requested.length
         || !Array.isArray(response.features) || response.features.length < 1 || response.features.length > 9
         || new Set(response.districts.map(key)).size !== requested.length
@@ -102,6 +106,9 @@ export function createRegionalTerrainScene({ descriptor, fetchRegion }) {
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
   }
   function paintGround(ctx, camera, time, reducedMotion) {
+    const edge = relief?.near({ x: camera.x + camera.width / 2, y: camera.y + camera.height / 2 },
+      Math.hypot(camera.width, camera.height) / 2);
+    if (edge) paintCliffMap(ctx, camera, edge.cliff);
     for (const entry of visible(camera)) {
       entry.water ||= buildOwnerTerrainWaterPresentation(entry.feature.stream);
       paintOwnerTerrainWater(ctx, entry.water, camera, time, reducedMotion);
@@ -135,6 +142,7 @@ export function createRegionalTerrainScene({ descriptor, fetchRegion }) {
     ctx.restore();
   }
   return { ensure, ready, sample, paintGround, depthItems, paintDepth,
+    reliefNear: (p, radius) => relief?.near({ x: p.worldX, y: p.worldY }, radius),
     elevation: p => {
       const b = sample(p).bridge;
       return b ? forestBridgeProfileHeight(bridgeActor(b), (p.worldX - b.x) * b.ux + (p.worldY - b.y) * b.uy) : 0;

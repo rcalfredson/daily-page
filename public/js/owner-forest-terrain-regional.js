@@ -1,6 +1,7 @@
 import { buildRiverLakeLayout, riverLakeHash as hash } from './forest-river-lake.js';
 import { buildTerrainProofProtections, terrainPointSegmentDistance, terrainProofWaterDistance }
   from './owner-forest-terrain.js';
+import { createOwnerForestRelief, hasRegionalRelief } from './owner-forest-relief.js';
 
 export const REGIONAL_TERRAIN_CONFIG = Object.freeze({ districtSize: 1920, regionSize: 15360,
   halfRegion: 7680, maximumProtections: 512, maximumQueryDistricts: 25, attempts: 12 });
@@ -55,7 +56,7 @@ function bridgeNear(p, b, radius = 0) {
 function obstructsProtection(stream, protections) {
   return protections.some(p => terrainProofWaterDistance(p, stream) <= p.radius + 40);
 }
-function escapeRoutes(stream, protections, cx, cy) {
+function escapeRoutes(stream, protections, cx, cy, relief) {
   const access = [];
   for (const p of protections.filter(p => regionalAddress(p.x) * C.regionSize === cx
     && regionalAddress(p.y) * C.regionSize === cy)) {
@@ -63,14 +64,23 @@ function escapeRoutes(stream, protections, cx, cy) {
       { x: p.x, y: cy - C.halfRegion }, { x: p.x, y: cy + C.halfRegion }];
     ends.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
     const end = ends.find(end => Math.hypot(end.x - p.x, end.y - p.y) <= 9600
-      && !stream.waterPolygons.some(poly => poly.some((a, i) =>
-        segmentDistance(p, end, a, poly[(i + 1) % poly.length]) <= 64)));
+      && !stream?.waterPolygons.some(poly => poly.some((a, i) =>
+        segmentDistance(p, end, a, poly[(i + 1) % poly.length]) <= 64))
+      && (!relief || straightReliefAccess(relief, p, end)));
     if (!end) return null;
     access.push({ id: p.id, end });
   }
   return access;
 }
-function feature(seed, column, row, protections) {
+function straightReliefAccess(relief, from, to) {
+  const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 48));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    if (relief.near({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t }, 80)) return false;
+  }
+  return true;
+}
+function feature(seed, column, row, protections, relief) {
   const id = regionalId(column, row), random = key => hash(`${seed}:${id}:${key}`);
   const cx = column * C.regionSize, cy = row * C.regionSize;
   const families = ['sweeping-river', 'long-lake', 'broad-basin'];
@@ -96,11 +106,12 @@ function feature(seed, column, row, protections) {
     const stream = { id: `${id}:water`, channels, points: channels[0].points, source, outlet,
       waterPolygons: [...channels.map(c => c.outline), outlet.outline, source.outline], bankMargin: 24 };
     const vertices = stream.waterPolygons.flat();
-    if (vertices.some(p => Math.abs(p.x - cx) > C.halfRegion - 100 || Math.abs(p.y - cy) > C.halfRegion - 100)
+    if (vertices.some(p => Math.abs(p.x - cx) > C.halfRegion - 100 || Math.abs(p.y - cy) > C.halfRegion - 100
+      || relief?.near(p, 80))
       || obstructsProtection(stream, protections)) continue;
     // Choose clear approaches AFTER proposing the landscape. We reject a conflicting candidate;
     // we never carve preselected straight corridors through its shore or reserve an empty region.
-    const access = escapeRoutes(stream, protections, cx, cy);
+    const access = escapeRoutes(stream, protections, cx, cy, relief);
     if (!access) continue;
     const bridgeCandidates = [[0, [40, 32, 48]], [0, [100, 92, 108]], [1, [18, 14, 22, 26]]];
     const bridges = bridgeCandidates.map(([channelIndex, indices], ordinal) => indices.map(i => {
@@ -124,13 +135,15 @@ function feature(seed, column, row, protections) {
       minX: Math.min(...vertices.map(p => p.x)) - 24, maxX: Math.max(...vertices.map(p => p.x)) + 24,
       minY: Math.min(...vertices.map(p => p.y)) - 24, maxY: Math.max(...vertices.map(p => p.y)) + 24 } };
   }
-  return { id, column, row, family, stream: null, bridges: [], bounds: null, access: [] };
+  return { id, column, row, family, stream: null, bridges: [], bounds: null,
+    access: relief ? escapeRoutes(null, protections, cx, cy, relief) ?? [] : [] };
 }
-export function queryRegionalTerrain({ seed, bounds, records = [] }) {
+export function queryRegionalTerrain({ seed, bounds, records = [], generationVersion = 4 }) {
   if (typeof seed !== 'string' || !seed.length || seed.length > 80) throw new Error('Invalid regional seed.');
   const { districts, regions } = regionalQueryPlan(bounds);
+  const relief = hasRegionalRelief(generationVersion) ? createOwnerForestRelief(seed, generationVersion) : null;
   let protections = buildRegionalProtections(records);
-  const entries = regions.map(r => feature(seed, r.column, r.row, protections));
+  const entries = regions.map(r => feature(seed, r.column, r.row, protections, relief));
   const access = new Map(entries.flatMap(e => e.access).map(a => [a.id, a.end]));
   protections = protections.map(p => ({ ...p, accessEnd: access.get(p.id) || p.accessEnd }));
   const features = entries.map(entry => {
@@ -143,16 +156,18 @@ export function queryRegionalTerrain({ seed, bounds, records = [] }) {
       if (random(`${i}:accept`) > 0.45) continue;
       const rock = { id: `${area.id}:rock:${i}`, x: Math.round(area.column * 1920 + 120 + random(`${i}:x`) * 1680),
         y: Math.round(area.row * 1920 + 120 + random(`${i}:y`) * 1680), radius: 18 + Math.floor(random(`${i}:r`) * 13) };
+      const edge = relief?.near(rock, rock.radius + 35);
       if (Math.abs(rock.x - f.column * C.regionSize) > C.halfRegion - 90
         || Math.abs(rock.y - f.row * C.regionSize) > C.halfRegion - 90
         || protections.some(p => terrainPointSegmentDistance(rock, p, p.accessEnd) <= rock.radius + 40
           || Math.hypot(rock.x - p.x, rock.y - p.y) <= rock.radius + p.radius + 16)
         || f.stream && terrainProofWaterDistance(rock, f.stream) <= rock.radius + 48
-        || f.bridges.some(b => bridgeNear(rock, b, rock.radius + 16))) continue;
+        || f.bridges.some(b => bridgeNear(rock, b, rock.radius + 16))
+        || edge && Math.hypot(rock.x - edge.cliff.lookout.x, rock.y - edge.cliff.lookout.y) < rock.radius + 35) continue;
       area.boulders.push(rock);
     }
   }
-  return { generationVersion: 4, districts, features, protections };
+  return { generationVersion, districts, features, protections, ...(relief ? { relief } : {}) };
 }
 export function sampleRegionalTerrain(scene, p, radius = 12) {
   if (!numberPoint(p) || !Number.isFinite(radius) || radius < 0 || radius > 24) throw new Error('Invalid regional sample.');
@@ -167,9 +182,10 @@ export function sampleRegionalTerrain(scene, p, radius = 12) {
     return Math.abs(local.along) <= b.halfLength && Math.abs(local.across) <= b.halfWidth - radius;
   });
   const distance = feature.stream ? terrainProofWaterDistance(p, feature.stream) : Infinity;
-  return { walkable: !rock && (Boolean(bridge) || distance > radius),
-    placeable: !rock && distance > 24 + radius && !feature.bridges.some(b => bridgeNear(p, b, radius)),
-    surface: rock ? 'boulder' : bridge ? 'bridge' : distance <= 0 ? 'water' : distance <= 24 ? 'bank' : 'land',
+  const reliefClear = scene.relief?.clear(p, radius) ?? true;
+  return { walkable: reliefClear && !rock && (Boolean(bridge) || distance > radius),
+    placeable: reliefClear && !rock && distance > 24 + radius && !feature.bridges.some(b => bridgeNear(p, b, radius)),
+    surface: !reliefClear ? 'escarpment' : rock ? 'boulder' : bridge ? 'bridge' : distance <= 0 ? 'water' : distance <= 24 ? 'bank' : 'land',
     ...(bridge ? { bridge } : {}) };
 }
 export function regionalMovementAllowed(scene, from, to, radius = 12) {

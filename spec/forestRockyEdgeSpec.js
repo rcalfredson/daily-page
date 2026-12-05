@@ -1,7 +1,7 @@
 import { planRockyCliff, planRockyEdge } from '../server/services/forestRockyEdgePlanner.js';
 import { homesteadPlacementAllowed } from '../server/services/forestHomesteadStore.js';
 import { queryOwnerTerrain, sampleOwnerTerrain } from '../public/js/owner-forest-terrain-authority.js';
-import { rockyEdgeBlocks, rockyEdgeGeometry, rockyEdgeWaypoint, validRockyEdge } from '../public/js/forest-rocky-edge.js';
+import { ROCKY_CLIFF_VERSION, rockyEdgeBlocks, rockyEdgeGeometry, rockyEdgeWaypoint, validRockyEdge } from '../public/js/forest-rocky-edge.js';
 import { sampleOwnerForestEnvironment } from '../public/js/owner-forest-environment.js';
 import { DEFAULT_CART_DESIGN, DEFAULT_HOME_DESIGN } from '../public/js/forest-construction-design.js';
 import { cartDismount, cartPoseClear, cartSweepClear, stepForestCart } from '../public/js/forest-cart-motion.js';
@@ -148,10 +148,11 @@ describe('Rocky Edge cliff', () => {
 
   it('uses the existing approach and refuses an upgrade that would cover the saved lookout site', () => {
     const land = ground(seedA);
-    const old = planRockyEdge(record, seedA, land);
+    const old = { ...planRockyEdge(record, seedA, land), version: 2, cliff: 0 };
+    expect(validRockyEdge(old)).toBeTrue();
     const versioned = planRockyCliff({ ...record, rockyEdge: old }, seedA, land);
     expect(validRockyEdge(versioned)).toBeTrue();
-    expect(versioned.version).toBe(2);
+    expect(versioned.version).toBe(ROCKY_CLIFF_VERSION);
     const edge = geometry(versioned), previous = geometry(old);
     expect(edge.walk).toEqual(previous.walk);
     expect(edge.bay).toEqual(previous.bay);
@@ -164,23 +165,35 @@ describe('Rocky Edge cliff', () => {
     })).toBeNull();
   });
 
-  it('builds the same walkable climb across visits and blocks a direct climb up the face', () => {
+  it('builds the same walkable rim across visits and blocks entry to the basin from every side', () => {
     const site = planRockyCliff(record, seedB, ground(seedB));
     const { cliff } = geometry(site);
     const repeat = geometry(JSON.parse(JSON.stringify(site))).cliff;
-    const lookout = worldPoint(cliff.lookout);
-    expect(rockyCliffHeight(cliff, lookout)).toBeGreaterThan(110);
+    const lookout = worldPoint(cliff.lookout, 11);
+    expect(rockyCliffHeight(cliff, lookout)).toBeCloseTo(0);
     expect(rockyCliffHeight(cliff, lookout)).toBe(rockyCliffHeight(repeat, lookout));
+    expect(cliff.lowland.view).toEqual(repeat.lowland.view);
+    expect(cliff.lowland.view.elevation).toBeLessThan(-175);
+    const other = geometry(planRockyCliff(record, seedA, ground(seedA))).cliff;
+    expect(other.lowland.view.elevation).not.toBe(cliff.lowland.view.elevation);
+    expect(other.lowland.rimAt(80)).not.toBe(cliff.lowland.rimAt(80));
     for (let i = 1; i < cliff.path.length; i++) {
       const a = cliff.path[i - 1], b = cliff.path[i];
-      const sample = step => worldPoint({ x: a.x + (b.x - a.x) * step / 32, y: a.y + (b.y - a.y) * step / 32 });
+      const sample = step => worldPoint({ x: a.x + (b.x - a.x) * step / 32, y: a.y + (b.y - a.y) * step / 32 }, 11);
       for (let step = 1; step <= 32; step++) {
         expect(rockyCliffWalkAllowed(cliff, sample(step - 1), sample(step))).toBeTrue();
         expect(rockyCliffWalkAllowed(cliff, sample(step), sample(step - 1))).toBeTrue();
       }
     }
-    expect(Array.from({ length: 60 }, (_, i) => rockyCliffWalkAllowed(cliff,
-      worldPoint(cliff.world(26 + i, 72)), worldPoint(cliff.world(27 + i, 72)))).some(clear => !clear)).toBeTrue();
+    const basin = worldPoint(cliff.lowland.view, 11);
+    expect(rockyCliffWalkAllowed(cliff, basin, basin)).toBeFalse();
+    const { u, v } = cliff.local(cliff.lookout);
+    expect(rockyCliffWalkAllowed(cliff, lookout, worldPoint(cliff.world(u + 28, v), 11))).toBeFalse();
+    for (const [u, v] of [[530, 0], [344, -200], [344, 200]]) {
+      const inside = worldPoint(cliff.world(u, v), 11);
+      expect(rockyCliffHeight(cliff, inside)).toBeLessThan(-2);
+      expect(rockyCliffWalkAllowed(cliff, inside, inside)).toBeFalse();
+    }
     expect(rockyCliffOverlaps(cliff, { ...lookout, radius: 20 })).toBeTrue();
     expect(rockyCliffOverlaps(cliff, worldPoint(geometry(site).bay, 20))).toBeFalse();
     const firstPerson = forestCliffCamera(lookout, cliff, 0, -0.3, 0);

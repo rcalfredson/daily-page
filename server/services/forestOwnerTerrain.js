@@ -5,7 +5,7 @@ import { readForestHomesteadStore } from './forestHomesteadStore.js';
 import ForestTerrainProtection from '../db/models/ForestTerrainProtection.js';
 import { OWNER_TERRAIN_PROOF_CONFIG }
   from '../../public/js/owner-forest-terrain.js';
-import { queryOwnerTerrain as queryTerrainProof, sampleOwnerTerrain as sampleTerrainProof }
+import { isRegionalTerrain, queryOwnerTerrain as queryTerrainProof, sampleOwnerTerrain as sampleTerrainProof }
   from '../../public/js/owner-forest-terrain-authority.js';
 import { regionalQueryPlan } from '../../public/js/owner-forest-terrain-regional.js';
 
@@ -23,7 +23,7 @@ export class ForestOwnerTerrainError extends Error {
 
 function validateDescriptor(terrain) {
   if (terrain.schemaVersion !== FOREST_OWNER_TERRAIN_SCHEMA_VERSION
-    || ![3, 4].includes(terrain.generationVersion)
+    || terrain.generationVersion !== 3 && !isRegionalTerrain(terrain.generationVersion)
     || !UUID.test(terrain.activationId || '') || terrain.revision !== 1
     || !['preparing', 'active', 'cancelling'].includes(terrain.state)
     || !['trees', 'markers', 'verify', 'ready'].includes(terrain.phase)
@@ -79,7 +79,7 @@ export function buildForestOwnerTerrainService({ ProtectionModel = ForestTerrain
       throw new ForestOwnerTerrainError('FOREST_TERRAIN_UNAVAILABLE');
     }
     const generationVersion = terrain.generationVersion;
-    const empty = generationVersion === 4 ? regionalQueryPlan(bounds)
+    const empty = isRegionalTerrain(generationVersion) ? regionalQueryPlan(bounds)
       : queryTerrainProof({ seed: world.worldSeed, bounds });
     const xs = empty.districts.map(d => d.column);
     const ys = empty.districts.map(d => d.row);

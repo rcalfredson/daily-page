@@ -23,7 +23,19 @@ function areaClear(land, { a, b, width }, authored = []) {
   return true;
 }
 
-const placesSolids = (land, solids) => solids.every(disc => land.terrainAt(disc).placeable
+function solidGroundClear(land, disc) {
+  if (disc.radius <= 24) return land.terrainAt(disc).placeable;
+  // A large solid is sampled with overlapping discs within the terrain sampler's body limit.
+  for (let x = -disc.radius; x <= disc.radius + 8; x += 12) {
+    for (let y = -disc.radius; y <= disc.radius + 8; y += 12) {
+      if (Math.hypot(x, y) <= disc.radius + 9
+        && !land.terrainAt({ worldX: disc.worldX + x, worldY: disc.worldY + y, radius: 9 }).placeable) return false;
+    }
+  }
+  return true;
+}
+
+const placesSolids = (land, solids) => solids.every(disc => solidGroundClear(land, disc)
   && land.obstacles.every(o => Math.hypot(o.x - disc.worldX, o.y - disc.worldY) > o.radius + disc.radius));
 
 export function provisionerFits(stall, land) {

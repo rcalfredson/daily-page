@@ -3,13 +3,16 @@ import AccountDeletionRequest from '../db/models/AccountDeletionRequest.js';
 import { readForestOwnerTerrain, validateForestOwnerTerrain, ForestOwnerTerrainError }
   from './forestOwnerTerrain.js';
 import { OWNER_TERRAIN_PROOF_CONFIG } from '../../public/js/owner-forest-terrain.js';
+import { isRegionalTerrain } from '../../public/js/owner-forest-terrain-authority.js';
+import { hasRegionalRelief } from '../../public/js/owner-forest-relief.js';
 
 export function forestTerrainDescriptor(world) {
   const terrain = validateForestOwnerTerrain(world.terrain);
   if (!terrain || terrain.state !== 'active') return null;
   return { schemaVersion: 1, generationVersion: terrain.generationVersion,
     token: `${terrain.activationId}:${terrain.revision}`, districtSize: OWNER_TERRAIN_PROOF_CONFIG.districtSize,
-    regionPath: '/api/v1/forest/terrain-regions' };
+    regionPath: '/api/v1/forest/terrain-regions',
+    ...(hasRegionalRelief(terrain.generationVersion) ? { reliefSeed: world.worldSeed } : {}) };
 }
 
 export function buildForestOwnerTerrainRegionService({ WorldModel = ForestOwnerWorld,
@@ -44,7 +47,7 @@ export function buildForestOwnerTerrainRegionService({ WorldModel = ForestOwnerW
       throw new ForestOwnerTerrainError('FOREST_TERRAIN_CHANGED');
     }
     const response = { schemaVersion: 1, generationVersion: world.terrain.generationVersion, token,
-      districts: generated, ...(world.terrain.generationVersion === 4 ? { features: [...features.values()] } : {}) };
+      districts: generated, ...(isRegionalTerrain(world.terrain.generationVersion) ? { features: [...features.values()] } : {}) };
     if (Buffer.byteLength(JSON.stringify(response)) > 256_000) {
       throw new ForestOwnerTerrainError('FOREST_TERRAIN_DENSITY_LIMIT');
     }

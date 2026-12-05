@@ -1,5 +1,5 @@
 import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
-import { sampleOwnerTerrain as sampleTerrainProof, ownerTerrainMovementAllowed as terrainProofMovementAllowed }
+import { isRegionalTerrain, sampleOwnerTerrain as sampleTerrainProof, ownerTerrainMovementAllowed as terrainProofMovementAllowed }
   from './owner-forest-terrain-authority.js';
 
 // Include the actual verification grid, including a rounded vertex just over a loading edge.
@@ -19,7 +19,7 @@ export function validateOwnerTerrainAccess(scene, protection) {
   const maxX = Math.ceil((Math.max(protection.x, end.x) + halfWidth) / step);
   const minY = Math.floor((Math.min(protection.y, end.y) - halfWidth) / step);
   const maxY = Math.ceil((Math.max(protection.y, end.y) + halfWidth) / step);
-  const maximumPositions = scene.generationVersion === 4 ? 32_000 : 20_000;
+  const maximumPositions = isRegionalTerrain(scene.generationVersion) ? 32_000 : 20_000;
   if ((maxX - minX + 1) * (maxY - minY + 1) > maximumPositions) return false;
   const trees = scene.protections.filter(p => p.id.startsWith('tree:'))
     .map(p => ({ ...p, solidRadius: p.radius - 36 }));

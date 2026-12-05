@@ -1,6 +1,7 @@
 import { startOwnerForest } from './owner-forest-runtime.js';
 import { ROCKY_CLIFF_VERSION } from './forest-rocky-edge.js';
 import { createHomesteadClient } from './forest-homestead-client.js';
+import { hasRegionalRelief } from './owner-forest-relief.js';
 
 const start = document.querySelector('[data-homestead-start]');
 if (!start) startOwnerForest();
@@ -118,6 +119,8 @@ else {
     };
   }
   async function prepareCliff(record) {
+    const bootstrap = document.getElementById('owner-forest-bootstrap');
+    if (bootstrap && hasRegionalRelief(JSON.parse(bootstrap.textContent).terrain?.generationVersion)) return record;
     if (!document.querySelector('[data-forest-traveler-dialog]') || !record.terrainToken || !record.orchard?.outing
       || record.rockyEdge?.version === ROCKY_CLIFF_VERSION) return record;
     const client = createHomesteadClient({ initial: record });
