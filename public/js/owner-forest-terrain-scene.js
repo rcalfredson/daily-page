@@ -5,6 +5,8 @@ import { buildForestBridgeModel3d, forestBridgeProfileHeight, FOREST_BRIDGE_DEFI
   from './forest-bridges.js';
 import { projectForestPoint3d } from './forest-projection.js';
 import { createRegionalTerrainScene } from './owner-forest-terrain-regional-scene.js';
+import { isRegionalTerrain } from './owner-forest-terrain-authority.js';
+import { hasRegionalRelief } from './owner-forest-relief.js';
 
 export function ownerTerrainDistrictsAround(position) {
   const x = Math.floor(position.worldX / 1920);
@@ -44,13 +46,16 @@ export function createOwnerForestTerrainScene({ descriptor = null,
     if (!response.ok) throw new Error('Terrain could not be loaded.');
     return response.json();
   } } = {}) {
-  if (descriptor && (descriptor.schemaVersion !== 1 || ![3, 4].includes(descriptor.generationVersion)
+  if (descriptor && (descriptor.schemaVersion !== 1
+    || descriptor.generationVersion !== 3 && !isRegionalTerrain(descriptor.generationVersion)
+    || hasRegionalRelief(descriptor.generationVersion) && (typeof descriptor.reliefSeed !== 'string'
+      || !descriptor.reliefSeed.length || descriptor.reliefSeed.length > 80)
     || descriptor.districtSize !== 1920 || typeof descriptor.token !== 'string'
     || !/^[a-f0-9-]{36}:1$/.test(descriptor.token)
     || descriptor.regionPath !== '/api/v1/forest/terrain-regions')) {
     throw new Error('Unsupported terrain descriptor.');
   }
-  if (descriptor?.generationVersion === 4) return createRegionalTerrainScene({ descriptor, fetchRegion });
+  if (isRegionalTerrain(descriptor?.generationVersion)) return createRegionalTerrainScene({ descriptor, fetchRegion });
   const cache = new Map();
   let pending = null;
   const key = d => `${d.column}:${d.row}`;

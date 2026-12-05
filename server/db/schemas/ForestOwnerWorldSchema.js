@@ -103,7 +103,7 @@ reconciliationSchema.pre('validate', function validateReconciliationState() {
 
 const terrainFields = () => ({
   schemaVersion: { type: Number, required: true, enum: [1] },
-  generationVersion: { type: Number, required: true, enum: [3, 4] },
+  generationVersion: { type: Number, required: true, enum: [3, 4, 5, 6] },
   activationId: { type: String, required: true, match: UUID_V4_PATTERN },
   revision: { type: Number, required: true, enum: [1] },
   state: { type: String, required: true, enum: ['preparing', 'active', 'cancelling'] },

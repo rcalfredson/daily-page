@@ -9,6 +9,7 @@ import { buildForestOwnerTerrainService, forestTerrainReturnPredicate, inspectFo
 import { buildForestOwnerTerrainRegionService, forestTerrainDescriptor } from '../server/services/forestOwnerTerrainRegion.js';
 import { terrainProofRecords } from '../scripts/dev/renderForestOwnerTerrainPreview.js';
 import { ownerTerrainAccessBounds, validateOwnerTerrainAccess } from '../public/js/owner-forest-terrain-access.js';
+import { ESCARPMENT_GENERATION, RELIEF_GENERATION } from '../public/js/owner-forest-relief.js';
 
 const records = [{ id: 'entrance', x: 0, y: 0, radius: 80 },
   { id: 'tree:private', x: -320, y: 330, radius: 47 }, { id: 'marker:private', x: 220, y: 100, radius: 45 }];
@@ -20,10 +21,10 @@ const world = { schemaVersion: 1, worldRole: 'primary', placementPolicyVersion: 
   forestId: '11111111-1111-4111-8111-111111111111', status: 'active', worldSeed: seed,
   terrain: { schemaVersion: 1, generationVersion: 4, activationId: '22222222-2222-4222-8222-222222222222',
     revision: 1, state: 'active', phase: 'ready', cursor: null } };
-function regionReader() {
-  return buildForestOwnerTerrainRegionService({ WorldModel: { findOne: () => ({ lean: async () => world }), exists: async () => true },
+function regionReader(activeWorld = world) {
+  return buildForestOwnerTerrainRegionService({ WorldModel: { findOne: () => ({ lean: async () => activeWorld }), exists: async () => true },
     DeletionModel: { exists: () => ({ lean: async () => null }) },
-    readTerrain: async ({ bounds }) => build(bounds) });
+    readTerrain: async ({ bounds }) => build(bounds, { generationVersion: activeWorld.terrain.generationVersion }) });
 }
 function fetcher(read = regionReader()) {
   return async url => {
@@ -32,6 +33,69 @@ function fetcher(read = regionReader()) {
       districts: params.get('districts').split(',').map(s => { const [cellX, cellY] = s.split(':').map(Number); return { cellX, cellY }; }) })));
   };
 }
+
+describe('generation 5 escarpments', () => {
+  it('shares one continuous seeded profile on both sides of a region boundary', () => {
+    const before = { x: 1750, y: 7679 }, after = { x: 1750, y: 7681 };
+    const terrain = p => queryOwnerTerrain({ seed, generationVersion: RELIEF_GENERATION, bounds: pointBounds(p) });
+    const first = terrain(before), second = terrain(after);
+    expect(first.features[0].id).not.toBe(second.features[0].id);
+    const a = first.relief.near(before, 850), b = second.relief.near(after, 850);
+    expect(a.id).toBe(b.id);
+    expect(a.cliff.lowland.view).toEqual(b.cliff.lowland.view);
+    const { x } = a.cliff.lowland.view;
+    const height = (cliff, y) => {
+      const { u, v } = cliff.local({ x, y });
+      return cliff.sample(u, v);
+    };
+    expect(Math.abs(height(a.cliff, before.y) - height(b.cliff, after.y))).toBeLessThan(12);
+    const basin = a.cliff.lowland.view;
+    expect(sampleRegionalTerrain(terrain(basin), basin, 11)).toEqual(
+      jasmine.objectContaining({ walkable: false, placeable: false, surface: 'escarpment' }));
+    const rim = a.cliff.lookout;
+    expect(sampleRegionalTerrain(terrain(rim), rim, 11).walkable).toBeTrue();
+    expect(build().relief).toBeUndefined();
+  });
+
+  it('uses the same relief for streamed top-down movement and the perspective view', async () => {
+    const activeWorld = { ...world, terrain: { ...world.terrain, generationVersion: RELIEF_GENERATION } };
+    const scene = createOwnerForestTerrainScene({ descriptor: forestTerrainDescriptor(activeWorld),
+      fetchRegion: fetcher(regionReader(activeWorld)) });
+    const edge = scene.reliefNear({ worldX: 1750, worldY: 0 }, 850);
+    const pose = p => ({ worldX: p.x, worldY: p.y, radius: 11 });
+    const rim = pose(edge.cliff.lookout), valley = pose(edge.cliff.lowland.view);
+    await scene.ensure(rim);
+    expect(scene.sample(rim).walkable).toBeTrue();
+    expect(scene.sample(valley).surface).toBe('escarpment');
+    const { u, v } = edge.cliff.local(edge.cliff.lookout);
+    expect(scene.canMove(rim, pose(edge.cliff.world(u + 45, v)))).toBeFalse();
+    expect(scene.reliefNear(rim, 0).id).toBe(edge.id);
+  });
+
+  it('keeps a dry entrance corridor when an escarpment blocks an otherwise clear direction', () => {
+    const terrain = bounds => queryOwnerTerrain({ seed: 'alpha', generationVersion: RELIEF_GENERATION,
+      bounds, records: [records[0]] });
+    const [entrance] = terrain(pointBounds({ x: 0, y: 0 })).protections;
+    expect(entrance.accessEnd.x).toBe(0);
+    expect(validateOwnerTerrainAccess(terrain(ownerTerrainAccessBounds(entrance)), entrance)).toBeTrue();
+  });
+
+  it('keeps a lower forest shelf beyond the sightline of the rim without shifting generation 5', () => {
+    const point = { x: 1750, y: 0 };
+    const geometry = generationVersion => queryOwnerTerrain({ seed, generationVersion, bounds: pointBounds(point) })
+      .relief.near(point, 850).cliff;
+    const basin = geometry(RELIEF_GENERATION), escarpment = geometry(ESCARPMENT_GENERATION);
+    expect(basin.profile).toBe('basin');
+    expect(basin.sample(1000, 0)).toBe(0);
+    expect(escarpment.origin).toEqual(basin.origin);
+    expect(escarpment.profile).toBe('escarpment');
+    expect(escarpment.sample(1000, 800)).toBeLessThan(-120);
+    expect(escarpment.sample(1500, -700)).toBeLessThan(-120);
+    expect(escarpment.sample(60, 750)).toBeCloseTo(0, 2);
+    expect(escarpment.lowland.floorTrees.some(tree => escarpment.local(tree).u > 1000)).toBeTrue();
+  });
+});
+
 describe('generation 4 regional river and lake authority', () => {
   it('preserves generation 3 exactly and rejects unsupported dispatch', () => {
     const bounds = { minX: -1920, maxX: 1920, minY: -1920, maxY: 1920 };

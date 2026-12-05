@@ -105,10 +105,10 @@ describe('transactional homestead authority', () => {
     expect(planEdge).toHaveBeenCalledTimes(1);
     await expectAsync(mutate(h, command('rocky-edge', mapped.revision))).toBeRejectedWithError('HOME_ROCKY_EDGE_CHANGED');
   });
-  it('can prepare the cliff during forest entry without changing the old rocky-edge choice', async () => {
+  it('can prepare the basin during forest entry without changing the old rocky-edge choice', async () => {
     const clear = { obstacles: [], terrainAt: () => ({ walkable: true, placeable: true }) };
     const edge = { version: 1, offset: 0, angle: 62, distance: 400, seed: 23 };
-    const cliff = { ...edge, version: 2, cliff: 0 };
+    const cliff = { ...edge, version: 3, cliff: 0 };
     const planEdge = jasmine.createSpy('plan edge').and.callFake(async options => options.cliff ? cliff : edge);
     const h = harness({ orchardEnabled: () => true, planEdge,
       planOrchard: async ({ record }) => planForestOrchard(record.layout, record.parking, clear, clear),
@@ -123,6 +123,7 @@ describe('transactional homestead authority', () => {
     expect(prepared.parking).toEqual(pass.parking);
     expect((await mutate(h, input)).operation.replayed).toBeTrue();
     expect(planEdge).toHaveBeenCalledTimes(2);
+    await expectAsync(mutate(h, command('rocky-cliff', prepared.revision))).toBeRejectedWithError('HOME_ROCKY_EDGE_CHANGED');
   });
   it('saves an orchard tree away from home and unlocks its canopy dye after harvest', async () => {
     const clear = { obstacles: [], terrainAt: () => ({ walkable: true, placeable: true }) };

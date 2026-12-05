@@ -3,14 +3,16 @@ import { queryTerrainProof, sampleTerrainProof, terrainProofMovementAllowed, bui
   from './owner-forest-terrain.js';
 import { queryRegionalTerrain, sampleRegionalTerrain, regionalMovementAllowed, buildRegionalProtections }
   from './owner-forest-terrain-regional.js';
+import { hasRegionalRelief } from './owner-forest-relief.js';
+export const isRegionalTerrain = version => version === 4 || hasRegionalRelief(version);
 export function queryOwnerTerrain({ generationVersion = 3, ...args }) {
   if (generationVersion === 3) return queryTerrainProof(args);
-  if (generationVersion === 4) return queryRegionalTerrain(args);
+  if (isRegionalTerrain(generationVersion)) return queryRegionalTerrain({ ...args, generationVersion });
   throw new Error('Unsupported terrain generation.');
 }
-export const sampleOwnerTerrain = (scene, p, radius) => scene.generationVersion === 4
+export const sampleOwnerTerrain = (scene, p, radius) => isRegionalTerrain(scene.generationVersion)
   ? sampleRegionalTerrain(scene, p, radius) : sampleTerrainProof(scene, p, radius);
-export const ownerTerrainMovementAllowed = (scene, from, to, radius) => scene.generationVersion === 4
+export const ownerTerrainMovementAllowed = (scene, from, to, radius) => isRegionalTerrain(scene.generationVersion)
   ? regionalMovementAllowed(scene, from, to, radius) : terrainProofMovementAllowed(scene, from, to, radius);
-export const buildOwnerTerrainProtections = (records, generationVersion) => generationVersion === 4
+export const buildOwnerTerrainProtections = (records, generationVersion) => isRegionalTerrain(generationVersion)
   ? buildRegionalProtections(records) : buildTerrainProofProtections(records);

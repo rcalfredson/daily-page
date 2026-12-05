@@ -1,8 +1,8 @@
+import { paintCliffMap } from './forest-relief-paint.js';
 import { paintAmberTrail } from './forest-homestead-paint.js';
 import { paintForestBoulder } from './forest-terrain-paint.js';
 import { rockyEdgeBlocks, rockyEdgeGeometry, rockyEdgeOnBranch, rockyEdgeWaypoint } from './forest-rocky-edge.js';
 import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
-import { CLIFF_LIMITS } from './forest-rocky-cliff.js';
 import { worldPoint } from './forest-orchard-outing.js';
 
 const range = (point, player) => Math.hypot(point.x - player.worldX, point.y - player.worldY);
@@ -23,19 +23,25 @@ export function createRockyEdgeScene({ dock, layout, read, canAct, say }) {
   action.hidden = true;
   action.dataset.rockyEdgeAction = '';
   dock.append(action);
-  action.textContent = 'Look back through the rocks';
   action.addEventListener('click', () => {
-    if (canAct()) say('From this side, the high stones frame the narrow path back to the cart road.');
+    if (canAct()) say(geometry()?.cliff?.lowland
+      ? 'A creek winds through the trees below. The trail ends at the rim.'
+      : 'From this side, the high stones frame the narrow path back to the cart road.');
   });
   return {
     geometry,
     blocks: (p, from) => geometry() && rockyEdgeBlocks(edge, p, from),
     update(player, mounted) {
       const site = geometry();
-      const arrival = site && !site.cliff && !mounted && range(site.clearing, player) < 52;
+      const arrival = site && !mounted && (site.cliff?.lowland
+        ? range(site.cliff.lookout, player) < 32 : !site.cliff && range(site.clearing, player) < 52);
       action.hidden = !(arrival && canAct());
+      if (!action.hidden) {
+        const label = site.cliff?.lowland ? 'Survey the basin' : 'Look back through the rocks';
+        if (action.textContent !== label) action.textContent = label;
+      }
       if (!site || !mounted || range(site.bay, player) >= 55) return '';
-      return site.cliff ? 'Rocky Edge · Park here to explore the cliff on foot.'
+      return site.cliff ? 'Rocky Edge · Park here and follow the trail to the overlook.'
         : 'Rocky Edge · Park here and walk through the gap.';
     },
     destination(mounted, approach) {
@@ -43,7 +49,7 @@ export function createRockyEdgeScene({ dock, layout, read, canAct, say }) {
       if (!site) return null;
       const arrival = mounted ? site.bay : site.cliff?.lookout ?? site.clearing;
       const path = mounted ? site.road : [...site.walk, ...(site.cliff?.path || [])];
-      return { id: 'rocky-edge', label: mounted ? 'Rocky Edge turnout' : 'Rocky Edge', ...worldPoint(arrival),
+      return { id: 'rocky-edge', label: mounted ? 'Rocky Edge turnout' : site.cliff?.lowland ? 'Rocky Edge overlook' : 'Rocky Edge', ...worldPoint(arrival),
         nearbyRadius: mounted ? 34 : 32,
         waypoint: player => {
           const p = asPoint(player);
@@ -110,25 +116,4 @@ export function createRockyEdgeScene({ dock, layout, read, canAct, say }) {
       ctx.restore();
     }
   };
-}
-
-function paintCliffMap(ctx, camera, cliff) {
-  const { left, right, low, high } = CLIFF_LIMITS;
-  const cell = cliff.step * 2;
-  if (cliff.origin.x < camera.x - 330 || cliff.origin.y < camera.y - 330
-    || cliff.origin.x > camera.x + camera.width + 330 || cliff.origin.y > camera.y + camera.height + 330) return;
-  ctx.save();
-  for (let u = left; u < right; u += cell) {
-    for (let v = low; v < high; v += cell) {
-      const h = cliff.sample(u + cell / 2, v + cell / 2);
-      if (h < 2) continue;
-      const light = Math.round(40 + Math.min(16, h / 8) - Math.min(14, Math.abs(cliff.sample(u, v) - h) / 3));
-      ctx.fillStyle = `hsl(36 13% ${light}%)`;
-      const points = [[u, v], [u + cell, v], [u + cell, v + cell], [u, v + cell]].map(([a, b]) => cliff.world(a, b));
-      ctx.beginPath();
-      points.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p.x - camera.x, p.y - camera.y));
-      ctx.closePath(); ctx.fill();
-    }
-  }
-  ctx.restore();
 }

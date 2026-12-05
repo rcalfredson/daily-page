@@ -1,4 +1,4 @@
-import { CLIFF_LIMITS, createRockyCliff, ROCKY_CLIFF_LAYOUTS, rockyCliffOverlaps } from './forest-rocky-cliff.js';
+import { createRockyCliff, ROCKY_CLIFF_LAYOUTS, rockyCliffOverlaps } from './forest-rocky-cliff.js';
 import { FOREST_ROCK_PALETTES } from './forest-environment.js';
 import { amberClearingStone } from './forest-amber-clearing.js';
 import { orchardRoad } from './forest-orchard.js';
@@ -6,9 +6,10 @@ import { outingBlocks, reservationsAllow, worldPoint } from './forest-orchard-ou
 import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
 
 export const ROCKY_EDGE_VERSION = 1;
-export const ROCKY_CLIFF_VERSION = 2;
+const ROCKY_MOUND_VERSION = 2;
+export const ROCKY_CLIFF_VERSION = 3;
 export const ROCKY_EDGE_TURN_RADIUS = 84;
-export const ROCKY_EDGE_BOUNDS = 1150;
+export const ROCKY_EDGE_BOUNDS = 1560;
 const WALK_WIDTH = 13;
 const GAP_HALF_WIDTH = 13.5;
 
@@ -20,7 +21,7 @@ export function rockyEdgeSeed(value) {
 }
 
 export function validRockyEdge(site) {
-  const cliff = site?.version === ROCKY_CLIFF_VERSION;
+  const cliff = site?.version === ROCKY_MOUND_VERSION || site?.version === ROCKY_CLIFF_VERSION;
   return site && Object.keys(site).length === (cliff ? 6 : 5)
     && (cliff ? Number.isSafeInteger(site.cliff) && site.cliff >= 0 && site.cliff < ROCKY_CLIFF_LAYOUTS
       : site.version === ROCKY_EDGE_VERSION)
@@ -72,7 +73,8 @@ export function rockyEdgeGeometry(layout, orchardSite, site) {
     { a: clearing, b: clearing, width: 24 },
     ...rocks.map(p => ({ a: p, b: p, width: p.radius }))
   ];
-  const cliff = site.version === ROCKY_CLIFF_VERSION ? createRockyCliff(clearing, angle, site.cliff, site.seed) : null;
+  const cliff = site.version >= ROCKY_MOUND_VERSION
+    ? createRockyCliff(clearing, angle, site.cliff, site.seed, site.version === ROCKY_CLIFF_VERSION ? 'basin' : 'mound') : null;
   return { trunk: route, drive, road, walk, bay, turn, trailhead, gap, clearing, sign, rocks, reservations, cliff,
     cairn, amberStone: amberClearingStone(layout.route),
     solids: rocks.map(rock => worldPoint(rock, rock.radius)) };
@@ -84,7 +86,7 @@ export const rockyEdgePlacementAllowed = (edge, point, radius) => reservationsAl
 // Cover the relief when a later terrain activation freezes existing geography.
 export function rockyCliffTerrainProtections(cliff) {
   if (!cliff) return [];
-  const { left, right, low, high } = CLIFF_LIMITS;
+  const { left, right, low, high } = cliff.limits;
   const protections = [];
   for (let u = left; u <= right; u += 48) {
     for (let v = low; v <= high; v += 48) protections.push({ ...cliff.world(u, v), radius: 41 });

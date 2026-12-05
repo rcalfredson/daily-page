@@ -329,7 +329,10 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   const canExploreCliff = () => canActOnFoot() && !api.state().busy && !orchard?.plantingActive();
   const rockyEdge = integrated && saves ? createRockyEdgeScene({ dock: bar, layout, read: () => previousSaved,
     canAct: canExploreCliff, say }) : null;
-  const cliffView = rockyEdge && createCliffView({ api, dock: bar, geometry: rockyEdge.geometry,
+  const cliffView = rockyEdge && createCliffView({ api, dock: bar, geometry: () => {
+    const { player, terrain } = api.state();
+    return terrain.reliefNear?.(player, 145) ?? rockyEdge.geometry();
+  },
     canUse: () => !editor.active && !api.state().busy && !orchard?.plantingActive(), read: () => previousSaved, say,
     vehicle: () => ({
       cart: hasCart() ? { ...cart, wovenTrim: hasWovenTrim(previousSaved?.village) } : null,

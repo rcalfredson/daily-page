@@ -343,6 +343,25 @@ transaction that commits both sides together.
 
 ### Rocky Edge cliff and 3D view
 
+#### Regional relief preview
+
+Terrain generation 5 places basins from the forest seed. The first is east of the forest
+center, and its shape continues across loading district boundaries. In top-down view, look
+for the upper lip, shaded rock face, and creek among the trees below. At the rim, choose
+**Explore in 3D** and look for the creek below. You can switch back to the top-down view
+in place. Leave a marker on clear upper ground if you want to guide yourself back later.
+This terrain is present as soon as the area loads and has no preset compass destination.
+
+The reserved Walled Orchard account still opens generation 5 with the usual preview command.
+A separate preview uses generation 6, where the nearest drop opens onto a broader lower
+forest shelf. Find the ridge east of the center, skirting the water toward the northeast.
+
+```sh
+FOREST_APPLICATION_ESCARPMENT_REVIEW=true FOREST_APPLICATION_PREVIEW_PORT=44318 npm run forest:homestead-application
+```
+
+The saved Rocky Edge outing described below applies to older terrain generations.
+
 The development homestead shares a compact dock across both views. The cart action is available
 directly when nearby. Open **More → At home** for the workshop and starter supplies, and
 **More → Satchel** to choose a planting spot for a seed. **More** opens a bottom strip that
@@ -351,9 +370,10 @@ opens its controls just above the strip.
 
 Use the walled orchard preview above with a mapped orchard and
 [live terrain](../testing/forest-live-terrain-walkthrough.md). Restart the preview to pick up
-server changes. It accepts an already activated development save. The forest prepares the cliff
-on entry when there is a safe fit. A saved two-rock pass keeps its turnout, trail, and rocks when
-the cliff fits beyond it. The chosen cliff layout is saved before the visit begins.
+server changes. It accepts an already activated development save. On entry, the forest checks
+for a safe fit for the basin beyond the two-rock pass. Existing turnouts, approaches, and rocks
+keep their positions. If the basin would conflict with a saved feature or existing terrain,
+the forest keeps its previous Rocky Edge. The chosen layout is saved before the visit begins.
 
 1. Choose **Rocky Edge turnout** in Navigate while mounted. **Explore Rocky Edge in 3D**
    becomes available on the last stretch of the cart road. In 3D, use A/D or left/right to
@@ -361,20 +381,23 @@ the cliff fits beyond it. The chosen cliff layout is saved before the visit begi
    approach.
    Park at the turnout and choose **Step out**. The view stays in 3D during the parking save,
    as you dismount, and when you board again.
-2. Follow the narrow trail up the cliff with WASD, the arrow keys, or the touch movement control.
+2. Follow the trail through the two-rock pass and along the upper ground to **Rocky Edge overlook**.
+   Walk with WASD, the arrow keys, or the touch movement control.
    The original pixel-art avatar appears in third person with softened outlines and scene lighting.
    Drag to look around while walking with the keyboard. On touch, drag on the left to walk and on
    the right to look.
    Scroll to move the camera smoothly in or out, or choose **View → First person** to move all
    the way in. **More** also holds the Satchel and Mallow’s nearby actions.
    Hold the bracket keys to turn or Page Up and Page Down to tilt the camera.
-3. On the ledge, choose **Look down at the road** and find the turnout or cart below. Use
-   **Parked cart** for the return. Use **View → Top-down view** or Escape to switch back at the
-   same spot.
-4. Reload and revisit in both views. The cliff, trail, and outlook should agree across visits.
-   Existing orchard routes and writing or marker return links still use the ordinary forest.
+3. At the overlook, choose **Look over the rim** and try first person to see the creek winding
+   through the trees below. Use **View → Top-down view** or Escape to switch back at the same
+   spot. Check that the rim is visible in top-down and blocks passage into the basin in both
+   views. Choose **Parked cart** to follow the trail back.
+4. Reload and revisit in both views. The rim, trail, and creek should agree across visits.
+   Check that a saved marker or writing-tree link near the approach still takes you to the
+   place you remember.
 
-The prototype uses simplified 3D scenery beyond the final road approach, turnout, and cliff.
+The prototype uses simplified 3D scenery around the final road approach, turnout, and cliff.
 The road follows its saved coordinates, and the ground colors use the forest's existing habitat
 sample. The live terrain, cart clearance, parking, and compass use the same world coordinates
 as the top-down view.

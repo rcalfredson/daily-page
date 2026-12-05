@@ -2,7 +2,7 @@ import { sampleOwnerForestEnvironment } from '../../public/js/owner-forest-envir
 import { amberClearingStone } from '../../public/js/forest-amber-clearing.js';
 import { orchardPlacementAllowed, orchardTrees, orchardRoad } from '../../public/js/forest-orchard.js';
 import { outingPlacementAllowed, provisionerSite, reservationsAllow, villageReservations, walledOrchardSite, worldPoint } from '../../public/js/forest-orchard-outing.js';
-import { CLIFF_LIMITS, ROCKY_CLIFF_LAYOUTS, rockyCliffOverlaps } from '../../public/js/forest-rocky-cliff.js';
+import { ROCKY_CLIFF_LAYOUTS, rockyCliffOverlaps, rockyCliffWalkAllowed } from '../../public/js/forest-rocky-cliff.js';
 import { ROCKY_CLIFF_VERSION, ROCKY_EDGE_VERSION, rockyEdgeGeometry, rockyEdgePlacementAllowed, rockyEdgeSeed,
   rockyEdgeBlocks } from '../../public/js/forest-rocky-edge.js';
 import { homePlacementAllowed } from '../../public/js/forest-home-reservations.js';
@@ -48,8 +48,9 @@ export function planRockyEdge(record, worldSeed, land, withCliff = false) {
     && outingPlacementAllowed(layout, orchard, rock, rock.radius)
     && reservationsAllow(hearth, rock, rock.radius);
   const fitCliff = site => {
-    for (let i = 0; i < ROCKY_CLIFF_LAYOUTS; i++) {
-      const cliffChoice = i === 0 ? 0 : 1 + ((i - 1 + site.seed) % (ROCKY_CLIFF_LAYOUTS - 1));
+    const alternatives = Array.from({ length: ROCKY_CLIFF_LAYOUTS - 1 },
+      (_, i) => 1 + ((i + site.seed) % (ROCKY_CLIFF_LAYOUTS - 1)));
+    for (const cliffChoice of new Set([site.cliff ?? 0, 0, ...alternatives])) {
       const versioned = { ...site, version: ROCKY_CLIFF_VERSION, cliff: cliffChoice };
       const edge = rockyEdgeGeometry(layout, orchard.site, versioned);
       const { cliff } = edge;
@@ -116,18 +117,18 @@ function rockGroundClear(rock, land) {
 }
 
 function cliffFits(cliff, land, siteClear) {
-  const { left, right, low, high } = CLIFF_LIMITS;
+  const { left, right, low, high } = cliff.limits;
   for (let u = left; u <= right; u += 12) {
     for (let v = low; v <= high; v += 12) {
       const p = cliff.world(u, v);
       if (!siteClear({ ...p, radius: 11 })) return false;
       const ground = land.terrainAt(worldPoint(p, 11));
-      // Talus can cover existing scatter. Keep the climbing strip and top clear,
-      // and keep the entire outcrop out of water, banks and bridge approaches.
+      // Keep the rim trail clear. The basin can contain natural scatter but must
+      // fit around existing water, banks, bridge approaches and authored objects.
       if (ground.surface === 'boulder') {
         if (cliff.path.some(point => Math.hypot(point.x - p.x, point.y - p.y) < 42)) return false;
       } else if (!ground.placeable) return false;
     }
   }
-  return walkClear([cliff.origin, ...cliff.path], p => land.terrainAt(p).walkable);
+  return walkClear([cliff.origin, ...cliff.path], p => land.terrainAt(p).walkable && rockyCliffWalkAllowed(cliff, p, p));
 }

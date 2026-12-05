@@ -16,7 +16,7 @@ import { forestAuthoredObjectHasSupportedFormat } from './forestAuthoredObjectFo
 import { FOREST_PHENOTYPE_SCENE_TRAITS } from './forest/v3/phenotype.js';
 import { OWNER_TERRAIN_PROOF_CONFIG, buildTerrainProofProtections }
   from '../../public/js/owner-forest-terrain.js';
-import { buildOwnerTerrainProtections } from '../../public/js/owner-forest-terrain-authority.js';
+import { buildOwnerTerrainProtections, isRegionalTerrain } from '../../public/js/owner-forest-terrain-authority.js';
 import { ForestOwnerTerrainError, validateForestOwnerTerrain,
   forestLiveTerrainActivationEnabled } from './forestOwnerTerrain.js';
 
@@ -65,7 +65,8 @@ export function buildForestOwnerTerrainActivationService({
   return async function advanceTerrainActivation({ ownerUserId, action = 'step', batchSize = 100,
     generationVersion = 3 }) {
     if (!/^[a-f0-9]{24}$/.test(ownerUserId || '') || !['start', 'upgrade', 'step', 'cancel', 'publish', 'cleanup'].includes(action)
-      || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 100 || ![3, 4].includes(generationVersion)) {
+      || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 100
+      || generationVersion !== 3 && !isRegionalTerrain(generationVersion)) {
       throw new ForestOwnerTerrainError('FOREST_TERRAIN_INVALID_INPUT');
     }
     if (!['cancel', 'cleanup'].includes(action) && activationEnabled() !== true) {
@@ -137,6 +138,7 @@ export function buildForestOwnerTerrainActivationService({
       if (action === 'upgrade') {
         if (generationVersion !== 4 || !published) throw new ForestOwnerTerrainError('FOREST_TERRAIN_NOT_UPGRADABLE');
         if (published.generationVersion === 4) return { ...published };
+        if (published.generationVersion !== 3) throw new ForestOwnerTerrainError('FOREST_TERRAIN_NOT_UPGRADABLE');
         if (replacing) return { ...terrain };
         if (world.reconciliation?.state !== 'idle') throw new ForestOwnerTerrainError('FOREST_TERRAIN_NOT_PREPARED');
         replacing = true;
@@ -189,7 +191,7 @@ export function buildForestOwnerTerrainActivationService({
         let p = buildOwnerTerrainProtections([{ id: record.sourceKey,
           x: record.x, y: record.y, radius: record.radius }], terrain.generationVersion)[0];
         const activeWorld = { ...world, terrain: { ...terrain, state: 'active', phase: 'ready', cursor: null } };
-        if (terrain.generationVersion === 4) {
+        if (isRegionalTerrain(terrain.generationVersion)) {
           const local = await readTerrain({ ownerUserId, world: activeWorld,
             bounds: { minX: p.x, maxX: p.x, minY: p.y, maxY: p.y }, session });
           p = local.protections.find(record => record.id === p.id);
