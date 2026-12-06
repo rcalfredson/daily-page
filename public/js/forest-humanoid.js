@@ -1,6 +1,8 @@
 export const FOREST_HUMANOID_PRESENTATION_VERSION = 3;
 export const FOREST_HUMANOID_RUN_THRESHOLD = 112;
 export const FOREST_HUMANOID_MAX_RUN_CYCLES_PER_SECOND = 2.8;
+export const FOREST_HUMANOID_EYE_WHITE = '#f2ead8';
+export const FOREST_HUMANOID_PUPIL = '#27302e';
 
 export const FOREST_HUMANOID_PROFILES = Object.freeze({
   player: Object.freeze({
@@ -158,10 +160,10 @@ function paintForestAngledHead(context, x, footY, profile, direction, view) {
     tile(skinShadow, side ? 5 : 6, -26, 1, 2);
     // Put the profile eye entirely on the cheek. The far eye only peeks
     // around the bridge of the nose in the front three-quarter view.
-    tile('#f2ead8', side ? 2 : 0, -28, side ? 2 : 3, 2);
-    tile('#27302e', side ? 3 : 2, -28, 1, 2);
+    tile(FOREST_HUMANOID_EYE_WHITE, side ? 2 : 0, -28, side ? 1 : 2, 2);
+    tile(FOREST_HUMANOID_PUPIL, side ? 3 : 2, -28, 1, 2);
     if (!side) {
-      tile('#27302e', 5, -28, 1, 1);
+      tile(FOREST_HUMANOID_PUPIL, 5, -28, 1, 1);
       tile(skinShadow, 3, -25, 2, 1);
     }
   }
@@ -178,12 +180,13 @@ export function paintForestHumanoid(context, x, y, {
   motion = createForestHumanoidMotion(),
   reducedMotion = false,
   resting = false,
+  sitting = false,
   gesture = null,
   shadow = true,
   angledPortraits = false
 } = {}) {
-  const gait = forestHumanoidGait(motion, reducedMotion || resting || Boolean(gesture));
-  const bob = resting ? 0 : gait.bob;
+  const gait = forestHumanoidGait(motion, reducedMotion || resting || sitting || Boolean(gesture));
+  const bob = resting || sitting ? 0 : gait.bob;
   const forwardX = Math.cos(gesture?.facingRadians ?? motion.facingRadians);
   const forwardY = Math.sin(gesture?.facingRadians ?? motion.facingRadians);
   const lateralX = -forwardY;
@@ -193,7 +196,7 @@ export function paintForestHumanoid(context, x, y, {
   const sideFacing = Math.abs(forwardX) > 0.55;
   const bodyWidth = 11 + Math.round(frontness * 3);
   const headWidth = 10 + Math.round(frontness * 3);
-  const footY = y - bob;
+  const footY = y - bob + (sitting ? 5 : 0);
   const angled = angledPortraits && sideFacing;
   const profileView = angled && frontness < 0.3;
   const viewSide = Math.sign(forwardX);
@@ -210,14 +213,16 @@ export function paintForestHumanoid(context, x, y, {
     side: leg.side,
     hipX: x + (profileView ? -leg.side * 0.32 : lateralX * leg.side),
     hipY: footY - 10 + (lateralY * leg.side * 0.25),
-    footX: x + (profileView ? -leg.side * 0.65 - viewSide : lateralX * leg.side) + (forwardX * leg.forward),
-    footY: footY - 2 + (lateralY * leg.side * 0.3) + (forwardY * leg.forward * 0.55),
+    footX: x + (profileView ? -leg.side * 0.65 - viewSide : lateralX * leg.side)
+      + (forwardX * (sitting ? 9 : leg.forward)),
+    footY: footY - 2 + (lateralY * leg.side * 0.3) + (forwardY * (sitting ? 5 : leg.forward * 0.55)),
     rearBend: Math.min(1.6, Math.abs(leg.forward) * 0.4)
   })).sort((left, right) => angled ? viewSide * (left.side - right.side) : left.footY - right.footY);
   legs.forEach((leg) => {
     const knee = {
-      x: ((leg.hipX + leg.footX) / 2) - (forwardX * leg.rearBend),
-      y: ((leg.hipY + leg.footY) / 2) - (forwardY * leg.rearBend * 0.55)
+      x: sitting ? leg.footX : ((leg.hipX + leg.footX) / 2) - (forwardX * leg.rearBend),
+      y: sitting ? leg.hipY + 3 * forwardY + 1
+        : ((leg.hipY + leg.footY) / 2) - (forwardY * leg.rearBend * 0.55)
     };
     paintPixelLimb(context, leg.hipX, leg.hipY, knee.x, knee.y, profile.outline, 4, 1);
     paintPixelLimb(context, knee.x, knee.y, leg.footX, leg.footY, profile.outline, 4, 1);
@@ -348,17 +353,17 @@ export function paintForestHumanoid(context, x, y, {
   if (!rearFacing) {
     if (sideFacing) {
       const eyeX = x + Math.round(forwardX * ((headWidth / 2) - 2));
-      context.fillStyle = '#f2ead8';
-      context.fillRect(eyeX - (forwardX < 0 ? 1 : 0), footY - 28, 2, 2);
-      context.fillStyle = '#27302e';
+      context.fillStyle = FOREST_HUMANOID_EYE_WHITE;
+      context.fillRect(eyeX - Math.sign(forwardX), footY - 28, 1, 2);
+      context.fillStyle = FOREST_HUMANOID_PUPIL;
       context.fillRect(eyeX, footY - 28, 1, 2);
       context.fillStyle = profile.skinShadow;
       context.fillRect(x + Math.round(forwardX * (headWidth / 2)), footY - 25, 2, 2);
     } else {
-      context.fillStyle = '#f2ead8';
+      context.fillStyle = FOREST_HUMANOID_EYE_WHITE;
       context.fillRect(x - 4, footY - 28, 3, 2);
       context.fillRect(x + 2, footY - 28, 3, 2);
-      context.fillStyle = '#27302e';
+      context.fillStyle = FOREST_HUMANOID_PUPIL;
       context.fillRect(x - 2, footY - 28, 1, 2);
       context.fillRect(x + 2, footY - 28, 1, 2);
       context.fillStyle = profile.skinShadow;

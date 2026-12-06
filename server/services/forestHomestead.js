@@ -17,6 +17,8 @@ import { PROVISIONER_SIDES, QUINCE_CALENDAR_ACTIONS, QUINCE_FIRST_GROWTH_MS, VIL
   quinceIsRipe, quinceTreeIsMature, validQuinceTimeZone } from '../../public/js/forest-orchard-outing.js';
 import { addPreserves, applyVillageGoodsCommand, GOODS_ARGUMENTS, validGoodsCommand, villageGoodsView } from './forestVillageGoods.js';
 import { replaceConstructionCommitment, checkConstructionRevision } from './forestConstructionAccounting.js';
+import { FOREST_BUILDING_LIMIT, FOREST_BUILDING_PIECES, forestBuildingPositionValid,
+  forestBuildingTimber } from '../../public/js/forest-building-pieces.js';
 import { validateHomestead, HOMESTEAD_RECEIPT_LIMIT, HOMESTEAD_MATERIAL_CAPACITY,
   HOMESTEAD_UUID, validHomesteadParking, validOrchardPoint, validOrchardTreeId, orchardWithTreeRecords,
   ForestHomesteadError, homesteadCartCost,
@@ -24,6 +26,11 @@ import { validateHomestead, HOMESTEAD_RECEIPT_LIMIT, HOMESTEAD_MATERIAL_CAPACITY
 
 const fail = code => { throw new ForestHomesteadError(code); };
 const goodsChanged = () => fail('HOME_GOODS_CHANGED');
+const pieceFields = {
+  'piece-place': ['kind', 'point', 'rotation'],
+  'piece-move': ['pieceId', 'point', 'rotation'],
+  'piece-pack': ['pieceId']
+};
 const unsupported = async () => fail('HOME_INTEGRATION_NOT_READY');
 async function transact(work) {
   const session = await mongoose.startSession();
@@ -48,11 +55,13 @@ export function canonicalHomesteadCommand(input) {
   if (input?.action === 'orchard-outing' || VILLAGE_ACTIONS.includes(input?.action)) fields.push('provisionerSide');
   const goodsAction = Object.hasOwn(GOODS_ARGUMENTS, input?.action);
   if (goodsAction) fields.push('provisionerSide', ...GOODS_ARGUMENTS[input.action]);
+  const pieceAction = Object.hasOwn(pieceFields, input?.action);
+  if (pieceAction) fields.push(...pieceFields[input.action]);
   if (input?.action === 'establish' && Object.hasOwn(input, 'site')) fields.push('site');
   if (QUINCE_CALENDAR_ACTIONS.includes(input?.action) && Object.hasOwn(input, 'timeZone')) fields.push('timeZone');
   if (!input || typeof input !== 'object' || Array.isArray(input)
     || !['establish', 'supplies', 'home', 'cart', 'park', 'recover', 'companion', 'orchard-outing', 'rocky-edge', 'rocky-cliff', ...ORCHARD_ACTIONS,
-      ...VILLAGE_ACTIONS].includes(input.action) && !goodsAction
+      ...VILLAGE_ACTIONS].includes(input.action) && !goodsAction && !pieceAction
     || Object.keys(input).length !== fields.length || fields.some(f => !Object.hasOwn(input, f))
     || !HOMESTEAD_UUID.test(input.operationId) || !HOMESTEAD_UUID.test(input.forestId)
     || !Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0 || input.expectedRevision >= Number.MAX_SAFE_INTEGER
@@ -67,6 +76,9 @@ export function canonicalHomesteadCommand(input) {
     || fields.includes('provisionerSide') && !PROVISIONER_SIDES.includes(input.provisionerSide)
     || fields.includes('timeZone') && !validQuinceTimeZone(input.timeZone)
     || goodsAction && !validGoodsCommand(input)
+    || fields.includes('kind') && (typeof input.kind !== 'string' || !Object.hasOwn(FOREST_BUILDING_PIECES, input.kind))
+    || fields.includes('pieceId') && (typeof input.pieceId !== 'string' || !HOMESTEAD_UUID.test(input.pieceId))
+    || fields.includes('point') && !forestBuildingPositionValid(input.point, input.rotation)
     || fields.includes('site') && (!input.site || Object.keys(input.site).length !== 2
       || !['x', 'y'].every(key => Number.isSafeInteger(input.site[key]) && Math.abs(input.site[key]) <= 3600))
     || fields.includes('encounter') && !COMPANION_ENCOUNTERS.includes(input.encounter)) fail('HOME_INVALID_INPUT');
@@ -76,14 +88,38 @@ export function canonicalHomesteadCommand(input) {
   if (command.parking) command.parking = Object.fromEntries(['worldX', 'worldY', 'heading'].map(k => [k, input.parking[k]]));
   if (command.site) command.site = { x: input.site.x, y: input.site.y };
   if (command.plot) command.plot = { x: input.plot.x, y: input.plot.y };
+  if (command.point) command.point = { x: input.point.x, y: input.point.y };
   return command;
+}
+
+async function changeBuildingPiece(next, command, placementAllowed) {
+  if (next.starterSuppliesClaimed === false) fail('HOME_SUPPLIES_REQUIRED');
+  next.pieces ??= [];
+  const placing = command.action === 'piece-place', packing = command.action === 'piece-pack';
+  const index = next.pieces.findIndex(piece => piece.id === (placing ? command.operationId : command.pieceId));
+  if (placing ? index !== -1 : index === -1) fail('HOME_PIECE_CHANGED');
+  if (placing && next.pieces.length >= FOREST_BUILDING_LIMIT) fail('HOME_PIECE_LIMIT');
+  const old = next.pieces[index];
+  const piece = placing ? { id: command.operationId, kind: command.kind,
+    timber: FOREST_BUILDING_PIECES[command.kind].timber } : { ...old };
+  if (placing || packing) {
+    const otherTimber = next.cartCommitment.timber + forestBuildingTimber(next.pieces) - (old?.timber ?? 0);
+    next.holdings = replaceConstructionCommitment({ holdings: next.holdings,
+      previousCommitment: old ? { timber: old.timber } : {}, nextCost: packing ? {} : { timber: piece.timber },
+      capacity: HOMESTEAD_MATERIAL_CAPACITY, otherCommitments: { ...next.cartCommitment, timber: otherTimber } }).holdings;
+  }
+  if (packing) { next.pieces.splice(index, 1); return; }
+  Object.assign(piece, { point: command.point, rotation: command.rotation });
+  if (!await placementAllowed(piece)) fail('HOME_PIECE_BLOCKED');
+  if (placing) next.pieces.push(piece);
+  else next.pieces[index] = piece;
 }
 
 export function buildForestHomesteadService({ HomeModel = ForestHomestead, WorldModel = ForestOwnerWorld,
   DeletionModel = AccountDeletionRequest, transactionRunner = transact, acquireFence = acquireForestLedgerFence,
   enabled = () => false, guidedStart = false, planSite = unsupported, validatePlacement = unsupported,
   orchardEnabled = () => false, planOrchard = unsupported, planOuting = unsupported, validateOrchardPlanting = unsupported,
-  villageAvailable = unsupported, planEdge = unsupported,
+  villageAvailable = unsupported, planEdge = unsupported, validatePiecePlacement = unsupported,
   clock = () => new Date(), generateId = () => crypto.randomUUID() } = {}) {
   async function authority(ownerUserId, session) {
     if (typeof ownerUserId !== 'string' || !/^[a-f0-9]{24}$/.test(ownerUserId)) fail('HOME_INVALID_INPUT');
@@ -173,6 +209,10 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
           next.holdings = { ...HOMESTEAD_MATERIAL_CAPACITY };
         }
         if (command.action === 'home') next.homeDesign = command.design;
+        if (Object.hasOwn(pieceFields, command.action)) {
+          await changeBuildingPiece(next, command, piece =>
+            validatePiecePlacement({ ...scope, world, record: previous, piece, session }));
+        }
         if (command.action === 'orchard-survey') {
           if (previous.orchard) fail('HOME_ORCHARD_CHANGED');
           const site = await planOrchard({ ...scope, world, record: previous, session });
@@ -281,7 +321,8 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
           if (Object.hasOwn(ORCHARD_DYE_PALETTES, command.design.cloth)
             && !availableOrchardDyes(previous).includes(command.design.cloth)) fail('HOME_ORCHARD_DYE_LOCKED');
           const budget = replaceConstructionCommitment({ holdings: previous.holdings,
-            previousCommitment: previous.cartCommitment, nextCost: homesteadCartCost(command.design), capacity: HOMESTEAD_MATERIAL_CAPACITY });
+            previousCommitment: previous.cartCommitment, nextCost: homesteadCartCost(command.design), capacity: HOMESTEAD_MATERIAL_CAPACITY,
+            otherCommitments: { timber: forestBuildingTimber(previous.pieces) } });
           next.cartDesign = command.design; next.holdings = budget.holdings; next.cartCommitment = budget.commitment;
         }
         if (command.action === 'park') {

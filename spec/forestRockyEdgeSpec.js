@@ -8,7 +8,10 @@ import { cartDismount, cartPoseClear, cartSweepClear, stepForestCart } from '../
 import { rockyCliffHeight, rockyCliffOverlaps, rockyCliffWalkAllowed } from '../public/js/forest-rocky-cliff.js';
 import { rockyEdgeInPerspectiveArea } from '../public/js/forest-cliff-view.js';
 import { cliffCartSeat, paintCliffCart, paintCliffMallow } from '../public/js/forest-cliff-vehicle.js';
-import { cliffAvatarFacing, softenCliffAvatarInk } from '../public/js/forest-cliff-avatar.js';
+import { paintCliffAvatar } from '../public/js/forest-cliff-avatar.js';
+import { paintCliffAvatarHead } from '../public/js/forest-cliff-avatar-head.js';
+import { createForestHumanoidMotion, FOREST_HUMANOID_PROFILES } from '../public/js/forest-humanoid.js';
+import { FOREST_BENCH_SEAT } from '../public/js/forest-building-pieces.js';
 import { forestCliffCamera } from '../public/js/forest-cliff-renderer.js';
 import { worldPoint } from '../public/js/forest-orchard-outing.js';
 
@@ -69,28 +72,83 @@ describe('procedural rocky edge', () => {
 
 
 describe('Rocky Edge cliff', () => {
-  it('uses distinct profile and three-quarter poses, without redrawing while a view stays in its sector', () => {
-    const pose = { motion: { facingRadians: Math.PI / 2 } };
-    expect(cliffAvatarFacing(pose, 0)).toBe(0);
-    expect(cliffAvatarFacing(pose, 0.04)).toBe(0);
-    expect(cliffAvatarFacing(pose, Math.PI / 4)).toBe(7 * Math.PI / 4);
-    expect(cliffAvatarFacing(pose, -Math.PI / 4)).toBe(Math.PI / 4);
-    expect(cliffAvatarFacing(pose, Math.PI / 2)).toBe(3 * Math.PI / 2);
-    expect(cliffAvatarFacing(pose, 2 * Math.PI)).toBe(0);
+  function avatar(pose) {
+    const boxes = [], faces = [];
+    paintCliffAvatar({ box: (...args) => boxes.push(args), quad: (...args) => faces.push(args) }, [0, 0, 0],
+      { motion: createForestHumanoidMotion('right'), ...pose });
+    return { boxes, faces };
+  }
+
+  it('rotates a volumetric avatar continuously with world heading', () => {
+    for (const sitting of [false, true]) {
+      const straight = avatar({ sitting });
+      const angle = .23;
+      const turned = avatar({ sitting, motion: { ...createForestHumanoidMotion(), facingRadians: angle } });
+      const points = model => model.faces.flatMap(face => face.slice(0, 4));
+      const original = points(straight);
+      expect(new Set(original.map(point => point[2])).size).toBeGreaterThan(2);
+      points(turned).forEach(([x, y, z], i) => {
+        const [a, b, c] = original[i];
+        expect(x).toBeCloseTo(a * Math.cos(angle) - c * Math.sin(angle));
+        expect(y).toBe(b);
+        expect(z).toBeCloseTo(a * Math.sin(angle) + c * Math.cos(angle));
+      });
+      expect(turned.boxes.every(box => box.at(-1) === angle)).toBeTrue();
+    }
   });
 
-  it('softens the avatar ink while keeping the hair, face details and pixel silhouette', () => {
-    const ink = [56, 56, 47, 255], hair = [99, 65, 47, 255], eye = [39, 48, 46, 255];
-    const clear = [0, 0, 0, 0];
-    const frame = { width: 3, height: 2, data: new Uint8ClampedArray([
-      ...clear, ...ink, ...eye, ...clear, ...hair, ...clear
-    ]) };
-    const original = [...frame.data];
-    softenCliffAvatarInk(frame);
-    expect([...frame.data.slice(4, 7)]).not.toEqual(ink.slice(0, 3));
-    expect(frame.data[7]).toBe(255);
-    expect([...frame.data.slice(0, 4)]).toEqual(original.slice(0, 4));
-    expect([...frame.data.slice(8)]).toEqual(original.slice(8));
+  it('rests the seated torso on the bench with both ankles forward of the seat', () => {
+    const { boxes } = avatar({ sitting: true });
+    const { bottom, height, forward, depth } = FOREST_BENCH_SEAT;
+    const positions = boxes.map(([position]) => position);
+    expect(positions.some(([x, y, z]) => x === forward && Math.abs(y - bottom - height) < .5 && z === 0))
+      .toBeTrue();
+    const boots = positions.filter(([, y]) => y === 0);
+    expect(boots.length).toBe(2);
+    expect(boots.every(([x]) => x > forward + depth / 2)).toBeTrue();
+  });
+
+  it('meshes the face and hair directly into the outward-facing surfaces of the head', () => {
+    const boxes = [], faces = [];
+    paintCliffAvatarHead({ box: (...args) => boxes.push(args), quad: (...args) => faces.push(args) },
+      0, 0, (x, side, y) => [x, y, side], 0, { ...FOREST_HUMANOID_PROFILES.player, headwear: null });
+    expect(boxes).toEqual([]);
+    const centerHeight = Math.max(...faces.flatMap(face => face.slice(0, 4).map(point => point[1]))) / 2;
+    const orientedArea = [0, 0, 0];
+    for (const [a, b, c, d] of faces) {
+      const normal = a.map((_, axis) => {
+        const u = (axis + 1) % 3, v = (axis + 2) % 3;
+        return (b[u] - a[u]) * (c[v] - a[v]) - (b[v] - a[v]) * (c[u] - a[u]);
+      });
+      const dot = (left, right) => left.reduce((sum, component, i) => sum + component * right[i], 0);
+      expect(dot(normal, d.map((value, i) => value - a[i]))).toBeCloseTo(0);
+      expect(dot(normal, [a[0], a[1] - centerHeight, a[2]])).toBeGreaterThan(0);
+      normal.forEach((component, i) => {
+        const u = (i + 1) % 3, v = (i + 2) % 3;
+        orientedArea[i] += component + (c[u] - a[u]) * (d[v] - a[v]) - (c[v] - a[v]) * (d[u] - a[u]);
+      });
+    }
+    orientedArea.forEach(component => expect(component).toBeCloseTo(0));
+    const front = Math.max(...faces.flatMap(face => face.slice(0, 4).map(point => point[0])));
+    const eyes = faces.filter(face => [39 / 235, 1].includes(face[4][0]));
+    expect(eyes.length).toBe(4);
+    expect(eyes.every(face => face.slice(0, 4).every(point => point[0] === front))).toBeTrue();
+  });
+
+  it('uses a custom profile for the face and outfit and can draw without a cap', () => {
+    const profile = { ...FOREST_HUMANOID_PROFILES.player, skin: '#eb0000', torso: '#00eb00', headwear: null };
+    const { boxes, faces } = avatar({ profile });
+    expect(boxes.length).toBe(avatar({}).boxes.length - 4);
+    expect(boxes.some(box => box[4][1] === 1)).toBeTrue();
+    expect(faces.some(face => face[4][0] === 1)).toBeTrue();
+  });
+
+  it('animates walking and respects reduced motion', () => {
+    const speed = 105;
+    const first = { ...createForestHumanoidMotion('right'), speed, stepPhase: 0 };
+    const next = { ...first, stepPhase: Math.PI };
+    expect(avatar({ motion: first })).not.toEqual(avatar({ motion: next }));
+    expect(avatar({ motion: first, reducedMotion: true })).toEqual(avatar({ motion: next, reducedMotion: true }));
   });
 
   it('keeps the whole drive, parking, and dismount in one perspective area', () => {
@@ -136,7 +194,7 @@ describe('Rocky Edge cliff', () => {
     const points = [];
     const mesh = { box: p => points.push(p), quad: (...args) => points.push(...args.slice(0, 4)),
       triangle: (...args) => points.push(...args.slice(0, 3)) };
-    paintCliffCart(mesh, { x: 20, y: 50 }, cart, { mounted: true, wheel: 1 });
+    paintCliffCart(mesh, { x: 20, y: 50 }, cart, { wheel: 1 });
     const rigLength = points.length;
     expect(rigLength).toBeGreaterThan(200);
     expect(Math.max(...points.map(p => p[1]))).toBe(63);
@@ -197,8 +255,10 @@ describe('Rocky Edge cliff', () => {
     expect(rockyCliffOverlaps(cliff, { ...lookout, radius: 20 })).toBeTrue();
     expect(rockyCliffOverlaps(cliff, worldPoint(geometry(site).bay, 20))).toBeFalse();
     const firstPerson = forestCliffCamera(lookout, cliff, 0, -0.3, 0);
+    const seated = forestCliffCamera({ ...lookout, cameraHeight: -6 }, cliff, 0, -0.3, 0);
     const thirdPerson = forestCliffCamera(lookout, cliff, 0, -0.3, 84);
     expect(firstPerson.eye[1]).toBeCloseTo(rockyCliffHeight(cliff, lookout) + 26);
+    expect(seated.eye[1]).toBeCloseTo(firstPerson.eye[1] - 6);
     expect(thirdPerson.eye[0]).toBeCloseTo(firstPerson.eye[0] - 84);
     const intermediate = forestCliffCamera(lookout, cliff, 0, -0.3, 42);
     expect(intermediate.eye[0]).toBeCloseTo(firstPerson.eye[0] - 42);

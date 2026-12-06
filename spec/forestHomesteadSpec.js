@@ -87,6 +87,35 @@ describe('transactional homestead authority', () => {
     expect(read.cartId).toBe(first.cartId); expect(read.layout).toEqual(first.layout);
     await expectAsync(mutate(h, command('establish', 1))).toBeRejectedWithError('HOME_ALREADY_ESTABLISHED');
   });
+  it('places and moves a bench off the homestead and returns its timber exactly once', async () => {
+    const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
+    const { validatePiecePlacement } = buildForestHomesteadGeography({ TreeModel: empty, MarkerModel: empty,
+      readGarden: async () => ({ plants: [{ plantId: 'test', worldX: 5000, worldY: 5100 }] }) });
+    const h = harness({ validatePiecePlacement });
+    const initial = await establish(h);
+    const point = { x: 5000, y: 5000 };
+    const place = command('piece-place', initial.revision, { kind: 'bench', point, rotation: 0 });
+    await expectAsync(mutate(h, { ...place, point: { x: 5000, y: 5100 } })).toBeRejectedWithError('HOME_PIECE_BLOCKED');
+    expect(h.record().holdings).toEqual(initial.holdings);
+    const saved = await mutate(h, place);
+    expect(saved.pieces).toEqual([{ id: place.operationId, kind: 'bench', point, rotation: 0, timber: 6 }]);
+    expect(saved.holdings.timber).toBe(initial.holdings.timber - 6);
+    expect((await mutate(h, place)).operation.replayed).toBeTrue();
+    expect(homesteadPlacementAllowed(saved, { worldX: point.x, worldY: point.y })).toBeFalse();
+    expect(homesteadTerrainProtections(saved)).toContain(jasmine.objectContaining({ id: `piece:${place.operationId}`, ...point }));
+    const withCart = await mutate(h, command('cart', saved.revision, { design: DEFAULT_CART_DESIGN }));
+    expect(withCart.holdings).toEqual(saved.holdings);
+    const moved = await mutate(h, command('piece-move', withCart.revision,
+      { pieceId: place.operationId, point: { x: 5000, y: 4988 }, rotation: 3 }));
+    expect(moved.pieces[0]).toEqual({ ...saved.pieces[0], point: { x: 5000, y: 4988 }, rotation: 3 });
+    expect(moved.holdings).toEqual(saved.holdings);
+    expect((await h.service.read({ ownerUserId: OWNER })).pieces).toEqual(moved.pieces);
+    const pack = command('piece-pack', moved.revision, { pieceId: place.operationId });
+    expect((await mutate(h, pack)).pieces).toEqual([]);
+    expect((await mutate(h, pack)).holdings).toEqual(initial.holdings);
+    await expectAsync(mutate(h, command('piece-pack', moved.revision + 1, { pieceId: place.operationId })))
+      .toBeRejectedWithError('HOME_PIECE_CHANGED');
+  });
   it('maps one rocky edge without replacing an orchard or parking and replays an equal retry', async () => {
     const clear = { obstacles: [], terrainAt: () => ({ walkable: true, placeable: true }) };
     const edge = { version: 1, offset: 0, angle: 62, distance: 400, seed: 23 };

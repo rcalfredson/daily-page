@@ -35,6 +35,17 @@
   .home-study-editor h2 { font-size: 16px; }
 }
 .home-study-bar [hidden] { display: none; }
+.forest-building-actions:has(> :not([hidden])) { flex-basis: 100%; }
+.forest-building-actions > :not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+}
+.forest-building-actions p { flex-basis: 100%; margin: 0; }
+.forest-building-actions button, [data-build-bench] { min-height: 44px; }
+.owner-forest__viewport:has([data-piece-preview]:not([hidden]))
+  :is(.owner-forest__tree-context, .owner-forest__hud-actions, .owner-forest__more, [data-garden-near],
+      .home-study-workshop, [data-companion-action], [data-orchard-action], [data-village-action]) { display: none; }
+[data-forest-building-satchel]:not([hidden]) { margin-block: .5rem; }
+[data-build-bench-help] { font-size: .85rem; margin-block: .3rem; }
 .orchard-planting { flex-basis: 100%; }
 .forest-village-stand { width: 100%; display: grid; gap: 5px; }
 .forest-village-stand [aria-pressed='true'] { outline: 2px solid #ddbd79; outline-offset: -3px; }

@@ -15,6 +15,7 @@ const schema = new Schema({
   orchard: { type: Schema.Types.Mixed },
   rockyEdge: { type: Schema.Types.Mixed },
   village: { type: Schema.Types.Mixed },
+  pieces: { type: Schema.Types.Mixed },
   revision: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
   receipts: data, changedAt: { type: Date, required: true }
 }, { strict: 'throw', versionKey: false, minimize: false });

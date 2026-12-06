@@ -9,7 +9,8 @@ import { constructionHomeFootprint, DEFAULT_CART_DESIGN } from '../../public/js/
 import { amberClearingStone, amberClearingStoneFootprint } from '../../public/js/forest-amber-clearing.js';
 import { orchardCairnBlocks, orchardRoad, orchardTreeBlocks, orchardTrees, orchardPlacementAllowed, ORCHARD_FORK_CANDIDATES,
   ORCHARD_BRANCH_CANDIDATES, ORCHARD_CAIRN_ADVANCE, ORCHARD_CAIRN_RADIUS, ORCHARD_PLANTING_RADIUS } from '../../public/js/forest-orchard.js';
-import { homePlacementAllowed, orchardPlantingSpace } from '../../public/js/forest-home-reservations.js';
+import { homePlacementAllowed, homesteadPlacementAllowed, orchardPlantingSpace } from '../../public/js/forest-home-reservations.js';
+import { FOREST_BUILDING_PIECES, forestBuildingClear, forestBuildingEntranceClear } from '../../public/js/forest-building-pieces.js';
 import { orchardGroundAllows, planForestOrchard } from './forestOrchardPlanner.js';
 import { hearthFits, hearthObstacleDiscs, outingBounds, planWalledOrchard, provisionerBounds, provisionerFits,
   walledOrchardBounds } from './forestOrchardOutingPlanner.js';
@@ -30,6 +31,11 @@ function withPlantedTrees(land, { orchard }) {
   if (!orchard) return land;
   const trees = orchardTrees(orchard).map(({ point }) => ({ ...point, radius: ORCHARD_PLANTING_RADIUS }));
   return { ...land, obstacles: [...land.obstacles, ...trees] };
+}
+function withBuildingPieces(land, { pieces }) {
+  if (!pieces?.length) return land;
+  return { ...land, obstacles: [...land.obstacles, ...pieces.map(piece =>
+    ({ ...piece.point, radius: FOREST_BUILDING_PIECES[piece.kind].radius }))] };
 }
 
 export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, MarkerModel = ForestAuthoredObject,
@@ -92,19 +98,39 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
       maxY: Math.max(end.y - dy * behind, end.y + dy * reach) + Math.abs(dx) * across
     });
     const yard = await geography(args, { minX: home.x - 220, maxX: home.x + 220, minY: home.y - 180, maxY: home.y + 180 });
-    return planForestOrchard(record.layout, record.parking, withHearthObstacles(road, record), yard);
+    return planForestOrchard(record.layout, record.parking, withBuildingPieces(withHearthObstacles(road, record), record),
+      withBuildingPieces(yard, record));
   }
   async function validateOrchardPlanting({ record, point, ...args }) {
     if (!orchardPlantingSpace(record, point)) return false;
     const land = await geography(args, { minX: point.x - 40, maxX: point.x + 40, minY: point.y - 40, maxY: point.y + 40 });
     return orchardGroundAllows(land, point);
   }
+  async function validatePiecePlacement({ record, piece, ...args }) {
+    const { x, y } = piece.point, { radius } = FOREST_BUILDING_PIECES[piece.kind];
+    const disc = { worldX: x, worldY: y, radius };
+    if (!forestBuildingEntranceClear(disc)
+      || !homesteadPlacementAllowed(record, { ...disc, writer: 'garden', ignorePieceId: piece.id })) return false;
+    const stone = amberClearingEnabled(args.ownerUserId)
+      && amberClearingStoneFootprint(amberClearingStone(record.layout.route));
+    if (stone && discIntersectsRectangle(disc, stone)) return false;
+    try {
+      const land = await geography(args, { minX: x - radius, maxX: x + radius, minY: y - radius, maxY: y + radius });
+      const occupied = withPlantedTrees(land, record).obstacles;
+      return land.terrainAt(disc).placeable && occupied.every(o =>
+        Math.hypot(o.x - x, o.y - y) > radius + o.radius);
+    } catch (error) {
+      if (error.code === 'HOME_GEOGRAPHY_UNAVAILABLE') return false;
+      throw error;
+    }
+  }
   async function checkProvisioner(args, record, side) {
     const { layout } = record;
     const bounds = provisionerBounds(layout, side);
     if (!bounds) return false;
     try {
-      return provisionerFits(provisionerSite(layout, side), withPlantedTrees(await geography(args, bounds), record));
+      return provisionerFits(provisionerSite(layout, side),
+        withBuildingPieces(withPlantedTrees(await geography(args, bounds), record), record));
     } catch (error) {
       if (error.code === 'HOME_GEOGRAPHY_UNAVAILABLE') return false;
       throw error;
@@ -132,8 +158,8 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
       return false;
     }
     try {
-      const land = withPlantedTrees(await geography(args, outingBounds([stall.turn, stall.bay, stall.stall, hearth.hearth, ...hearth.walk,
-        ...stall.footprint.map(({ worldX: x, worldY: y }) => ({ x, y }))], 110)), record);
+      const land = withBuildingPieces(withPlantedTrees(await geography(args, outingBounds([stall.turn, stall.bay, stall.stall, hearth.hearth, ...hearth.walk,
+        ...stall.footprint.map(({ worldX: x, worldY: y }) => ({ x, y }))], 110)), record), record);
       return (outing || provisionerFits(stall, land)) && hearthFits(hearth, stall, land);
     } catch (error) {
       if (error.code === 'HOME_GEOGRAPHY_UNAVAILABLE') return false;
@@ -146,7 +172,7 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
     const stall = provisionerSite(layout, provisionerSide);
     try {
       const land = await geography(args, walledOrchardBounds(layout, site));
-      return planWalledOrchard(layout, site, stall, withPlantedTrees(withHearthObstacles(land, record), record));
+      return planWalledOrchard(layout, site, stall, withBuildingPieces(withPlantedTrees(withHearthObstacles(land, record), record), record));
     } catch (error) {
       if (error.code === 'HOME_GEOGRAPHY_UNAVAILABLE') return null;
       throw error;
@@ -157,7 +183,8 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
     const { fork } = orchardRoad(record.layout, record.orchard.site);
     try {
       const land = await geography(args, outingBounds([fork], ROCKY_EDGE_BOUNDS));
-      return (cliff ? planRockyCliff : planRockyEdge)(record, args.world.worldSeed, withHearthObstacles(land, record));
+      return (cliff ? planRockyCliff : planRockyEdge)(record, args.world.worldSeed,
+        withBuildingPieces(withHearthObstacles(land, record), record));
     } catch (error) {
       if (error.code === 'HOME_GEOGRAPHY_UNAVAILABLE') return null;
       throw error;
@@ -186,13 +213,14 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
     ];
     const clear = p => Math.abs(p.worldX) + p.radius < 999_980_000 && Math.abs(p.worldY) + p.radius < 999_980_000
       && !discIntersectsRectangle(p, house) && (!stone || !discIntersectsRectangle(p, stone)) && landscape.terrainAt(p).walkable
-      && (!orchardRoadLayout || !orchardCairnBlocks(orchardRoadLayout.cairn, p))
+      && (!orchardRoadLayout || !orchardCairnBlocks(orchardRoadLayout.cairn, p)) && forestBuildingClear(next.pieces, p)
       && landscape.obstacles.every(o => Math.hypot(o.x - p.worldX, o.y - p.worldY) > o.collisionRadius + p.radius)
       && orchardObstacles.every(tree => !orchardTreeBlocks(tree, p)) && !outingBlocks(outingSolids, p)
       && !rockyCliffOverlaps(edge?.cliff, p);
     const cart = { ...next.parking, design: next.cartDesign || DEFAULT_CART_DESIGN };
     return cartPoseClear(cart, clear) ? cartDismount(cart, clear) : null;
   }
-  return { planSite, planOrchard, planOuting, planEdge, suggestProvisioner, villageAvailable, validateOrchardPlanting, arrival,
+  return { planSite, planOrchard, planOuting, planEdge, suggestProvisioner, villageAvailable, validateOrchardPlanting,
+    validatePiecePlacement, arrival,
     validatePlacement: async args => Boolean(await arrival(args)) };
 }

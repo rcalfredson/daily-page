@@ -1,65 +1,70 @@
-import { FOREST_HUMANOID_PROFILES, paintForestHumanoid } from './forest-humanoid.js';
+import { paintCliffAvatarHead } from './forest-cliff-avatar-head.js';
+import { FOREST_BENCH_SEAT } from './forest-building-pieces.js';
+import { FOREST_HUMANOID_PROFILES, forestHumanoidGait } from './forest-humanoid.js';
 
-export const CLIFF_AVATAR_SIZE = 64;
-export const CLIFF_AVATAR_FEET = 54;
-const outline = Number.parseInt(FOREST_HUMANOID_PROFILES.player.outline.slice(1), 16);
-const isInk = (pixels, i) => (pixels[i] * 65536 + pixels[i + 1] * 256 + pixels[i + 2]) === outline;
+const profileColors = profile => Object.fromEntries(Object.entries(profile)
+  .filter(([, hex]) => typeof hex === 'string' && hex.startsWith('#'))
+  .map(([part, hex]) => [part, [1, 3, 5].map(i => Math.min(1, Number.parseInt(hex.slice(i, i + 2), 16) / 235))]));
+const defaultColors = profileColors(FOREST_HUMANOID_PROFILES.player);
 
-export function softenCliffAvatarInk({ data, width, height }) {
-  // Keep the original alpha mask and every interior color. Extend the nearest
-  // painted material to the pixels used for hard ink in the top-down view.
-  const original = data.slice();
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-    const i = (y * width + x) * 4;
-    if (!original[i + 3] || !isInk(original, i)) continue;
-    const fill = nearestPaint(original, width, height, x, y);
-    if (fill === -1) {
-      data[i] = 90;
-      data[i + 1] = 85;
-      data[i + 2] = 71;
-    } else {
-      for (let channel = 0; channel < 3; channel++) data[i + channel] = original[fill + channel] * 0.96;
+export function paintCliffAvatar(mesh, base, { motion, gesture, reducedMotion, sitting, mounted, profile }) {
+  const colors = profile ? profileColors(profile) : defaultColors;
+  const heading = gesture?.facingRadians ?? motion.facingRadians;
+  const c = Math.cos(heading), s = Math.sin(heading);
+  const at = (forward, side, height) => [base[0] + c * forward - s * side, base[1] + height,
+    base[2] + s * forward + c * side];
+  const box = (forward, side, height, depth, width, tall, color) =>
+    mesh.box(at(forward, side, height), depth / 2, tall, width / 2, color, heading);
+
+  // A square limb between two joints in the avatar's forward/height plane.
+  function limb(from, to, side, width, color) {
+    const dx = to[0] - from[0], dy = to[1] - from[1];
+    const half = width / 2, scale = half / Math.hypot(dx, dy);
+    const ring = ([x, y]) => [[-1, -1], [-1, 1], [1, 1], [1, -1]]
+      .map(([along, across]) => at(x - along * dy * scale, side + across * half, y + along * dx * scale));
+    const start = ring(from), end = ring(to);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      mesh.quad(start[i], end[i], end[j], start[j], color);
     }
+    mesh.quad(...end, color);
+    mesh.quad(start[3], start[2], start[1], start[0], color);
   }
-}
 
-function nearestPaint(pixels, width, height, x, y) {
-  for (let distance = 1; distance <= 4; distance++) {
-    for (let dy = -distance; dy <= distance; dy++) {
-      const row = y + dy;
-      if (row < 0 || row >= height) continue;
-      const dx = distance - Math.abs(dy);
-      for (const column of [x - dx, x + dx]) {
-        if (column < 0 || column >= width) continue;
-        const offset = (row * width + column) * 4;
-        if (pixels[offset + 3] && !isInk(pixels, offset)) return offset;
-      }
-    }
+  const seat = sitting || mounted;
+  const gait = forestHumanoidGait(motion, reducedMotion || seat || Boolean(gesture));
+  const hip = mounted ? 26 : sitting ? FOREST_BENCH_SEAT.bottom + FOREST_BENCH_SEAT.height + 2 : 17 + gait.bob;
+  const center = sitting ? FOREST_BENCH_SEAT.forward : 0;
+  const front = sitting ? center + FOREST_BENCH_SEAT.depth / 2 : 4;
+  const legSide = 3.1;
+
+  for (const side of [-1, 1]) {
+    const step = side < 0 ? gait.leftForward : gait.rightForward;
+    const lift = gait.moving ? Math.max(0, side * Math.sin(motion.stepPhase)) * (gait.running ? 3 : 2) : 0;
+    const ankle = seat ? [front + 3, mounted ? 17 : 2.5] : [step, 2.5 + lift];
+    const knee = seat ? [front + 2.8, hip - 0.5] : [step * .55 + .55, 9 + lift * .45];
+    limb([center, hip], knee, side * legSide, 4.6, colors.legs);
+    limb(knee, ankle, side * legSide, 4, colors.legHighlight);
+    box(ankle[0] + 1, side * legSide, ankle[1] - 2.5, 6.1, 4.4, 2.7, colors.shoes);
+    box(ankle[0] + 3.6, side * legSide, ankle[1] - 2.1, 1, 3.7, 1.2, colors.shoeHighlight);
   }
-  return -1;
-}
+  box(center, 0, hip - 1.6, 6.6, 10.8, 3.2, colors.legs);
+  box(center - .2, 0, hip + .7, 8.4, 12.2, 10.4, colors.torso);
+  box(center + 4, 0, hip + 1.1, .25, 1, 9.6, colors.torsoShadow);
+  box(center + 4, -2.26, hip + 2.6, .2, 1, 6.5, colors.torsoHighlight);
 
-const FRAME_ANGLE = Math.PI / 4;
+  for (const side of [-1, 1]) {
+    const swing = side < 0 ? gait.leftArm : gait.rightArm;
+    const stroke = reducedMotion ? 0 : Math.sin(gesture?.phase || 0);
+    const reach = gesture && side === 1 ? (gesture.type === 'scratch' ? 12 + stroke * 2 : 8 + stroke * 2) : null;
+    const elbow = [center + (mounted ? 2.6 : sitting ? 1.7 : reach === null ? swing * .45 : reach * .42), hip + 5.6];
+    const hand = [center + (mounted ? 6 : sitting ? 3.6 : reach ?? swing),
+      hip + (mounted ? 8 : sitting ? 3 : reach === null ? .1 : 6.8)];
+    limb([center - .4, hip + 9.8], elbow, side * 7.1, 3.7, colors.torsoShadow);
+    limb(elbow, hand, side * 7.1, 2.8, colors.skin);
+    box(hand[0], side * 7.1, hand[1] - 1.15, 2.8, 2.8, 2.5, colors.skin);
+  }
 
-export function cliffAvatarFacing({ motion, gesture }, yaw) {
-  const angle = (gesture?.facingRadians ?? motion.facingRadians) - yaw - Math.PI / 2;
-  const normalized = Math.atan2(Math.sin(angle), Math.cos(angle));
-  const sector = Math.round(normalized / FRAME_ANGLE);
-  return ((sector + 8) % 8) * FRAME_ANGLE;
-}
-
-export function paintCliffAvatar(context, { motion, gesture, reducedMotion }, facing, seated = false) {
-  context.clearRect(0, 0, CLIFF_AVATAR_SIZE, CLIFF_AVATAR_SIZE);
-  paintForestHumanoid(context, CLIFF_AVATAR_SIZE / 2, CLIFF_AVATAR_FEET, {
-    motion: { ...motion, facingRadians: facing },
-    gesture: gesture && { ...gesture, facingRadians: facing },
-    reducedMotion,
-    resting: seated,
-    shadow: false,
-    angledPortraits: true
-  });
-  if (seated) context.clearRect(0, CLIFF_AVATAR_FEET - 10, CLIFF_AVATAR_SIZE, 20);
-  const frame = context.getImageData(0, 0, CLIFF_AVATAR_SIZE, CLIFF_AVATAR_SIZE);
-  softenCliffAvatarInk(frame);
-  context.putImageData(frame, 0, 0);
+  box(center, 0, hip + 10.3, 4.4, 4.5, 3.4, colors.skinShadow);
+  paintCliffAvatarHead(mesh, center, hip + 12, at, heading, profile);
 }

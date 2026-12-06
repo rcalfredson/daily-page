@@ -8,6 +8,8 @@ import { ORCHARD_SPUR_LENGTHS, PROVISIONER_SIDES, preservingHearth, provisionerS
   quinceTreeIsMature } from '../../public/js/forest-orchard-outing.js';
 import { validRockyEdge } from '../../public/js/forest-rocky-edge.js';
 import { validVillageGoods } from './forestVillageGoods.js';
+import { FOREST_BUILDING_LIMIT, FOREST_BUILDING_PIECES, forestBuildingPositionValid,
+  forestBuildingTimber } from '../../public/js/forest-building-pieces.js';
 
 export const HOMESTEAD_RECEIPT_LIMIT = 64;
 export const HOMESTEAD_MATERIAL_CAPACITY = Object.freeze({ timber: 96, cloth: 24 });
@@ -120,8 +122,10 @@ export function validateHomestead(record, scope) {
   const hasOrchard = Object.hasOwn(record, 'orchard');
   const hasVillage = Object.hasOwn(record, 'village');
   const hasRockyEdge = Object.hasOwn(record, 'rockyEdge');
+  const hasPieces = Object.hasOwn(record, 'pieces');
   const expected = [...fields, ...(onboarding ? ['starterSuppliesClaimed'] : []), ...(hasCompanion ? ['companion'] : []),
-    ...(hasOrchard ? ['orchard'] : []), ...(hasVillage ? ['village'] : []), ...(hasRockyEdge ? ['rockyEdge'] : [])];
+    ...(hasOrchard ? ['orchard'] : []), ...(hasVillage ? ['village'] : []), ...(hasRockyEdge ? ['rockyEdge'] : []),
+    ...(hasPieces ? ['pieces'] : [])];
   const built = hasHomesteadCart(record);
   if (!exact(Object.fromEntries(Object.entries(record).filter(([k]) => k !== '_id')), expected)
     || onboarding && (typeof record.starterSuppliesClaimed !== 'boolean'
@@ -137,11 +141,19 @@ export function validateHomestead(record, scope) {
     || hasOrchard && !validOrchard(record.orchard, record.layout)
     || hasRockyEdge && (!record.orchard?.outing || !validRockyEdge(record.rockyEdge))
     || hasVillage && !validVillage(record)
+    || hasPieces && (!Array.isArray(record.pieces) || record.pieces.length > FOREST_BUILDING_LIMIT
+      || record.pieces.some(piece => !exact(piece, ['id', 'kind', 'point', 'rotation', 'timber'])
+        || typeof piece.id !== 'string' || !HOMESTEAD_UUID.test(piece.id)
+        || typeof piece.kind !== 'string' || !Object.hasOwn(FOREST_BUILDING_PIECES, piece.kind)
+        || !forestBuildingPositionValid(piece.point, piece.rotation)
+        || !Number.isSafeInteger(piece.timber) || piece.timber < 1)
+      || new Set(record.pieces.map(piece => piece.id)).size !== record.pieces.length)
     || built && Object.hasOwn(ORCHARD_DYE_PALETTES, record.cartDesign.cloth) && !availableOrchardDyes(record).includes(record.cartDesign.cloth)
     || !materials(record.holdings) || !materials(record.cartCommitment)
     || !Object.keys(HOMESTEAD_MATERIAL_CAPACITY).every(k =>
       (built || record.cartCommitment[k] === 0)
-      && record.holdings[k] + record.cartCommitment[k] === (onboarding && !record.starterSuppliesClaimed ? 0 : HOMESTEAD_MATERIAL_CAPACITY[k]))
+      && record.holdings[k] + record.cartCommitment[k] + (k === 'timber' ? forestBuildingTimber(record.pieces) : 0)
+        === (onboarding && !record.starterSuppliesClaimed ? 0 : HOMESTEAD_MATERIAL_CAPACITY[k]))
     || !Number.isSafeInteger(record.revision) || record.revision < 1
     || !Array.isArray(record.receipts) || !record.receipts.length || record.receipts.length > HOMESTEAD_RECEIPT_LIMIT
     || record.receipts.length > record.revision

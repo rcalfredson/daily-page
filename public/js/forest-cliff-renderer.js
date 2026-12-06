@@ -1,4 +1,5 @@
-import { CLIFF_AVATAR_FEET, CLIFF_AVATAR_SIZE, cliffAvatarFacing, paintCliffAvatar } from './forest-cliff-avatar.js';
+import { paintCliffAvatar } from './forest-cliff-avatar.js';
+import { forestBenchParts } from './forest-building-pieces.js';
 import { cliffCartSeat, paintCliffCart, paintCliffMallow } from './forest-cliff-vehicle.js';
 import { rockyCliffHeight } from './forest-rocky-cliff.js';
 import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
@@ -36,9 +37,7 @@ void main() {
 }`;
 const fragmentSource = `
 precision mediump float;
-uniform sampler2D avatar;
-uniform float avatarOpacity, contactOpacity;
-uniform vec3 avatarSun;
+uniform float modelOpacity, contactOpacity;
 varying vec3 pigment;
 varying float distance;
 varying vec3 landscape;
@@ -53,23 +52,13 @@ void main() {
   float fog = smoothstep(240.0, 1120.0, distance);
   vec3 flecks = floor(landscape * 0.62);
   float grain = fract(dot(flecks, vec3(0.31831, 0.38197, 0.41421)));
-  vec3 color = pigment;
-  float alpha = 1.0;
-  if (avatarOpacity > 0.0) {
-    vec4 pixel = texture2D(avatar, uv);
-    if (pixel.a < 0.01) discard;
-    // Light the sprite like a shallow rounded form while keeping its actual pixel silhouette.
-    vec2 texel = (floor(uv * 64.0) + 0.5) / 64.0;
-    float side = clamp((texel.x - 0.5) * 7.2, -0.98, 0.98);
-    float rise = 0.36 + 0.28 * (1.0 - smoothstep(0.24, 0.61, texel.y));
-    vec3 normal = normalize(vec3(side, rise, sqrt(1.0 - side * side)));
-    float light = 0.81 + 0.25 * max(0.0, dot(normal, avatarSun));
-    float ambient = 0.16 + 0.12 * (1.0 - uv.y);
-    color = pixel.rgb * light + pixel.rgb * (1.0 - pixel.rgb) * ambient;
-    alpha = pixel.a * avatarOpacity;
+  // Thin out fragments near first person while preserving normal depth testing.
+  if (modelOpacity < 1.0) {
+    float threshold = fract(dot(floor(gl_FragCoord.xy), vec2(0.75488, 0.56984)));
+    if (threshold >= modelOpacity) discard;
   }
-  gl_FragColor = vec4(mix(color * (0.974 + 0.052 * grain),
-    vec3(0.70, 0.78, 0.73), fog * 0.97), alpha);
+  gl_FragColor = vec4(mix(pigment * (0.974 + 0.052 * grain),
+    vec3(0.70, 0.78, 0.73), fog * 0.97), 1.0);
 }`;
 
 function mesh() {
@@ -110,7 +99,7 @@ function mesh() {
   return { vertices, triangle, quad, box, crown };
 }
 
-function scenery(edge, seed, trees, terrainRocks, worldSeed) {
+function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces) {
   const { cliff } = edge, model = mesh();
   const grass = [0.43, 0.52, 0.34], upland = [0.49, 0.49, 0.38];
   const samples = new Map();
@@ -304,6 +293,15 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed) {
       }
     }
   }
+  for (const piece of pieces) {
+    const { x, y } = piece.point;
+    if (Math.abs(x - cliff.origin.x) > horizon || Math.abs(y - cliff.origin.y) > horizon) continue;
+    const floor = rockyCliffHeight(cliff, { worldX: x, worldY: y });
+    for (const part of forestBenchParts(piece.rotation)) {
+      const color = [1, 3, 5].map(index => Number.parseInt(part.color.slice(index, index + 2), 16) / 255);
+      model.box(locate({ x: x + part.x, y: y + part.y }, floor + part.bottom), part.width / 2, part.height, part.depth / 2, color);
+    }
+  }
   return model.vertices;
 }
 
@@ -311,11 +309,12 @@ export function forestCliffCamera(player, cliff, yaw, pitch, follow) {
   const forward = [Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch)];
   const right = [-Math.sin(yaw), 0, Math.cos(yaw)];
   const up = cross(right, forward);
-  const floor = rockyCliffHeight(cliff, player) + (player.cameraHeight || 0);
+  const heightOffset = player.cameraHeight || 0;
+  const floor = rockyCliffHeight(cliff, player) + heightOffset;
   const x = player.worldX - Math.cos(yaw) * follow, y = player.worldY - Math.sin(yaw) * follow;
   const behind = rockyCliffHeight(cliff, { worldX: x, worldY: y });
   const rise = 43 * Math.min(1, follow / CLIFF_FOLLOW_DISTANCE);
-  const eye = [x - cliff.origin.x, Math.max(floor + 26 + rise, behind + 26), y - cliff.origin.y];
+  const eye = [x - cliff.origin.x, Math.max(floor + 26 + rise, behind + 26 + Math.min(0, heightOffset)), y - cliff.origin.y];
   return { eye, forward, right, up };
 }
 
@@ -359,64 +358,30 @@ export function createCliffRenderer(canvas) {
   const textureCoordinates = gl.getAttribLocation(program, 'texCoord');
   gl.enableVertexAttribArray(positions);
   gl.enableVertexAttribArray(colors);
-  const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'avatar', 'avatarOpacity', 'avatarSun', 'contactOpacity'].map(name =>
+  const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'modelOpacity', 'contactOpacity'].map(name =>
     [name, gl.getUniformLocation(program, name)]));
   gl.enable(gl.DEPTH_TEST);
-  const worldBuffer = gl.createBuffer(), actorBuffer = gl.createBuffer(), spriteBuffer = gl.createBuffer();
-  const sprite = document.createElement('canvas');
-  sprite.width = sprite.height = CLIFF_AVATAR_SIZE;
-  const spriteContext = sprite.getContext('2d', { willReadFrequently: true });
-  if (!spriteContext) throw new Error('Avatar canvas unavailable');
-  const texture = gl.createTexture();
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  gl.uniform1i(uniforms.avatar, 0);
-  let lastPose;
-  function drawOverlay(vertices, mode) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, spriteBuffer);
+  gl.uniform1f(uniforms.modelOpacity, 1);
+  const worldBuffer = gl.createBuffer(), actorBuffer = gl.createBuffer(), shadowBuffer = gl.createBuffer();
+
+  function drawContact(base, cliff, opacity) {
+    const vertices = contactVertices(base, cliff);
+    gl.bindBuffer(gl.ARRAY_BUFFER, shadowBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(positions, 3, gl.FLOAT, false, 20, 0);
     gl.vertexAttribPointer(textureCoordinates, 2, gl.FLOAT, false, 20, 12);
-    gl.drawArrays(mode, 0, vertices.length / 5);
-  }
-  function drawAvatar(base, camera, pose, cliff, mounted = false) {
-    const follow = Math.hypot(base[0] - camera.eye[0], base[2] - camera.eye[2]);
-    const opacity = Math.max(0, Math.min(1, (follow - 25) / 19));
-    if (opacity === 0) return;
-    const yaw = Math.atan2(-camera.right[0], camera.right[2]);
-    const facing = cliffAvatarFacing(pose, yaw);
-    const frame = [facing, pose.motion.stepPhase, pose.motion.speed, pose.reducedMotion,
-      pose.gesture?.type, pose.gesture?.phase, mounted];
-    if (!lastPose || frame.some((value, i) => value !== lastPose[i])) {
-      lastPose = frame;
-      paintCliffAvatar(spriteContext, pose, facing, mounted);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sprite);
-    }
-    const half = CLIFF_AVATAR_SIZE / 2, below = CLIFF_AVATAR_FEET - CLIFF_AVATAR_SIZE;
-    const points = [[-half, CLIFF_AVATAR_FEET, 0, 0], [-half, below, 0, 1],
-      [half, CLIFF_AVATAR_FEET, 1, 0], [half, below, 1, 1]]
-      .flatMap(([x, y, u, v]) => [...add(add(base, scale(camera.right, x)), [0, y, 0]), u, v]);
     gl.disableVertexAttribArray(colors);
     gl.enableVertexAttribArray(textureCoordinates);
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
-    if (!mounted) {
-      gl.uniform1f(uniforms.contactOpacity, 0.46 * opacity);
-      drawOverlay(contactVertices(base, cliff), gl.TRIANGLES);
-      gl.uniform1f(uniforms.contactOpacity, 0);
-    }
-    gl.uniform1f(uniforms.avatarOpacity, opacity);
-    gl.uniform3fv(uniforms.avatarSun, [dot(camera.right, SUN), SUN[1], dot([-Math.cos(yaw), 0, -Math.sin(yaw)], SUN)]);
-    drawOverlay(points, gl.TRIANGLE_STRIP);
+    gl.uniform1f(uniforms.contactOpacity, 0.46 * opacity);
+    gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 5);
+    gl.uniform1f(uniforms.contactOpacity, 0);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(textureCoordinates);
     gl.enableVertexAttribArray(colors);
-    gl.uniform1f(uniforms.avatarOpacity, 0);
   }
   const upload = (buffer, vertices, usage) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -431,8 +396,8 @@ export function createCliffRenderer(canvas) {
   };
   let surfaces = 0;
   return {
-    build(edge, seed, trees, rocks, worldSeed) {
-      surfaces = upload(worldBuffer, scenery(edge, seed, trees, rocks, worldSeed), gl.STATIC_DRAW);
+    build(edge, seed, trees, rocks, worldSeed, pieces = []) {
+      surfaces = upload(worldBuffer, scenery(edge, seed, trees, rocks, worldSeed, pieces), gl.STATIC_DRAW);
     },
     render(edge, player, camera, pose, travel, dockHeight = 0) {
       if (gl.isContextLost()) return false;
@@ -451,16 +416,27 @@ export function createCliffRenderer(canvas) {
       const { cliff } = edge;
       const { cart, mounted, companion, wheel, elevationAt } = travel;
       if (cart && Math.hypot(cart.worldX - player.worldX, cart.worldY - player.worldY) < 850) {
-        paintCliffCart(actors, cliff.origin, cart, { wheel, elevation: elevationAt(cart), mounted });
+        paintCliffCart(actors, cliff.origin, cart, { wheel, elevation: elevationAt(cart) });
       }
       if (mounted || companion && Math.hypot(companion.worldX - player.worldX, companion.worldY - player.worldY) < 850) {
         paintCliffMallow(actors, cliff.origin, travel);
       }
       draw(actorBuffer, upload(actorBuffer, actors.vertices, gl.DYNAMIC_DRAW));
       const position = mounted ? cliffCartSeat(cart) : player;
-      const avatarHeight = mounted ? elevationAt(cart) + 16 : rockyCliffHeight(cliff, player);
-      const avatarPose = mounted ? { ...pose, motion: { ...pose.motion, facingRadians: cart.heading, speed: 0 }, gesture: null } : pose;
-      drawAvatar([position.worldX - cliff.origin.x, avatarHeight, position.worldY - cliff.origin.y], camera, avatarPose, cliff, mounted);
+      const follow = Math.hypot(position.worldX - cliff.origin.x - camera.eye[0], position.worldY - cliff.origin.y - camera.eye[2]);
+      const opacity = Math.max(0, Math.min(1, (follow - 25) / 19));
+      if (opacity > 0) {
+        const base = [position.worldX - cliff.origin.x, mounted ? elevationAt(cart) : rockyCliffHeight(cliff, player),
+          position.worldY - cliff.origin.y];
+        if (!mounted && !pose.sitting) drawContact(base, cliff, opacity);
+        const avatar = mesh();
+        const avatarPose = mounted ? { ...pose, motion: { ...pose.motion, facingRadians: cart.heading },
+          gesture: null, sitting: false, mounted: true } : pose;
+        paintCliffAvatar(avatar, base, avatarPose);
+        gl.uniform1f(uniforms.modelOpacity, opacity);
+        draw(actorBuffer, upload(actorBuffer, avatar.vertices, gl.DYNAMIC_DRAW));
+        gl.uniform1f(uniforms.modelOpacity, 1);
+      }
       return true;
     }
   };
