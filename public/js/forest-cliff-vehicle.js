@@ -33,7 +33,7 @@ export function cliffCartSeat(cart) {
     worldY: cart.worldY + Math.sin(cart.heading) * offset };
 }
 
-export function paintCliffCart(mesh, origin, cart, { wheel = 0, elevation = 0, mounted = false } = {}) {
+export function paintCliffCart(mesh, origin, cart, { wheel = 0, elevation = 0 } = {}) {
   const { halfLength: length, halfWidth: width, animalOffset } = cartDefinition(cart);
   const { design } = cart;
   const palette = forestCartPalette(design);
@@ -72,11 +72,7 @@ export function paintCliffCart(mesh, origin, cart, { wheel = 0, elevation = 0, m
       }
       box(axle, wheelSide, 8.2, 1.5, 2.6, 1.4, wood[3]);
     }
-    if (mounted) {
-      line([length - 4, side * 4, 26], [length + 4, side * 4, 22], 1.7, rgb('#303139'));
-      line([length + 4, side * 4, 22], [length + 5, side * 4, 16], 1.5, rgb('#303139'));
-      line([length + 5, side * 4, 16], [length + 8, side * 4, 16], 1.4, rgb('#a63f38'));
-    }
+
   }
   if (design.canopy !== 'none') {
     const rear = -length + 1, front = length - 13;

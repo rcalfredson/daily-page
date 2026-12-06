@@ -17,6 +17,8 @@ import { rockyCliffOverlaps, rockyCliffWalkAllowed } from '/js/forest-rocky-clif
 import { rockyEdgePlacementAllowed } from '/js/forest-rocky-edge.js';
 import { createRockyEdgeScene } from '/js/forest-rocky-edge-scene.js';
 import { createForestOrchardScene } from '/js/forest-orchard-scene.js';
+import { createForestBuildingScene } from '/js/forest-building-scene.js';
+import { forestBuildingClear, forestBuildingTimber } from '/js/forest-building-pieces.js';
 import { CART_WORKSHOP_RADIUS, hasWovenTrim, itemCount, quickStepMultiplier, WOVEN_TRIM } from '/js/forest-village-goods.js';
 import { createConstructionEditor } from '/js/forest-construction-editor.js';
 import { DEFAULT_HOME_DESIGN, TANSY_CART_FRAME, studyCartDesign, constructionHomeFootprint,
@@ -102,6 +104,11 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       materials.querySelector(`[data-available-${material}]`).textContent = record.holdings[material];
       materials.querySelector(`[data-cart-${material}]`).textContent = record.cartCommitment[material];
     }
+    const pieceTimber = materials.querySelector('[data-piece-timber]');
+    if (pieceTimber) {
+      pieceTimber.textContent = forestBuildingTimber(record.pieces);
+      materials.querySelectorAll('[data-building-material]').forEach(cell => { cell.hidden = false; });
+    }
     materials.hidden = false;
   }
   let appliedRevision = study.saved?.revision;
@@ -137,6 +144,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       api.requestRender();
     }
     encounter?.refresh();
+    building?.saved(state);
   } }) : null;
   if (saves) {
     updateMaterials(saves.snapshot().record);
@@ -256,9 +264,12 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   }
   async function toggleMount() {
     const { player, busy } = api.state();
-    if (busy || editor.active || orchard?.plantingActive() || saveBlocked()) return;
+    if (busy || editor.active || placing() || saveBlocked()) return;
+    building?.stand();
     if (mounted) {
-      const spot = cartDismount(cart, clear);
+      const clearPieces = p => forestBuildingClear(previousSaved?.pieces, p);
+      if (!cartPoseClear(cart, clearPieces)) { say('Pull clear of the bench to park.'); return; }
+      const spot = cartDismount(cart, p => clear(p) && clearPieces(p));
       if (!spot) { say('No clear place to step out. Move to open ground.'); return; }
       if (saves) {
         const parking = { worldX: cart.worldX, worldY: cart.worldY, heading: Math.atan2(Math.sin(cart.heading), Math.cos(cart.heading)) };
@@ -321,25 +332,49 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     close() { previewHome = null; previewCart = null; api.setPlayer(api.state().player); api.requestRender(); }
   });
   const canActOnFoot = () => !mounted && !mountRequested && !editor.active;
+  const placing = () => orchard?.plantingActive() || building?.active();
   const orchard = integrated && saves ? createForestOrchardScene({ api, dock: bar, layout, read: () => previousSaved,
-    canAct: () => canActOnFoot() && !api.state().busy, canActOnFoot,
-    canEat: () => canActOnFoot() && !orchard?.plantingActive(),
+    canAct: () => canActOnFoot() && !building?.active() && !api.state().busy,
+    canActOnFoot: () => canActOnFoot() && !building?.active(),
+    canEat: () => canActOnFoot() && !placing(),
     rockyGeometry: () => rockyEdge?.geometry(),
     blocked: saveBlocked, save: (action, extra) => saves.save(action, extra), say }) : null;
-  const canExploreCliff = () => canActOnFoot() && !api.state().busy && !orchard?.plantingActive();
+  const canExploreCliff = () => canActOnFoot() && !api.state().busy && !placing();
   const rockyEdge = integrated && saves ? createRockyEdgeScene({ dock: bar, layout, read: () => previousSaved,
     canAct: canExploreCliff, say }) : null;
   const cliffView = rockyEdge && createCliffView({ api, dock: bar, geometry: () => {
     const { player, terrain } = api.state();
     return terrain.reliefNear?.(player, 145) ?? rockyEdge.geometry();
   },
-    canUse: () => !editor.active && !api.state().busy && !orchard?.plantingActive(), read: () => previousSaved, say,
+    canUse: () => !editor.active && !api.state().busy && !placing(), read: () => previousSaved, say,
+    seatedFacing: () => building?.seatedFacing(),
     vehicle: () => ({
       cart: hasCart() ? { ...cart, wovenTrim: hasWovenTrim(previousSaved?.village) } : null,
       mounted, companion: mounted || companion?.stage === 'joined' ? actor.snapshot() : null,
       ...presentation, rolling: performance.now() - lastTravelAt < 160
     }) });
-  const canFitTrim = () => canActOnFoot() && !orchard?.plantingActive() && !api.state().busy
+  const canUseBench = () => canActOnFoot() && !orchard?.plantingActive();
+  const canBuild = () => canUseBench() && !cliffView?.active();
+  function canWalk(from, to) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(to.worldX - from.worldX, to.worldY - from.worldY) / 2));
+    const cliff = rockyEdge?.geometry()?.cliff;
+    let prior = from;
+    for (let i = 1; i <= steps; i++) {
+      const p = { ...to, worldX: from.worldX + (to.worldX - from.worldX) * i / steps,
+        worldY: from.worldY + (to.worldY - from.worldY) * i / steps };
+      if (!rockyCliffWalkAllowed(cliff, prior, p) || !clearGround(p, from) || hasCart() && cartFootprint(cart, { animal: false }).some(c => Math.hypot(c.worldX - p.worldX,
+        c.worldY - p.worldY) < c.radius + p.radius)) return false;
+      prior = p;
+    }
+    return true;
+  }
+  const building = integrated && saves && viewport.querySelector('[data-build-bench]')
+    ? createForestBuildingScene({ api, dock: bar, read: () => previousSaved, blocked: saveBlocked, say,
+      canPlace: ({ fromSatchel = false } = {}) => canBuild() && (fromSatchel || !api.state().busy),
+      canSit: () => canUseBench() && !api.state().busy, canRemainSeated: canUseBench,
+      canReach: (from, to) => api.state().terrain.canMove(from, to) && api.travelerClear(to) && canWalk(from, to),
+      save: (action, extra) => saves.save(action, extra) }) : null;
+  const canFitTrim = () => canActOnFoot() && !placing() && !api.state().busy
     && !saveBlocked() && hasCart() && nearHome() && cartHome();
   fitTrim.addEventListener('click', async () => {
     const { village } = previousSaved;
@@ -353,7 +388,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     }
   });
   const companionAction = kind => {
-    if (mounted || mountRequested || editor.active || orchard?.plantingActive() || api.state().busy || saveBlocked() || !nearCompanion()) return;
+    if (mounted || mountRequested || editor.active || placing() || api.state().busy || saveBlocked() || !nearCompanion()) return;
     api.setPlayer(api.state().player);
     actor.act(kind, api.state().player, companion); api.requestRender();
   };
@@ -367,7 +402,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   });
   for (const button of workshopButtons) button.addEventListener('click', () => {
     const kind = button.dataset.studyEdit;
-    if (mounted || mountRequested || orchard?.plantingActive() || api.state().busy || !nearHome() || (kind === 'cart' && (!cartHome() || needsSupplies()))) return;
+    if (mounted || mountRequested || placing() || api.state().busy || !nearHome() || (kind === 'cart' && (!cartHome() || needsSupplies()))) return;
     if (viewport.dataset.moreOpen === 'true') document.querySelector('[data-owner-forest-more]').click();
     api.setPlayer(api.state().player);
     actor.cancel(); editor.open(kind, kind === 'home' ? homeDesign : cart.design);
@@ -411,14 +446,15 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       return homePlacementAllowed(layout, { x: p.worldX, y: p.worldY, radius: p.radius, writer: 'writing' })
         && (!rockyEdge?.geometry() || rockyEdgePlacementAllowed(rockyEdge.geometry(), { x: p.worldX, y: p.worldY }, 17))
       && orchard?.placementAllowed({ x: p.worldX, y: p.worldY }, p.radius) !== false
+        && forestBuildingClear(previousSaved?.pieces, p)
         && (mounted || Math.hypot(animal.worldX - p.worldX, animal.worldY - p.worldY) >= 11 + p.radius)
         && (!hasCart() || !cartFootprint(cart, { animal: mounted }).some(part =>
           Math.hypot(part.worldX - p.worldX, part.worldY - p.worldY) < part.radius + p.radius + Number(mounted)));
     },
-    plantingActive: () => orchard?.plantingActive(),
-    plantingClick: event => orchard?.plantingClick(event),
-    plantingKey: event => orchard?.plantingKey(event),
-    travelerInteractionAllowed: () => !mounted && !mountRequested && !editor.active && !orchard?.plantingActive(),
+    plantingActive: placing,
+    plantingClick: event => building?.aim(event) || orchard?.plantingClick(event),
+    plantingKey: event => building?.key(event) || orchard?.plantingKey(event),
+    travelerInteractionAllowed: () => !mounted && !mountRequested && !editor.active && !placing(),
     provisioner: () => orchard?.provisioner(),
     orchardProgress: () => orchard?.progress(),
     orchardSurveyStatus: walled => orchard?.surveyStatus(walled),
@@ -437,20 +473,22 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     placementAllowed: (p, writer) => homePlacementAllowed(layout, { x: p.worldX, y: p.worldY, radius: 17, writer })
       && (!rockyEdge?.geometry() || rockyEdgePlacementAllowed(rockyEdge.geometry(), { x: p.worldX, y: p.worldY }, 17))
       && orchard?.placementAllowed({ x: p.worldX, y: p.worldY }, 17) !== false
+      && forestBuildingClear(previousSaved?.pieces, { ...p, radius: 26 })
       && Math.hypot(p.worldX - cart.worldX, p.worldY - cart.worldY) > 110 + 17,
-    hidePlayer: () => mounted,
+    hidePlayer: () => mounted || building?.seated(),
     footSpeedMultiplier: () => api.amberClearingEnabled ? quickStepMultiplier(previousSaved?.village) : 1,
     playerGesture: () => mounted ? null : actor.snapshot().gesture,
     reset: integrated ? () => {
       if (mounted || mountRequested) { say('Step out before returning to the entrance.'); return true; }
       if (orchard?.plantingActive()) orchard.stopPlanting();
+      building?.stop(); building?.stand();
       cliffView?.leave();
       actor.cancel(); return false;
     } : recover,
     move(player, direction, elapsed) {
       const { busy, walkingBlocked } = api.state();
       if (document.hidden || editor.active || (mounted ? busy || saveBlocked() : walkingBlocked)) return player;
-      if (!mounted) { actor.walkAway(); return null; }
+      if (!mounted) { building?.stand(); actor.walkAway(); return null; }
       const started = performance.now(); unloaded = false;
       const result = stepForestCart(cart, {
         ...direction, reverse: reversing, precision, steering: cliffView?.active()
@@ -462,19 +500,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       travel.frames++; travel.distance += result.distance; if (blocked) travel.blockedFrames++;
       return { ...player, worldX: cart.worldX, worldY: cart.worldY };
     },
-    canWalk(from, to) {
-      const steps = Math.max(1, Math.ceil(Math.hypot(to.worldX - from.worldX, to.worldY - from.worldY) / 2));
-      const cliff = rockyEdge?.geometry()?.cliff;
-      let prior = from;
-      for (let i = 1; i <= steps; i++) {
-        const p = { ...to, worldX: from.worldX + (to.worldX - from.worldX) * i / steps,
-          worldY: from.worldY + (to.worldY - from.worldY) * i / steps };
-        if (!rockyCliffWalkAllowed(cliff, prior, p) || !clearGround(p, from) || hasCart() && cartFootprint(cart, { animal: false }).some(c => Math.hypot(c.worldX - p.worldX,
-          c.worldY - p.worldY) < c.radius + p.radius)) return false;
-        prior = p;
-      }
-      return true;
-    },
+    canWalk,
     update(time) {
       const elapsed = lastActorTime === null ? 0 : Math.min(.05, (time - lastActorTime) / 1000);
       lastActorTime = time; animalScene = api.state();
@@ -504,6 +530,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       if (time - lastUpdate < 180) return; lastUpdate = time;
       const { player, busy } = api.state();
       orchard?.update(player);
+      building?.update(animalScene);
       const rockyCue = rockyEdge?.update(player, mounted);
       cliffView?.update(player);
       if (inspection) {
@@ -582,6 +609,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
         && stone.y >= camera.y - 16 && stone.y <= camera.y + camera.height + 56
         ? [{ kind: 'extension', id: 'amber-clearing-stone', worldY: stone.y, type: 'amber-stone' }] : []),
       ...(orchard?.depthItems(camera) || []),
+      ...(building?.depthItems(camera) || []),
       ...(rockyEdge?.depthItems(camera) || []),
       ...(!integrated ? [{ kind: 'extension', id: 'study-destination', worldY: plan.destination.y - 20, type: 'destination' }] : [])
     ],
@@ -605,6 +633,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       else if (item.type === 'amber-stone') paintAmberClearingStone(ctx, stone, camera, reduce ? 0 : time);
       else if (item.type === 'rocky-edge') rockyEdge.paint(ctx, item, camera);
       else if (item.type === 'orchard') orchard.paint(ctx, item, camera);
+      else if (item.type === 'building-piece') building.paint(ctx, item, camera);
       else paintStudyDestination(ctx, plan.destination, camera);
     }
   };

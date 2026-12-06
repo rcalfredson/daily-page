@@ -51,6 +51,10 @@ export function createHomesteadClient({ initial, request = (...args) => globalTh
           : error.message === 'HOME_GOODS_CHANGED' ? 'Check what’s in your Satchel and on the stand, then try again.'
           : error.message === 'HOME_ORCHARD_PLANTING_BLOCKED' ? 'That spot is blocked. Your seed is still in the Satchel. Try another spot.'
           : error.message === 'HOME_ORCHARD_CHANGED' ? 'The orchard changed in another visit. Review what’s available and try again.'
+          : error.message === 'HOME_PIECE_BLOCKED' ? 'That spot is blocked. Try clear ground nearby.'
+          : error.message === 'HOME_PIECE_CHANGED' ? 'This piece changed in another visit. Check its current location.'
+          : error.message === 'HOME_PIECE_LIMIT' ? 'Pack up a piece to make room for another.'
+          : error.message === 'CONSTRUCTION_INSUFFICIENT_MATERIAL' && action.startsWith('piece-') ? 'There isn’t enough timber in the Satchel.'
           : error.message === 'CONSTRUCTION_CONFLICT' ? 'Another visit changed this save. Your draft is still here; review it and save again.' : 'The save was declined. Your draft is still here; review it and try again.';
         try { record = await send('GET'); checkTerrain(); }
         catch { status = 'stale'; message = 'Could not load the current save. Retry loading before making another change.'; }

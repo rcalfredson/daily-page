@@ -6,7 +6,8 @@ import {
   FOREST_HUMANOID_RUN_THRESHOLD,
   forestHumanoidCadence,
   forestHumanoidFootTravel,
-  forestHumanoidGait
+  forestHumanoidGait,
+  paintForestHumanoid
 } from '../public/js/forest-humanoid.js';
 
 describe('Activity Forest humanoid presentation', () => {
@@ -87,5 +88,25 @@ describe('Activity Forest humanoid presentation', () => {
     expect(turning.targetFacingRadians).toBeCloseTo(Math.atan2(-0.6, -0.8));
     expect(turning.facingRadians).not.toBe(initial.facingRadians);
     expect(turning.facingRadians).not.toBe(turning.targetFacingRadians);
+  });
+
+  it('puts the profile pupil a pixel closer to the nose in both 2D render paths', () => {
+    for (const angledPortraits of [false, true]) {
+      for (const [facing, direction] of [['left', -1], ['right', 1]]) {
+        const pixels = new Map();
+        const context = {
+          fillRect(x, y, width, height) {
+            for (let col = x; col < x + width; col++) {
+              for (let row = y; row < y + height; row++) pixels.set(`${col},${row}`, this.fillStyle);
+            }
+          }
+        };
+        paintForestHumanoid(context, 0, 0, { motion: createForestHumanoidMotion(facing), angledPortraits });
+        const eyeRow = Array.from({ length: 13 }, (_, i) => pixels.get(`${i - 6},-28`));
+        const white = eyeRow.indexOf('#f2ead8'), pupil = eyeRow.indexOf('#27302e');
+        expect(white).toBeGreaterThanOrEqual(0);
+        expect(pupil).toBe(white + direction);
+      }
+    }
   });
 });

@@ -4,6 +4,7 @@ import { orchardPlacementAllowed, orchardRoad, ORCHARD_PLANTING_RADIUS, ORCHARD_
 import { outingPlacementAllowed, reservationsAllow, villageReservations } from './forest-orchard-outing.js';
 import { rockyEdgeGeometry, rockyEdgePlacementAllowed } from './forest-rocky-edge.js';
 import { OWNER_FOREST_COORDINATE_LIMIT } from './owner-forest-scene.js';
+import { forestBuildingClear } from './forest-building-pieces.js';
 
 export const HOME_LAYOUT_VERSION = 1;
 const point = p => p && Object.keys(p).length === 2 && ['x', 'y'].every(k =>
@@ -68,12 +69,13 @@ export function homeTerrainBounds(layout) {
     maxY: Math.max(layout.home.y + 180, ...points.map(p => p.y + 84)) };
 }
 
-export function homesteadPlacementAllowed(home, { worldX, worldY, radius = 17, writer = 'marker' }, edge) {
+export function homesteadPlacementAllowed(home, { worldX, worldY, radius = 17, writer = 'marker', ignorePieceId }, edge) {
   if (!home) return true;
   const { layout, parking, orchard, rockyEdge, village } = home;
   const point = { x: worldX, y: worldY };
   // This apron covers the entire compound cart and every supported dismount path.
   return Math.hypot(worldX - parking.worldX, worldY - parking.worldY) > 110 + radius
+    && forestBuildingClear(home.pieces, { worldX, worldY, radius }, ignorePieceId)
     && homePlacementAllowed(layout, { ...point, radius, writer })
     && (!orchard || orchardPlacementAllowed(layout, orchard, point, radius))
     && (!orchard?.outing || outingPlacementAllowed(layout, orchard, point, radius))

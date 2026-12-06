@@ -2,6 +2,7 @@ import { rockyCliffTerrainProtections, rockyEdgeGeometry } from '../../public/js
 import ForestHomestead from '../db/models/ForestHomestead.js';
 import { validateHomestead, ForestHomesteadError } from './forestHomesteadRecord.js';
 import { homesteadPlacementAllowed } from '../../public/js/forest-home-reservations.js';
+import { FOREST_BUILDING_PIECES } from '../../public/js/forest-building-pieces.js';
 import { orchardPaths, orchardTrees, orchardRoad } from '../../public/js/forest-orchard.js';
 import { outingReservations, provisionerSite, villageReservations,
   walledOrchardSite } from '../../public/js/forest-orchard-outing.js';
@@ -37,6 +38,9 @@ export function homesteadTerrainProtections(home) {
     for (let j = 0; j <= n; j++) add(Math.round(a.x + (b.x - a.x) * j / n), Math.round(a.y + (b.y - a.y) * j / n));
   }
   for (const { point } of orchardTrees(home.orchard)) add(point.x, point.y);
+  for (const piece of home.pieces || []) {
+    points.push({ id: `piece:${piece.id}`, ...piece.point, radius: FOREST_BUILDING_PIECES[piece.kind].radius + 12 });
+  }
   add(Math.round(home.parking.worldX), Math.round(home.parking.worldY));
   if (home.orchard) {
     const { cairn } = orchardRoad(layout, home.orchard.site);

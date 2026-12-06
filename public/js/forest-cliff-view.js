@@ -28,7 +28,7 @@ export function rockyEdgeInPerspectiveArea(site, player, margin = 0) {
     || site.walk.some(point => distance(point, player) < 126 + margin));
 }
 
-export function createCliffView({ api, dock, geometry, canUse, read, say, vehicle }) {
+export function createCliffView({ api, dock, geometry, canUse, read, say, vehicle, seatedFacing }) {
   const viewport = dock.closest('[data-owner-forest-viewport]');
   const wholeDock = dock.closest('[data-owner-forest-dock]') || dock;
   const canvas = document.createElement('canvas');
@@ -109,7 +109,8 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
   const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
   function focusTarget(player, travel) {
-    if (!travel.mounted) return { worldX: player.worldX, worldY: player.worldY, cameraHeight: 0, followScale: 1 };
+    if (!travel.mounted) return { worldX: player.worldX, worldY: player.worldY,
+      cameraHeight: seatedFacing() === undefined ? 0 : -6, followScale: 1 };
     const { cart } = travel, seat = cliffCartSeat(cart);
     const nearSeat = 1 - Math.min(1, follow / CLIFF_FOLLOW_DISTANCE);
     return { worldX: cart.worldX + (seat.worldX - cart.worldX) * nearSeat,
@@ -176,7 +177,7 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
       : distance(site.cliff.origin, player) >= 105 ? site.cliff.origin : site.cliff.lookout);
     const facing = vista ?? approach;
     aimYaw = yaw = travel.mounted ? travel.cart.heading
-      : Math.atan2(facing.y - player.worldY, facing.x - player.worldX);
+      : seatedFacing() ?? Math.atan2(facing.y - player.worldY, facing.x - player.worldX);
     aimPitch = pitch = vista ? lookoutPitch(player, site.cliff, vista, aimFollow) : travel.mounted ? -0.35 : -0.27;
     follow = aimFollow;
     lastHeading = travel.mounted ? travel.cart.heading : undefined;
@@ -310,15 +311,19 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
           const rocks = terrain.depthItems({ x: origin.x - 980, y: origin.y - 980, width: 1960, height: 1960 })
             .flatMap(p => p.rock ? [p.rock] : []);
           const record = site.natural ? site : read().rockyEdge;
+          const pieces = read().pieces || [];
           const location = site.natural ? site.id : `${record.version}:${record.cliff}`;
-          const key = `${location}:${record.seed}:${rocks.map(p => p.id).join(',')}:${placements.map(p => p.id).join(',')}`;
+          const key = `${location}:${record.seed}:${rocks.map(p => p.id).join(',')}:${placements.map(p => p.id).join(',')}:${JSON.stringify(pieces)}`;
           if (key !== sceneKey) {
-            renderer.build(site, record.seed, placements, rocks, api.worldSeed);
+            renderer.build(site, record.seed, placements, rocks, api.worldSeed, pieces);
             sceneKey = key;
           }
         }
         const view = forestCliffCamera(focus, site.cliff, yaw, pitch, follow * focus.followScale);
-        if (!renderer.render(site, player, view, { motion: playerMotion, reducedMotion, gesture },
+        const benchFacing = seatedFacing();
+        const pose = benchFacing === undefined ? { motion: playerMotion, reducedMotion, gesture }
+          : { motion: { ...playerMotion, facingRadians: benchFacing, speed: 0 }, reducedMotion, sitting: true };
+        if (!renderer.render(site, player, view, pose,
           { ...vehicle(), elevationAt: p => terrain.elevation(p) }, wholeDock.offsetHeight)) {
           fail();
           return false;

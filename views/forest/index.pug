@@ -176,6 +176,9 @@ block content
               ol(data-garden-plants)
             if homesteadEnabled
               div(data-orchard-satchel hidden)
+              div(data-forest-building-satchel hidden)
+                button(type='button' data-build-bench disabled) Place timber bench
+                p(data-build-bench-help)
             details.owner-forest__materials(data-homestead-materials hidden)
               summary Building materials
               table(aria-label='Building materials balance')
@@ -184,16 +187,19 @@ block content
                     th(scope='col') Material
                     th(scope='col') Available
                     th(scope='col') In cart
+                    th(scope='col' data-building-material hidden) In placed pieces
                 tbody
                   tr
                     th(scope='row') Timber
                     td(data-available-timber)
                     td(data-cart-timber)
+                    td(data-piece-timber data-building-material hidden)
                   tr
                     th(scope='row') Cloth
                     td(data-available-cloth)
                     td(data-cart-cloth)
-              p Materials in your cart can be reused when you redesign it.
+                    td(data-building-material hidden) 0
+              p Materials can be reused when you redesign your cart or pack up a piece.
             details
               summary Growing tips
               p Sprout in 2 minutes. Flowers in 20. Later cuttings take 4 hours. No watering needed.
