@@ -14,6 +14,8 @@ import { homesteadPlacementAllowed, homesteadTerrainProtections } from '../serve
 import { outingBlocks, preservingHearth, provisionerSite, QUINCE_FIRST_GROWTH_MS, quincePickingDay, walledOrchardSite,
   worldPoint } from '../public/js/forest-orchard-outing.js';
 import { itemCount, QUINCE_JAM, quickStepMultiplier, TANSY_OFFER, WOVEN_TRIM } from '../public/js/forest-village-goods.js';
+import { forestBuildingFits, forestFencesClear, snapForestFence } from '../public/js/forest-building-pieces.js';
+import { fencePreservesAccess } from '../server/services/forestFenceAccess.js';
 
 const OWNER = '64b00000000000000000a094';
 const FOREST = 'a9400000-0000-4000-8000-000000000001';
@@ -115,6 +117,117 @@ describe('transactional homestead authority', () => {
     expect((await mutate(h, pack)).holdings).toEqual(initial.holdings);
     await expectAsync(mutate(h, command('piece-pack', moved.revision + 1, { pieceId: place.operationId })))
       .toBeRejectedWithError('HOME_PIECE_CHANGED');
+  });
+  it('lets the owner build a fence off the homestead while preserving an exit', async () => {
+    const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
+    const { validatePiecePlacement } = buildForestHomesteadGeography({ TreeModel: empty, MarkerModel: empty,
+      readGarden: async () => null });
+    const h = harness({ validatePiecePlacement });
+    let home = await establish(h), lastPlacement;
+    const x = 5100, y = 5100;
+    for (const [dx, dy, rotation] of [
+      [-26, -52, 0], [26, -52, 0], [-52, -26, 1], [-52, 26, 1],
+      [52, -26, 1], [52, 26, 1], [-26, 52, 0]
+    ]) {
+      lastPlacement = command('piece-place', home.revision, { kind: 'fence', point: { x: x + dx, y: y + dy }, rotation });
+      home = await mutate(h, lastPlacement);
+    }
+    expect(home.pieces.length).toBe(7);
+    expect((await mutate(h, lastPlacement)).operation.replayed).toBeTrue();
+    expect((await h.service.read({ ownerUserId: OWNER })).pieces).toEqual(home.pieces);
+    const close = command('piece-place', home.revision, { kind: 'fence', point: { x: x + 26, y: y + 52 }, rotation: 0 });
+    await expectAsync(mutate(h, close)).toBeRejectedWithError('HOME_PIECE_ACCESS_BLOCKED');
+    expect(h.record().holdings).toEqual(home.holdings);
+    expect(h.record().revision).toBe(home.revision);
+    h.validatePlacement.and.resolveTo(false);
+    const packed = await mutate(h, command('piece-pack', home.revision, { pieceId: lastPlacement.operationId }));
+    expect(packed.pieces.length).toBe(6);
+    expect(packed.holdings.timber).toBe(home.holdings.timber + 2);
+  });
+  it('validates an entire fence draft and commits its timber and panels exactly once', async () => {
+    const empty = { find: jasmine.createSpy('find').and.callFake(() =>
+      ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) })) };
+    const { validateFenceRun } = buildForestHomesteadGeography({ TreeModel: empty, MarkerModel: empty,
+      readGarden: async () => null });
+    const h = harness({ validateFenceRun });
+    const initial = await establish(h);
+    const panels = [
+      { point: { x: 5050, y: 5050 }, rotation: 0 },
+      { point: { x: 5102, y: 5050 }, rotation: 0 }
+    ];
+    const invalid = command('fence-place-run', initial.revision, { panels: [panels[0], panels[0]] });
+    await expectAsync(mutate(h, invalid)).toBeRejectedWithError('HOME_PIECE_BLOCKED');
+    expect(h.record().pieces).toBeUndefined();
+    expect(h.record().holdings).toEqual(initial.holdings);
+    empty.find.calls.reset();
+    const input = command('fence-place-run', initial.revision, { panels });
+    const saved = await mutate(h, input);
+    expect(empty.find).toHaveBeenCalledTimes(2); // One neighborhood for both panels, one read per collection.
+    expect(saved.pieces.map(({ point, rotation }) => ({ point, rotation }))).toEqual(panels);
+    expect(saved.holdings.timber).toBe(initial.holdings.timber - 4);
+    expect(saved.revision).toBe(initial.revision + 1);
+    const replay = await mutate(h, input);
+    expect(replay.operation.replayed).toBeTrue();
+    expect(replay.pieces).toEqual(saved.pieces);
+    expect(replay.holdings).toEqual(saved.holdings);
+    const pieceIds = saved.pieces.map(piece => piece.id);
+    await expectAsync(mutate(h, command('fence-pack-run', saved.revision, {
+      pieceIds: [pieceIds[0], crypto.randomUUID()]
+    }))).toBeRejectedWithError('HOME_PIECE_CHANGED');
+    expect(() => canonicalHomesteadCommand(command('fence-pack-run', saved.revision, {
+      pieceIds: [pieceIds[0], pieceIds[0]]
+    }))).toThrowError('HOME_INVALID_INPUT');
+    expect(h.record().pieces).toEqual(saved.pieces);
+    expect(h.record().holdings).toEqual(saved.holdings);
+    const removal = command('fence-pack-run', saved.revision, { pieceIds });
+    h.validatePlacement.and.resolveTo(false);
+    const packed = await mutate(h, removal);
+    expect(packed.pieces).toEqual([]);
+    expect(packed.holdings).toEqual(initial.holdings);
+    expect(packed.revision).toBe(saved.revision + 1);
+    const packedAgain = await mutate(h, removal);
+    expect(packedAgain.operation.replayed).toBeTrue();
+    expect(packedAgain.holdings).toEqual(initial.holdings);
+  });
+  it('accepts a perimeter corner beside the planned cart lane and protects the lane itself', async () => {
+    const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
+    const { validateFenceRun } = buildForestHomesteadGeography({ TreeModel: empty, MarkerModel: empty,
+      readGarden: async () => null });
+    const h = harness({ validateFenceRun });
+    const initial = await establish(h);
+    h.corrupt(record => ({ ...record, layout: { ...record.layout, home: { x: 0, y: 400 }, parking: { x: 0, y: 490 },
+      approach: [{ x: 0, y: -70 }, { x: -200, y: -70 }, { x: -200, y: 490 }, { x: 0, y: 490 }],
+      route: [{ x: 0, y: 490 }, { x: 0, y: 1390 }, { x: 1200, y: 1390 }] },
+    parking: { worldX: 851, worldY: -132, heading: 0 } }));
+    const panels = [
+      { point: { x: -120, y: 381 }, rotation: 1 },
+      { point: { x: -120, y: 433 }, rotation: 1 },
+      { point: { x: -94, y: 459 }, rotation: 0 }
+    ];
+    const existing = [
+      { point: { x: -94, y: 251 }, rotation: 0 },
+      { point: { x: -120, y: 277 }, rotation: 1 },
+      { point: { x: -120, y: 329 }, rotation: 1 }
+    ];
+    const saved = await mutate(h, command('fence-place-run', initial.revision, { panels: existing }));
+    const built = await mutate(h, command('fence-place-run', saved.revision, { panels }));
+    expect(built.pieces.map(({ point, rotation }) => ({ point, rotation }))).toEqual([...existing, ...panels]);
+    await expectAsync(mutate(h, command('fence-place-run', built.revision, {
+      panels: [{ point: { x: 0, y: 580 }, rotation: 0 }]
+    }))).toBeRejectedWithError('HOME_PIECE_BLOCKED');
+  });
+  it('checks the entire fence footprint against terrain, including the far post', async () => {
+    const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
+    const { validatePiecePlacement } = buildForestHomesteadGeography({ TreeModel: empty, MarkerModel: empty,
+      readGarden: async () => null, readTerrain: async () => ({
+        generationVersion: 4, districts: [{ column: 2, row: 2, boulders: [], featureId: 'flat' }],
+        features: [{ id: 'flat', bridges: [] }], relief: { clear: p => p.x < 5124 }
+      }) });
+    const home = await establish(harness());
+    const args = { ownerUserId: OWNER, world: { ...world(), terrain: {} }, record: home };
+    const piece = { kind: 'fence', point: { x: 5100, y: 5100 }, rotation: 0 };
+    expect(await validatePiecePlacement({ ...args, piece })).toBeFalse();
+    expect(await validatePiecePlacement({ ...args, piece: { ...piece, rotation: 1 } })).toBeTrue();
   });
   it('maps one rocky edge without replacing an orchard or parking and replays an equal retry', async () => {
     const clear = { obstacles: [], terrainAt: () => ({ walkable: true, placeable: true }) };
@@ -805,5 +918,37 @@ describe('transactional homestead authority', () => {
     // Stored names survive future changes to the catalog's initial working name.
     const named = { ...h.record().companion, name: 'Thistle' };
     await expectAsync(new ForestHomestead({ ...h.record(), companion: named }).validate()).toBeResolved();
+  });
+});
+
+describe('fence footprint and traversal', () => {
+  const panel = (id, x, y, rotation = 0) => ({ id, kind: 'fence', point: { x, y }, rotation });
+  const a = panel('a', 0, 0);
+  const at = (worldX, worldY, radius = 11) => ({ worldX, worldY, radius });
+
+  it('snaps ends and corners while keeping overlapping runs separate', () => {
+    expect(snapForestFence([a], panel('b', 56, 2))).toEqual({ x: 52, y: 0 });
+    expect(snapForestFence([a], panel('corner', 31, 24, 1))).toEqual({ x: 26, y: 26 });
+    expect(forestBuildingFits([a], panel('b', 52, 0))).toBeTrue();
+    expect(forestBuildingFits([a], panel('corner', 26, 26, 1))).toBeTrue();
+    expect(forestBuildingFits([a], panel('overlap', 44, 0))).toBeFalse();
+    expect(forestBuildingFits([a], panel('middle', 0, 0, 1))).toBeFalse();
+  });
+
+  it('blocks foot and swept cart movement but keeps the open gap usable', () => {
+    const line = [a, panel('b', 104, 0)];
+    expect(forestFencesClear(line, at(24, 10))).toBeFalse();
+    expect(forestFencesClear(line, at(52, 0))).toBeTrue();
+    expect(forestFencesClear(line, at(0, 10), at(0, 9))).toBeTrue();
+    expect(forestFencesClear(line, at(0, 9), at(0, 10))).toBeFalse();
+    const cart = x => ({ worldX: x, worldY: 95, heading: -Math.PI / 2, design: DEFAULT_CART_DESIGN });
+    const crossing = x => cartSweepClear(cart(x), { ...cart(x), worldY: -95 }, disc => forestFencesClear(line, disc));
+    expect(crossing(0)).toBeFalse();
+    expect(crossing(52)).toBeTrue();
+  });
+
+  it('allows a detour in open ground and preserves the only crossing in a narrow corridor', () => {
+    expect(fencePreservesAccess(a, [], () => true)).toBeTrue();
+    expect(fencePreservesAccess(a, [], p => Math.abs(p.worldX) <= 22)).toBeFalse();
   });
 });

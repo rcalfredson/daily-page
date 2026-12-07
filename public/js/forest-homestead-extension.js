@@ -1,5 +1,6 @@
 import { homeLayoutFromPlan, homePlacementAllowed } from '/js/forest-home-reservations.js';
 import { createHomesteadClient } from '/js/forest-homestead-client.js';
+import { createOwnerForestUuid } from '/js/owner-forest-scene.js';
 import { advanceCompanionEncounter } from '/js/forest-companion.js';
 import { createCompanionEncounter } from '/js/forest-companion-encounter.js';
 import { createCompanionActor } from '/js/forest-companion-actor.js';
@@ -8,7 +9,7 @@ import { paintForestCompanion } from '/js/forest-companion-paint.js';
 /* global performance */
 import { cartDefinition, cartFootprint, cartPoseClear, cartDismount, stepForestCart,
   discIntersectsRectangle } from '/js/forest-cart-motion.js';
-import { paintStudyHome, paintStudyCart, studyCartDepthItems, paintStudyCartSupport, paintStudyCartRiderRow,
+import { paintStudyHome, studyHomePaintBounds, paintStudyCart, studyCartDepthItems, paintStudyCartSupport, paintStudyCartRiderRow,
   paintStudyDestination, paintStudyPaths, paintAmberTrail, paintAmberClearingStone } from '/js/forest-homestead-paint.js';
 import { amberClearingBend, amberClearingStone, amberClearingStoneFootprint } from '/js/forest-amber-clearing.js';
 import { compactForestHomesteadDock } from '/js/forest-homestead-dock.js';
@@ -18,7 +19,7 @@ import { rockyEdgePlacementAllowed } from '/js/forest-rocky-edge.js';
 import { createRockyEdgeScene } from '/js/forest-rocky-edge-scene.js';
 import { createForestOrchardScene } from '/js/forest-orchard-scene.js';
 import { createForestBuildingScene } from '/js/forest-building-scene.js';
-import { forestBuildingClear, forestBuildingTimber } from '/js/forest-building-pieces.js';
+import { forestBuildingClear, forestBuildingTimber, forestFencesClear } from '/js/forest-building-pieces.js';
 import { CART_WORKSHOP_RADIUS, hasWovenTrim, itemCount, quickStepMultiplier, WOVEN_TRIM } from '/js/forest-village-goods.js';
 import { createConstructionEditor } from '/js/forest-construction-editor.js';
 import { DEFAULT_HOME_DESIGN, TANSY_CART_FRAME, studyCartDesign, constructionHomeFootprint,
@@ -112,10 +113,13 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     materials.hidden = false;
   }
   let appliedRevision = study.saved?.revision;
+  let movingFenceObstacles = [];
   const saves = durable ? createHomesteadClient({ initial: study.saved, onChange(state) {
-    document.querySelector('[data-save-status]').textContent = integrated && state.status === 'saved' ? '' : state.message;
+    movingFenceObstacles = state.movingFences.map(({ point, rotation }) => ({ kind: 'fence', point, rotation }));
+    const fenceSaving = state.status === 'saving' && (state.packing || state.moving || state.pending?.action === 'fence-place-run');
+    document.querySelector('[data-save-status]').textContent = (integrated && state.status === 'saved') || fenceSaving ? '' : state.message;
     const retry = document.querySelector('[data-save-retry]');
-    retry.hidden = !state.pending && !['stale', 'reload'].includes(state.status); retry.disabled = state.busy; retry.textContent = state.status === 'reload' ? 'Reload forest' : state.status === 'stale' ? 'Retry loading' : 'Retry save';
+    retry.hidden = fenceSaving || !state.pending && !state.queuedFenceCount && !['stale', 'reload'].includes(state.status); retry.disabled = state.busy; retry.textContent = state.status === 'reload' ? 'Reload forest' : state.status === 'stale' ? 'Retry loading' : 'Retry save';
     if (state.record.revision !== appliedRevision) {
       const hadCart = hasCart(), neededSupplies = needsSupplies(), wasJoined = companion?.stage === 'joined';
       const spatialChange = ['parking', 'homeDesign', 'cartDesign'].some(key =>
@@ -148,15 +152,21 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   } }) : null;
   if (saves) {
     updateMaterials(saves.snapshot().record);
-    document.querySelector('[data-save-status]').textContent = integrated && !saves.snapshot().pending ? '' : saves.snapshot().message;
-    document.querySelector('[data-save-retry]').hidden = !saves.snapshot().pending;
+    const restored = saves.snapshot();
+    const resumeFenceEdits = Boolean(restored.queuedFenceCount || restored.packing || restored.moving);
+    document.querySelector('[data-save-status]').textContent = integrated && (!restored.pending || resumeFenceEdits) ? '' : restored.message;
+    document.querySelector('[data-save-retry]').hidden = !restored.pending || resumeFenceEdits;
+    if (resumeFenceEdits) globalThis.queueMicrotask(() => saves.retry());
     document.querySelector('[data-save-retry]').addEventListener('click', async () => {
       if (saves.snapshot().status === 'reload') { window.location.reload(); return; }
-      if (saves.snapshot().pending) await saves.retry(); else await saves.refresh();
+      await saves.retry();
       editor.refresh();
     });
   }
-  const saveBlocked = () => Boolean(saves && (saves.snapshot().busy || saves.snapshot().pending || ['stale', 'reload'].includes(saves.snapshot().status)));
+  const saveBlocked = () => {
+    const state = saves?.snapshot();
+    return Boolean(state && (state.busy || state.pending || state.queuedFenceCount || ['stale', 'reload'].includes(state.status)));
+  };
   const cartOverlapsPlayer = (candidate, player) => cartFootprint(candidate).some(p =>
     Math.hypot(p.worldX - player.worldX, p.worldY - player.worldY) < p.radius + player.radius);
   const durations = [], frameTimes = [], travel = { distance: 0, frames: 0, blockedFrames: 0 };
@@ -223,11 +233,14 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     return !placements.some(t => Math.hypot(p.worldX - t.worldX, p.worldY - t.worldY) <= p.radius + t.collisionRadius);
   }
   const cliffSolid = p => rockyCliffOverlaps(rockyEdge?.geometry()?.cliff, p);
-  const clear = p => api.travelerClear(p) && clearGround(p) && !cliffSolid(p);
+  const fencesClear = (p, from) => forestFencesClear(previousSaved?.pieces, p, from)
+    && forestFencesClear(movingFenceObstacles, p, from);
+  const clear = p => api.travelerClear(p) && clearGround(p) && !cliffSolid(p) && fencesClear(p);
   function animalClear(p) {
     if (!api.regionLoaded(p) || Math.abs(p.worldX) + p.radius > study.extent || Math.abs(p.worldY) + p.radius > study.extent) return false;
     if (discIntersectsRectangle(p, house()) || stoneFootprint && discIntersectsRectangle(p, stoneFootprint) || orchard?.blocks(p)
-      || rockyEdge?.blocks(p) || cliffSolid(p) || api.occupied(p) || !api.travelerClear(p)) return false;
+      || rockyEdge?.blocks(p) || cliffSolid(p) || api.occupied(p) || !api.travelerClear(p)
+      || !fencesClear(p)) return false;
     const { terrain, placements } = animalScene || api.state();
     if (!terrain.sample(p).walkable || placements.some(t => Math.hypot(p.worldX - t.worldX, p.worldY - t.worldY) <= p.radius + t.collisionRadius)) return false;
     if (!hasCart()) return true;
@@ -240,7 +253,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   actor = createCompanionActor({ cart: () => cart, clear: animalClear,
     async save(event) {
       if (saves) return saves.save('companion', { encounter: event });
-      companion = advanceCompanionEncounter(companion, event, () => window.crypto.randomUUID()); return true;
+      companion = advanceCompanionEncounter(companion, event, createOwnerForestUuid); return true;
     }, notice: text => { encounter?.notice(text); api.requestRender(); }
   });
   function recover() {
@@ -268,7 +281,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     building?.stand();
     if (mounted) {
       const clearPieces = p => forestBuildingClear(previousSaved?.pieces, p);
-      if (!cartPoseClear(cart, clearPieces)) { say('Pull clear of the bench to park.'); return; }
+      if (!cartPoseClear(cart, clearPieces)) { say('Pull clear of the bench or fence to park.'); return; }
       const spot = cartDismount(cart, p => clear(p) && clearPieces(p));
       if (!spot) { say('No clear place to step out. Move to open ground.'); return; }
       if (saves) {
@@ -362,17 +375,19 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     for (let i = 1; i <= steps; i++) {
       const p = { ...to, worldX: from.worldX + (to.worldX - from.worldX) * i / steps,
         worldY: from.worldY + (to.worldY - from.worldY) * i / steps };
-      if (!rockyCliffWalkAllowed(cliff, prior, p) || !clearGround(p, from) || hasCart() && cartFootprint(cart, { animal: false }).some(c => Math.hypot(c.worldX - p.worldX,
+      if (!rockyCliffWalkAllowed(cliff, prior, p) || !clearGround(p, from) || !fencesClear(p, prior)
+        || hasCart() && cartFootprint(cart, { animal: false }).some(c => Math.hypot(c.worldX - p.worldX,
         c.worldY - p.worldY) < c.radius + p.radius)) return false;
       prior = p;
     }
     return true;
   }
-  const building = integrated && saves && viewport.querySelector('[data-build-bench]')
+  const building = integrated && saves && viewport.querySelector('[data-build-open]')
     ? createForestBuildingScene({ api, dock: bar, read: () => previousSaved, blocked: saveBlocked, say,
-      canPlace: ({ fromSatchel = false } = {}) => canBuild() && (fromSatchel || !api.state().busy),
+      canPlace: () => canBuild() && !api.state().busy,
       canSit: () => canUseBench() && !api.state().busy, canRemainSeated: canUseBench,
       canReach: (from, to) => api.state().terrain.canMove(from, to) && api.travelerClear(to) && canWalk(from, to),
+      canEditFence: saves.canQueueFenceEdit, moveFence: saves.queueFenceMove, packFence: saves.queueFencePack,
       save: (action, extra) => saves.save(action, extra) }) : null;
   const canFitTrim = () => canActOnFoot() && !placing() && !api.state().busy
     && !saveBlocked() && hasCart() && nearHome() && cartHome();
@@ -454,6 +469,10 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     plantingActive: placing,
     plantingClick: event => building?.aim(event) || orchard?.plantingClick(event),
     plantingKey: event => building?.key(event) || orchard?.plantingKey(event),
+    placementControlsContain: target => building?.placementControlsContain(target),
+    placementWalkControl: target => building?.placementWalkControl(target),
+    placementTouchAim: (event, dragging) => building?.placementTouchAim(event, dragging),
+    walked: () => building?.walked(),
     travelerInteractionAllowed: () => !mounted && !mountRequested && !editor.active && !placing(),
     provisioner: () => orchard?.provisioner(),
     orchardProgress: () => orchard?.progress(),
@@ -462,7 +481,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     travelerFittedCart: () => !saveBlocked() && !previousSaved?.recoveryRequired
       && previousSaved?.cartDesign?.supports === TANSY_CART_FRAME
       ? previousSaved.parking : null,
-    returnClear: p => !rockyEdge?.blocks(p) && !cliffSolid(p),
+    returnClear: p => !rockyEdge?.blocks(p) && !cliffSolid(p) && fencesClear(p),
     paintPerspective: () => cliffView?.active()
       && cliffView.render({ ...api.state(), gesture: actor.snapshot().gesture }),
     perspectiveActive: () => cliffView?.active(),
@@ -474,6 +493,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       && (!rockyEdge?.geometry() || rockyEdgePlacementAllowed(rockyEdge.geometry(), { x: p.worldX, y: p.worldY }, 17))
       && orchard?.placementAllowed({ x: p.worldX, y: p.worldY }, 17) !== false
       && forestBuildingClear(previousSaved?.pieces, { ...p, radius: 26 })
+      && forestFencesClear(movingFenceObstacles, { ...p, radius: 26 })
       && Math.hypot(p.worldX - cart.worldX, p.worldY - cart.worldY) > 110 + 17,
     hidePlayer: () => mounted || building?.seated(),
     footSpeedMultiplier: () => api.amberClearingEnabled ? quickStepMultiplier(previousSaved?.village) : 1,
@@ -599,6 +619,8 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       orchard?.paintGround(ctx, camera);
       rockyEdge?.paintGround(ctx, camera);
     },
+    placementPaintBounds: () => building?.placementPaintBounds(),
+    sceneryPaintBounds: item => item.type === 'home' ? studyHomePaintBounds(plan.home, previewHome || homeDesign) : null,
     depthItems: camera => [
       { kind: 'extension', id: 'study-home', worldY: plan.home.y - 35, type: 'home' },
       ...(hasCart() || previewCart ? studyCartDepthItems({ ...cart, design: previewCart || cart.design },

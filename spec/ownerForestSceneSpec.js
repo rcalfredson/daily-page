@@ -4,7 +4,7 @@ import {
   sampleOwnerForestGroundPresentation
 } from '../public/js/owner-forest-environment.js';
 import {
-  createOwnerForestMarkerObjectId,
+  createOwnerForestUuid,
   decodeOwnerForestRaster,
   moveOwnerForestPlayer,
   ownerForestAssetBatches,
@@ -26,8 +26,8 @@ import {
 import { resolveForestOwnerEnvironment } from '../server/services/forestOwnerEnvironmentResolver.js';
 
 describe('owner forest browser scene policy', () => {
-  it('creates canonical UUIDv4 marker identity with a bounded fallback', () => {
-    expect(createOwnerForestMarkerObjectId({
+  it('creates a canonical UUIDv4 with random bytes when randomUUID is unavailable', () => {
+    expect(createOwnerForestUuid({
       getRandomValues(bytes) {
         bytes.fill(0xab);
         return bytes;

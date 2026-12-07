@@ -6,7 +6,7 @@ export const OWNER_FOREST_MARKER_MINIMUM_SPACING = 26;
 export const OWNER_FOREST_MARKER_CELL_CAP = 128;
 export const OWNER_FOREST_MARKER_PREVIEW_DISTANCE = 40;
 
-export function createOwnerForestMarkerObjectId(cryptoApi = globalThis.crypto) {
+export function createOwnerForestUuid(cryptoApi = globalThis.crypto) {
   if (typeof cryptoApi?.randomUUID === 'function') return cryptoApi.randomUUID().toLowerCase();
   const bytes = new Uint8Array(16);
   cryptoApi.getRandomValues(bytes);
@@ -187,6 +187,25 @@ export function ownerForestPlacementPoint(player, facingRadians) {
   const direction = Number.isFinite(facingRadians) ? facingRadians : Math.PI / 2;
   return { worldX: Math.round(player.worldX + Math.cos(direction) * OWNER_FOREST_MARKER_PREVIEW_DISTANCE),
     worldY: Math.round(player.worldY + Math.sin(direction) * OWNER_FOREST_MARKER_PREVIEW_DISTANCE) };
+}
+
+export function ownerForestPointerPlacementPoint(player, camera, pointer, bounds, minReach, maxReach) {
+  if (!pointer || !bounds?.width || !bounds.height) return null;
+  const dx = camera.x + (pointer.x - bounds.left) * camera.width / bounds.width - player.worldX;
+  const dy = camera.y + (pointer.y - bounds.top) * camera.height / bounds.height - player.worldY;
+  const distance = Math.hypot(dx, dy);
+  if (distance < 1) return minReach === 0
+    ? { worldX: Math.round(player.worldX + dx), worldY: Math.round(player.worldY + dy) }
+    : null;
+  const reach = Math.max(minReach, Math.min(maxReach, distance));
+  return { worldX: Math.round(player.worldX + dx * reach / distance),
+    worldY: Math.round(player.worldY + dy * reach / distance) };
+}
+
+export function ownerForestSceneryOccludesPlacement(bounds, depth, placements) {
+  return placements.some(piece => depth >= piece.worldY
+    && bounds.minX < piece.maxX && bounds.maxX > piece.minX
+    && bounds.minY < piece.maxY && bounds.maxY > piece.minY);
 }
 
 export function ownerForestMarkerPreview({

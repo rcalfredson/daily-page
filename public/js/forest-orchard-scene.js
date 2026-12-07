@@ -3,7 +3,8 @@ import { availableOrchardDyes, orchardCairnBlocks, orchardPlacementAllowed, orch
   orchardStarterTreeId, plantedOrchardTreeForm,
   ORCHARD_PLANTING_RADIUS } from './forest-orchard.js';
 import { orchardPlantingSpace } from './forest-home-reservations.js';
-import { ownerForestPlacementPoint, OWNER_FOREST_MARKER_PREVIEW_DISTANCE } from './owner-forest-scene.js';
+import { createOwnerForestUuid, ownerForestPlacementPoint, ownerForestPointerPlacementPoint,
+  OWNER_FOREST_MARKER_PREVIEW_DISTANCE } from './owner-forest-scene.js';
 import { amberClearingBend } from './forest-amber-clearing.js';
 import { paintAmberTrail } from './forest-homestead-paint.js';
 import { grownQuinceIsRipe, outingBlocks, outingPlacementAllowed, preservingHearth, provisionerSite, quinceIsRipe,
@@ -383,18 +384,8 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
     api.requestRender();
   }
   function pointerPlacement(player, camera, facingRadians) {
-    const aim = planting.aim, bounds = aim && canvas?.getBoundingClientRect();
-    if (bounds?.width && bounds.height) {
-      const dx = camera.x + (aim.x - bounds.left) * camera.width / bounds.width - player.worldX;
-      const dy = camera.y + (aim.y - bounds.top) * camera.height / bounds.height - player.worldY;
-      const distance = Math.hypot(dx, dy);
-      if (distance >= 1) {
-        const reach = Math.max(OWNER_FOREST_MARKER_PREVIEW_DISTANCE, Math.min(96, distance));
-        return { worldX: Math.round(player.worldX + dx * reach / distance),
-          worldY: Math.round(player.worldY + dy * reach / distance) };
-      }
-    }
-    return ownerForestPlacementPoint(player, facingRadians);
+    return ownerForestPointerPlacementPoint(player, camera, planting.aim, planting.aim && canvas?.getBoundingClientRect(),
+      OWNER_FOREST_MARKER_PREVIEW_DISTANCE, 96) ?? ownerForestPlacementPoint(player, facingRadians);
   }
   function updatePreview(redraw = true) {
     if (!planting || planting.saving) return;
@@ -449,7 +440,7 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
     gardenPanel.querySelector('[data-garden-close]').click();
     if (!canAct()) return;
     const { branch, saved } = seed;
-    const treeId = saved ? globalThis.crypto.randomUUID() : orchardStarterTreeId(branch);
+    const treeId = saved ? createOwnerForestUuid() : orchardStarterTreeId(branch);
     const form = plantedOrchardTreeForm(read().forestId, { id: treeId, branch });
     planting = { branch, saved, treeId, form, origin: null, aim: null, saving: false };
     toolbar.hidden = false;

@@ -37,6 +37,17 @@ function box(ctx, project, x, y, w, d, height, colors, base = 0) {
   polygon(ctx, corners.map(([a, b]) => p(a, b, height)), colors[0]);
 }
 
+const HOME_RIDGE_HEIGHT = 103;
+const HOME_ROOF_OVERHANG = 9;
+
+export function studyHomePaintBounds(home, design) {
+  const { minX, maxX, minY, maxY } = constructionHomeFootprint(home, design);
+  const centerY = (minY + maxY) / 2;
+  return { minX: minX - HOME_ROOF_OVERHANG - 4, maxX: maxX + 23,
+    minY: Math.min(minY - HOME_ROOF_OVERHANG - 68, centerY - 10 - 11 - 120) - 2,
+    maxY: maxY + 18 };
+}
+
 export function paintStudyHome(ctx, home, design, camera) {
   const rect = constructionHomeFootprint(home, design), w = design.width / 2, d = design.depth / 2;
   const center = { x: home.x, y: (rect.minY + rect.maxY) / 2 };
@@ -58,7 +69,7 @@ export function paintStudyHome(ctx, home, design, camera) {
   }
   for (const x of [-w + 3, w - 3]) line(ctx, p(x, d + 2, 6), p(x, d + 2, 68), '#69583e', 5);
   // Individual staggered roof pieces keep the silhouette handmade at actual scene scale.
-  const ridge = 103, roofWidth = w + 9, roofDepth = d + 9;
+  const ridge = HOME_RIDGE_HEIGHT, roofWidth = w + HOME_ROOF_OVERHANG, roofDepth = d + HOME_ROOF_OVERHANG;
   polygon(ctx, [p(-w, -d, 69), p(-w, 0, ridge), p(-w, d, 69)], wood[1]);
   for (const sign of [-1, 1]) {
     polygon(ctx, [p(-roofWidth, 0, ridge), p(roofWidth, 0, ridge), p(roofWidth, sign * roofDepth, 68),

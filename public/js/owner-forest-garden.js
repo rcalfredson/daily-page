@@ -1,6 +1,6 @@
 /* global performance */
 import { gardenIntersects, WILD_LANTERNBELL } from './forest-garden-rules.js';
-import { ownerForestMarkerPreview, createOwnerForestMarkerObjectId } from './owner-forest-scene.js';
+import { ownerForestMarkerPreview, createOwnerForestUuid } from './owner-forest-scene.js';
 import { paintLanternbell, paintLanternbellCutting } from './forest-lanternbell.js';
 const messages = {
   GARDEN_CONFLICT: 'Your garden changed in another tab. Refresh before choosing again.',
@@ -151,7 +151,7 @@ export function createOwnerForestGarden({ navigation: sharedNavigation = null, t
   refresh.addEventListener('click', read);
   save.addEventListener('click', () => {
     if (!preview?.valid) return;
-    command(mode, { plantId: selected?.plantId || createOwnerForestMarkerObjectId(),
+    command(mode, { plantId: selected?.plantId || createOwnerForestUuid(),
       worldX: preview.worldX, worldY: preview.worldY });
   });
   cancel.addEventListener('click', stop);
