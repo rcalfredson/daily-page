@@ -51,8 +51,10 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
     parent.append(control);
     return control;
   };
-  const activate = button('Explore Rocky Edge in 3D', () => enter(), dock);
+  const activate = button('3D', () => enter(), actions);
   activate.hidden = true;
+  activate.dataset.cliffViewEnter = '';
+  actions.insertBefore(activate, moreToggle);
   const perspective = button('First person', () => { switchCamera(); closeView(); });
   button('Top-down view', () => leave());
   const look = button('Look over the rim', () => viewLookout(), actions);
@@ -148,6 +150,15 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
     aimPitch = lookoutPitch(player, edge.cliff, target, aimFollow);
     api.requestRender();
   }
+  function updateEntry(site, player) {
+    activate.hidden = active || unavailable || !canUse() || !inArea(site, player);
+    if (activate.hidden) return;
+    const label = site.natural ? 'Explore in 3D' : 'Explore Rocky Edge in 3D';
+    if (activate.title !== label) {
+      activate.title = label;
+      activate.setAttribute('aria-label', label);
+    }
+  }
   function leave() {
     if (!active) return;
     active = false;
@@ -158,6 +169,7 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
     api.closeMore?.();
     viewToggle.hidden = true;
     look.hidden = true;
+    updateEntry(geometry(), api.state().player);
     api.requestRender();
   }
   function fail() {
@@ -287,11 +299,7 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
     update(player) {
       const site = geometry();
       if (active && (!canUse() || !inArea(site, player, 35))) leave();
-      activate.hidden = active || unavailable || !canUse() || !inArea(site, player);
-      if (!activate.hidden) {
-        const label = site.natural ? 'Explore in 3D' : 'Explore Rocky Edge in 3D';
-        if (activate.textContent !== label) activate.textContent = label;
-      }
+      updateEntry(site, player);
       const mounted = active && vehicle().mounted;
       look.hidden = !active || mounted || (site.natural ? !naturalVista(site, player) : distance(site.cliff.lookout, player) > 32);
       if (!look.hidden) {

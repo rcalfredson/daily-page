@@ -1,5 +1,5 @@
 import { paintCliffAvatar } from './forest-cliff-avatar.js';
-import { forestBenchParts } from './forest-building-pieces.js';
+import { forestBuildingParts } from './forest-building-pieces.js';
 import { cliffCartSeat, paintCliffCart, paintCliffMallow } from './forest-cliff-vehicle.js';
 import { rockyCliffHeight } from './forest-rocky-cliff.js';
 import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
@@ -297,7 +297,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces) {
     const { x, y } = piece.point;
     if (Math.abs(x - cliff.origin.x) > horizon || Math.abs(y - cliff.origin.y) > horizon) continue;
     const floor = rockyCliffHeight(cliff, { worldX: x, worldY: y });
-    for (const part of forestBenchParts(piece.rotation)) {
+    for (const part of forestBuildingParts(piece, pieces)) {
       const color = [1, 3, 5].map(index => Number.parseInt(part.color.slice(index, index + 2), 16) / 255);
       model.box(locate({ x: x + part.x, y: y + part.y }, floor + part.bottom), part.width / 2, part.height, part.depth / 2, color);
     }

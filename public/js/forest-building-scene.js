@@ -1,44 +1,144 @@
-import { FOREST_BUILDING_LIMIT, FOREST_BUILDING_PIECES, forestBenchParts, forestBuildingEntranceClear,
-  forestBuildingFacing, forestBuildingPositionValid } from './forest-building-pieces.js';
-import { homesteadPlacementAllowed } from './forest-home-reservations.js';
+import { FOREST_BUILDING_LIMIT, FOREST_BUILDING_PIECES, FOREST_FENCE_POST_HEIGHT, forestBuildingFootprint, forestBuildingParts,
+  forestBuildingFacing, forestBuildingPositionValid, forestFenceRectangle, forestFencesClear,
+  snapForestFence } from './forest-building-pieces.js';
+import { forestBuildingSiteAllowed } from './forest-home-reservations.js';
 import { paintForestHumanoid } from './forest-humanoid.js';
+import { ownerForestPointerPlacementPoint } from './owner-forest-scene.js';
 
-const REACH = 84;
+const BENCH_MIN_REACH = 34, MAX_REACH = 84;
 const PREVIEW_DISTANCE = 58;
-const FACINGS = ['east', 'south', 'west', 'north'];
+const TOUCH_DRAG_LIFT = 36;
+const FENCE_TIMBER = FOREST_BUILDING_PIECES.fence.timber;
 const distance = (point, player) => Math.hypot(point.x - player.worldX, point.y - player.worldY);
+function interactionDistance(piece, player) {
+  if (piece.kind !== 'fence') return distance(piece.point, player);
+  const rect = forestFenceRectangle(piece);
+  return Math.hypot(Math.max(0, rect.minX - player.worldX, player.worldX - rect.maxX),
+    Math.max(0, rect.minY - player.worldY, player.worldY - rect.maxY));
+}
 
-export function createForestBuildingScene({ api, dock, read, canPlace, canSit, canRemainSeated, canReach, blocked, save, say }) {
+function pieceScreenPoint({ point: { x, y } }, camera, terrain) {
+  const elevation = terrain.elevation({ worldX: x, worldY: y });
+  return { x: Math.round(x - camera.x), y: Math.round(y - camera.y - elevation) };
+}
+
+function fenceGuide(ctx, piece, x, y) {
+  const { minX, maxX, minY, maxY } = forestFenceRectangle(piece);
+  const outline = [x + minX - piece.point.x, y + minY - piece.point.y, maxX - minX, maxY - minY];
+  ctx.setLineDash(piece.staged ? [4, 4] : []);
+  ctx.strokeStyle = '#27261f';
+  ctx.lineWidth = piece.staged ? 3 : 4;
+  ctx.strokeRect(...outline);
+  ctx.strokeStyle = piece.staged ? '#d8bd84' : piece.valid ? '#f5e6b9' : '#fa9b88';
+  ctx.lineWidth = piece.staged ? 1 : 2;
+  ctx.strokeRect(...outline);
+}
+
+function buildingIcon(kind) {
+  const parts = forestBuildingParts({ kind, point: { x: 0, y: 0 }, rotation: kind === 'fence' ? 0 : 1 });
+  const blocks = parts.sort((a, b) => a.y - b.y || a.bottom - b.bottom).map(part => {
+    const x = 32 + part.x - part.width / 2;
+    const y = 34 + part.y - part.depth / 2 - part.bottom - part.height;
+    return `<span style="left:${x}px;top:${y}px;width:${part.width}px;height:${part.depth + part.height}px;
+      --wood:${part.color};--top:${part.depth}px"></span>`;
+  });
+  return `<span class="forest-build-icon" aria-hidden="true">${blocks.join('')}</span>`;
+}
+
+export function createForestBuildingScene({ api, dock, read, canPlace, canSit, canRemainSeated, canReach, blocked,
+  canEditFence, moveFence, packFence, save, say }) {
   const viewport = dock.closest('[data-owner-forest-viewport]');
-  const satchel = viewport.querySelector('[data-forest-garden]');
-  const start = satchel.querySelector('[data-build-bench]');
-  const satchelHelp = satchel.querySelector('[data-build-bench-help]');
-  const bench = FOREST_BUILDING_PIECES.bench;
-  start.textContent = `Place ${bench.label.toLowerCase()} · ${bench.timber} timber`;
-  start.parentElement.hidden = false;
+  const openBuild = viewport.querySelector('[data-build-open]');
+  const fromSatchel = viewport.querySelector('[data-build-from-satchel]');
+  const buildItems = Object.entries(FOREST_BUILDING_PIECES);
+  const icons = Object.fromEntries(buildItems.map(([kind]) => [kind, buildingIcon(kind)]));
   const panel = dock.ownerDocument.createElement('section');
   panel.className = 'forest-building-actions';
   panel.hidden = true;
   panel.setAttribute('aria-label', 'Building');
   panel.innerHTML = `
-    <div data-piece-near hidden>
-      <button type="button" data-piece-sit>Sit on bench</button>
-      <button type="button" data-piece-move>Move bench</button>
-      <button type="button" data-piece-pack>Pack up bench</button>
+    <section id="forest-build-palette" data-piece-palette hidden aria-labelledby="forest-build-title">
+      <header class="forest-build-heading">
+        <strong id="forest-build-title">Build</strong>
+        <span data-piece-balance></span>
+        <button type="button" class="forest-build-close" data-piece-close aria-label="Close build menu" title="Close build menu">×</button>
+      </header>
+      <div class="forest-build-grid">
+        ${buildItems.map(([kind, item]) => `
+          <button type="button" class="forest-build-tile" data-build-${kind} disabled>
+            ${icons[kind]}
+            <strong>${item.label}</strong>
+            <small>${item.timber} timber</small>
+          </button>`).join('')}
+      </div>
+      <p data-piece-palette-status role="status" hidden></p>
+    </section>
+    <div data-piece-near hidden role="group" aria-labelledby="forest-nearby-piece">
+      <strong id="forest-nearby-piece" data-piece-near-title></strong>
+      <button type="button" data-piece-sit aria-label="Sit on bench">Sit</button>
+      <button type="button" data-piece-move>Move</button>
+      <button type="button" data-piece-pack>Pack up</button>
     </div>
-    <div data-piece-preview hidden>
-      <p data-piece-status role="status" aria-live="polite"></p>
-      <button type="button" data-piece-confirm>Place here</button>
-      <button type="button" data-piece-turn aria-keyshortcuts="R">Turn</button>
-      <button type="button" data-piece-cancel>Cancel</button>
+    <div data-piece-preview hidden aria-label="Placement controls" role="group">
+      <button type="button" class="forest-build-walk" data-piece-walk aria-label="Walk. Drag or use the arrow keys.">Walk</button>
+      <header class="forest-build-heading">
+        <span class="forest-build-thumbnail" data-piece-thumbnail></span>
+        <div class="forest-build-selection">
+          <strong data-piece-title></strong>
+          <span data-piece-summary aria-live="polite"></span>
+        </div>
+        <button type="button" class="forest-build-close" data-piece-cancel aria-label="Cancel placement" title="Cancel placement">×</button>
+      </header>
+      <div class="forest-build-tools">
+        <button type="button" data-piece-confirm aria-keyshortcuts="Enter">Place</button>
+        <button type="button" data-piece-turn aria-keyshortcuts="R" title="Turn (R)">Turn</button>
+        <button type="button" data-piece-undo aria-label="Undo last panel" hidden>Undo</button>
+        <button type="button" data-piece-finish hidden>Save fence</button>
+        <button type="button" data-piece-retry-ground hidden>Retry ground load</button>
+      </div>
+      <p data-piece-status role="status"></p>
+      <p class="forest-build-hint"><span class="forest-build-mouse" data-piece-mouse-hint></span><span class="forest-build-touch">Drag the panel to aim</span></p>
     </div>`;
   dock.append(panel);
   const control = name => panel.querySelector(`[data-piece-${name}]`);
+  const palette = control('palette'), close = control('close');
+  const balance = control('balance'), paletteStatus = control('palette-status');
+  const choices = buildItems.map(([kind, item]) => ({ kind, item, button: palette.querySelector(`[data-build-${kind}]`) }));
   const near = control('near'), sit = control('sit'), move = control('move'), pack = control('pack');
+  const nearTitle = control('near-title');
   const toolbar = control('preview'), status = control('status'), confirm = control('confirm');
   const turn = control('turn'), cancel = control('cancel');
+  const undo = control('undo'), finish = control('finish');
+  const retryGround = control('retry-ground');
+  const walk = control('walk');
+  const title = control('title'), summary = control('summary'), mouseHint = control('mouse-hint');
   const canvas = viewport.querySelector('[data-owner-forest-canvas]');
+  const fenceDraft = [];
+  let packingFenceIds = new Set();
+  let movingFences = [];
   let draft = null, preview = null, nearby = null, seated = null;
+  let revealedFence = null;
+  const piecesWithDraft = record => [...(record.pieces || []), ...fenceDraft];
+  const fenceMove = piece => piece?.kind === 'fence' && piece.id;
+  const editBlocked = piece => fenceMove(piece) ? !canEditFence(piece.id) : blocked();
+  const updateText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+
+  function showPalette(open) {
+    palette.hidden = !open;
+    openBuild.setAttribute('aria-expanded', String(open));
+    panel.hidden = palette.hidden && toolbar.hidden && near.hidden;
+  }
+  function openPalette() {
+    if (draft) return;
+    api.closeMore?.();
+    showPalette(true);
+    update(api.state());
+    (choices.find(({ button }) => !button.disabled)?.button ?? close).focus({ preventScroll: true });
+  }
+  function closePalette() {
+    showPalette(false);
+    openBuild.focus({ preventScroll: true });
+  }
 
   function stand() {
     if (!seated) return;
@@ -47,64 +147,134 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
   }
   function stop() {
     draft = preview = null;
+    fenceDraft.length = 0;
     toolbar.hidden = true;
-    panel.hidden = near.hidden;
+    showPalette(false);
     api.requestRender();
   }
+  const aimedPoint = (pointer, { player, camera }) => ownerForestPointerPlacementPoint(player, camera,
+    pointer, pointer && canvas.getBoundingClientRect(), draft.kind === 'fence' ? 0 : BENCH_MIN_REACH, MAX_REACH);
+
+  async function loadGround(footprint) {
+    const current = draft;
+    current.groundLoading = current.groundRequested = true;
+    try {
+      await api.ensurePlacementGround(footprint);
+    } catch {
+      // Keep the draft and offer a retry if the footprint still cannot be checked.
+    } finally {
+      current.groundLoading = false;
+      if (draft === current) refreshPreview(api.state());
+    }
+  }
+
   function refreshPreview(state) {
     const { player, facingRadians, terrain, placements } = state;
     if (draft.anchor && (player.worldX !== draft.anchor.worldX || player.worldY !== draft.anchor.worldY)) {
       draft.anchor = draft.point = null;
     }
-    const point = draft.point ?? {
+    const aimed = aimedPoint(draft.mouse, state);
+    const aim = draft.point ?? (aimed && { x: aimed.worldX, y: aimed.worldY }) ?? {
       x: Math.round(player.worldX + Math.cos(facingRadians) * PREVIEW_DISTANCE),
       y: Math.round(player.worldY + Math.sin(facingRadians) * PREVIEW_DISTANCE)
     };
-    const { radius, timber } = FOREST_BUILDING_PIECES[draft.kind];
-    const disc = { worldX: point.x, worldY: point.y, radius };
+    const item = FOREST_BUILDING_PIECES[draft.kind];
     const record = read();
-    const reason = draft.id && !record.pieces?.some(piece => piece.id === draft.id) ? 'This bench has already been packed up.'
-      : !draft.id && record.holdings.timber < timber ? `You need ${timber} timber to place a bench.`
-      : !forestBuildingPositionValid(point, draft.rotation) ? 'Choose a spot within the forest.'
-      : !api.regionLoaded(disc) || !terrain.ready(disc) ? 'Waiting for this ground to load.'
-      : !terrain.sample(disc).placeable ? 'Choose dry, stable ground.'
-      : !forestBuildingEntranceClear(disc) || !homesteadPlacementAllowed(record, { ...disc, writer: 'garden', ignorePieceId: draft.id })
-        || api.occupied({ ...disc, radius: radius + 17 }) || !api.travelerClear(disc)
-        || placements.some(tree => distance(point, tree) <= tree.collisionRadius + radius + 16)
+    const stagingFence = draft.kind === 'fence' && !draft.id;
+    const pieces = stagingFence ? piecesWithDraft(record) : [...(record.pieces || []), ...movingFences];
+    const candidate = { id: draft.id, kind: draft.kind, rotation: draft.rotation, point: aim };
+    if (draft.kind === 'fence' && forestFencesClear([candidate], player)) {
+      const snapped = snapForestFence(pieces, candidate);
+      if (snapped !== aim && distance(snapped, player) <= MAX_REACH
+        && forestFencesClear([{ ...candidate, point: snapped }], player)) candidate.point = snapped;
+    }
+    const { point } = candidate, footprint = forestBuildingFootprint(candidate);
+    const withinWorld = forestBuildingPositionValid(point, draft.rotation);
+    const samples = withinWorld ? footprint.map(p => terrain.sample(p)) : [];
+    // A preview may cross a district boundary while all of its ground is already cached.
+    const groundMissing = withinWorld && (footprint.some(p => !api.regionLoaded(p))
+      || samples.some(sample => sample.surface === 'unloaded'));
+    if (groundMissing && !draft.groundRequested && !draft.saving && !editBlocked(draft)) loadGround(footprint);
+    if (!groundMissing && !draft.groundLoading) draft.groundRequested = false;
+    const reason = draft.id && !record.pieces?.some(piece => piece.id === draft.id) ? 'This piece has already been packed up.'
+      : !draft.id && record.holdings.timber < item.timber + fenceDraft.length * FENCE_TIMBER
+        ? 'There’s no timber available for another piece.'
+      : !draft.id && (pieces?.length ?? 0) >= FOREST_BUILDING_LIMIT ? 'There’s no room for another piece.'
+      : !withinWorld ? 'Choose a spot within the forest.'
+      : groundMissing ? draft.groundLoading ? 'Loading this ground…' : 'This ground hasn’t loaded. Retry or aim elsewhere.'
+      : samples.some(sample => !sample.placeable) ? 'Choose dry, stable ground.'
+      : !forestFencesClear([candidate], player) ? 'Step clear of the fence preview.'
+      : !forestBuildingSiteAllowed({ ...record, pieces }, candidate)
+        || footprint.some(p => api.occupied({ ...p, radius: p.radius + 17 }) || !api.travelerClear(p)
+          || placements.some(tree => Math.hypot(p.worldX - tree.worldX, p.worldY - tree.worldY) <= tree.collisionRadius + p.radius + 16))
         ? 'Leave room around paths, plants, and other objects.' : '';
     const valid = !reason;
     if (preview?.point.x !== point.x || preview?.point.y !== point.y || preview?.rotation !== draft.rotation
       || preview?.valid !== valid) api.requestRender();
     preview = { point, rotation: draft.rotation, kind: draft.kind, valid };
-    confirm.disabled = !valid || blocked();
-    turn.disabled = blocked();
-    cancel.disabled = draft.saving;
-    const text = draft.saving ? 'Saving…' : reason || `Facing ${FACINGS[draft.rotation]}. Walk or tap nearby to aim.`;
-    if (status.textContent !== text) status.textContent = text;
+    const locked = editBlocked(draft) || draft.saving || !canPlace();
+    confirm.disabled = !valid || locked;
+    turn.disabled = locked;
+    finish.hidden = undo.hidden = !fenceDraft.length;
+    undo.disabled = locked;
+    finish.disabled = locked || fenceDraft.length * FENCE_TIMBER > record.holdings.timber
+      || (pieces?.length ?? 0) > FOREST_BUILDING_LIMIT;
+    retryGround.hidden = !groundMissing || Boolean(draft.groundLoading);
+    retryGround.disabled = locked;
+    cancel.disabled = draft.saving || (fenceDraft.length > 0 && blocked());
+    const exitLabel = fenceDraft.length ? 'Discard fence draft' : 'Cancel placement';
+    cancel.setAttribute('aria-label', exitLabel);
+    cancel.title = exitLabel;
+    const count = fenceDraft.length;
+    updateText(cancel, count ? 'Discard' : '×');
+    cancel.classList.toggle('forest-build-discard', count > 0);
+    updateText(summary, count ? `${count} ${count === 1 ? 'panel' : 'panels'} · ${count * FENCE_TIMBER} timber`
+      : draft.id ? 'Moving' : `${item.timber} timber${stagingFence ? ' per panel' : ''}`);
+    updateText(status, draft.saving ? 'Saving…' : reason || (stagingFence && point !== aim ? 'Snapped' : ''));
   }
-  function begin(piece = null) {
-    if (!canPlace() || blocked() || draft) return;
+  function begin(kind, piece = null) {
+    if (!canPlace() || editBlocked(piece) || draft) return;
     stand();
     const { player } = api.state();
-    draft = { id: piece?.id, kind: piece?.kind ?? 'bench', rotation: piece?.rotation ?? 1,
+    draft = { id: piece?.id, kind, rotation: piece?.rotation ?? (kind === 'fence' ? 0 : 1),
       point: piece?.point, anchor: piece ? player : null, saving: false };
     toolbar.hidden = false;
     panel.hidden = false;
     near.hidden = true;
-    confirm.textContent = piece ? 'Move here' : 'Place here';
+    title.textContent = FOREST_BUILDING_PIECES[kind].label;
+    control('thumbnail').innerHTML = icons[kind];
+    confirm.textContent = piece ? 'Move here' : kind === 'fence' ? 'Add panel' : 'Place';
+    mouseHint.textContent = `Click or Enter to ${piece ? 'move' : kind === 'fence' ? 'add' : 'place'} · R to turn`;
     api.focus();
     refreshPreview(api.state());
   }
   function rotate() {
-    if (!draft || blocked()) return;
+    if (!draft || editBlocked(draft)) return;
     draft.rotation = (draft.rotation + 1) % 4;
     refreshPreview(api.state());
   }
   async function confirmPlacement() {
-    if (!draft || draft.saving || blocked() || !canPlace()) return;
+    if (!draft || draft.saving || editBlocked(draft) || !canPlace()) return;
     refreshPreview(api.state());
     if (!preview.valid) return;
     const current = draft, { point, rotation } = preview;
+    if (current.kind === 'fence' && !current.id) {
+      fenceDraft.push({ id: `draft-fence-${fenceDraft.length}`, kind: 'fence', point, rotation, staged: true });
+      refreshPreview(api.state());
+      api.requestRender();
+      api.focus();
+      return;
+    }
+    if (fenceMove(current)) {
+      const original = read().pieces.find(piece => piece.id === current.id);
+      const unchanged = original?.point.x === point.x && original.point.y === point.y && original.rotation === rotation;
+      if (unchanged || moveFence({ pieceId: current.id, point, rotation })) {
+        stop();
+        update(api.state());
+        api.focus();
+      }
+      return;
+    }
     current.saving = confirm.disabled = turn.disabled = cancel.disabled = true;
     api.focus();
     const success = await save(current.id ? 'piece-move' : 'piece-place', {
@@ -112,21 +282,69 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     });
     current.saving = false;
     if (success) {
+      const item = FOREST_BUILDING_PIECES[current.kind];
       stop();
-      say(current.id ? 'Bench moved.' : 'Bench placed.');
+      say(`${item.label} ${current.id ? 'moved' : 'placed'}.`);
     } else if (draft === current) refreshPreview(api.state());
   }
-  start.addEventListener('click', () => {
-    if (start.disabled) return;
-    satchel.querySelector('[data-garden-close]').click();
-    begin();
+  openBuild.hidden = fromSatchel.hidden = false;
+  openBuild.addEventListener('click', () => { if (palette.hidden) openPalette(); else closePalette(); });
+  fromSatchel.addEventListener('click', () => {
+    viewport.querySelector('[data-garden-close]').click();
+    openPalette();
   });
+  close.addEventListener('click', closePalette);
+  palette.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    closePalette();
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  viewport.addEventListener('click', ({ target }) => {
+    if (!palette.hidden && !palette.contains(target) && !openBuild.contains(target) && !fromSatchel.contains(target)) {
+      showPalette(false);
+    }
+  });
+  for (const { kind, button } of choices) {
+    button.addEventListener('click', () => {
+      if (palette.hidden || button.disabled || !canPlace() || blocked()) return;
+      showPalette(false);
+      begin(kind);
+    });
+  }
   turn.addEventListener('click', rotate);
   cancel.addEventListener('click', () => { stop(); api.focus(); });
   confirm.addEventListener('click', confirmPlacement);
-  move.addEventListener('click', () => { if (nearby) begin(nearby); });
+  retryGround.addEventListener('click', () => {
+    if (!draft || draft.groundLoading || retryGround.disabled) return;
+    draft.groundRequested = false;
+    refreshPreview(api.state());
+    api.focus();
+  });
+  undo.addEventListener('click', () => {
+    fenceDraft.pop();
+    refreshPreview(api.state());
+    api.requestRender();
+    api.focus();
+  });
+  finish.addEventListener('click', async () => {
+    if (finish.disabled || !draft || !fenceDraft.length || blocked() || !canPlace()) return;
+    const current = draft;
+    current.saving = true;
+    refreshPreview(api.state());
+    const panels = fenceDraft.map(({ point, rotation }) => ({ point, rotation }));
+    if (await save('fence-place-run', { panels })) {
+      stop();
+      say(panels.length === 1 ? 'Fence panel saved.' : `${panels.length} fence panels saved.`);
+      api.focus();
+    } else if (draft === current) {
+      current.saving = false;
+      refreshPreview(api.state());
+    }
+  });
+  move.addEventListener('click', () => { if (nearby) begin(nearby.kind, nearby); });
   sit.addEventListener('click', () => {
-    if (!nearby || !canSit()) return;
+    if (nearby?.kind !== 'bench' || !canSit()) return;
     if (seated) stand();
     else {
       const from = api.state().player;
@@ -140,94 +358,179 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     api.focus();
   });
   pack.addEventListener('click', async () => {
-    if (!nearby || blocked() || !canPlace()) return;
+    if (!nearby || !canPlace()) return;
+    const { id, timber, kind } = nearby;
+    if (kind === 'fence') {
+      if (packFence(id)) { update(api.state()); api.focus(); }
+      return;
+    }
+    if (blocked()) return;
     stand();
-    const { id, timber } = nearby;
     api.focus();
-    if (await save('piece-pack', { pieceId: id })) say(`Bench packed up. ${timber} timber returned to the Satchel.`);
+    if (await save('piece-pack', { pieceId: id })) say(`${FOREST_BUILDING_PIECES[kind].label} packed up. ${timber} timber returned to the Satchel.`);
   });
+  function exitPlacement() {
+    if (draft.saving || (fenceDraft.length && blocked())) return;
+    if (fenceDraft.length) finish.focus();
+    else { stop(); api.focus(); }
+  }
   toolbar.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && draft && !draft.saving) { stop(); api.focus(); event.stopPropagation(); }
+    if (event.key !== 'Escape' || !draft) return;
+    exitPlacement();
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  const overScene = target => target === canvas || target === viewport;
+  viewport.addEventListener('pointermove', event => {
+    if (!draft || draft.saving || editBlocked(draft) || event.pointerType !== 'mouse' || event.buttons || !overScene(event.target)) return;
+    draft.mouse = { x: event.clientX, y: event.clientY };
+    draft.point = draft.anchor = null;
+    refreshPreview(api.state());
+  });
+  viewport.addEventListener('pointerdown', event => {
+    if (!draft?.mouse || draft.saving || event.pointerType === 'mouse' || !overScene(event.target)) return;
+    draft.mouse = null;
+    refreshPreview(api.state());
   });
 
   function update(state) {
     const record = read(), pieces = record.pieces || [], { player } = state;
-    if (draft && !draft.saving && !blocked() && !canPlace()) stop();
+    if (draft && !fenceDraft.length && !draft.saving && !editBlocked(draft) && !canPlace()) stop();
     if (draft) refreshPreview(state);
     if (seated && (!canRemainSeated() || seated.origin.worldX !== player.worldX || seated.origin.worldY !== player.worldY
       || !pieces.some(piece => piece.id === seated.piece.id && piece.point.x === player.worldX
         && piece.point.y === player.worldY && piece.rotation === seated.piece.rotation))) stand();
-    nearby = seated?.piece ?? pieces.reduce((closest, piece) => distance(piece.point, player) < (closest
-      ? distance(closest.point, player) : 36) ? piece : closest, null);
-    near.hidden = !nearby || Boolean(draft) || !canSit();
-    panel.hidden = near.hidden && toolbar.hidden;
-    sit.textContent = seated ? 'Stand up' : 'Sit on bench';
+    nearby = seated?.piece ?? pieces.filter(piece => !packingFenceIds.has(piece.id) && !movingFences.some(m => m.id === piece.id))
+      .reduce((closest, piece) => interactionDistance(piece, player) < (closest
+      ? interactionDistance(closest, player) : 36) ? piece : closest, null);
+    near.hidden = !nearby || !palette.hidden || Boolean(draft) || !canSit() || (nearby.kind !== 'bench' && !canPlace());
+    const reveal = near.hidden || nearby.kind !== 'fence' ? null : nearby;
+    if (revealedFence !== reveal) { revealedFence = reveal; api.requestRender(); }
+    panel.hidden = near.hidden && toolbar.hidden && palette.hidden;
+    sit.hidden = nearby?.kind !== 'bench';
+    updateText(sit, seated ? 'Stand up' : 'Sit');
+    sit.setAttribute('aria-label', seated ? 'Stand up' : 'Sit on bench');
+    if (nearby) {
+      const name = nearby.kind === 'fence' ? 'fence panel' : 'bench';
+      updateText(nearTitle, FOREST_BUILDING_PIECES[nearby.kind].label);
+      move.setAttribute('aria-label', `Move ${name}`);
+      pack.setAttribute('aria-label', `Pack up ${name}`);
+    }
     move.hidden = pack.hidden = !canPlace() || Boolean(seated);
-    move.disabled = pack.disabled = blocked();
-    const hint = record.holdings.timber < bench.timber ? `A bench needs ${bench.timber} timber.`
+    move.disabled = pack.disabled = editBlocked(nearby);
+    if (palette.hidden) return;
+    const hint = !canPlace() ? 'Build on foot in the top-down view.'
       : pieces.length >= FOREST_BUILDING_LIMIT ? 'Pack up a piece to make room for another.'
-      : canPlace({ fromSatchel: true }) ? '' : 'Use the top-down view and step out of the cart to build.';
-    if (satchelHelp.textContent !== hint) satchelHelp.textContent = hint;
-    satchelHelp.hidden = !hint;
-    start.disabled = Boolean(hint) || blocked() || Boolean(draft);
+      : choices.every(({ item }) => record.holdings.timber < item.timber) ? 'You need more timber to build.'
+      : '';
+    updateText(balance, `${record.holdings.timber} timber available`);
+    updateText(paletteStatus, hint);
+    paletteStatus.hidden = !hint;
+    for (const { item, button } of choices) {
+      button.disabled = Boolean(hint) || blocked() || Boolean(draft) || record.holdings.timber < item.timber;
+    }
+  }
+
+  function setAim(event, lift = 0) {
+    const state = api.state(), pointer = { x: event.clientX, y: event.clientY - lift };
+    const point = aimedPoint(pointer, state);
+    if (!point) return false;
+    draft.mouse = event.pointerType === 'mouse' ? pointer : null;
+    draft.anchor = draft.mouse ? null : state.player;
+    draft.point = draft.mouse ? null : { x: point.worldX, y: point.worldY };
+    refreshPreview(state);
+    return true;
   }
 
   return {
     active: () => Boolean(draft),
+    placementControlsContain: target => Boolean(draft) && toolbar.contains(target),
+    placementWalkControl: target => Boolean(draft) && walk.contains(target),
+    placementTouchAim(event, dragging = false) {
+      if (!draft) return false;
+      if (!draft.saving && !editBlocked(draft)) setAim(event, dragging ? TOUCH_DRAG_LIFT : 0);
+      return true;
+    },
+    walked() {
+      if (draft && !draft.saving) refreshPreview(api.state());
+    },
     seated: () => Boolean(seated),
     seatedFacing: () => seated ? forestBuildingFacing(seated.piece.rotation) : undefined,
     stand,
     stop,
     update,
     saved(state) {
+      const packing = state.packingFenceIds;
+      const moving = state.movingFences;
+      const movesChanged = moving.length !== movingFences.length || moving.some((m, i) =>
+        m.pieceId !== movingFences[i].id || m.point !== movingFences[i].point || m.rotation !== movingFences[i].rotation);
+      if (movesChanged || packing.length !== packingFenceIds.size || packing.some(id => !packingFenceIds.has(id))) {
+        packingFenceIds = new Set(packing);
+        movingFences = moving.map(({ pieceId: id, point, rotation }) => ({ id, kind: 'fence', point, rotation, pendingMove: true }));
+        update(api.state());
+        api.requestRender();
+      }
       if (!draft) return;
-      if (draft.saving && state.pending?.action.startsWith('piece-')) draft.operationId = state.pending.operationId;
+      if (draft.saving && (state.pending?.action.startsWith('piece-') || state.pending?.action === 'fence-place-run')) {
+        draft.operationId = state.pending.operationId;
+      }
       if (!draft.saving && draft.operationId && state.record.operation?.operationId === draft.operationId) stop();
     },
     key(event) {
       if (!draft) {
+        if (!palette.hidden && event.key === 'Escape') { closePalette(); return true; }
         if (!seated || event.key !== 'Escape') return false;
         stand(); return true;
       }
-      if (event.key === 'Escape') { if (!draft.saving) stop(); return true; }
+      if (event.key === 'Escape') { exitPlacement(); return true; }
       if (event.key.toLowerCase() === 'r') { if (!event.repeat) rotate(); return true; }
       if (['Enter', ' '].includes(event.key)) { if (!event.repeat) confirmPlacement(); return true; }
       return event.key.toLowerCase() === 'e';
     },
     aim(event) {
       if (!draft) return false;
-      if (blocked()) return true;
-      const { player, camera } = api.state(), bounds = canvas.getBoundingClientRect();
-      const dx = camera.x + (event.clientX - bounds.left) * camera.width / bounds.width - player.worldX;
-      const dy = camera.y + (event.clientY - bounds.top) * camera.height / bounds.height - player.worldY;
-      const length = Math.hypot(dx, dy);
-      if (length < 1) return true;
-      const reach = Math.max(34, Math.min(length, REACH));
-      draft.anchor = player;
-      draft.point = { x: Math.round(player.worldX + dx * reach / length), y: Math.round(player.worldY + dy * reach / length) };
-      refreshPreview(api.state());
+      if (draft.saving || editBlocked(draft) || (event.pointerType === 'mouse' && event.button !== 0)) return true;
+      if (setAim(event) && draft.mouse) confirmPlacement();
       return true;
     },
     depthItems(camera) {
-      const pieces = read().pieces || [];
-      return [...pieces, ...(preview ? [preview] : [])].filter(({ point }) =>
+      const pieces = piecesWithDraft(read()).map(piece => movingFences.some(move => move.id === piece.id)
+        ? { ...piece, movingFrom: true } : piece);
+      return [...pieces, ...movingFences, ...(preview ? [preview] : [])].filter(({ point }) =>
         point.x >= camera.x - 48 && point.x <= camera.x + camera.width + 48
         && point.y >= camera.y - 48 && point.y <= camera.y + camera.height + 80)
-        .map(piece => ({ kind: 'extension', type: 'building-piece', id: piece.id ?? 'building-preview',
+        .map(piece => ({ kind: 'extension', type: 'building-piece',
+          id: piece.pendingMove ? `moving-${piece.id}` : piece.id ?? 'building-preview',
           worldY: piece.point.y, piece }));
     },
+    placementPaintBounds() {
+      const targets = [...movingFences, ...(preview?.kind === 'fence' ? [...fenceDraft, preview]
+        : revealedFence && !draft ? [revealedFence] : [])];
+      if (!targets.length) return [];
+      const { terrain } = api.state();
+      return targets.map(piece => {
+        const elevation = terrain.elevation({ worldX: piece.point.x, worldY: piece.point.y });
+        const { minX, maxX, minY, maxY } = forestFenceRectangle(piece);
+        return { minX, maxX, minY: minY - elevation - FOREST_FENCE_POST_HEIGHT, maxY: maxY - elevation, worldY: piece.point.y };
+      });
+    },
     paint(ctx, { piece }, camera) {
-      const { x, y } = piece.point, { terrain, playerMotion } = api.state();
-      const elevation = terrain.elevation({ worldX: x, worldY: y });
-      const sx = Math.round(x - camera.x), sy = Math.round(y - camera.y - elevation);
+      const { terrain, playerMotion } = api.state();
+      const { x: sx, y: sy } = pieceScreenPoint(piece, camera, terrain);
       ctx.save();
+      if (piece.kind === 'fence' && (!piece.id || piece.staged)) fenceGuide(ctx, piece, sx, sy);
+      if (piece.staged) ctx.globalAlpha = .65;
+      if (piece.pendingMove) ctx.globalAlpha = .78;
+      if (piece.movingFrom || packingFenceIds.has(piece.id)) ctx.globalAlpha = .45;
       if (!piece.id) {
-        ctx.strokeStyle = piece.valid ? '#f5e6b9' : '#fa9b88';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(sx, sy, FOREST_BUILDING_PIECES[piece.kind].radius, 0, 2 * Math.PI); ctx.stroke();
-        ctx.globalAlpha = .65;
+        if (piece.kind !== 'fence') {
+          ctx.strokeStyle = piece.valid ? '#f5e6b9' : '#fa9b88';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(sx, sy, FOREST_BUILDING_PIECES[piece.kind].radius, 0, 2 * Math.PI); ctx.stroke();
+        }
+        ctx.globalAlpha = piece.kind === 'fence' ? .9 : .65;
       }
-      const parts = forestBenchParts(piece.rotation).sort((a, b) => a.y - b.y || a.bottom - b.bottom);
+      const parts = forestBuildingParts(piece, piecesWithDraft(read())).sort((a, b) => a.y - b.y || a.bottom - b.bottom);
       for (const part of parts) {
         const left = Math.round(sx + part.x - part.width / 2);
         const top = Math.round(sy + part.y - part.depth / 2 - part.bottom - part.height);

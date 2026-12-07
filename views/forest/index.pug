@@ -129,6 +129,8 @@ block content
                 | Plant cutting
                 span.owner-forest__key-hint  · P
               button.owner-forest__garden-open(type='button' data-garden-open aria-controls='forest-garden-panel' aria-expanded='false') Satchel
+              if homesteadEnabled
+                button(type='button' data-build-open aria-controls='forest-build-palette' aria-expanded='false' hidden) Build
               button(type='button' data-owner-forest-more aria-controls='forest-more-panel' aria-expanded='false') More
             section#forest-more-panel.owner-forest__more(data-owner-forest-more-panel hidden aria-label='More forest actions')
               button.owner-forest__place-marker(
@@ -176,9 +178,7 @@ block content
               ol(data-garden-plants)
             if homesteadEnabled
               div(data-orchard-satchel hidden)
-              div(data-forest-building-satchel hidden)
-                button(type='button' data-build-bench disabled) Place timber bench
-                p(data-build-bench-help)
+              button(type='button' data-build-from-satchel hidden) Open build menu
             details.owner-forest__materials(data-homestead-materials hidden)
               summary Building materials
               table(aria-label='Building materials balance')

@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { homesteadTerrainProtections, homesteadPlacementAllowed, readForestHomesteadStore } from '../server/services/forestHomesteadStore.js';
 import { createHomeStudyFixture, planHomeCartSite } from '../scripts/lib/forestHomeCartStudy.js';
 import { homeLayoutFromPlan } from '../public/js/forest-home-reservations.js';
@@ -76,6 +77,165 @@ describe('saved construction client recovery', () => {
     expect(await restored.retry()).toBeTrue();
     expect(JSON.parse(request.calls.mostRecent().args[1].body)).toEqual(intent);
     expect(restored.snapshot().pending).toBeNull();
+  });
+  it('queues more fence removals while a request is in flight and batches them against the confirmed revision', async () => {
+    const pieces = ['A', 'B', 'C'].map(id => ({ id, kind: 'fence' }));
+    const record = { ...initial, pieces, holdings: { timber: 0 } };
+    const first = Promise.withResolvers(), second = Promise.withResolvers();
+    let sequence = 0;
+    const request = jasmine.createSpy('request').and.returnValues(first.promise, second.promise);
+    const client = createHomesteadClient({ initial: record, storage: storage(), request, uuid: () => `pack-${++sequence}` });
+    expect(client.queueFencePack('A')).toBeTrue();
+    expect(client.queueFencePack('B')).toBeTrue();
+    expect(client.queueFencePack('C')).toBeTrue();
+    expect(client.queueFencePack('B')).toBeFalse();
+    expect(client.snapshot().packingFenceIds).toEqual(['A', 'B', 'C']);
+    expect(client.snapshot().record).toBe(record);
+    expect(await client.save('recover')).toBeFalse();
+    expect(request).toHaveBeenCalledTimes(1);
+    first.resolve(response({ ...record, revision: 2, pieces: pieces.slice(1), holdings: { timber: 2 } }));
+    await setImmediate();
+    expect(JSON.parse(request.calls.mostRecent().args[1].body)).toEqual(jasmine.objectContaining({
+      action: 'fence-pack-run', expectedRevision: 2, pieceIds: ['B', 'C'], operationId: 'pack-2'
+    }));
+    expect(client.snapshot().record.holdings.timber).toBe(2);
+    second.resolve(response({ ...record, revision: 3, pieces: [], holdings: { timber: 6 } }));
+    await setImmediate();
+    expect(client.snapshot().packingFenceIds).toEqual([]);
+    expect(client.snapshot().record.holdings.timber).toBe(6);
+  });
+  it('serializes fence moves and packs in selection order using the last confirmed revision', async () => {
+    const pieces = ['A', 'B', 'C'].map(id => ({ id, kind: 'fence', point: { x: 0, y: 20 }, rotation: 0 }));
+    const record = { ...initial, pieces };
+    const first = Promise.withResolvers(), second = Promise.withResolvers(), third = Promise.withResolvers();
+    const request = jasmine.createSpy('request').and.returnValues(first.promise, second.promise, third.promise);
+    const client = createHomesteadClient({ initial: record, storage: storage(), request, uuid: () => 'operation' });
+    const move = { pieceId: 'A', point: { x: 10, y: 40 }, rotation: 1 };
+    expect(client.queueFenceMove(move)).toBeTrue();
+    expect(client.queueFencePack('B')).toBeTrue();
+    expect(client.queueFenceMove({ ...move, pieceId: 'C', point: { x: 200, y: 40 } })).toBeTrue();
+    expect(client.queueFencePack('A')).toBeFalse();
+    expect(client.snapshot().movingFences.map(m => m.pieceId)).toEqual(['A', 'C']);
+    expect(client.snapshot().record.pieces).toEqual(pieces);
+    first.resolve(response({ ...record, revision: 2, pieces: [{ ...pieces[0], point: move.point, rotation: 1 }, ...pieces.slice(1)] }));
+    await setImmediate();
+    second.resolve(response({ ...client.snapshot().record, revision: 3, pieces: [client.snapshot().record.pieces[0], pieces[2]] }));
+    await setImmediate();
+    third.resolve(response({ ...client.snapshot().record, revision: 4 }));
+    await setImmediate();
+    expect(request.calls.allArgs().map(([, options]) => JSON.parse(options.body))).toEqual([
+      jasmine.objectContaining({ action: 'piece-move', expectedRevision: 1, ...move }),
+      jasmine.objectContaining({ action: 'fence-pack-run', expectedRevision: 2, pieceIds: ['B'] }),
+      jasmine.objectContaining({ action: 'piece-move', expectedRevision: 3, pieceId: 'C' })
+    ]);
+    expect(client.snapshot().movingFences).toEqual([]);
+  });
+  it('restores and retries the exact uncertain move after a refresh', async () => {
+    const record = { ...initial, pieces: [{ id: 'A', kind: 'fence', point: { x: 0, y: 20 }, rotation: 0 }] };
+    const session = storage();
+    const request = jasmine.createSpy('request').and.rejectWith(new Error('connection lost'));
+    const client = createHomesteadClient({ initial: record, storage: session, request, uuid: () => 'move-id' });
+    const move = { pieceId: 'A', point: { x: 10, y: 40 }, rotation: 1 };
+    expect(client.queueFenceMove(move)).toBeTrue();
+    await setImmediate();
+    expect(client.snapshot().status).toBe('unresolved');
+    const original = request.calls.mostRecent().args[1].body;
+    const reopened = createHomesteadClient({ initial: record, storage: session, request });
+    expect(reopened.snapshot().movingFences).toEqual([jasmine.objectContaining(move)]);
+    request.and.resolveTo(response({ ...record, revision: 2,
+      pieces: [{ ...record.pieces[0], point: move.point, rotation: move.rotation }] }));
+    expect(await reopened.retry()).toBeTrue();
+    expect(request.calls.mostRecent().args[1].body).toBe(original);
+    expect(reopened.snapshot().movingFences).toEqual([]);
+  });
+  it('replays an uncertain fence removal after reload before sending the unsent panels', async () => {
+    const pieces = ['A', 'B'].map(id => ({ id, kind: 'fence' }));
+    const record = { ...initial, pieces };
+    const session = storage(), lost = Promise.withResolvers();
+    const request = jasmine.createSpy('request').and.returnValue(lost.promise);
+    const client = createHomesteadClient({ initial: record, storage: session, request, uuid: () => 'original' });
+    client.queueFencePack('A');
+    client.queueFencePack('B');
+    const original = request.calls.mostRecent().args[1].body;
+    lost.reject(new Error('connection lost'));
+    await setImmediate();
+    expect(client.snapshot().status).toBe('unresolved');
+    expect(request).toHaveBeenCalledTimes(1);
+    const afterFirst = { ...record, revision: 2, pieces: pieces.slice(1) };
+    request.and.returnValues(Promise.resolve(response(afterFirst)),
+      Promise.resolve(response({ ...record, revision: 3, pieces: [] })));
+    const reopened = createHomesteadClient({ initial: afterFirst, storage: session, request, uuid: () => 'second' });
+    expect(await reopened.retry()).toBeTrue();
+    expect(request.calls.argsFor(1)[1].body).toBe(original);
+    expect(JSON.parse(request.calls.argsFor(2)[1].body)).toEqual(jasmine.objectContaining({
+      expectedRevision: 2, pieceIds: ['B'], operationId: 'second'
+    }));
+    expect(reopened.snapshot().packingFenceIds).toEqual([]);
+  });
+  it('falls back to queued single removals when the running server does not recognize fence batches', async () => {
+    const pieces = ['A', 'B'].map(id => ({ id, kind: 'fence' }));
+    const record = { ...initial, pieces };
+    const session = storage(), unsupported = Promise.withResolvers();
+    const request = jasmine.createSpy('request').and.returnValues(unsupported.promise,
+      Promise.resolve(response({ ...record, revision: 2, pieces: pieces.slice(1) })),
+      Promise.resolve(response({ ...record, revision: 3, pieces: [] })));
+    let sequence = 0;
+    const onChange = jasmine.createSpy('onChange');
+    const client = createHomesteadClient({ initial: record, storage: session, request, onChange,
+      uuid: () => `operation-${++sequence}` });
+    client.queueFencePack('A');
+    client.queueFencePack('B');
+    unsupported.resolve(response({ code: 'HOME_INVALID_INPUT' }, 400));
+    await setImmediate();
+    expect(request.calls.allArgs().map(([, options]) => JSON.parse(options.body))).toEqual([
+      jasmine.objectContaining({ action: 'fence-pack-run', expectedRevision: 1, pieceIds: ['A'] }),
+      jasmine.objectContaining({ action: 'piece-pack', expectedRevision: 1, pieceId: 'A', operationId: 'operation-2' }),
+      jasmine.objectContaining({ action: 'piece-pack', expectedRevision: 2, pieceId: 'B', operationId: 'operation-3' })
+    ]);
+    expect(onChange.calls.allArgs().some(([state]) => state.status === 'conflict')).toBeFalse();
+    expect(client.snapshot().packingFenceIds).toEqual([]);
+  });
+  it('keeps the exact legacy request when a fallback removal may already have committed', async () => {
+    const record = { ...initial, pieces: [{ id: 'A', kind: 'fence' }] };
+    const session = storage(), lost = Promise.withResolvers();
+    const request = jasmine.createSpy('request').and.returnValues(
+      Promise.resolve(response({ code: 'HOME_INVALID_INPUT' }, 400)), lost.promise);
+    let sequence = 0;
+    const client = createHomesteadClient({ initial: record, storage: session, request,
+      uuid: () => `operation-${++sequence}` });
+    client.queueFencePack('A');
+    await setImmediate();
+    const fallback = request.calls.mostRecent().args[1].body;
+    lost.reject(new Error('connection lost'));
+    await setImmediate();
+    const committed = { ...record, revision: 2, pieces: [] };
+    const reopened = createHomesteadClient({ initial: committed, storage: session, request });
+    expect(reopened.snapshot().packingFenceIds).toEqual(['A']);
+    request.and.resolveTo(response(committed));
+    expect(await reopened.retry()).toBeTrue();
+    expect(request.calls.mostRecent().args[1].body).toBe(fallback);
+    expect(reopened.snapshot().packingFenceIds).toEqual([]);
+  });
+  it('makes a rejected batch selectable again and pauses later selections until retry', async () => {
+    const pieces = ['A', 'B'].map(id => ({ id, kind: 'fence' }));
+    const record = { ...initial, pieces };
+    const conflict = Promise.withResolvers();
+    const request = jasmine.createSpy('request').and.returnValues(conflict.promise,
+      Promise.resolve(response({ ...record, revision: 2 })),
+      Promise.resolve(response({ ...record, revision: 3, pieces: pieces.slice(0, 1) })));
+    const client = createHomesteadClient({ initial: record, storage: storage(), request, uuid: () => 'operation' });
+    client.queueFencePack('A');
+    client.queueFencePack('B');
+    conflict.resolve(response({ code: 'CONSTRUCTION_CONFLICT' }, 409));
+    await setImmediate();
+    expect(client.snapshot().status).toBe('conflict');
+    expect(client.snapshot().message).toContain('Another save changed the forest');
+    expect(client.snapshot().packingFenceIds).toEqual(['B']);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(await client.retry()).toBeTrue();
+    expect(JSON.parse(request.calls.mostRecent().args[1].body)).toEqual(jasmine.objectContaining({
+      expectedRevision: 2, pieceIds: ['B']
+    }));
   });
   it('requires a forest reload when an authoritative refresh reports different terrain', async () => {
     const request = jasmine.createSpy('request').and.resolveTo(response({ ...initial, terrainToken: 'new-terrain' }));

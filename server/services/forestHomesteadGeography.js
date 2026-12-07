@@ -9,8 +9,8 @@ import { constructionHomeFootprint, DEFAULT_CART_DESIGN } from '../../public/js/
 import { amberClearingStone, amberClearingStoneFootprint } from '../../public/js/forest-amber-clearing.js';
 import { orchardCairnBlocks, orchardRoad, orchardTreeBlocks, orchardTrees, orchardPlacementAllowed, ORCHARD_FORK_CANDIDATES,
   ORCHARD_BRANCH_CANDIDATES, ORCHARD_CAIRN_ADVANCE, ORCHARD_CAIRN_RADIUS, ORCHARD_PLANTING_RADIUS } from '../../public/js/forest-orchard.js';
-import { homePlacementAllowed, homesteadPlacementAllowed, orchardPlantingSpace } from '../../public/js/forest-home-reservations.js';
-import { FOREST_BUILDING_PIECES, forestBuildingClear, forestBuildingEntranceClear } from '../../public/js/forest-building-pieces.js';
+import { forestBuildingSiteAllowed, homePlacementAllowed, orchardPlantingSpace } from '../../public/js/forest-home-reservations.js';
+import { FOREST_BUILDING_PIECES, forestBuildingClear, forestBuildingFootprint } from '../../public/js/forest-building-pieces.js';
 import { orchardGroundAllows, planForestOrchard } from './forestOrchardPlanner.js';
 import { hearthFits, hearthObstacleDiscs, outingBounds, planWalledOrchard, provisionerBounds, provisionerFits,
   walledOrchardBounds } from './forestOrchardOutingPlanner.js';
@@ -21,6 +21,7 @@ import { rockyCliffOverlaps } from '../../public/js/forest-rocky-cliff.js';
 import { planRockyCliff, planRockyEdge } from './forestRockyEdgePlanner.js';
 import { planHomeCartSite } from './forestHomeSitePlanner.js';
 import { ForestHomesteadError } from './forestHomesteadRecord.js';
+import { fencePreservesAccess } from './forestFenceAccess.js';
 
 const fail = () => { throw new ForestHomesteadError('HOME_GEOGRAPHY_UNAVAILABLE'); };
 function withHearthObstacles(land, { layout, village }) {
@@ -106,23 +107,51 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
     const land = await geography(args, { minX: point.x - 40, maxX: point.x + 40, minY: point.y - 40, maxY: point.y + 40 });
     return orchardGroundAllows(land, point);
   }
-  async function validatePiecePlacement({ record, piece, ...args }) {
-    const { x, y } = piece.point, { radius } = FOREST_BUILDING_PIECES[piece.kind];
-    const disc = { worldX: x, worldY: y, radius };
-    if (!forestBuildingEntranceClear(disc)
-      || !homesteadPlacementAllowed(record, { ...disc, writer: 'garden', ignorePieceId: piece.id })) return false;
+  async function validatePiecePlacement({ record, piece, ...args }, readLand = geography) {
+    const { x, y } = piece.point;
+    const fence = piece.kind === 'fence';
+    const radius = fence ? 144 : FOREST_BUILDING_PIECES[piece.kind].radius;
+    if (!forestBuildingSiteAllowed(record, piece)) return false;
     const stone = amberClearingEnabled(args.ownerUserId)
       && amberClearingStoneFootprint(amberClearingStone(record.layout.route));
-    if (stone && discIntersectsRectangle(disc, stone)) return false;
+    const footprint = forestBuildingFootprint(piece);
+    if (stone && footprint.some(disc => discIntersectsRectangle(disc, stone))) return false;
     try {
-      const land = await geography(args, { minX: x - radius, maxX: x + radius, minY: y - radius, maxY: y + radius });
+      const land = await readLand(args, { minX: x - radius, maxX: x + radius, minY: y - radius, maxY: y + radius });
       const occupied = withPlantedTrees(land, record).obstacles;
-      return land.terrainAt(disc).placeable && occupied.every(o =>
-        Math.hypot(o.x - x, o.y - y) > radius + o.radius);
+      if (!footprint.every(p => land.terrainAt(p).placeable && occupied.every(o =>
+        Math.hypot(o.x - p.worldX, o.y - p.worldY) > p.radius + o.radius))) return false;
+      if (fence) {
+        const clear = fixedHomesteadClear(record, amberClearingEnabled(args.ownerUserId));
+        if (!fencePreservesAccess(piece, record.pieces, p => land.terrainAt(p).walkable && clear(p)
+          && land.obstacles.every(o => Math.hypot(o.x - p.worldX, o.y - p.worldY) > o.collisionRadius + p.radius))) {
+          throw new ForestHomesteadError('HOME_PIECE_ACCESS_BLOCKED');
+        }
+      }
+      return true;
     } catch (error) {
       if (error.code === 'HOME_GEOGRAPHY_UNAVAILABLE') return false;
       throw error;
     }
+  }
+  async function validateFenceRun({ record, pieces, ...args }) {
+    const cells = new Map();
+    // Nearby panels share the same neighborhood read inside the transaction.
+    const cellSize = 720, apron = 144;
+    function readLand(context, bounds) {
+      const x = Math.floor((bounds.minX + bounds.maxX) / (2 * cellSize)) * cellSize;
+      const y = Math.floor((bounds.minY + bounds.maxY) / (2 * cellSize)) * cellSize;
+      const key = `${x}:${y}`;
+      if (!cells.has(key)) cells.set(key, geography(context, { minX: x - apron, maxX: x + cellSize + apron,
+        minY: y - apron, maxY: y + cellSize + apron }));
+      return cells.get(key);
+    }
+    const staged = { ...record, pieces: [...(record.pieces || [])] };
+    for (const piece of pieces) {
+      if (!await validatePiecePlacement({ ...args, record: staged, piece }, readLand)) return false;
+      staged.pieces.push(piece);
+    }
+    return true;
   }
   async function checkProvisioner(args, record, side) {
     const { layout } = record;
@@ -190,19 +219,16 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
       throw error;
     }
   }
-  async function arrival({ next, ...args }) {
-    const { worldX: x, worldY: y } = next.parking;
-    const landscape = await geography(args, { minX: x - 160, maxX: x + 160, minY: y - 160, maxY: y + 160 });
+  function fixedHomesteadClear(next, enabled) {
     const house = constructionHomeFootprint(next.layout.home, next.homeDesign);
-    const stone = amberClearingEnabled(args.ownerUserId)
-      ? amberClearingStoneFootprint(amberClearingStone(next.layout.route)) : null;
+    const stone = enabled ? amberClearingStoneFootprint(amberClearingStone(next.layout.route)) : null;
     const orchardRoadLayout = next.orchard ? orchardRoad(next.layout, next.orchard.site) : null;
     const orchardObstacles = orchardRoadLayout ? [
       ...orchardRoadLayout.branches.map(branch => branch.tree),
       ...orchardTrees(next.orchard).map(tree => tree.point)
     ] : [];
     const outing = next.orchard?.outing;
-    const side = outing?.provisionerSide ?? next.village?.provisionerSide, enabled = amberClearingEnabled(args.ownerUserId);
+    const side = outing?.provisionerSide ?? next.village?.provisionerSide;
     const stall = side != null && provisionerSite(next.layout, side);
     const edge = next.rockyEdge && rockyEdgeGeometry(next.layout, next.orchard.site, next.rockyEdge);
     const outingSolids = [
@@ -211,16 +237,22 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
       ...(edge?.solids || []),
       ...(enabled && next.village ? [preservingHearth(next.layout, side).solid] : [])
     ];
-    const clear = p => Math.abs(p.worldX) + p.radius < 999_980_000 && Math.abs(p.worldY) + p.radius < 999_980_000
-      && !discIntersectsRectangle(p, house) && (!stone || !discIntersectsRectangle(p, stone)) && landscape.terrainAt(p).walkable
-      && (!orchardRoadLayout || !orchardCairnBlocks(orchardRoadLayout.cairn, p)) && forestBuildingClear(next.pieces, p)
-      && landscape.obstacles.every(o => Math.hypot(o.x - p.worldX, o.y - p.worldY) > o.collisionRadius + p.radius)
+    return p => !discIntersectsRectangle(p, house) && (!stone || !discIntersectsRectangle(p, stone))
+      && (!orchardRoadLayout || !orchardCairnBlocks(orchardRoadLayout.cairn, p))
       && orchardObstacles.every(tree => !orchardTreeBlocks(tree, p)) && !outingBlocks(outingSolids, p)
       && !rockyCliffOverlaps(edge?.cliff, p);
+  }
+  async function arrival({ next, ...args }) {
+    const { worldX: x, worldY: y } = next.parking;
+    const landscape = await geography(args, { minX: x - 160, maxX: x + 160, minY: y - 160, maxY: y + 160 });
+    const fixedClear = fixedHomesteadClear(next, amberClearingEnabled(args.ownerUserId));
+    const clear = p => Math.abs(p.worldX) + p.radius < 999_980_000 && Math.abs(p.worldY) + p.radius < 999_980_000
+      && fixedClear(p) && landscape.terrainAt(p).walkable && forestBuildingClear(next.pieces, p)
+      && landscape.obstacles.every(o => Math.hypot(o.x - p.worldX, o.y - p.worldY) > o.collisionRadius + p.radius);
     const cart = { ...next.parking, design: next.cartDesign || DEFAULT_CART_DESIGN };
     return cartPoseClear(cart, clear) ? cartDismount(cart, clear) : null;
   }
   return { planSite, planOrchard, planOuting, planEdge, suggestProvisioner, villageAvailable, validateOrchardPlanting,
-    validatePiecePlacement, arrival,
+    validatePiecePlacement, validateFenceRun, arrival,
     validatePlacement: async args => Boolean(await arrival(args)) };
 }

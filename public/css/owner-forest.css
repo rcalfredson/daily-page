@@ -620,8 +620,8 @@
   padding: 5px;
   border-radius: 10px;
 }
-[data-forest-compact-dock] .owner-forest__hud-actions { justify-content: center; gap: 5px; }
-[data-forest-compact-dock] .owner-forest__hud-actions button { flex: 0 1 auto; }
+[data-forest-compact-dock] .owner-forest__hud-actions { flex-wrap: wrap; justify-content: center; gap: 5px; }
+[data-forest-compact-dock] .owner-forest__hud-actions button { flex: 0 1 auto; min-width: 44px; }
 [data-forest-compact-dock] .home-study-bar:not(:has(> :not([hidden]))) { display: none; }
 [data-forest-compact-dock] [data-study-guide]:not([hidden]) {
   width: fit-content;

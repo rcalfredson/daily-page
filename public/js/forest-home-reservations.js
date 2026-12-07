@@ -4,7 +4,7 @@ import { orchardPlacementAllowed, orchardRoad, ORCHARD_PLANTING_RADIUS, ORCHARD_
 import { outingPlacementAllowed, reservationsAllow, villageReservations } from './forest-orchard-outing.js';
 import { rockyEdgeGeometry, rockyEdgePlacementAllowed } from './forest-rocky-edge.js';
 import { OWNER_FOREST_COORDINATE_LIMIT } from './owner-forest-scene.js';
-import { forestBuildingClear } from './forest-building-pieces.js';
+import { forestBuildingClear, forestBuildingEntranceClear, forestBuildingFits, forestBuildingFootprint } from './forest-building-pieces.js';
 
 export const HOME_LAYOUT_VERSION = 1;
 const point = p => p && Object.keys(p).length === 2 && ['x', 'y'].every(k =>
@@ -46,13 +46,17 @@ export function homeLayoutFromPlan(plan) {
 // Callers must distinguish generated writing from owner-authored placement.
 export function homePlacementAllowed(layout, { x, y, radius, writer }) {
   if (!validateHomeLayout(layout)) throw new Error('HOME_LAYOUT_UNSUPPORTED');
-  if (!['writing', 'garden', 'marker'].includes(writer) || ![x, y, radius].every(Number.isFinite)
+  if (!['writing', 'garden', 'marker', 'fence'].includes(writer) || ![x, y, radius].every(Number.isFinite)
     || radius < 0 || radius > 256) throw new Error('HOME_RESERVATION_INVALID_QUERY');
   const p = { x, y }, { home, parking } = layout;
   const structure = constructionHomeFootprint(home, DEFAULT_HOME_DESIGN);
   if (rectDistance(p, structure) <= radius) return false;
-  if (Math.hypot(x - parking.x, y - parking.y) <= 84 + radius) return false;
-  for (const [path, width] of [[[{ x: 0, y: 0 }, ...layout.approach], 12], [layout.route, 84]]) {
+  // A straight cart lane needs room for the cart and its dismount, while the wide terrain
+  // reserve also keeps room for scenery and terrain generation. Keep the wider clearance at bends.
+  const fence = writer === 'fence';
+  if (Math.hypot(x - parking.x, y - parking.y) <= (fence ? 52 : 84) + radius) return false;
+  if (fence && layout.route.slice(1, -1).some(turn => Math.hypot(x - turn.x, y - turn.y) <= 84 + radius)) return false;
+  for (const [path, width] of [[[{ x: 0, y: 0 }, ...layout.approach], 12], [layout.route, fence ? 52 : 84]]) {
     if (path.slice(1).some((b, i) => distanceToSegment(p, path[i], b) <= width + radius)) return false;
   }
   // New generated trees also stay out of the wider home yard. Gardening and markers may use it.
@@ -69,18 +73,25 @@ export function homeTerrainBounds(layout) {
     maxY: Math.max(layout.home.y + 180, ...points.map(p => p.y + 84)) };
 }
 
-export function homesteadPlacementAllowed(home, { worldX, worldY, radius = 17, writer = 'marker', ignorePieceId }, edge) {
+export function homesteadPlacementAllowed(home, { worldX, worldY, radius = 17, writer = 'marker' }, edge,
+  { checkPieces = true } = {}) {
   if (!home) return true;
   const { layout, parking, orchard, rockyEdge, village } = home;
   const point = { x: worldX, y: worldY };
   // This apron covers the entire compound cart and every supported dismount path.
   return Math.hypot(worldX - parking.worldX, worldY - parking.worldY) > 110 + radius
-    && forestBuildingClear(home.pieces, { worldX, worldY, radius }, ignorePieceId)
+    && (!checkPieces || forestBuildingClear(home.pieces, { worldX, worldY, radius }))
     && homePlacementAllowed(layout, { ...point, radius, writer })
     && (!orchard || orchardPlacementAllowed(layout, orchard, point, radius))
     && (!orchard?.outing || outingPlacementAllowed(layout, orchard, point, radius))
     && (!rockyEdge || rockyEdgePlacementAllowed(edge ?? rockyEdgeGeometry(layout, orchard.site, rockyEdge), point, radius))
     && (!village || reservationsAllow(villageReservations(layout, village.provisionerSide, Boolean(orchard?.outing)), point, radius));
+}
+
+export function forestBuildingSiteAllowed(home, candidate, edge) {
+  const writer = candidate.kind === 'fence' ? 'fence' : 'garden';
+  return forestBuildingFits(home.pieces, candidate) && forestBuildingFootprint(candidate).every(p =>
+    forestBuildingEntranceClear(p) && homesteadPlacementAllowed(home, { ...p, writer }, edge, { checkPieces: false }));
 }
 
 export function orchardPlantingSpace(home, point, edge) {

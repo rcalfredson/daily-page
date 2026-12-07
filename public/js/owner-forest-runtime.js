@@ -5,9 +5,11 @@ import { forestWritingPostPath, forestMarkerWritingPostPath } from './forest-wri
 import {
   focusedForestPlacement,
   forestTouchGestureIntent,
+  FOREST_AMBIENT_WIND,
   forestFoliageMotionGroupDisplacement,
   forestPlacementWindParameters,
   normalizedMovement,
+  placementVisualRect,
   touchMovement,
   visibleForestPlacements
 } from './forest-scene-math.js';
@@ -30,7 +32,7 @@ import {
 } from './owner-forest-environment.js';
 import {
   decodeOwnerForestRaster,
-  createOwnerForestMarkerObjectId,
+  createOwnerForestUuid,
   moveOwnerForestPlayer,
   OWNER_FOREST_COORDINATE_LIMIT,
   ownerForestAssetBatches,
@@ -45,6 +47,7 @@ import {
   ownerForestPlacementAtPoint,
   ownerForestPositionCollides,
   ownerForestReturnSpawn,
+  ownerForestSceneryOccludesPlacement,
   replaceOwnerForestAuthoredRegion
 } from './owner-forest-scene.js';
 
@@ -75,6 +78,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   const pointer = {
     id: null,
     type: null,
+    aiming: false,
+    walkControl: false,
     originX: 0,
     originY: 0,
     x: 0,
@@ -248,6 +253,12 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         return loadedCells.has(id) && loadedAuthoredCells.has(id);
       }));
     },
+    async ensurePlacementGround(footprint) {
+      const missing = footprint.find(p => terrain.sample(p).surface === 'unloaded');
+      if (missing) await terrain.ensure(missing);
+      retryNearbyAfter = 0;
+      await Promise.all([loadNearbyCells(), loadNearbyAuthoredCells()]);
+    },
     setPlayer: position => {
       const before = player;
       player = { ...player, ...position };
@@ -378,6 +389,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   function clearPointer() {
     pointer.id = null;
     pointer.type = null;
+    pointer.aiming = false;
+    pointer.walkControl = false;
     pointer.x = 0;
     pointer.y = 0;
     pointer.maximumDistance = 0;
@@ -394,7 +407,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       pointer.maximumDistance,
       Math.hypot(deltaX, deltaY)
     );
-    if (pointer.type !== 'mouse') {
+    if (pointer.aiming) extension?.placementTouchAim?.(event, forestTouchGestureIntent(pointer.maximumDistance) === 'drag');
+    else if (pointer.type !== 'mouse') {
       const offset = ownerForestJoystickOffset(deltaX, deltaY);
       joystickStick.style.transform = `translate(${offset.x}px, ${offset.y}px)`;
     }
@@ -938,18 +952,18 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     }
   }
 
-  function paintTree(placement, elapsed, camera) {
+  function paintTree(ctx, placement, elapsed, camera) {
     const asset = assetsByKey.get(placement.assetKey);
     const sprites = spritesByKey.get(placement.assetKey);
     if (!asset || !sprites) return;
     const x = Math.round(placement.worldX - camera.x - (asset.anchor.x * placement.scale));
     const y = Math.round(placement.worldY - camera.y - (asset.anchor.y * placement.scale));
     if (focusedTree?.id === placement.id || returnedTreeId === placement.id) {
-      context.fillStyle = 'rgba(255, 239, 164, 0.38)';
-      context.beginPath();
-      context.ellipse(placement.worldX - camera.x, placement.worldY - camera.y,
+      ctx.fillStyle = 'rgba(255, 239, 164, 0.38)';
+      ctx.beginPath();
+      ctx.ellipse(placement.worldX - camera.x, placement.worldY - camera.y,
         placement.collisionRadius + 10, 8, 0, 0, Math.PI * 2);
-      context.fill();
+      ctx.fill();
     }
     const wind = forestPlacementWindParameters(placement);
     for (const layer of sprites) {
@@ -958,14 +972,35 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
           const offset = forestFoliageMotionGroupDisplacement(
             wind, group, elapsed, !reducedMotion.matches
           );
-          context.drawImage(group.sprite, x + offset, y,
+          ctx.drawImage(group.sprite, x + offset, y,
             asset.dimensions.width * placement.scale, asset.dimensions.height * placement.scale);
         }
       } else {
-        context.drawImage(layer.sprite, x, y,
+        ctx.drawImage(layer.sprite, x, y,
           asset.dimensions.width * placement.scale, asset.dimensions.height * placement.scale);
       }
     }
+  }
+
+  let sceneryLayer;
+  function paintFadedScenery(bounds, camera, draw) {
+    sceneryLayer ??= document.createElement('canvas');
+    const ratio = context.getTransform().a;
+    // Align the temporary layer to the scene's pixel grid, including at fractional camera positions.
+    const x = Math.floor(bounds.minX - camera.x), y = Math.floor(bounds.minY - camera.y);
+    const width = Math.ceil(bounds.maxX - camera.x) - x, height = Math.ceil(bounds.maxY - camera.y) - y;
+    const layerWidth = Math.ceil(width * ratio), layerHeight = Math.ceil(height * ratio);
+    if (sceneryLayer.width !== layerWidth) sceneryLayer.width = layerWidth;
+    if (sceneryLayer.height !== layerHeight) sceneryLayer.height = layerHeight;
+    const layer = sceneryLayer.getContext('2d');
+    layer.setTransform(ratio, 0, 0, ratio, 0, 0);
+    layer.clearRect(0, 0, width + 1, height + 1);
+    layer.imageSmoothingEnabled = false;
+    draw(layer, { ...camera, x: camera.x + x, y: camera.y + y });
+    context.save();
+    context.globalAlpha = .28;
+    context.drawImage(sceneryLayer, x, y, layerWidth / ratio, layerHeight / ratio);
+    context.restore();
   }
 
   function paintMarker(marker, camera, { preview = false, invalid = false, time = 0 } = {}) {
@@ -1082,7 +1117,24 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         ? [{ kind: 'player', id: '~player', player: true, worldY: player.worldY + terrain.elevation(player) }] : [])
     ].sort((a, b) => a.worldY - b.worldY || a.kind.localeCompare(b.kind)
       || a.id.localeCompare(b.id));
+    const placementBounds = extension?.placementPaintBounds?.();
     for (const item of depth) {
+      if (placementBounds?.length && (item.kind === 'tree' || item.kind === 'extension')) {
+        let bounds;
+        if (item.kind === 'tree') {
+          const rect = placementVisualRect(item.placement, assetsByKey.get(item.placement.assetKey));
+          const pad = FOREST_AMBIENT_WIND.maximumDisplacement + 1;
+          bounds = { minX: rect.x - pad, maxX: rect.x + rect.width + pad,
+            minY: rect.y - 1, maxY: rect.y + rect.height + 1 };
+        } else bounds = extension.sceneryPaintBounds?.(item);
+        if (bounds && ownerForestSceneryOccludesPlacement(bounds, item.worldY, placementBounds)) {
+          paintFadedScenery(bounds, view, (ctx, camera) => {
+            if (item.kind === 'tree') paintTree(ctx, item.placement, time / 1000, camera);
+            else extension.paintDepth(ctx, item, camera, reducedMotion.matches, time);
+          });
+          continue;
+        }
+      }
       if (item.kind === 'traveler') {
         traveler.paint(context, item, view, reducedMotion.matches);
       } else if (item.kind === 'extension') {
@@ -1105,7 +1157,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
           invalid: item.kind === 'preview' && !placement.preview.valid,
           time: time / 1000
         });
-      } else paintTree(item.placement, time / 1000, view);
+      } else paintTree(context, item.placement, time / 1000, view);
     }
   }
 
@@ -1426,7 +1478,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     const { worldX, worldY } = placement.preview;
     if (!placement.request) {
       placement.request = placement.mode === 'create'
-        ? { objectId: createOwnerForestMarkerObjectId(window.crypto), worldX, worldY,
+        ? { objectId: createOwnerForestUuid(), worldX, worldY,
             ...(placement.writingContext ? { writingLink: { ...placement.writingContext.link } } : {}) }
         : {
             objectId: placement.movingObjectId,
@@ -1547,7 +1599,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     traveler?.update(time);
     const cameraMoved = extension?.advancePerspective?.(elapsed, reducedMotion.matches);
     const keyboardDirection = normalizedMovement(keys);
-    const pointerDirection = pointer.id === null ? { x: 0, y: 0 } : touchMovement(
+    const pointerDirection = pointer.id === null || pointer.aiming ? { x: 0, y: 0 } : touchMovement(
       pointer.x - pointer.originX,
       pointer.y - pointer.originY
     );
@@ -1581,6 +1633,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       loadNearbyCells();
       loadNearbyAuthoredCells();
       updatePlacementPreview();
+      extension?.walked?.();
     } else {
       playerMotion = advanceForestHumanoidMotion(playerMotion, {
         from: player, to: player, elapsedSeconds: elapsed,
@@ -1598,7 +1651,14 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down',
     s: 'down', S: 'down' })[key];
   viewport.addEventListener('keydown', (event) => {
-    if (event.target !== viewport) return;
+    const key = keyFor(event.key);
+    if (event.target !== viewport) {
+      if (!key || event.altKey || event.ctrlKey || event.metaKey || !extension?.placementControlsContain?.(event.target)) return;
+      viewport.focus({ preventScroll: true });
+      keys[key] = true;
+      event.preventDefault();
+      return;
+    }
     if (extension?.perspectiveKey?.(event)) { event.preventDefault(); return; }
     if (extension?.plantingKey?.(event)) { event.preventDefault(); return; }
     if (traveler?.open()) {
@@ -1627,7 +1687,6 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       event.preventDefault();
       return;
     }
-    const key = keyFor(event.key);
     if (key) { keys[key] = true; event.preventDefault(); }
   });
   viewport.addEventListener('keyup', (event) => {
@@ -1639,20 +1698,24 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     clearPointer();
   });
   viewport.addEventListener('pointerdown', (event) => {
+    const isTouch = event.pointerType !== 'mouse';
+    const walkControl = isTouch && extension?.placementWalkControl?.(event.target);
     if (pointer.id !== null
       || traveler?.open()
       || inspectedTreeId
       || inspectedMarkerId
-      || (event.target !== canvas && event.target !== viewport)) return;
+      || (!walkControl && event.target !== canvas && event.target !== viewport)) return;
     viewport.focus({ preventScroll: true });
     pointer.id = event.pointerId;
     pointer.type = event.pointerType;
+    pointer.walkControl = Boolean(walkControl);
+    pointer.aiming = Boolean(isTouch && !walkControl && extension?.placementTouchAim?.(event));
     pointer.originX = event.clientX;
     pointer.originY = event.clientY;
     pointer.x = event.clientX;
     pointer.y = event.clientY;
     pointer.maximumDistance = 0;
-    if (event.pointerType !== 'mouse') {
+    if (isTouch && !pointer.aiming) {
       const bounds = viewport.getBoundingClientRect();
       joystick.style.left = `${event.clientX - bounds.left}px`;
       joystick.style.top = `${event.clientY - bounds.top}px`;
@@ -1670,8 +1733,11 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     if (pointer.id !== event.pointerId) return;
     updatePointer(event);
     const wasTap = forestTouchGestureIntent(pointer.maximumDistance) === 'tap';
+    const aimed = pointer.aiming;
+    const walkedWithControl = pointer.walkControl;
     clearPointer();
     event.preventDefault();
+    if (aimed || walkedWithControl) return;
     if (wasTap && extension?.plantingClick?.(event)) return;
     if (wasTap && !placement.active && !extension?.plantingActive?.() && !extension?.perspectiveActive?.()) {
       const bounds = viewport.getBoundingClientRect();
