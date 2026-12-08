@@ -644,6 +644,48 @@ describe('transactional homestead authority', () => {
     expect(quickStepMultiplier(reloaded.village, expiry)).toBe(1);
   });
 
+  it('stocks and moves a forest counter, then returns its jar and timber exactly once when packed', async () => {
+    const clear = { obstacles: [], terrainAt: () => ({ walkable: true, placeable: true }) };
+    const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
+    const { validatePiecePlacement } = buildForestHomesteadGeography({ TreeModel: empty, MarkerModel: empty,
+      readGarden: async () => null });
+    const h = harness({ validatePiecePlacement, orchardEnabled: () => true, planOuting: async () => 580, villageAvailable: async () => true,
+      clock: () => new Date('2026-11-25T14:00:00Z'),
+      planOrchard: async ({ record }) => planForestOrchard(record.layout, record.parking, clear, clear) });
+    const initial = await establish(h), side = { provisionerSide: -1 };
+    const place = command('piece-place', initial.revision, { kind: 'counter', point: { x: 5000, y: 5000 }, rotation: 0 });
+    let saved = await mutate(h, place);
+    const item = { pieceId: place.operationId, item: QUINCE_JAM };
+    const transfer = direction => command('piece-transfer-item', saved.revision, { ...item, direction });
+    await expectAsync(mutate(h, transfer('stock'))).toBeRejectedWithError('HOME_GOODS_CHANGED');
+    for (const action of ['orchard-outing', 'village-set-jar', 'village-pick-quince', 'village-make-preserves']) {
+      saved = await mutate(h, command(action, saved.revision, side));
+    }
+    const stock = transfer('stock');
+    saved = await mutate(h, stock);
+    expect(saved.pieces[0].item).toBe(QUINCE_JAM);
+    expect(itemCount(saved.village, 'satchel', QUINCE_JAM)).toBe(0);
+    const duplicate = h.record();
+    duplicate.village.goods.satchel = { [QUINCE_JAM]: 1 };
+    expect(() => validateHomestead(duplicate, { ownerUserId: OWNER, forestId: FOREST })).toThrowError('HOME_UNAVAILABLE');
+    expect((await mutate(h, stock)).operation.replayed).toBeTrue();
+    await expectAsync(mutate(h, transfer('stock'))).toBeRejectedWithError('HOME_GOODS_CHANGED');
+    const move = command('piece-move', saved.revision, { pieceId: item.pieceId, point: { x: 5120, y: 5040 }, rotation: 1 });
+    saved = await mutate(h, move);
+    const reloaded = await buildForestHomesteadService(h.options).read({ ownerUserId: OWNER });
+    expect(reloaded.pieces[0]).toEqual(jasmine.objectContaining({ point: move.point, rotation: 1, item: QUINCE_JAM }));
+    saved = await mutate(h, transfer('take'));
+    expect(saved.pieces[0].item).toBeUndefined();
+    expect(itemCount(saved.village, 'satchel', QUINCE_JAM)).toBe(1);
+    saved = await mutate(h, transfer('stock'));
+    const pack = command('piece-pack', saved.revision, { pieceId: item.pieceId });
+    saved = await mutate(h, pack);
+    expect(saved.pieces).toEqual([]);
+    expect(saved.holdings).toEqual(initial.holdings);
+    expect(itemCount(saved.village, 'satchel', QUINCE_JAM)).toBe(1);
+    expect((await mutate(h, pack)).village).toEqual(saved.village);
+  });
+
   it('does not add an orchard when either branch or the home plots lack safe ground', async () => {
     const clear = { obstacles: [], terrainAt: () => ({ walkable: true, placeable: true }) };
     const blocked = { obstacles: [], terrainAt: () => ({ walkable: false, placeable: false }) };

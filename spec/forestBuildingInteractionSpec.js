@@ -1,7 +1,8 @@
 import { setImmediate } from 'node:timers/promises';
 import { JSDOM } from 'jsdom';
 import { createForestBuildingScene } from '../public/js/forest-building-scene.js';
-import { FOREST_BUILDING_PIECES } from '../public/js/forest-building-pieces.js';
+import { FOREST_BUILDING_PIECES, forestBuildingParts } from '../public/js/forest-building-pieces.js';
+import { QUINCE_JAM } from '../public/js/forest-village-goods.js';
 import { DEFAULT_HOME_DESIGN } from '../public/js/forest-construction-design.js';
 import { studyHomePaintBounds } from '../public/js/forest-homestead-paint.js';
 import { ownerForestSceneryOccludesPlacement } from '../public/js/owner-forest-scene.js';
@@ -59,6 +60,16 @@ describe('forest building controls', () => {
         record.holdings.timber -= 2 * payload.panels.length;
       }
       if (action === 'piece-move') Object.assign(record.pieces.find(piece => piece.id === payload.pieceId), payload);
+      if (action === 'piece-transfer-item') {
+        const piece = record.pieces.find(piece => piece.id === payload.pieceId);
+        if (payload.direction === 'stock') {
+          piece.item = QUINCE_JAM;
+          delete record.village.goods.satchel;
+        } else {
+          delete piece.item;
+          record.village.goods.satchel = { [QUINCE_JAM]: 1 };
+        }
+      }
       if (action === 'piece-pack') record.pieces = record.pieces.filter(piece => piece.id !== payload.pieceId);
       return true;
     });
@@ -74,6 +85,37 @@ describe('forest building controls', () => {
   });
 
   afterEach(() => dom.window.close());
+
+  it('builds a counter from the palette and exposes its jar in both views and during a move', async () => {
+    start('counter');
+    expect(root.querySelector('[data-build-counter] small').textContent).toBe('8 timber');
+    scene.aim({ clientX: 160, clientY: 192, pointerType: 'touch' });
+    find('confirm').click();
+    await setImmediate();
+    expect(save).toHaveBeenCalledWith('piece-place', { kind: 'counter', point: { x: 5000, y: 5040 }, rotation: 0 });
+    state.player.worldY = 5020;
+    scene.update(state);
+    expect(find('transfer').hidden).toBeTrue();
+    record.village = { provisionerSide: -1, goods: { satchel: { [QUINCE_JAM]: 1 } } };
+    scene.update(state);
+    expect(find('transfer').textContent).toBe('Set jam');
+    find('transfer').click();
+    await setImmediate();
+    const action = { pieceId: 'test-counter', item: QUINCE_JAM };
+    expect(save).toHaveBeenCalledWith('piece-transfer-item', { ...action, direction: 'stock' });
+    const counter = scene.depthItems(camera).find(item => item.piece.kind === 'counter').piece;
+    expect(forestBuildingParts(counter).length).toBe(forestBuildingParts({ ...counter, item: undefined }).length + 2);
+    find('move').click();
+    expect(scene.depthItems(camera).find(item => item.id === 'building-preview').piece.item).toBe(QUINCE_JAM);
+    find('cancel').click();
+    perspective = true;
+    scene.update(state);
+    expect(find('move').hidden).toBeTrue();
+    expect(find('transfer').textContent).toBe('Take jam');
+    find('transfer').click();
+    await setImmediate();
+    expect(save).toHaveBeenCalledWith('piece-transfer-item', { ...action, direction: 'take' });
+  });
 
   it('opens the same priced build grid from the dock and satchel', () => {
     const open = root.querySelector('[data-build-open]');

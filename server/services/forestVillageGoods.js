@@ -15,12 +15,12 @@ export function villageGoodsView(village) {
     standArrangement: 'shelf', acceptedOffers: [], effects: {} };
 }
 
-export function validVillageGoods({ goods, standArrangement, acceptedOffers, effects, batches }) {
+export function validVillageGoods({ goods, standArrangement, acceptedOffers, effects, batches }, counterJars = 0) {
   if (!STAND_ARRANGEMENTS.includes(standArrangement) || !Array.isArray(acceptedOffers)
     || acceptedOffers.length > 1 || [...acceptedOffers].some(id => id !== TANSY_OFFER.id)
     || !object(goods) || !object(effects)) return false;
   if (!Object.entries(effects).every(([id, expires]) => id === 'quick-step' && Number.isSafeInteger(expires) && expires > 0)) return false;
-  let jars = 0, trims = 0;
+  let jars = counterJars, trims = 0;
   for (const [location, stack] of Object.entries(goods)) {
     if (!Object.hasOwn(GOODS_LOCATIONS, location) || !object(stack) || !Object.keys(stack).length) return false;
     let size = 0;
@@ -63,6 +63,19 @@ function moveOne(village, item, from, to, changed) {
 
 export function addPreserves(village, changed) {
   moveOne(village, QUINCE_JAM, null, 'satchel', changed);
+}
+
+export function transferCounterItem(village, counter, item, direction, changed) {
+  if (village?.version !== 2) changed();
+  if (direction === 'stock') {
+    if (counter.item) changed();
+    moveOne(village, item, 'satchel', null, changed);
+    counter.item = item;
+  } else {
+    if (counter.item !== item) changed();
+    moveOne(village, item, null, 'satchel', changed);
+    delete counter.item;
+  }
 }
 
 export function applyVillageGoodsCommand(record, { action, arrangement, item, from, to }, time, changed) {

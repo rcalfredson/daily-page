@@ -8,6 +8,7 @@ import { ORCHARD_SPUR_LENGTHS, PROVISIONER_SIDES, preservingHearth, provisionerS
   quinceTreeIsMature } from '../../public/js/forest-orchard-outing.js';
 import { validRockyEdge } from '../../public/js/forest-rocky-edge.js';
 import { validVillageGoods } from './forestVillageGoods.js';
+import { QUINCE_JAM } from '../../public/js/forest-village-goods.js';
 import { FOREST_BUILDING_LIMIT, FOREST_BUILDING_PIECES, forestBuildingPositionValid,
   forestBuildingTimber } from '../../public/js/forest-building-pieces.js';
 
@@ -98,13 +99,13 @@ function validOrchard(orchard, layout) {
 export class ForestHomesteadError extends Error {
   constructor(code) { super(code); this.name = 'ForestHomesteadError'; this.code = code; }
 }
-function validVillage(record) {
+function validVillage(record, counterJars) {
   const { village, orchard, layout } = record;
   const goods = village?.version === 2;
   return exact(village, ['version', 'provisionerSide', 'cleanJar', 'batches', 'carryingQuince', 'pickedDay',
     ...(village && Object.hasOwn(village, 'pickedAt') ? ['pickedAt'] : []),
     ...(goods ? ['goods', 'standArrangement', 'acceptedOffers', 'effects'] : [])])
-    && (goods ? validVillageGoods(village) : village.version === 1) && PROVISIONER_SIDES.includes(village.provisionerSide)
+    && (goods ? validVillageGoods(village, counterJars) : village.version === 1) && PROVISIONER_SIDES.includes(village.provisionerSide)
     && preservingHearth(layout, village.provisionerSide) && canDriveHomesteadCart(record)
     && typeof village.cleanJar === 'boolean' && typeof village.carryingQuince === 'boolean'
     && Number.isSafeInteger(village.batches) && village.batches >= 0 && village.batches <= record.revision
@@ -123,6 +124,7 @@ export function validateHomestead(record, scope) {
   const hasVillage = Object.hasOwn(record, 'village');
   const hasRockyEdge = Object.hasOwn(record, 'rockyEdge');
   const hasPieces = Object.hasOwn(record, 'pieces');
+  const counterJars = Array.isArray(record.pieces) ? record.pieces.filter(piece => piece?.item === QUINCE_JAM).length : 0;
   const expected = [...fields, ...(onboarding ? ['starterSuppliesClaimed'] : []), ...(hasCompanion ? ['companion'] : []),
     ...(hasOrchard ? ['orchard'] : []), ...(hasVillage ? ['village'] : []), ...(hasRockyEdge ? ['rockyEdge'] : []),
     ...(hasPieces ? ['pieces'] : [])];
@@ -140,12 +142,15 @@ export function validateHomestead(record, scope) {
     || ((!onboarding || built) && !validateConstructionDesign('cart', record.cartDesign)) || !validHomesteadParking(record.parking)
     || hasOrchard && !validOrchard(record.orchard, record.layout)
     || hasRockyEdge && (!record.orchard?.outing || !validRockyEdge(record.rockyEdge))
-    || hasVillage && !validVillage(record)
+    || counterJars > 0 && record.village?.version !== 2
+    || hasVillage && !validVillage(record, counterJars)
     || hasPieces && (!Array.isArray(record.pieces) || record.pieces.length > FOREST_BUILDING_LIMIT
-      || record.pieces.some(piece => !exact(piece, ['id', 'kind', 'point', 'rotation', 'timber'])
+      || [...record.pieces].some(piece => !exact(piece, ['id', 'kind', 'point', 'rotation', 'timber',
+        ...(piece && Object.hasOwn(piece, 'item') ? ['item'] : [])])
         || typeof piece.id !== 'string' || !HOMESTEAD_UUID.test(piece.id)
         || typeof piece.kind !== 'string' || !Object.hasOwn(FOREST_BUILDING_PIECES, piece.kind)
         || !forestBuildingPositionValid(piece.point, piece.rotation)
+        || Object.hasOwn(piece, 'item') && (typeof piece.item !== 'string' || FOREST_BUILDING_PIECES[piece.kind].accepts !== piece.item)
         || !Number.isSafeInteger(piece.timber) || piece.timber < 1)
       || new Set(record.pieces.map(piece => piece.id)).size !== record.pieces.length)
     || built && Object.hasOwn(ORCHARD_DYE_PALETTES, record.cartDesign.cloth) && !availableOrchardDyes(record).includes(record.cartDesign.cloth)

@@ -46,7 +46,7 @@
 .forest-building-actions [data-piece-near] button {
   min-width: 44px; padding-inline: .65rem; font-size: .875rem; white-space: nowrap;
 }
-.forest-building-actions [data-piece-sit] { background: #456944; }
+.forest-building-actions :is([data-piece-sit], [data-piece-transfer]) { background: #456944; }
 @media (max-width: 360px) {
   .forest-building-actions [data-piece-near-title] { flex-basis: 100%; text-align: center; }
 }
