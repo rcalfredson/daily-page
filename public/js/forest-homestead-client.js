@@ -107,6 +107,8 @@ export function createHomesteadClient({ initial, request = (...args) => globalTh
           : error.message === 'HOME_OUTING_UNAVAILABLE' ? 'There’s no clear way from this road to the walled orchard.'
           : error.message === 'HOME_VILLAGE_UNAVAILABLE' ? 'The preserving hearth is unavailable. Your Satchel is unchanged.'
           : error.message === 'HOME_VILLAGE_CHANGED' ? 'The hearth or quince tree has changed. Check what’s available and try again.'
+          : error.message === 'HOME_GOODS_CHANGED' && action === 'piece-transfer-item'
+            ? 'Check what’s in your Satchel and on the counter, then try again.'
           : error.message === 'HOME_GOODS_CHANGED' ? 'Check what’s in your Satchel and on the stand, then try again.'
           : error.message === 'HOME_ORCHARD_PLANTING_BLOCKED' ? 'That spot is blocked. Your seed is still in the Satchel. Try another spot.'
           : error.message === 'HOME_ORCHARD_CHANGED' ? 'The orchard changed in another visit. Review what’s available and try again.'

@@ -1,5 +1,6 @@
 import { createOwnerForestTerrainScene } from '../public/js/owner-forest-terrain-scene.js';
 import { queryTerrainProof } from '../public/js/owner-forest-terrain.js';
+import { forestBuildingFootprint } from '../public/js/forest-building-pieces.js';
 import { validateOwnerTerrainAccess } from '../public/js/owner-forest-terrain-access.js';
 import { buildForestOwnerTerrainRegionService, forestTerrainDescriptor } from '../server/services/forestOwnerTerrainRegion.js';
 
@@ -19,6 +20,15 @@ function response(url) {
 }
 
 describe('live owner terrain scene', () => {
+  it('can sample both orientations of a counter on loaded ground', async () => {
+    const terrain = createOwnerForestTerrainScene({ descriptor, fetchRegion: async url => response(url) });
+    await terrain.ensure({ worldX: 0, worldY: 0 });
+    for (const rotation of [0, 1]) {
+      const footprint = forestBuildingFootprint({ kind: 'counter', point: { x: 0, y: 0 }, rotation });
+      for (const probe of footprint) expect(terrain.sample(probe).surface).not.toBe('unloaded');
+    }
+  });
+
   it('blocks movement and placement until bounded terrain arrives, then respects water and bridges', async () => {
     const fetchRegion = jasmine.createSpy('fetchRegion').and.callFake(async url => response(url));
     const terrain = createOwnerForestTerrainScene({ descriptor, fetchRegion });

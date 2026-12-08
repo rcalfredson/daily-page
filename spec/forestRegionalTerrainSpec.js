@@ -3,6 +3,7 @@ import { queryRegionalTerrain, sampleRegionalTerrain, regionalMovementAllowed, r
 import { queryOwnerTerrain } from '../public/js/owner-forest-terrain-authority.js';
 import { queryTerrainProof, terrainProofWaterDistance } from '../public/js/owner-forest-terrain.js';
 import { createOwnerForestTerrainScene } from '../public/js/owner-forest-terrain-scene.js';
+import { forestBuildingFootprint } from '../public/js/forest-building-pieces.js';
 import { validateRegionalFeature } from '../public/js/owner-forest-terrain-regional-scene.js';
 import { buildForestOwnerTerrainService, forestTerrainReturnPredicate, inspectForestTerrainPlacement }
   from '../server/services/forestOwnerTerrain.js';
@@ -35,6 +36,17 @@ function fetcher(read = regionReader()) {
 }
 
 describe('generation 5 escarpments', () => {
+  it('checks the counter footprint against regional terrain once its district is loaded', async () => {
+    const activeWorld = { ...world, terrain: { ...world.terrain, generationVersion: ESCARPMENT_GENERATION } };
+    const terrain = createOwnerForestTerrainScene({ descriptor: forestTerrainDescriptor(activeWorld),
+      fetchRegion: fetcher(regionReader(activeWorld)) });
+    await terrain.ensure({ worldX: 0, worldY: 0 });
+    for (const rotation of [0, 1]) {
+      const footprint = forestBuildingFootprint({ kind: 'counter', point: { x: 0, y: 0 }, rotation });
+      expect(footprint.every(probe => terrain.sample(probe).placeable)).toBeTrue();
+    }
+  });
+
   it('shares one continuous seeded profile on both sides of a region boundary', () => {
     const before = { x: 1750, y: 7679 }, after = { x: 1750, y: 7681 };
     const terrain = p => queryOwnerTerrain({ seed, generationVersion: RELIEF_GENERATION, bounds: pointBounds(p) });

@@ -1,15 +1,18 @@
 import { OWNER_FOREST_COORDINATE_LIMIT } from './owner-forest-scene.js';
 import { WILD_LANTERNBELL } from './forest-garden-rules.js';
 import { discIntersectsRectangle } from './forest-cart-motion.js';
+import { QUINCE_JAM } from './forest-village-goods.js';
 
 export const FOREST_BUILDING_PIECES = Object.freeze({
   bench: Object.freeze({ label: 'Timber bench', timber: 6, radius: 24 }),
-  fence: Object.freeze({ label: 'Fence panel', timber: 2, radius: 32 })
+  fence: Object.freeze({ label: 'Fence panel', timber: 2, radius: 32 }),
+  counter: Object.freeze({ label: 'Timber counter', timber: 8, radius: 26, accepts: QUINCE_JAM })
 });
 
 export const FOREST_BUILDING_LIMIT = 40;
 export const FOREST_BENCH_SEAT = Object.freeze({ forward: 1, bottom: 8, depth: 15, height: 4 });
 export const FOREST_FENCE_POST_HEIGHT = 25;
+export const FOREST_COUNTER_SURFACE_HEIGHT = 24;
 const FENCE_HALF_LENGTH = 26, FENCE_HALF_WIDTH = 4;
 const samePoint = (a, b) => a.x === b.x && a.y === b.y;
 
@@ -30,9 +33,18 @@ function fenceOffsets(rotation) {
   return rotation % 2 ? { x: 0, y: FENCE_HALF_LENGTH } : { x: FENCE_HALF_LENGTH, y: 0 };
 }
 
+function buildingDisc({ kind, point: { x, y } }) {
+  return { worldX: x, worldY: y, radius: FOREST_BUILDING_PIECES[kind].radius };
+}
+
 export function forestBuildingFootprint(piece) {
   const { x, y } = piece.point;
-  if (piece.kind === 'bench') return [{ worldX: x, worldY: y, radius: FOREST_BUILDING_PIECES.bench.radius }];
+  if (piece.kind === 'bench') return [buildingDisc(piece)];
+  if (piece.kind === 'counter') {
+    // Cover the tabletop's corners without exceeding the terrain sampler's 24-unit radius limit.
+    return [-4, 4].map(offset => ({ worldX: x + (piece.rotation % 2 ? 0 : offset),
+      worldY: y + (piece.rotation % 2 ? offset : 0), radius: 22 }));
+  }
   const axis = fenceOffsets(piece.rotation);
   // Overlapping discs cover the panel from post to post, including its corners.
   return Array.from({ length: 11 }, (_, i) => ({
@@ -66,16 +78,16 @@ function fenceOverlap(a, b) {
 }
 
 export function forestBuildingFits(pieces, candidate) {
-  if (candidate.kind !== 'fence') return forestBuildingClear(pieces, forestBuildingFootprint(candidate)[0], candidate.id);
+  if (candidate.kind !== 'fence') return forestBuildingClear(pieces, buildingDisc(candidate), candidate.id);
   const rect = forestFenceRectangle(candidate);
   return !pieces?.some(piece => piece.id !== candidate.id && (piece.kind === 'fence'
-    ? fenceOverlap(piece, candidate) : discIntersectsRectangle(forestBuildingFootprint(piece)[0], rect)));
+    ? fenceOverlap(piece, candidate) : discIntersectsRectangle(buildingDisc(piece), rect)));
 }
 
 export function forestBuildingClear(pieces, disc, ignoreId) {
   return !pieces?.some(piece => piece.id !== ignoreId && (piece.kind === 'fence'
     ? discIntersectsRectangle(disc, forestFenceRectangle(piece))
-    : Math.hypot(piece.point.x - disc.worldX, piece.point.y - disc.worldY) <= FOREST_BUILDING_PIECES.bench.radius + disc.radius));
+    : Math.hypot(piece.point.x - disc.worldX, piece.point.y - disc.worldY) <= FOREST_BUILDING_PIECES[piece.kind].radius + disc.radius));
 }
 
 function fenceDistance({ worldX, worldY }, rect) {
@@ -122,6 +134,19 @@ export function forestBenchParts(rotation) {
 
 export function forestBuildingParts(piece, siblings = []) {
   if (piece.kind === 'bench') return forestBenchParts(piece.rotation);
+  if (piece.kind === 'counter') {
+    const top = FOREST_COUNTER_SURFACE_HEIGHT;
+    const parts = [-16, 16].flatMap(x => [-7, 7].map(y =>
+      ({ x, y, bottom: 0, width: 5, depth: 5, height: top - 4, color: '#6e4d34' })));
+    parts.push({ x: 0, y: 0, bottom: top - 5, width: 44, depth: 24, height: 5, color: '#c5915b' });
+    if (piece.item === QUINCE_JAM) {
+      parts.push(
+        { x: 0, y: 0, bottom: top, width: 7, depth: 7, height: 8, color: '#e8a83d', front: '#bd7628' },
+        { x: 0, y: 0, bottom: top + 8, width: 8, depth: 8, height: 2, color: '#faf0c9', front: '#bc9a62' });
+    }
+    return piece.rotation % 2 ? parts.map(({ x, y, width, depth, ...part }) =>
+      ({ ...part, x: -y, y: x, width: depth, depth: width })) : parts;
+  }
   const vertical = piece.rotation % 2;
   const beam = (along, bottom, length, depth, height, color) => ({
     x: vertical ? 0 : along, y: vertical ? along : 0, bottom, height, color,

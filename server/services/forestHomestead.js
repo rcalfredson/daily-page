@@ -15,7 +15,9 @@ import { ORCHARD_ACTIONS, ORCHARD_DYE_PALETTES, availableOrchardDyes, orchardSta
 import { ROCKY_CLIFF_VERSION } from '../../public/js/forest-rocky-edge.js';
 import { PROVISIONER_SIDES, QUINCE_CALENDAR_ACTIONS, QUINCE_FIRST_GROWTH_MS, VILLAGE_ACTIONS, grownQuinceIsRipe,
   quinceIsRipe, quinceTreeIsMature, validQuinceTimeZone } from '../../public/js/forest-orchard-outing.js';
-import { addPreserves, applyVillageGoodsCommand, GOODS_ARGUMENTS, validGoodsCommand, villageGoodsView } from './forestVillageGoods.js';
+import { addPreserves, applyVillageGoodsCommand, GOODS_ARGUMENTS, transferCounterItem, validGoodsCommand,
+  villageGoodsView } from './forestVillageGoods.js';
+import { QUINCE_JAM } from '../../public/js/forest-village-goods.js';
 import { replaceConstructionCommitment, checkConstructionRevision } from './forestConstructionAccounting.js';
 import { FOREST_BUILDING_LIMIT, FOREST_BUILDING_PIECES, forestBuildingPositionValid,
   forestBuildingTimber } from '../../public/js/forest-building-pieces.js';
@@ -30,6 +32,7 @@ const pieceFields = {
   'piece-place': ['kind', 'point', 'rotation'],
   'piece-move': ['pieceId', 'point', 'rotation'],
   'piece-pack': ['pieceId'],
+  'piece-transfer-item': ['pieceId', 'item', 'direction'],
   'fence-place-run': ['panels'],
   'fence-pack-run': ['pieceIds']
 };
@@ -79,6 +82,7 @@ export function canonicalHomesteadCommand(input) {
     || fields.includes('provisionerSide') && !PROVISIONER_SIDES.includes(input.provisionerSide)
     || fields.includes('timeZone') && !validQuinceTimeZone(input.timeZone)
     || goodsAction && !validGoodsCommand(input)
+    || input.action === 'piece-transfer-item' && (input.item !== QUINCE_JAM || !['stock', 'take'].includes(input.direction))
     || fields.includes('kind') && (typeof input.kind !== 'string' || !Object.hasOwn(FOREST_BUILDING_PIECES, input.kind))
     || fields.includes('pieceId') && (typeof input.pieceId !== 'string' || !HOMESTEAD_UUID.test(input.pieceId))
     || fields.includes('pieceIds') && (!Array.isArray(input.pieceIds) || !input.pieceIds.length
@@ -127,6 +131,11 @@ async function changeBuildingPiece(next, command, placementAllowed) {
   if (placing ? index !== -1 : index === -1) fail('HOME_PIECE_CHANGED');
   if (placing && next.pieces.length >= FOREST_BUILDING_LIMIT) fail('HOME_PIECE_LIMIT');
   const old = next.pieces[index];
+  if (command.action === 'piece-transfer-item') {
+    if (FOREST_BUILDING_PIECES[old.kind].accepts !== command.item) goodsChanged();
+    transferCounterItem(next.village, old, command.item, command.direction, goodsChanged);
+    return;
+  }
   const piece = placing ? { id: command.operationId, kind: command.kind,
     timber: FOREST_BUILDING_PIECES[command.kind].timber } : { ...old };
   if (placing || packing) {
@@ -135,7 +144,11 @@ async function changeBuildingPiece(next, command, placementAllowed) {
       previousCommitment: old ? { timber: old.timber } : {}, nextCost: packing ? {} : { timber: piece.timber },
       capacity: HOMESTEAD_MATERIAL_CAPACITY, otherCommitments: { ...next.cartCommitment, timber: otherTimber } }).holdings;
   }
-  if (packing) { next.pieces.splice(index, 1); return; }
+  if (packing) {
+    if (old.item) transferCounterItem(next.village, old, old.item, 'take', goodsChanged);
+    next.pieces.splice(index, 1);
+    return;
+  }
   Object.assign(piece, { point: command.point, rotation: command.rotation });
   if (!await placementAllowed(piece)) fail('HOME_PIECE_BLOCKED');
   if (placing) next.pieces.push(piece);
@@ -378,10 +391,10 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
       next.revision = revision; next.changedAt = new Date(time);
       next.receipts = [...(previous?.receipts || []), committed].slice(-HOMESTEAD_RECEIPT_LIMIT);
       validateHomestead(next, scope);
-      // Removing a verified fence can only open space. An existing parking problem must not prevent its removal.
-      const removesFence = command.action === 'fence-pack-run' || (command.action === 'piece-pack'
-        && previous?.pieces?.some(piece => piece.id === command.pieceId && piece.kind === 'fence'));
-      if (!removesFence && await validatePlacement({ ...scope, world, previous,
+      // Removing a fence or counter can only open space. A jar transfer leaves the footprint as it was.
+      const opensSpace = command.action === 'fence-pack-run' || (command.action === 'piece-pack'
+        && previous?.pieces?.some(piece => piece.id === command.pieceId && ['fence', 'counter'].includes(piece.kind)));
+      if (!opensSpace && command.action !== 'piece-transfer-item' && await validatePlacement({ ...scope, world, previous,
         next: globalThis.structuredClone(next), session }) !== true) fail('HOME_PLACEMENT_COLLISION');
       if (!previous) {
         const upgraded = await WorldModel.updateOne({ ...scope, schemaVersion: 1 }, { $set: { schemaVersion: 2 } }, { session });

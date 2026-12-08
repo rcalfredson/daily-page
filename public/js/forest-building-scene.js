@@ -1,9 +1,11 @@
-import { FOREST_BUILDING_LIMIT, FOREST_BUILDING_PIECES, FOREST_FENCE_POST_HEIGHT, forestBuildingFootprint, forestBuildingParts,
+import { FOREST_BUILDING_LIMIT, FOREST_BUILDING_PIECES, FOREST_COUNTER_SURFACE_HEIGHT, FOREST_FENCE_POST_HEIGHT,
+  forestBuildingFootprint, forestBuildingParts,
   forestBuildingFacing, forestBuildingPositionValid, forestFenceRectangle, forestFencesClear,
   snapForestFence } from './forest-building-pieces.js';
 import { forestBuildingSiteAllowed } from './forest-home-reservations.js';
 import { paintForestHumanoid } from './forest-humanoid.js';
 import { ownerForestPointerPlacementPoint } from './owner-forest-scene.js';
+import { itemCount, QUINCE_JAM } from './forest-village-goods.js';
 
 const BENCH_MIN_REACH = 34, MAX_REACH = 84;
 const PREVIEW_DISTANCE = 58;
@@ -35,10 +37,11 @@ function fenceGuide(ctx, piece, x, y) {
 }
 
 function buildingIcon(kind) {
-  const parts = forestBuildingParts({ kind, point: { x: 0, y: 0 }, rotation: kind === 'fence' ? 0 : 1 });
+  const parts = forestBuildingParts({ kind, point: { x: 0, y: 0 }, rotation: kind === 'bench' ? 1 : 0 });
+  const baseline = kind === 'counter' ? 37 : 34;
   const blocks = parts.sort((a, b) => a.y - b.y || a.bottom - b.bottom).map(part => {
     const x = 32 + part.x - part.width / 2;
-    const y = 34 + part.y - part.depth / 2 - part.bottom - part.height;
+    const y = baseline + part.y - part.depth / 2 - part.bottom - part.height;
     return `<span style="left:${x}px;top:${y}px;width:${part.width}px;height:${part.depth + part.height}px;
       --wood:${part.color};--top:${part.depth}px"></span>`;
   });
@@ -76,6 +79,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     <div data-piece-near hidden role="group" aria-labelledby="forest-nearby-piece">
       <strong id="forest-nearby-piece" data-piece-near-title></strong>
       <button type="button" data-piece-sit aria-label="Sit on bench">Sit</button>
+      <button type="button" data-piece-transfer hidden>Set jam</button>
       <button type="button" data-piece-move>Move</button>
       <button type="button" data-piece-pack>Pack up</button>
     </div>
@@ -97,7 +101,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
         <button type="button" data-piece-retry-ground hidden>Retry ground load</button>
       </div>
       <p data-piece-status role="status"></p>
-      <p class="forest-build-hint"><span class="forest-build-mouse" data-piece-mouse-hint></span><span class="forest-build-touch">Drag the panel to aim</span></p>
+      <p class="forest-build-hint"><span class="forest-build-mouse" data-piece-mouse-hint></span><span class="forest-build-touch">Drag to aim</span></p>
     </div>`;
   dock.append(panel);
   const control = name => panel.querySelector(`[data-piece-${name}]`);
@@ -105,6 +109,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
   const balance = control('balance'), paletteStatus = control('palette-status');
   const choices = buildItems.map(([kind, item]) => ({ kind, item, button: palette.querySelector(`[data-build-${kind}]`) }));
   const near = control('near'), sit = control('sit'), move = control('move'), pack = control('pack');
+  const transfer = control('transfer');
   const nearTitle = control('near-title');
   const toolbar = control('preview'), status = control('status'), confirm = control('confirm');
   const turn = control('turn'), cancel = control('cancel');
@@ -117,11 +122,19 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
   let packingFenceIds = new Set();
   let movingFences = [];
   let draft = null, preview = null, nearby = null, seated = null;
-  let revealedFence = null;
+  let revealedPiece = null;
   const piecesWithDraft = record => [...(record.pieces || []), ...fenceDraft];
   const fenceMove = piece => piece?.kind === 'fence' && piece.id;
   const editBlocked = piece => fenceMove(piece) ? !canEditFence(piece.id) : blocked();
+  const canTransferJam = (record, piece) => piece?.kind === 'counter'
+    && (piece.item === QUINCE_JAM || itemCount(record.village, 'satchel', QUINCE_JAM) > 0);
   const updateText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+
+  function canReachCounter(counter, player = api.state().player) {
+    if (canReach(player, { ...player, worldX: counter.point.x, worldY: counter.point.y })) return true;
+    say('Walk around to reach the counter.');
+    return false;
+  }
 
   function showPalette(open) {
     palette.hidden = !open;
@@ -196,7 +209,8 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
       || samples.some(sample => sample.surface === 'unloaded'));
     if (groundMissing && !draft.groundRequested && !draft.saving && !editBlocked(draft)) loadGround(footprint);
     if (!groundMissing && !draft.groundLoading) draft.groundRequested = false;
-    const reason = draft.id && !record.pieces?.some(piece => piece.id === draft.id) ? 'This piece has already been packed up.'
+    const original = draft.id && record.pieces?.find(piece => piece.id === draft.id);
+    const reason = draft.id && !original ? 'This piece has already been packed up.'
       : !draft.id && record.holdings.timber < item.timber + fenceDraft.length * FENCE_TIMBER
         ? 'There’s no timber available for another piece.'
       : !draft.id && (pieces?.length ?? 0) >= FOREST_BUILDING_LIMIT ? 'There’s no room for another piece.'
@@ -210,8 +224,8 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
         ? 'Leave room around paths, plants, and other objects.' : '';
     const valid = !reason;
     if (preview?.point.x !== point.x || preview?.point.y !== point.y || preview?.rotation !== draft.rotation
-      || preview?.valid !== valid) api.requestRender();
-    preview = { point, rotation: draft.rotation, kind: draft.kind, valid };
+      || preview?.valid !== valid || preview?.item !== original?.item) api.requestRender();
+    preview = { point, rotation: draft.rotation, kind: draft.kind, item: original?.item, valid };
     const locked = editBlocked(draft) || draft.saving || !canPlace();
     confirm.disabled = !valid || locked;
     turn.disabled = locked;
@@ -234,9 +248,10 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
   }
   function begin(kind, piece = null) {
     if (!canPlace() || editBlocked(piece) || draft) return;
-    stand();
     const { player } = api.state();
-    draft = { id: piece?.id, kind, rotation: piece?.rotation ?? (kind === 'fence' ? 0 : 1),
+    if (piece?.kind === 'counter' && !canReachCounter(piece, player)) return;
+    stand();
+    draft = { id: piece?.id, kind, rotation: piece?.rotation ?? (kind === 'bench' ? 1 : 0),
       point: piece?.point, anchor: piece ? player : null, saving: false };
     toolbar.hidden = false;
     panel.hidden = false;
@@ -357,17 +372,28 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     update(api.state());
     api.focus();
   });
+  transfer.addEventListener('click', async () => {
+    if (blocked() || !canSit() || !canTransferJam(read(), nearby) || !canReachCounter(nearby)) return;
+    const direction = nearby.item ? 'take' : 'stock';
+    api.focus();
+    if (await save('piece-transfer-item', { pieceId: nearby.id, item: QUINCE_JAM, direction })) {
+      update(api.state());
+      say(direction === 'take' ? 'Quince jam is back in your Satchel.' : 'Quince jam is on the counter.');
+    }
+  });
   pack.addEventListener('click', async () => {
     if (!nearby || !canPlace()) return;
-    const { id, timber, kind } = nearby;
+    const { id, timber, kind, item } = nearby;
     if (kind === 'fence') {
       if (packFence(id)) { update(api.state()); api.focus(); }
       return;
     }
-    if (blocked()) return;
+    if (blocked() || kind === 'counter' && !canReachCounter(nearby)) return;
     stand();
     api.focus();
-    if (await save('piece-pack', { pieceId: id })) say(`${FOREST_BUILDING_PIECES[kind].label} packed up. ${timber} timber returned to the Satchel.`);
+    if (await save('piece-pack', { pieceId: id })) {
+      say(`${FOREST_BUILDING_PIECES[kind].label} packed up. ${timber} timber${item ? ' and quince jam' : ''} returned to the Satchel.`);
+    }
   });
   function exitPlacement() {
     if (draft.saving || (fenceDraft.length && blocked())) return;
@@ -403,18 +429,26 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     nearby = seated?.piece ?? pieces.filter(piece => !packingFenceIds.has(piece.id) && !movingFences.some(m => m.id === piece.id))
       .reduce((closest, piece) => interactionDistance(piece, player) < (closest
       ? interactionDistance(closest, player) : 36) ? piece : closest, null);
-    near.hidden = !nearby || !palette.hidden || Boolean(draft) || !canSit() || (nearby.kind !== 'bench' && !canPlace());
-    const reveal = near.hidden || nearby.kind !== 'fence' ? null : nearby;
-    if (revealedFence !== reveal) { revealedFence = reveal; api.requestRender(); }
+    const hasTransfer = canTransferJam(record, nearby);
+    near.hidden = !nearby || !palette.hidden || Boolean(draft) || !canSit()
+      || (nearby.kind !== 'bench' && !hasTransfer && !canPlace());
+    const reveal = !near.hidden && nearby.kind !== 'bench' ? nearby : null;
+    if (revealedPiece !== reveal) { revealedPiece = reveal; api.requestRender(); }
     panel.hidden = near.hidden && toolbar.hidden && palette.hidden;
     sit.hidden = nearby?.kind !== 'bench';
     updateText(sit, seated ? 'Stand up' : 'Sit');
     sit.setAttribute('aria-label', seated ? 'Stand up' : 'Sit on bench');
     if (nearby) {
-      const name = nearby.kind === 'fence' ? 'fence panel' : 'bench';
+      const name = nearby.kind === 'fence' ? 'fence panel' : nearby.kind;
       updateText(nearTitle, FOREST_BUILDING_PIECES[nearby.kind].label);
       move.setAttribute('aria-label', `Move ${name}`);
       pack.setAttribute('aria-label', `Pack up ${name}`);
+    }
+    transfer.hidden = !hasTransfer;
+    transfer.disabled = blocked();
+    if (hasTransfer) {
+      updateText(transfer, nearby.item ? 'Take jam' : 'Set jam');
+      transfer.setAttribute('aria-label', nearby.item ? 'Take quince jam from the counter' : 'Set quince jam on the counter');
     }
     move.hidden = pack.hidden = !canPlace() || Boolean(seated);
     move.disabled = pack.disabled = editBlocked(nearby);
@@ -504,14 +538,19 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
           worldY: piece.point.y, piece }));
     },
     placementPaintBounds() {
-      const targets = [...movingFences, ...(preview?.kind === 'fence' ? [...fenceDraft, preview]
-        : revealedFence && !draft ? [revealedFence] : [])];
+      const targets = [...movingFences, ...(preview && preview.kind !== 'bench' ? [...fenceDraft, preview]
+        : revealedPiece && !draft ? [revealedPiece] : [])];
       if (!targets.length) return [];
       const { terrain } = api.state();
       return targets.map(piece => {
         const elevation = terrain.elevation({ worldX: piece.point.x, worldY: piece.point.y });
-        const { minX, maxX, minY, maxY } = forestFenceRectangle(piece);
-        return { minX, maxX, minY: minY - elevation - FOREST_FENCE_POST_HEIGHT, maxY: maxY - elevation, worldY: piece.point.y };
+        const { x, y } = piece.point;
+        const { radius } = FOREST_BUILDING_PIECES[piece.kind];
+        const fence = piece.kind === 'fence';
+        const { minX, maxX, minY, maxY } = fence ? forestFenceRectangle(piece)
+          : { minX: x - radius, maxX: x + radius, minY: y - radius, maxY: y + radius };
+        const height = fence ? FOREST_FENCE_POST_HEIGHT : FOREST_COUNTER_SURFACE_HEIGHT + (piece.item ? 10 : 0);
+        return { minX, maxX, minY: minY - elevation - height, maxY: maxY - elevation, worldY: y };
       });
     },
     paint(ctx, { piece }, camera) {
@@ -534,7 +573,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
       for (const part of parts) {
         const left = Math.round(sx + part.x - part.width / 2);
         const top = Math.round(sy + part.y - part.depth / 2 - part.bottom - part.height);
-        ctx.fillStyle = '#503824'; ctx.fillRect(left, top, part.width, part.depth + part.height);
+        ctx.fillStyle = part.front ?? '#503824'; ctx.fillRect(left, top, part.width, part.depth + part.height);
         ctx.fillStyle = part.color; ctx.fillRect(left + 1, top, part.width - 2, part.depth);
       }
       if (seated && seated.piece.id === piece.id) {
