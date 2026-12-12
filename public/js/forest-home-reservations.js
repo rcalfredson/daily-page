@@ -1,3 +1,4 @@
+import { structureClear } from './forest-structure.js';
 // Shared spatial contract. Publication/ownership/terrain checks belong to the server transaction.
 import { constructionHomeFootprint, DEFAULT_HOME_DESIGN } from './forest-construction-design.js';
 import { orchardPlacementAllowed, orchardRoad, ORCHARD_PLANTING_RADIUS, ORCHARD_TREE_RADIUS } from './forest-orchard.js';
@@ -74,12 +75,13 @@ export function homeTerrainBounds(layout) {
 }
 
 export function homesteadPlacementAllowed(home, { worldX, worldY, radius = 17, writer = 'marker' }, edge,
-  { checkPieces = true } = {}) {
+  { checkPieces = true, checkStructures = true } = {}) {
   if (!home) return true;
   const { layout, parking, orchard, rockyEdge, village } = home;
   const point = { x: worldX, y: worldY };
   // This apron covers the entire compound cart and every supported dismount path.
   return Math.hypot(worldX - parking.worldX, worldY - parking.worldY) > 110 + radius
+    && (!checkStructures || structureClear(home.structures, { worldX, worldY, radius }))
     && (!checkPieces || forestBuildingClear(home.pieces, { worldX, worldY, radius }))
     && homePlacementAllowed(layout, { ...point, radius, writer })
     && (!orchard || orchardPlacementAllowed(layout, orchard, point, radius))
@@ -102,4 +104,9 @@ export function orchardPlantingSpace(home, point, edge) {
     && homesteadPlacementAllowed(home, { worldX: point.x, worldY: point.y, radius, writer: 'garden' }, edge)
     && (!orchard || orchardRoad(layout, orchard.site).branches.every(({ tree }) =>
       Math.hypot(point.x - tree.x, point.y - tree.y) > radius + ORCHARD_TREE_RADIUS));
+}
+
+export function forestStructureSiteAllowed(home, p, edge) {
+  return forestBuildingEntranceClear(p)
+    && homesteadPlacementAllowed(home, { ...p, writer: 'garden' }, edge, { checkStructures: false });
 }

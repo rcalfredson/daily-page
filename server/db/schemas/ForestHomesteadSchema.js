@@ -16,6 +16,7 @@ const schema = new Schema({
   rockyEdge: { type: Schema.Types.Mixed },
   village: { type: Schema.Types.Mixed },
   pieces: { type: Schema.Types.Mixed },
+  structures: { type: Schema.Types.Mixed },
   revision: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
   receipts: data, changedAt: { type: Date, required: true }
 }, { strict: 'throw', versionKey: false, minimize: false });

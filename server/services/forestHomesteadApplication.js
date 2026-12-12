@@ -50,6 +50,9 @@ export function buildForestHomesteadApplication({ enabled = forestHomesteadDevel
       return { site: plan.parking, forestId: record.forestId, terrainToken: record.terrainToken };
     },
     async mutate({ ownerUserId, command }) {
+      if (typeof command?.action === 'string' && command.action.startsWith('structure-') && !enabled(ownerUserId)) {
+        throw new ForestHomesteadError('HOME_DISABLED');
+      }
       await authorize(ownerUserId);
       return decorate(ownerUserId, await service.mutate({ ownerUserId, command }));
     }

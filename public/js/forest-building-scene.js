@@ -4,12 +4,11 @@ import { FOREST_BUILDING_LIMIT, FOREST_BUILDING_PIECES, FOREST_COUNTER_SURFACE_H
   snapForestFence } from './forest-building-pieces.js';
 import { forestBuildingSiteAllowed } from './forest-home-reservations.js';
 import { paintForestHumanoid } from './forest-humanoid.js';
-import { ownerForestPointerPlacementPoint } from './owner-forest-scene.js';
+import { OWNER_FOREST_TOUCH_PLACEMENT_LIFT, ownerForestPointerPlacementPoint } from './owner-forest-scene.js';
 import { itemCount, QUINCE_JAM } from './forest-village-goods.js';
 
 const BENCH_MIN_REACH = 34, MAX_REACH = 84;
 const PREVIEW_DISTANCE = 58;
-const TOUCH_DRAG_LIFT = 36;
 const FENCE_TIMBER = FOREST_BUILDING_PIECES.fence.timber;
 const distance = (point, player) => Math.hypot(point.x - player.worldX, point.y - player.worldY);
 function interactionDistance(piece, player) {
@@ -49,7 +48,7 @@ function buildingIcon(kind) {
 }
 
 export function createForestBuildingScene({ api, dock, read, canPlace, canSit, canRemainSeated, canReach, blocked,
-  canEditFence, moveFence, packFence, save, say }) {
+  canEditFence, moveFence, packFence, save, say, openShelter }) {
   const viewport = dock.closest('[data-owner-forest-viewport]');
   const openBuild = viewport.querySelector('[data-build-open]');
   const fromSatchel = viewport.querySelector('[data-build-from-satchel]');
@@ -73,6 +72,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
             <strong>${item.label}</strong>
             <small>${item.timber} timber</small>
           </button>`).join('')}
+        ${openShelter ? '<button type="button" class="forest-build-tile" data-build-shelter aria-controls="structure-workbench"><span class="structure-icon" data-icon="covering" aria-hidden="true"></span><strong>Shelter</strong><small>Posts &amp; coverings</small></button>' : ''}
       </div>
       <p data-piece-palette-status role="status" hidden></p>
     </section>
@@ -108,6 +108,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
   const palette = control('palette'), close = control('close');
   const balance = control('balance'), paletteStatus = control('palette-status');
   const choices = buildItems.map(([kind, item]) => ({ kind, item, button: palette.querySelector(`[data-build-${kind}]`) }));
+  const shelter = palette.querySelector('[data-build-shelter]');
   const near = control('near'), sit = control('sit'), move = control('move'), pack = control('pack');
   const transfer = control('transfer');
   const nearTitle = control('near-title');
@@ -146,7 +147,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     api.closeMore?.();
     showPalette(true);
     update(api.state());
-    (choices.find(({ button }) => !button.disabled)?.button ?? close).focus({ preventScroll: true });
+    (choices.find(({ button }) => !button.disabled)?.button ?? (shelter && !shelter.disabled ? shelter : close)).focus({ preventScroll: true });
   }
   function closePalette() {
     showPalette(false);
@@ -309,6 +310,11 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     openPalette();
   });
   close.addEventListener('click', closePalette);
+  shelter?.addEventListener('click', () => {
+    showPalette(false);
+    stand();
+    openShelter();
+  });
   palette.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     closePalette();
@@ -453,7 +459,9 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     move.hidden = pack.hidden = !canPlace() || Boolean(seated);
     move.disabled = pack.disabled = editBlocked(nearby);
     if (palette.hidden) return;
-    const hint = !canPlace() ? 'Build on foot in the top-down view.'
+    if (shelter) shelter.disabled = !canPlace() || record.starterSuppliesClaimed === false;
+    const hint = record.starterSuppliesClaimed === false ? 'Unpack starter supplies at home to build.'
+      : !canPlace() ? 'Build on foot in the top-down view.'
       : pieces.length >= FOREST_BUILDING_LIMIT ? 'Pack up a piece to make room for another.'
       : choices.every(({ item }) => record.holdings.timber < item.timber) ? 'You need more timber to build.'
       : '';
@@ -482,7 +490,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     placementWalkControl: target => Boolean(draft) && walk.contains(target),
     placementTouchAim(event, dragging = false) {
       if (!draft) return false;
-      if (!draft.saving && !editBlocked(draft)) setAim(event, dragging ? TOUCH_DRAG_LIFT : 0);
+      if (!draft.saving && !editBlocked(draft)) setAim(event, dragging ? OWNER_FOREST_TOUCH_PLACEMENT_LIFT : 0);
       return true;
     },
     walked() {

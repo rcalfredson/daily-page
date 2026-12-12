@@ -99,7 +99,7 @@ function mesh() {
   return { vertices, triangle, quad, box, crown };
 }
 
-function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces) {
+function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure) {
   const { cliff } = edge, model = mesh();
   const grass = [0.43, 0.52, 0.34], upland = [0.49, 0.49, 0.38];
   const samples = new Map();
@@ -302,6 +302,16 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces) {
       model.box(locate({ x: x + part.x, y: y + part.y }, floor + part.bottom), part.width / 2, part.height, part.depth / 2, color);
     }
   }
+  for (const { point, height } of structure.posts) {
+    model.box(locate(point, point.z), 5, height, 10, [0.44, 0.29, 0.17]);
+  }
+  for (const { corners, draft } of structure.coverings) {
+    const [a, b, c] = corners.map(p => locate(p, p.z));
+    const color = draft ? [0.70, 0.64, 0.38] : [0.53, 0.42, 0.25];
+    model.triangle(a, b, c, color, false);
+    const drop = p => add(p, [0, -2, 0]);
+    model.triangle(drop(a), drop(c), drop(b), scale(color, 0.80), false);
+  }
   return model.vertices;
 }
 
@@ -316,6 +326,23 @@ export function forestCliffCamera(player, cliff, yaw, pitch, follow) {
   const rise = 43 * Math.min(1, follow / CLIFF_FOLLOW_DISTANCE);
   const eye = [x - cliff.origin.x, Math.max(floor + 26 + rise, behind + 26 + Math.min(0, heightOffset)), y - cliff.origin.y];
   return { eye, forward, right, up };
+}
+
+function cliffFraming(canvas, dockHeight) {
+  const ratio = Math.min(1.5, window.devicePixelRatio || 1);
+  const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+  const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+  return { width, height, aspect: width / height, framing: Math.min(0.52, dockHeight * 1.45 * ratio / height) };
+}
+
+export function projectCliffPoint(canvas, camera, dockHeight, point) {
+  const { aspect, framing } = cliffFraming(canvas, dockHeight);
+  const relative = subtract(point, camera.eye);
+  const depth = dot(relative, camera.forward);
+  if (depth < 6 || depth > 1100) return null;
+  const x = 0.5 + dot(relative, camera.right) * 0.75 / (aspect * depth);
+  const y = 0.5 - (dot(relative, camera.up) * 0.75 / depth + framing / 2);
+  return { x, y, depth };
 }
 
 // Small enough to read as contact under the boots. Sample a grid so it lies
@@ -396,20 +423,18 @@ export function createCliffRenderer(canvas) {
   };
   let surfaces = 0;
   return {
-    build(edge, seed, trees, rocks, worldSeed, pieces = []) {
-      surfaces = upload(worldBuffer, scenery(edge, seed, trees, rocks, worldSeed, pieces), gl.STATIC_DRAW);
+    build(edge, seed, trees, rocks, worldSeed, pieces = [], structure = { posts: [], coverings: [] }) {
+      surfaces = upload(worldBuffer, scenery(edge, seed, trees, rocks, worldSeed, pieces, structure), gl.STATIC_DRAW);
     },
     render(edge, player, camera, pose, travel, dockHeight = 0) {
       if (gl.isContextLost()) return false;
-      const ratio = Math.min(1.5, window.devicePixelRatio || 1);
-      const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
-      const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+      const { width, height, aspect, framing } = cliffFraming(canvas, dockHeight);
       if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
       gl.viewport(0, 0, width, height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform1f(uniforms.aspect, width / height);
-      gl.uniform1f(uniforms.framing, Math.min(0.52, dockHeight * 1.45 * ratio / height));
+      gl.uniform1f(uniforms.aspect, aspect);
+      gl.uniform1f(uniforms.framing, framing);
       for (const [key, value] of Object.entries(camera)) gl.uniform3fv(uniforms[key], value);
       draw(worldBuffer, surfaces);
       const actors = mesh();

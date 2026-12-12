@@ -189,6 +189,8 @@ export function ownerForestPlacementPoint(player, facingRadians) {
     worldY: Math.round(player.worldY + Math.sin(direction) * OWNER_FOREST_MARKER_PREVIEW_DISTANCE) };
 }
 
+export const OWNER_FOREST_TOUCH_PLACEMENT_LIFT = 36;
+
 export function ownerForestPointerPlacementPoint(player, camera, pointer, bounds, minReach, maxReach) {
   if (!pointer || !bounds?.width || !bounds.height) return null;
   const dx = camera.x + (pointer.x - bounds.left) * camera.width / bounds.width - player.worldX;
