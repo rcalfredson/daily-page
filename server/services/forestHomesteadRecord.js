@@ -1,3 +1,5 @@
+import { POST_HEIGHTS, STRUCTURE_COST, STRUCTURE_LIMIT, STRUCTURE_MAX_SPAN,
+  coveringProblem, postProblem, structureTimber, validStructureFooting } from '../../public/js/forest-structure.js';
 import { validateConstructionDesign, constructionCartCost } from '../../public/js/forest-construction-design.js';
 import { validateHomeLayout } from '../../public/js/forest-home-reservations.js';
 import { validForestCompanion } from '../../public/js/forest-companion.js';
@@ -115,6 +117,27 @@ function validVillage(record, counterJars) {
       || orchardTrees(orchard).some(tree => tree.branch === 0 && (Number.isSafeInteger(tree.pickedDay) || tree.pickedAt != null)))
     && (!orchard?.outing || orchard.outing.provisionerSide === village.provisionerSide);
 }
+function validStructures(pieces) {
+  if (!Array.isArray(pieces) || pieces.length > STRUCTURE_LIMIT) return false;
+  for (const piece of pieces) {
+    if (!piece || typeof piece.id !== 'string' || !HOMESTEAD_UUID.test(piece.id)
+      || !Object.hasOwn(STRUCTURE_COST, piece.kind) || piece.cost !== STRUCTURE_COST[piece.kind]) return false;
+    if (piece.kind === 'post') {
+      if (!exact(piece, ['id', 'kind', 'cost', 'footing', 'height']) || !exact(piece.footing, ['x', 'y', 'z'])
+        || piece.footing.z !== 0 || !validStructureFooting(piece.footing.x, piece.footing.y)
+        || !POST_HEIGHTS.includes(piece.height)) return false;
+    } else if (!exact(piece, ['id', 'kind', 'cost', 'attachments']) || !Array.isArray(piece.attachments)
+      || piece.attachments.length !== 3 || new Set(piece.attachments.map(ref => ref?.pieceId)).size !== 3
+      || piece.attachments.some(ref => !exact(ref, ['point', 'pieceId']) || ref.point !== 'top'
+        || !pieces.some(post => post?.kind === 'post' && post.id === ref.pieceId))) return false;
+  }
+  if (new Set(pieces.map(piece => piece.id)).size !== pieces.length) return false;
+  const posts = pieces.filter(piece => piece.kind === 'post');
+  return pieces.every(piece => piece.kind === 'covering'
+    ? !coveringProblem(pieces, piece, undefined, STRUCTURE_MAX_SPAN)
+    : !postProblem(posts.filter(post => post !== piece), piece.footing, () => true));
+}
+
 export function validateHomestead(record, scope) {
   if (!record) return null;
   if (![1, 2, 3].includes(record.schemaVersion) || record.catalogVersion !== 1) throw new ForestHomesteadError('HOME_MIGRATION_REQUIRED');
@@ -123,11 +146,12 @@ export function validateHomestead(record, scope) {
   const hasOrchard = Object.hasOwn(record, 'orchard');
   const hasVillage = Object.hasOwn(record, 'village');
   const hasRockyEdge = Object.hasOwn(record, 'rockyEdge');
+  const hasStructures = Object.hasOwn(record, 'structures');
   const hasPieces = Object.hasOwn(record, 'pieces');
   const counterJars = Array.isArray(record.pieces) ? record.pieces.filter(piece => piece?.item === QUINCE_JAM).length : 0;
   const expected = [...fields, ...(onboarding ? ['starterSuppliesClaimed'] : []), ...(hasCompanion ? ['companion'] : []),
     ...(hasOrchard ? ['orchard'] : []), ...(hasVillage ? ['village'] : []), ...(hasRockyEdge ? ['rockyEdge'] : []),
-    ...(hasPieces ? ['pieces'] : [])];
+    ...(hasPieces ? ['pieces'] : []), ...(hasStructures ? ['structures'] : [])];
   const built = hasHomesteadCart(record);
   if (!exact(Object.fromEntries(Object.entries(record).filter(([k]) => k !== '_id')), expected)
     || onboarding && (typeof record.starterSuppliesClaimed !== 'boolean'
@@ -144,6 +168,7 @@ export function validateHomestead(record, scope) {
     || hasRockyEdge && (!record.orchard?.outing || !validRockyEdge(record.rockyEdge))
     || counterJars > 0 && record.village?.version !== 2
     || hasVillage && !validVillage(record, counterJars)
+    || hasStructures && !validStructures(record.structures)
     || hasPieces && (!Array.isArray(record.pieces) || record.pieces.length > FOREST_BUILDING_LIMIT
       || [...record.pieces].some(piece => !exact(piece, ['id', 'kind', 'point', 'rotation', 'timber',
         ...(piece && Object.hasOwn(piece, 'item') ? ['item'] : [])])
@@ -157,7 +182,7 @@ export function validateHomestead(record, scope) {
     || !materials(record.holdings) || !materials(record.cartCommitment)
     || !Object.keys(HOMESTEAD_MATERIAL_CAPACITY).every(k =>
       (built || record.cartCommitment[k] === 0)
-      && record.holdings[k] + record.cartCommitment[k] + (k === 'timber' ? forestBuildingTimber(record.pieces) : 0)
+      && record.holdings[k] + record.cartCommitment[k] + (k === 'timber' ? forestBuildingTimber(record.pieces) + structureTimber(record.structures) : 0)
         === (onboarding && !record.starterSuppliesClaimed ? 0 : HOMESTEAD_MATERIAL_CAPACITY[k]))
     || !Number.isSafeInteger(record.revision) || record.revision < 1
     || !Array.isArray(record.receipts) || !record.receipts.length || record.receipts.length > HOMESTEAD_RECEIPT_LIMIT

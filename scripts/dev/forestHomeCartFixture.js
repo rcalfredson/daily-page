@@ -16,6 +16,7 @@ import { generateForestTreeAssetV3 } from '../../server/services/forestTreeGener
 import { encodeForestSceneAssets } from '../../server/services/forestSceneAssetTransport.js';
 import { initI18n } from '../../server/services/i18n.js';
 import { uiPrefixAndLangContext } from '../../server/middleware/uiPrefix.js';
+import { editStructure, STRUCTURE_TIMBER } from '../../public/js/forest-structure.js';
 
 const OWNER = '64b00000000000000000a093';
 const FOREST = 'a9300000-0000-4000-8000-000000000001';
@@ -24,7 +25,15 @@ const ACTIVATION = 'a9300000-0000-4000-8000-000000000002';
 export function createHomeCartStudyApp(options = {}) {
   if (process.env.NODE_ENV === 'production') throw new Error('Home/cart study is development-only.');
   const fixture = options.persistence?.fixture || createHomeStudyFixture(options);
-  const plan = options.persistence?.plan || planHomeCartSite(fixture);
+  const structural = options.structural === true;
+  if (structural) {
+    [[-140, -122], [-195, -91], [-157, -198], [146, -202]].forEach(([x, y], index) => {
+      const tree = { id: `shelter-grove-${index}`, x, y, radius: 35, kind: 'tree', collisionRadius: 20 };
+      fixture.obstacles.push(tree);
+      fixture.protections.push({ id: tree.id, x, y, radius: tree.radius });
+    });
+  }
+  const plan = structural ? null : options.persistence?.plan || planHomeCartSite(fixture);
   const world = options.persistence?.world || { schemaVersion: 1, ownerUserId: OWNER, forestId: FOREST, worldRole: 'primary',
     status: 'active', worldSeed: fixture.seed, placementPolicyVersion: 1, environmentPolicyVersion: 1,
     environmentSchemaVersion: 1, worldGenerationVersion: 1, reconciliation: { state: 'idle' },
@@ -38,6 +47,37 @@ export function createHomeCartStudyApp(options = {}) {
   const trees = fixture.obstacles.filter(o => o.kind === 'tree').map((o, i) => ({ id: o.id,
     worldX: o.x, worldY: o.y, collisionRadius: o.collisionRadius, scale: 1, assetKey: assets[i % assets.length].cacheKey }));
   const app = express();
+  if (structural) {
+    let state = { pieces: [], timber: STRUCTURE_TIMBER, revision: 0 };
+    const maxSpan = options.structureMaxSpan;
+    const view = () => ({ ...state, maxSpan, connectedMoves: true });
+    const receipts = new Map();
+    const route = '/__study/structure';
+    const land = ({ x, y, radius }) => Math.hypot(x, y) > 34 + radius
+      && fixture.terrainAt({ worldX: x, worldY: y, radius }).placeable
+      && fixture.obstacles.every(o => Math.hypot(x - o.x, y - o.y) > o.radius + radius);
+    app.get(route, (req, res) => res.set('Cache-Control', 'no-store').json(view()));
+    app.post(route, express.json({ limit: '4kb' }), requireForestAuthoredMutationOrigin, (req, res) => {
+      res.set('Cache-Control', 'no-store');
+      const command = req.body;
+      if (!command || !/^[a-f0-9-]{36}$/.test(command.operationId || '')
+        || !/^[a-f0-9-]{36}$/.test(command.id || '') || !Number.isSafeInteger(command.revision)) {
+        return res.status(400).json({ problem: 'Invalid construction request.' });
+      }
+      const fingerprint = JSON.stringify(command);
+      const receipt = receipts.get(command.operationId);
+      if (receipt === fingerprint) return res.json(view());
+      if (receipt || state.revision !== command.revision) {
+        return res.status(409).json({ ...view(), problem: 'Construction changed. Review your selection and try again.' });
+      }
+      const updated = editStructure(state, command, land, maxSpan);
+      if (updated.problem) return res.status(422).json(updated);
+      state = updated;
+      receipts.set(command.operationId, fingerprint);
+      if (receipts.size > 64) receipts.delete(receipts.keys().next().value);
+      return res.json(view());
+    });
+  }
   if (options.persistence) {
     app.use('/api/v1/forest/homestead', express.json({ limit: '8kb' }),
       (req, res, next) => { req.user = { id: world.ownerUserId }; next(); }, requireForestAuthoredMutationOrigin);
@@ -62,6 +102,10 @@ export function createHomeCartStudyApp(options = {}) {
     next();
   });
   app.use(express.static('public'));
+  if (structural) {
+    app.get('/__study/structure-entry.js', (req, res) => res.sendFile(`${process.cwd()}/scripts/dev/forestStructureEntry.js`));
+    app.get('/__study/structure.css', (req, res) => res.sendFile(`${process.cwd()}/scripts/dev/forestStructureStudy.css`));
+  }
   app.get('/__study/entry.js', (req, res) => res.sendFile(`${process.cwd()}/scripts/dev/forestHomeCartEntry.js`));
   app.get('/__study/paint.js', (req, res) => res.sendFile(`${process.cwd()}/scripts/dev/forestHomeCartPaint.js`));
   app.get('/__study/editor.js', (req, res) => res.sendFile(`${process.cwd()}/scripts/dev/forestHomeCartEditor.js`));
@@ -86,18 +130,21 @@ export function createHomeCartStudyApp(options = {}) {
             if (client.snapshot().status === 'saved') location.reload();
           };</script>`);
       }
-      if (plan.status !== 'ready') return res.status(409).send(`<h1>No connected site in this study</h1><p>${plan.reason}</p><p>The existing world was not changed.</p><a href="/__study/report">Study report</a>`);
-      const spawn = { ...model.bootstrap.spawn, worldX: saved?.arrival?.worldX ?? plan.spawn.x, worldY: saved?.arrival?.worldY ?? plan.spawn.y };
+      if (!structural && plan.status !== 'ready') return res.status(409).send(`<h1>No connected site in this study</h1><p>${plan.reason}</p><p>The existing world was not changed.</p><a href="/__study/report">Study report</a>`);
+      const spawn = { ...model.bootstrap.spawn,
+        worldX: saved?.arrival?.worldX ?? plan?.spawn.x ?? model.bootstrap.spawn.worldX,
+        worldY: saved?.arrival?.worldY ?? plan?.spawn.y ?? model.bootstrap.spawn.worldY };
       model.bootstrap.spawn = spawn;
       model.bootstrap.delivery.initialCells = ownerForestCellsAround(spawn, 720);
       const data = { plan, generation: fixture.generation, extent: 3600, ...(saved ? { saved } : {}) };
       let html = pug.renderFile(`views/${view}.pug`, { ...res.locals, ...model })
         .replace(/<script>[\s\S]*?<\/script>/g, '')
         .replace(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/g,
-          (tag, src) => src === '/js/owner-forest.js' ? '<script type="module" src="/__study/entry.js"></script>' : '')
+          (tag, src) => src === '/js/owner-forest.js' ? `<script type="module" src="/__study/${structural ? 'structure-entry' : 'entry'}.js"></script>` : '')
         .replace(/<link\b[^>]*href="https?:[^>]*>/g, '');
       html = html.replace('</head>', '<link rel="stylesheet" href="/__study/style.css"><link rel="stylesheet" href="/css/forest-companion.css"></head>')
         .replace('</body>', `<script type="application/json" id="home-cart-study">${JSON.stringify(data).replace(/</g, '\\u003c')}</script></body>`);
+      if (structural) html = html.replace('</head>', '<link rel="stylesheet" href="/__study/structure.css"></head>');
       res.send(html);
     };
     next();
@@ -130,7 +177,7 @@ export function createHomeCartStudyApp(options = {}) {
     })), page: { nextCursor: null } });
   });
   app.get('/api/v1/forest/garden', (req, res) => res.json({ version: 1, revision: 1,
-    acquired: true, cuttings: 0, plants: fixture.obstacles.filter(o => o.kind === 'plant' && o.id !== 'study-plant-fixed')
+    acquired: true, cuttings: 0, plants: fixture.obstacles.filter(o => o.kind === 'plant' && (structural || o.id !== 'study-plant-fixed'))
       .map(o => ({ plantId: o.id, worldX: o.x, worldY: o.y, stage: 'flowering', ready: false })) }));
   app.get('/api/v1/forest/trees/:id', (req, res) => res.json({ status: 'ready',
     tree: { id: req.params.id, recordRevision: 1, phenotypeId: 'open-crown-deciduous', creationSeason: 'spring' },
@@ -150,13 +197,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         console.log(JSON.stringify({ generation, seed, occupancy, ...r }));
       }
     }
-  } else if (action === 'serve') {
-    const { app, plan } = createHomeCartStudyApp({ generation: Number(process.env.FOREST_CART_GENERATION ?? 4),
+  } else if (['serve', 'structure', 'structure-wide'].includes(action)) {
+    const structural = action !== 'serve', wider = action === 'structure-wide';
+    const { app, plan } = createHomeCartStudyApp({ structural, ...(wider ? { structureMaxSpan: 200 } : {}),
+      generation: Number(process.env.FOREST_CART_GENERATION ?? 4),
       seed: STUDY_SEEDS[Number(process.env.FOREST_CART_SEED ?? 0)], occupancy: process.env.FOREST_CART_OCCUPANCY || 'mixed' });
-    const port = Number(process.env.FOREST_CART_PORT || 4183);
+    const port = Number(process.env.FOREST_CART_PORT || (wider ? 4187 : structural ? 4186 : 4183));
     const server = app.listen(port, '127.0.0.1');
     await once(server, 'listening');
-    console.log(`Home/cart study: http://127.0.0.1:${server.address().port}/en/forest`);
-    console.log(JSON.stringify(plan));
-  } else throw new Error('Use forestHomeCartFixture.js serve|report');
+    console.log(`${structural ? 'Unsettled forest' : 'Home/cart'} study: http://127.0.0.1:${server.address().port}/en/forest`);
+    if (plan) console.log(JSON.stringify(plan));
+  } else throw new Error('Use forestHomeCartFixture.js serve|report|structure|structure-wide');
 }

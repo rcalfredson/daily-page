@@ -32,6 +32,7 @@ export function buildForestRouteHandler({
         user: req.user,
         homesteadEnabled: developmentEnabled
           || bootstrap.homesteadEstablished && homesteadDevelopmentEnvironment(),
+        structureEnabled: developmentEnabled,
         forestStatus: bootstrap.status,
         bootstrap
       });

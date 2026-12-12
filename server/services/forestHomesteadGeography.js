@@ -1,3 +1,4 @@
+import { coveringCorners, coveringFootprint, structureClear } from '../../public/js/forest-structure.js';
 import ForestWritingTree from '../db/models/ForestWritingTree.js';
 import ForestAuthoredObject from '../db/models/ForestAuthoredObject.js';
 import { validateTree, validateMarker } from './forestAuthoredPlacement.js';
@@ -9,7 +10,7 @@ import { constructionHomeFootprint, DEFAULT_CART_DESIGN } from '../../public/js/
 import { amberClearingStone, amberClearingStoneFootprint } from '../../public/js/forest-amber-clearing.js';
 import { orchardCairnBlocks, orchardRoad, orchardTreeBlocks, orchardTrees, orchardPlacementAllowed, ORCHARD_FORK_CANDIDATES,
   ORCHARD_BRANCH_CANDIDATES, ORCHARD_CAIRN_ADVANCE, ORCHARD_CAIRN_RADIUS, ORCHARD_PLANTING_RADIUS } from '../../public/js/forest-orchard.js';
-import { forestBuildingSiteAllowed, homePlacementAllowed, orchardPlantingSpace } from '../../public/js/forest-home-reservations.js';
+import { forestBuildingSiteAllowed, forestStructureSiteAllowed, homePlacementAllowed, orchardPlantingSpace } from '../../public/js/forest-home-reservations.js';
 import { FOREST_BUILDING_PIECES, forestBuildingClear, forestBuildingFootprint } from '../../public/js/forest-building-pieces.js';
 import { orchardGroundAllows, planForestOrchard } from './forestOrchardPlanner.js';
 import { hearthFits, hearthObstacleDiscs, outingBounds, planWalledOrchard, provisionerBounds, provisionerFits,
@@ -33,10 +34,11 @@ function withPlantedTrees(land, { orchard }) {
   const trees = orchardTrees(orchard).map(({ point }) => ({ ...point, radius: ORCHARD_PLANTING_RADIUS }));
   return { ...land, obstacles: [...land.obstacles, ...trees] };
 }
-function withBuildingPieces(land, { pieces }) {
-  if (!pieces?.length) return land;
-  return { ...land, obstacles: [...land.obstacles, ...pieces.map(piece =>
-    ({ ...piece.point, radius: FOREST_BUILDING_PIECES[piece.kind].radius }))] };
+function withBuildingPieces(land, { pieces = [], structures = [] }) {
+  const existing = pieces.map(piece => ({ ...piece.point, radius: FOREST_BUILDING_PIECES[piece.kind].radius }));
+  const shelters = structures.flatMap(piece => piece.kind === 'post' ? [{ ...piece.footing, radius: 16 }]
+    : coveringFootprint(coveringCorners(structures, piece), 24, 20));
+  return { ...land, obstacles: [...land.obstacles, ...existing, ...shelters] };
 }
 
 export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, MarkerModel = ForestAuthoredObject,
@@ -124,6 +126,7 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
       if (fence) {
         const clear = fixedHomesteadClear(record, amberClearingEnabled(args.ownerUserId));
         if (!fencePreservesAccess(piece, record.pieces, p => land.terrainAt(p).walkable && clear(p)
+          && structureClear(record.structures, p, { postsOnly: true })
           && land.obstacles.every(o => Math.hypot(o.x - p.worldX, o.y - p.worldY) > o.collisionRadius + p.radius))) {
           throw new ForestHomesteadError('HOME_PIECE_ACCESS_BLOCKED');
         }
@@ -133,6 +136,19 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
       if (error.code === 'HOME_GEOGRAPHY_UNAVAILABLE') return false;
       throw error;
     }
+  }
+  async function readStructureLand({ record, pieces, edit, ...args }) {
+    const points = pieces.filter(piece => piece.id === edit.id
+      || piece.attachments?.some(ref => ref.pieceId === edit.id))
+      .flatMap(piece => piece.kind === 'post' ? [piece.footing] : coveringCorners(pieces, piece));
+    const land = await geography(args, outingBounds(points, 24));
+    const occupied = withPlantedTrees(land, record).obstacles;
+    const fixedClear = fixedHomesteadClear(record, amberClearingEnabled(args.ownerUserId));
+    return ({ x, y, radius }) => {
+      const p = { worldX: x, worldY: y, radius };
+      return forestStructureSiteAllowed(record, p) && fixedClear(p) && land.terrainAt(p).placeable
+        && occupied.every(o => Math.hypot(x - o.x, y - o.y) > radius + o.radius);
+    };
   }
   async function validateFenceRun({ record, pieces, ...args }) {
     const cells = new Map();
@@ -248,11 +264,12 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
     const fixedClear = fixedHomesteadClear(next, amberClearingEnabled(args.ownerUserId));
     const clear = p => Math.abs(p.worldX) + p.radius < 999_980_000 && Math.abs(p.worldY) + p.radius < 999_980_000
       && fixedClear(p) && landscape.terrainAt(p).walkable && forestBuildingClear(next.pieces, p)
+      && structureClear(next.structures, p)
       && landscape.obstacles.every(o => Math.hypot(o.x - p.worldX, o.y - p.worldY) > o.collisionRadius + p.radius);
     const cart = { ...next.parking, design: next.cartDesign || DEFAULT_CART_DESIGN };
     return cartPoseClear(cart, clear) ? cartDismount(cart, clear) : null;
   }
   return { planSite, planOrchard, planOuting, planEdge, suggestProvisioner, villageAvailable, validateOrchardPlanting,
-    validatePiecePlacement, validateFenceRun, arrival,
+    validatePiecePlacement, validateFenceRun, readStructureLand, arrival,
     validatePlacement: async args => Boolean(await arrival(args)) };
 }

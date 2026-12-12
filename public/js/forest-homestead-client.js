@@ -62,7 +62,7 @@ export function createHomesteadClient({ initial, request = (...args) => globalTh
       const response = await request('/api/v1/forest/homestead', { method, signal: controller.signal,
         credentials: 'same-origin', cache: 'no-store', ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) });
       const result = await response.json();
-      if (!response.ok) throw Object.assign(new Error(result.code), { status: response.status });
+      if (!response.ok) throw Object.assign(new Error(result.code), { status: response.status, problem: result.problem });
       if ((method === 'POST' || initial.established) && !result.established
         || result.forestId !== initial.forestId || !Number.isSafeInteger(result.revision)) throw new Error('Invalid saved state');
       return result;
@@ -112,6 +112,7 @@ export function createHomesteadClient({ initial, request = (...args) => globalTh
           : error.message === 'HOME_GOODS_CHANGED' ? 'Check what’s in your Satchel and on the stand, then try again.'
           : error.message === 'HOME_ORCHARD_PLANTING_BLOCKED' ? 'That spot is blocked. Your seed is still in the Satchel. Try another spot.'
           : error.message === 'HOME_ORCHARD_CHANGED' ? 'The orchard changed in another visit. Review what’s available and try again.'
+          : error.message === 'HOME_STRUCTURE_BLOCKED' ? error.problem || 'This shelter edit was blocked.'
           : error.message === 'HOME_PIECE_BLOCKED' ? 'That spot is blocked. Try clear ground nearby.'
           : error.message === 'HOME_PIECE_ACCESS_BLOCKED' ? 'This panel would close off a passage. Leave a walkable opening.'
           : error.message === 'HOME_PIECE_CHANGED' ? 'This piece changed in another visit. Check its current location.'

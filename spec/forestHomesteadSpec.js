@@ -118,6 +118,64 @@ describe('transactional homestead authority', () => {
     await expectAsync(mutate(h, command('piece-pack', moved.revision + 1, { pieceId: place.operationId })))
       .toBeRejectedWithError('HOME_PIECE_CHANGED');
   });
+  it('saves a shelter with the shared timber ledger and validates both connected roofs together', async () => {
+    const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
+    const geography = buildForestHomesteadGeography({
+      TreeModel: empty, MarkerModel: empty,
+      readGarden: async () => ({ plants: [{ worldX: 5200, worldY: 5200 }] })
+    });
+    const h = harness({ guidedStart: true, ...geography,
+      planSite: async () => planHomeCartSite(createHomeStudyFixture({ generation: 0 })) });
+    await expectAsync(mutate(h, command('structure-post', 0, { x: 5000, y: 5000, height: 48 })))
+      .toBeRejectedWithError('HOME_NOT_ESTABLISHED');
+    const plan = await h.options.planSite();
+    let home = await mutate(h, command('establish', 0, { site: plan.parking }));
+    const save = async (action, extra = {}) => {
+      const edit = command(action, home.revision, extra);
+      home = await mutate(h, edit);
+      return edit;
+    };
+    const post = (x, y, height = 48) => ({ x, y, height });
+    await expectAsync(mutate(h, command('structure-post', home.revision, post(5000, 5000))))
+      .toBeRejectedWithError('HOME_SUPPLIES_REQUIRED');
+    await save('supplies');
+    await save('piece-place', { kind: 'bench', point: { x: 4900, y: 5000 }, rotation: 1 });
+    const blockedPost = point => mutate(h, command('structure-post', home.revision, point));
+    await expectAsync(blockedPost(post(4900, 5000))).toBeRejectedWithError('HOME_STRUCTURE_BLOCKED');
+    await expectAsync(blockedPost(post(5200, 5200))).toBeRejectedWithError('HOME_STRUCTURE_BLOCKED');
+    const ids = [];
+    for (const [x, y] of [[5000, 5000], [5070, 5000], [5000, 5060], [5070, 5060]]) {
+      ids.push((await save('structure-post', post(x, y))).operationId);
+    }
+    const [a, b, c, d] = ids;
+    const cover = (...corners) => ({ attachments: corners.map(pieceId => ({ pieceId, point: 'top' })) });
+    const first = await save('structure-covering', cover(a, b, c));
+    await save('structure-covering', cover(b, c, d));
+    expect(home.holdings.timber).toBe(76);
+    expect(home.cartDesign).toBeNull();
+    expect(homesteadPlacementAllowed(home, { worldX: 5030, worldY: 5030 })).toBeFalse();
+    const protections = homesteadTerrainProtections(home);
+    expect(protections).toContain(jasmine.objectContaining({ x: 5000, y: 5000 }));
+    for (const x of [5000, 5020, 5040, 5070]) for (const y of [5000, 5030, 5060]) {
+      expect(protections.some(p => Math.hypot(x - p.x, y - p.y) <= p.radius - 8)).toBeTrue();
+    }
+    const before = h.record();
+    await expectAsync(mutate(h, command('structure-move', home.revision, { pieceId: b, ...post(5400, 5000) })))
+      .toBeRejectedWithError('HOME_STRUCTURE_BLOCKED');
+    await expectAsync(mutate(h, command('structure-pack', home.revision, { pieceId: b })))
+      .toBeRejectedWithError('HOME_STRUCTURE_BLOCKED');
+    expect(h.record()).toEqual(before);
+    await save('structure-move', { pieceId: b, ...post(5080, 5000, 66) });
+    expect(home.structures.slice(-2)).toEqual(before.structures.slice(-2));
+    const pack = await save('structure-pack', { pieceId: first.operationId });
+    expect(home.holdings.timber).toBe(79);
+    expect((await mutate(h, pack)).operation.replayed).toBeTrue();
+    expect((await h.service.read({ ownerUserId: OWNER })).structures).toEqual(home.structures);
+    await save('cart', { design: DEFAULT_CART_DESIGN });
+    expect(home.holdings.timber + home.cartCommitment.timber).toBe(79);
+    await save('piece-pack', { pieceId: home.pieces[0].id });
+    expect(home.holdings.timber + home.cartCommitment.timber).toBe(85);
+  });
   it('lets the owner build a fence off the homestead while preserving an exit', async () => {
     const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
     const { validatePiecePlacement } = buildForestHomesteadGeography({ TreeModel: empty, MarkerModel: empty,

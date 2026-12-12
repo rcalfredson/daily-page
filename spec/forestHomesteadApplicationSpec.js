@@ -36,6 +36,12 @@ describe('main forest homestead integration', () => {
     await expectAsync(disabled.mutate({ ownerUserId: OWNER, command: { action: 'establish' } })).toBeRejectedWithError('HOME_DISABLED');
     expect(absent.service.mutate).not.toHaveBeenCalled();
   });
+  it('limits structure writes to the development allowlist even for an established home', async () => {
+    const h = setup(), app = buildForestHomesteadApplication({ ...h, enabled: () => false });
+    await expectAsync(app.mutate({ ownerUserId: OWNER, command: { action: 'structure-pack' } }))
+      .toBeRejectedWithError('HOME_DISABLED');
+    expect(h.service.mutate).not.toHaveBeenCalled();
+  });
   it('returns recovery state without throwing away the saved designs or overwriting entrance coordinates', async () => {
     const h = setup(); h.geography.arrival.and.resolveTo(null);
     const app = buildForestHomesteadApplication({ ...h, enabled: () => true });
