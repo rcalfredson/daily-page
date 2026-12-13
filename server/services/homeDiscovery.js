@@ -40,9 +40,9 @@ function stableHash(value) {
   return hash >>> 0;
 }
 
-function deterministicJitter(seed, candidate) {
+function deterministicJitter(seed, candidate, amplitude = DISCOVERY_ROTATION_JITTER) {
   return (stableHash(`${seed}:${candidateGroup(candidate)}`) / 0xffffffff)
-    * DISCOVERY_ROTATION_JITTER;
+    * amplitude;
 }
 
 function ageScore(createdAt, now) {
@@ -198,6 +198,68 @@ export function selectHomeDiscoveryPosts(candidates, {
   }
 
   return selected;
+}
+
+export function rankHomeFeedCandidates(candidates, { limit, pinned = [], now = new Date() }) {
+  const seed = homeDiscoveryDateKey(now);
+  const day = new Date(seed);
+  const roomCounts = new Map();
+  const clusterCounts = new Map();
+  const tagCounts = new Map();
+
+  function recordTopic({ roomId, cluster, tags }) {
+    roomCounts.set(roomId, (roomCounts.get(roomId) || 0) + 1);
+    if (cluster) clusterCounts.set(cluster, (clusterCounts.get(cluster) || 0) + 1);
+    for (const tag of tags) tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  }
+
+  function topic(candidate) {
+    return {
+      roomId: candidate.roomId,
+      cluster: normalizedText(candidate.editorial?.clusterKey).toLowerCase(),
+      tags: normalizedTags(candidate)
+    };
+  }
+
+  function repeatPenalty({ roomId, cluster, tags }) {
+    const tagRepeats = [...tags].reduce((total, tag) => (
+      total + Math.min(2, tagCounts.get(tag) || 0)
+    ), 0);
+    return 3 * (roomCounts.get(roomId) || 0)
+      + 8 * (clusterCounts.get(cluster) || 0)
+      + 4 * tagRepeats / (tags.size || 1);
+  }
+
+  for (const post of pinned) recordTopic(topic(post));
+
+  const pool = candidates.filter(isEligibleDiscoveryCandidate).map(candidate => ({
+    candidate,
+    id: candidateId(candidate),
+    topic: topic(candidate),
+    // The discovery score already includes a small, capped vote signal.
+    score: candidateQuality(candidate, day)
+      + (candidate.bannerImage?.url ? 3 : 0)
+      + deterministicJitter(`${seed}:feed`, candidate, 1)
+  }));
+
+  const ranked = [];
+  while (ranked.length < limit && pool.length) {
+    let bestIndex = 0;
+    let bestScore = -Infinity;
+    for (const [index, item] of pool.entries()) {
+      const score = item.score - repeatPenalty(item.topic);
+      if (score > bestScore || (score === bestScore && item.id < pool[bestIndex].id)) {
+        bestIndex = index;
+        bestScore = score;
+      }
+    }
+
+    const [best] = pool.splice(bestIndex, 1);
+    ranked.push(best.candidate);
+    recordTopic(best.topic);
+  }
+
+  return ranked;
 }
 
 export function selectSurpriseDiscoveryPost(candidates, {

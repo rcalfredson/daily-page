@@ -54,9 +54,8 @@ import { timeIt } from './server/services/perf.js';
 import {
   getHomeActivitySince,
   getHomeActivityVisibility,
-  getHomeTopBlocksOptions,
+  getHomeFeedPosts,
   getHomeTrendingTagsOptions,
-  partitionHomePostsByLocale,
   toHomeDiscoveryCards,
   toHomeFeedPreviewDTO
 } from './server/services/homepage.js';
@@ -697,6 +696,10 @@ async function getSupportFundingViewModel() {
 
           let fbRes, frRes, topRes, tagsRes, statsRes, roomsRes, totalTagsRes, recentComments, recentReactions, supportFunding, questsRes, discoveryRes;
           const activitySince = getHomeActivitySince();
+          const loadHomeFeed = () => getHomeFeedPosts({
+            preferredLang: preferredContentLang,
+            fallbackLimit: config.homeSourceFallbackLimit
+          });
           const loadHomeDiscovery = async () => {
             try {
               return await getHomeDiscoveryShelf({ preferredLang: preferredContentLang });
@@ -711,7 +714,7 @@ async function getSupportFundingViewModel() {
             [fbRes, frRes, topRes, tagsRes, statsRes, roomsRes, totalTagsRes, recentComments, recentReactions, supportFunding, questsRes, discoveryRes] = await Promise.all([
               config.homeShowFeaturedPost ? getFeaturedBlockWithFallback({ preferredLang: preferredContentLang }) : null,
               config.homeShowFeaturedRoom ? getFeaturedRoomWithFallback() : null,
-              getTopBlocksWithFallback(getHomeTopBlocksOptions(preferredContentLang, config.homeSourceFallbackLimit)),
+              loadHomeFeed(),
               getTrendingTagsWithFallback(getHomeTrendingTagsOptions(preferredContentLang)),
               getGlobalBlockStats(),
               getTotalRooms(),
@@ -726,7 +729,7 @@ async function getSupportFundingViewModel() {
             const perfResults = await Promise.all([
               timeIt('featuredBlock', () => config.homeShowFeaturedPost ? getFeaturedBlockWithFallback({ preferredLang: preferredContentLang }) : null),
               timeIt('featuredRoomRaw', () => config.homeShowFeaturedRoom ? getFeaturedRoomWithFallback() : null),
-              timeIt('topBlocks', () => getTopBlocksWithFallback(getHomeTopBlocksOptions(preferredContentLang, config.homeSourceFallbackLimit))),
+              timeIt('topBlocks', loadHomeFeed),
               timeIt('trendingTags', () => getTrendingTagsWithFallback(getHomeTrendingTagsOptions(preferredContentLang))),
               timeIt('globalBlockStats', () => getGlobalBlockStats()),
               timeIt('totalRooms', () => getTotalRooms()),
@@ -791,17 +794,10 @@ async function getSupportFundingViewModel() {
             })
           ]);
 
-          // Mapear top blocks a DTO con userId
-          const blocksPeriod = topRes?.period || null;
-          const resolvedTopBlocks = (topRes?.blocks || []).map(
-            b => toHomeFeedPreviewDTO(b, { userId })
+          const topBlocks = (topRes?.exact || []).map(post => toHomeFeedPreviewDTO(post, { userId }));
+          const sourceFallbackBlocks = (topRes?.sourceFallbacks || []).map(
+            post => toHomeFeedPreviewDTO(post, { userId })
           );
-          const partitionedTopBlocks = partitionHomePostsByLocale(resolvedTopBlocks, {
-            exactLimit: 20,
-            fallbackLimit: config.homeSourceFallbackLimit
-          });
-          const topBlocks = partitionedTopBlocks.exact;
-          const sourceFallbackBlocks = partitionedTopBlocks.sourceFallbacks;
 
           // Tags + period
           const trendingTags = tagsRes?.tags || [];
@@ -826,7 +822,6 @@ async function getSupportFundingViewModel() {
 
             topBlocks,
             sourceFallbackBlocks,
-            blocksPeriod,
             featuredBlock,
             featuredBlockPeriod,
             featuredRoom,

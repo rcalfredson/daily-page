@@ -38,14 +38,12 @@ section.home-discovery__panel.home-discovery__panel--posts.is-active(
           footer.block-footer
             include _reaction_counts
             include _vote_controls
-  h2
-    = t('home.trendingBlocks.title')
-    if blocksPeriod > 1
-      |  #{t('home.trendingBlocks.suffixDays', {days: blocksPeriod})}
+  h2= t('home.stats.blocks')
   if topBlocks.length
     +homeBlockList(topBlocks, false)
-  else
-    p= t('home.trendingBlocks.empty24h')
+  else if !sourceFallbackBlocks || !sourceFallbackBlocks.length
+    p
+      a(href=uiPath('/rooms'))= t('home.discovery.browseRooms')
   if sourceFallbackBlocks && sourceFallbackBlocks.length
     section.home-source-fallbacks(aria-labelledby='home-source-fallback-title')
       h3#home-source-fallback-title= t('home.sourceFallback.title', { language: t(`layout.languages.${preferredContentLang}`) || preferredContentLang })

@@ -1,3 +1,11 @@
+import Block from '../db/models/Block.js';
+import { getPinnedHomeBlocks } from '../db/blockService.js';
+import * as cache from './cache.js';
+import {
+  getHomeDiscoveryCandidates,
+  homeDiscoveryDateKey,
+  rankHomeFeedCandidates
+} from './homeDiscovery.js';
 import { markdownToPlainText } from '../utils/markdownHelper.js';
 import { toBlockPreviewDTO } from '../utils/block.js';
 
@@ -13,13 +21,46 @@ export function toHomeFeedPreviewDTO(block, { userId = null } = {}) {
   });
 }
 
-export function getHomeTopBlocksOptions(preferredLang, fallbackLimit = 0) {
-  return {
-    lockedOnly: false,
-    limit: HOME_EXACT_POST_LIMIT + fallbackLimit,
-    preferredLang,
-    includePinnedHome: true
-  };
+export async function getHomeFeedPosts({ preferredLang = 'en', fallbackLimit = 6, now = new Date() } = {}) {
+  const dateKey = homeDiscoveryDateKey(now);
+  return cache.get(
+    `home-feed-${preferredLang}-${fallbackLimit}-${dateKey}`,
+    async () => {
+      const [pinned, candidates] = await Promise.all([
+        getPinnedHomeBlocks({ preferredLang }),
+        getHomeDiscoveryCandidates({ preferredLang })
+      ]);
+      const pinnedGroups = new Set(pinned.map(post => String(post.groupId || post._id)));
+      const available = candidates.filter(post => !pinnedGroups.has(String(post.groupId || post._id)));
+
+      // Reserve capacity for each language lane before ranking and loading previews.
+      const isSourceFallback = post => post.selection?.isSourceFallback
+        ?? ((post.lang || 'en') !== preferredLang);
+      const exactPins = pinned.filter(post => !isSourceFallback(post));
+      const fallbackPins = pinned.filter(isSourceFallback);
+      const exact = rankHomeFeedCandidates(available.filter(post => !isSourceFallback(post)), {
+        limit: HOME_EXACT_POST_LIMIT - exactPins.length,
+        pinned: exactPins,
+        now
+      });
+      const fallbacks = rankHomeFeedCandidates(available.filter(isSourceFallback), {
+        limit: fallbackLimit - fallbackPins.length,
+        pinned: fallbackPins,
+        now
+      });
+
+      const ids = [...exact, ...fallbacks].map(post => post._id);
+      const posts = ids.length
+        ? await Block.find({ _id: { $in: ids }, visibility: 'public', status: 'locked' }).lean().exec()
+        : [];
+      const postsById = new Map(posts.map(post => [String(post._id), post]));
+      const ordered = [...pinned, ...ids.map(id => postsById.get(String(id))).filter(Boolean)];
+
+      return partitionHomePostsByLocale(ordered, { fallbackLimit, isSourceFallback });
+    },
+    [],
+    { ttlMs: 60_000, jitterMs: 10_000, staleTtlMs: 30 * 60_000 }
+  );
 }
 
 export function getHomeTrendingTagsOptions(preferredLang) {
@@ -38,8 +79,9 @@ export function getHomeActivityVisibility({ comments = [], reactions = [] } = {}
 }
 
 export function partitionHomePostsByLocale(blocks, {
-  exactLimit = 20,
-  fallbackLimit = 6
+  exactLimit = HOME_EXACT_POST_LIMIT,
+  fallbackLimit = 6,
+  isSourceFallback = block => block.selection?.isSourceFallback
 } = {}) {
   const exact = [];
   const sourceFallbacks = [];
@@ -49,7 +91,7 @@ export function partitionHomePostsByLocale(blocks, {
     const familyKey = String(block?.groupId || block?._id || '');
     if (!familyKey || seenGroups.has(familyKey)) continue;
     seenGroups.add(familyKey);
-    if (block.selection?.isSourceFallback) sourceFallbacks.push(block);
+    if (isSourceFallback(block)) sourceFallbacks.push(block);
     else exact.push(block);
   }
 
