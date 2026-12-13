@@ -19,7 +19,6 @@ import {
 // Home cache warmers
 import {
   getTrendingTagsWithFallback,
-  getTopBlocksWithFallback,
   getGlobalBlockStats,
   getTotalTags,
   getFeaturedRoomWithFallback,
@@ -32,10 +31,9 @@ import {
 } from '../db/homeActivityService.js';
 import {
   getHomeActivitySince,
-  getHomeTopBlocksOptions,
+  getHomeFeedPosts,
   getHomeTrendingTagsOptions
 } from './homepage.js';
-import { getHomeDiscoveryShelf } from './homeDiscovery.js';
 import * as cache from './cache.js';
 import {
   createHomeWarmCycleRunner,
@@ -59,10 +57,10 @@ async function warmHomeCache({ preferredLang }) {
     () => getGlobalBlockStats(),
     () => getTotalTags(),
     () => getTotalRooms(),
-    () => getTopBlocksWithFallback(
-      getHomeTopBlocksOptions(preferredLang, config.homeSourceFallbackLimit)
-    ),
-    () => getHomeDiscoveryShelf({ preferredLang }),
+    () => getHomeFeedPosts({
+      preferredLang,
+      fallbackLimit: config.homeSourceFallbackLimit
+    }),
     () => getRecentCommentActivity({ limit: 5, lang: preferredLang, since: activitySince }),
     () => getRecentReactionActivity({ limit: 5, lang: preferredLang, since: activitySince }),
   ], {

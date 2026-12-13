@@ -26,13 +26,13 @@ describe('homepage language tuning', () => {
     expect(bundle.hero.subtitle).toBe(
       'Explore a growing collection of ideas, stories, and creative experiments.'
     );
-    expect(bundle.trendingBlocks.title).toBe('Recent Writing');
+    expect(bundle.stats.blocks).toBe('Posts');
   });
 
   it('provides the revised homepage language in every supported locale', () => {
     for (const lang of SUPPORTED_UI_LANGS) {
       const bundle = JSON.parse(fs.readFileSync(`i18n/${lang}/home.json`, 'utf8')).home;
-      const values = [bundle.meta?.title, bundle.hero?.subtitle, bundle.trendingBlocks?.title];
+      const values = [bundle.meta?.title, bundle.hero?.subtitle, bundle.stats?.blocks];
 
       for (const value of values) {
         expect(value).withContext(`${lang} is missing revised homepage copy`)

@@ -1,7 +1,9 @@
+import Block from '../server/db/models/Block.js';
+import * as cache from '../server/services/cache.js';
 import {
   getHomeActivitySince,
   getHomeActivityVisibility,
-  getHomeTopBlocksOptions,
+  getHomeFeedPosts,
   getHomeTrendingTagsOptions,
   HOME_FEED_PREVIEW_CHARS,
   HOME_ACTIVITY_MINIMUM,
@@ -34,13 +36,7 @@ describe('homepage activity visibility', () => {
     });
   });
 
-  it('builds the shared locale-aware homepage cache request options', () => {
-    expect(getHomeTopBlocksOptions('ru', 6)).toEqual({
-      lockedOnly: false,
-      limit: 26,
-      preferredLang: 'ru',
-      includePinnedHome: true
-    });
+  it('builds the shared locale-aware trending tags cache request options', () => {
     expect(getHomeTrendingTagsOptions('ru')).toEqual({
       limit: 10,
       sortBy: 'totalBlocks',
@@ -105,5 +101,105 @@ describe('homepage activity visibility', () => {
     expect(cards[1].roomName).toBe('computing');
     expect(cards[1].lang).toBe('en');
     expect(cards[1].bannerImage.url).toBe('https://example.com/banner.jpg');
+  });
+});
+
+
+describe('homepage editorial feed', () => {
+  const now = new Date('2026-12-12T12:00:00Z');
+
+  function post(id, overrides = {}) {
+    return {
+      _id: id,
+      groupId: id,
+      roomId: id,
+      title: id,
+      lang: 'en',
+      description: 'A substantial introduction describing what the reader can expect.',
+      contentLength: 1500,
+      createdAt: new Date('2025-12-12T12:00:00Z'),
+      ...overrides
+    };
+  }
+
+  function mockFeed({ candidates, pinned = [], missing = [] }) {
+    spyOn(Block, 'aggregate').and.callFake(pipeline => ({
+      exec: async () => pipeline[0].$match.visibility === 'public' ? candidates : pinned
+    }));
+    return spyOn(Block, 'find').and.callFake(query => ({
+      lean() {
+        return this;
+      },
+      exec: async () => candidates.filter(candidate => (
+        query._id.$in.includes(candidate._id) && !missing.includes(candidate._id)
+      )).reverse()
+    }));
+  }
+
+  beforeEach(() => cache.clear());
+  afterEach(() => cache.clear());
+
+  it('favors editorial quality over votes and recency while spreading repeated topics', async () => {
+    const bannerImage = { url: 'https://example.com/banner.jpg' };
+    const series = {
+      bannerImage,
+      roomId: 'fiction',
+      tags: ['Shira, Sumi, and Freya'],
+      editorial: { clusterKey: 'shira-sumi-freya', role: 'pillar' }
+    };
+    const find = mockFeed({
+      candidates: [
+        post('popular', { voteCount: 200, createdAt: now }),
+        post('series-1', series),
+        post('series-2', series),
+        post('series-3', { ...series, roomId: 'travel' }),
+        post('physics', { bannerImage }),
+        post('botany', { bannerImage }),
+        post('thin', { description: '', contentLength: 12, bannerImage })
+      ]
+    });
+
+    const result = await getHomeFeedPosts({ now });
+    const ids = result.exact.map(item => item._id);
+
+    expect(ids[0]).toMatch(/^series-/);
+    expect(ids.slice(1, 3)).toEqual(jasmine.arrayWithExactContents(['physics', 'botany']));
+    expect(ids).toContain('popular');
+    expect(ids).not.toContain('thin');
+    expect(find).toHaveBeenCalledOnceWith({
+      _id: { $in: ids },
+      visibility: 'public',
+      status: 'locked'
+    });
+  });
+
+  it('keeps pins first, deduplicates their translations, and reserves room for each language', async () => {
+    const pin = post('pinned', { groupId: 'pinned-family', pinnedAt: now });
+    const exact = Array.from({ length: 21 }, (_, index) => post(`en-${index}`));
+    const fallback = Array.from({ length: 4 }, (_, index) => post(`es-${index}`, { lang: 'es' }));
+    mockFeed({
+      pinned: [pin],
+      candidates: [
+        ...fallback,
+        ...exact,
+        post('duplicate-pin', { groupId: 'pinned-family', lang: 'es' })
+      ]
+    });
+
+    const result = await getHomeFeedPosts({ now, fallbackLimit: 2 });
+
+    expect(result.exact[0]).toEqual(pin);
+    expect(result.exact).toHaveSize(20);
+    expect(result.sourceFallbacks).toHaveSize(2);
+    expect(result.sourceFallbacks.every(item => item.lang === 'es')).toBeTrue();
+    expect(result.sourceFallbacks.map(item => item._id)).not.toContain('duplicate-pin');
+  });
+
+  it('skips posts that became unavailable after the candidate pool was cached', async () => {
+    mockFeed({ candidates: [post('hidden'), post('visible')], missing: ['hidden'] });
+
+    const result = await getHomeFeedPosts({ now });
+
+    expect(result.exact.map(item => item._id)).toEqual(['visible']);
   });
 });
