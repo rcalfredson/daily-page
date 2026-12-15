@@ -1,4 +1,4 @@
-import { forestHomesteadDevelopmentEnabled, homesteadDevelopmentEnvironment } from '../services/forestHomesteadAvailability.js';
+import { forestHomesteadDevelopmentEnabled, forestSpatialDevelopmentEnabled, homesteadDevelopmentEnvironment } from '../services/forestHomesteadAvailability.js';
 import express from 'express';
 
 import { isAuthenticated } from '../middleware/auth.js';
@@ -33,6 +33,7 @@ export function buildForestRouteHandler({
         homesteadEnabled: developmentEnabled
           || bootstrap.homesteadEstablished && homesteadDevelopmentEnvironment(),
         structureEnabled: developmentEnabled,
+        spatialEnabled: forestSpatialDevelopmentEnabled(req.user.id),
         forestStatus: bootstrap.status,
         bootstrap
       });

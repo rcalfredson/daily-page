@@ -1,3 +1,4 @@
+import { canonicalSpatialEdit, editSpatialBuild, emptySpatialBuild, spatialBuildTimber } from '../../public/js/forest-spatial-construction.js';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import ForestHomestead from '../db/models/ForestHomestead.js';
@@ -59,6 +60,8 @@ async function transact(work) {
 }
 export function canonicalHomesteadCommand(input) {
   const fields = ['action', 'operationId', 'forestId', 'expectedRevision', 'terrainToken'];
+  const spatial = input?.action === 'spatial-edit' ? canonicalSpatialEdit(input.edit) : null;
+  if (spatial) fields.push('edit');
   if (['home', 'cart'].includes(input?.action)) fields.push('design');
   if (input?.action === 'park') fields.push('parking');
   if (input?.action === 'companion') fields.push('encounter');
@@ -80,7 +83,7 @@ export function canonicalHomesteadCommand(input) {
   if (QUINCE_CALENDAR_ACTIONS.includes(input?.action) && Object.hasOwn(input, 'timeZone')) fields.push('timeZone');
   if (!input || typeof input !== 'object' || Array.isArray(input)
     || !['establish', 'supplies', 'home', 'cart', 'park', 'recover', 'companion', 'orchard-outing', 'rocky-edge', 'rocky-cliff', ...ORCHARD_ACTIONS,
-      ...VILLAGE_ACTIONS].includes(input.action) && !goodsAction && !pieceAction && !structureAction
+      ...VILLAGE_ACTIONS].includes(input.action) && !goodsAction && !pieceAction && !structureAction && !spatial
     || Object.keys(input).length !== fields.length || fields.some(f => !Object.hasOwn(input, f))
     || !HOMESTEAD_UUID.test(input.operationId) || !HOMESTEAD_UUID.test(input.forestId)
     || !Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0 || input.expectedRevision >= Number.MAX_SAFE_INTEGER
@@ -113,6 +116,7 @@ export function canonicalHomesteadCommand(input) {
       || !['x', 'y'].every(key => Number.isSafeInteger(input.site[key]) && Math.abs(input.site[key]) <= 3600))
     || fields.includes('encounter') && !COMPANION_ENCOUNTERS.includes(input.encounter)) fail('HOME_INVALID_INPUT');
   const command = Object.fromEntries(fields.map(f => [f, input[f]]));
+  if (spatial) command.edit = spatial;
   if (command.design) command.design = Object.fromEntries(['version', ...Object.keys(input.action === 'home'
     ? HOME_DESIGN_OPTIONS : CART_DESIGN_OPTIONS)].map(k => [k, input.design[k]]));
   if (command.parking) command.parking = Object.fromEntries(['worldX', 'worldY', 'heading'].map(k => [k, input.parking[k]]));
@@ -135,7 +139,7 @@ function packFenceRun(next, pieceIds) {
   next.holdings = replaceConstructionCommitment({ holdings: next.holdings,
     previousCommitment: { timber: forestBuildingTimber(packed) }, nextCost: {},
     capacity: HOMESTEAD_MATERIAL_CAPACITY,
-    otherCommitments: { ...next.cartCommitment, timber: next.cartCommitment.timber + forestBuildingTimber(remaining) + structureTimber(next.structures) } }).holdings;
+    otherCommitments: { ...next.cartCommitment, timber: next.cartCommitment.timber + forestBuildingTimber(remaining) + structureTimber(next.structures) + spatialBuildTimber(next.spatial) } }).holdings;
   next.pieces = remaining;
 }
 
@@ -155,7 +159,7 @@ async function changeBuildingPiece(next, command, placementAllowed) {
   const piece = placing ? { id: command.operationId, kind: command.kind,
     timber: FOREST_BUILDING_PIECES[command.kind].timber } : { ...old };
   if (placing || packing) {
-    const otherTimber = next.cartCommitment.timber + forestBuildingTimber(next.pieces) + structureTimber(next.structures) - (old?.timber ?? 0);
+    const otherTimber = next.cartCommitment.timber + forestBuildingTimber(next.pieces) + structureTimber(next.structures) + spatialBuildTimber(next.spatial) - (old?.timber ?? 0);
     next.holdings = replaceConstructionCommitment({ holdings: next.holdings,
       previousCommitment: old ? { timber: old.timber } : {}, nextCost: packing ? {} : { timber: piece.timber },
       capacity: HOMESTEAD_MATERIAL_CAPACITY, otherCommitments: { ...next.cartCommitment, timber: otherTimber } }).holdings;
@@ -175,7 +179,7 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
   DeletionModel = AccountDeletionRequest, transactionRunner = transact, acquireFence = acquireForestLedgerFence,
   enabled = () => false, guidedStart = false, planSite = unsupported, validatePlacement = unsupported,
   orchardEnabled = () => false, planOrchard = unsupported, planOuting = unsupported, validateOrchardPlanting = unsupported,
-  villageAvailable = unsupported, planEdge = unsupported, validatePiecePlacement = unsupported, validateFenceRun = unsupported, readStructureLand = unsupported,
+  villageAvailable = unsupported, planEdge = unsupported, validatePiecePlacement = unsupported, validateFenceRun = unsupported, readStructureLand = unsupported, readSpatialGround = unsupported,
   clock = () => new Date(), generateId = () => crypto.randomUUID() } = {}) {
   async function authority(ownerUserId, session) {
     if (typeof ownerUserId !== 'string' || !/^[a-f0-9]{24}$/.test(ownerUserId)) fail('HOME_INVALID_INPUT');
@@ -273,7 +277,7 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
           const pieces = command.panels.map(panel => ({ id: generateId(), kind: 'fence', timber, ...panel }));
           const budget = replaceConstructionCommitment({ holdings: next.holdings, previousCommitment: {},
             nextCost: { timber: pieces.length * timber }, capacity: HOMESTEAD_MATERIAL_CAPACITY,
-            otherCommitments: { ...next.cartCommitment, timber: next.cartCommitment.timber + forestBuildingTimber(next.pieces) + structureTimber(next.structures) } });
+            otherCommitments: { ...next.cartCommitment, timber: next.cartCommitment.timber + forestBuildingTimber(next.pieces) + structureTimber(next.structures) + spatialBuildTimber(next.spatial) } });
           if (!await validateFenceRun({ ...scope, world, record: previous, pieces, session })) fail('HOME_PIECE_BLOCKED');
           next.holdings = budget.holdings;
           next.pieces.push(...pieces);
@@ -302,6 +306,19 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
             updated = apply(land);
           }
           next.structures = updated.pieces;
+          next.holdings.timber = updated.timber;
+        }
+        if (command.action === 'spatial-edit') {
+          if (next.starterSuppliesClaimed === false) fail('HOME_SUPPLIES_REQUIRED');
+          const state = { ...(previous.spatial ?? emptySpatialBuild()), timber: next.holdings.timber, revision: previous.revision };
+          const edit = command.edit;
+          const provisional = editSpatialBuild(state, edit, () => ({ z: 0, placeable: true }));
+          const blocked = problem => { throw Object.assign(new ForestHomesteadError('HOME_STRUCTURE_BLOCKED'), { problem }); };
+          if (provisional.problem) blocked(provisional.problem);
+          const ground = await readSpatialGround({ ...scope, world, record: previous, build: provisional, session });
+          const updated = editSpatialBuild(state, edit, ground);
+          if (updated.problem) blocked(updated.problem);
+          next.spatial = { version: 1, joints: updated.joints, members: updated.members, surfaces: updated.surfaces, benches: updated.benches };
           next.holdings.timber = updated.timber;
         }
         if (command.action === 'orchard-survey') {
@@ -413,7 +430,7 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
             && !availableOrchardDyes(previous).includes(command.design.cloth)) fail('HOME_ORCHARD_DYE_LOCKED');
           const budget = replaceConstructionCommitment({ holdings: previous.holdings,
             previousCommitment: previous.cartCommitment, nextCost: homesteadCartCost(command.design), capacity: HOMESTEAD_MATERIAL_CAPACITY,
-            otherCommitments: { timber: forestBuildingTimber(previous.pieces) + structureTimber(previous.structures) } });
+            otherCommitments: { timber: forestBuildingTimber(previous.pieces) + structureTimber(previous.structures) + spatialBuildTimber(previous.spatial) } });
           next.cartDesign = command.design; next.holdings = budget.holdings; next.cartCommitment = budget.commitment;
         }
         if (command.action === 'park') {

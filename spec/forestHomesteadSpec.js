@@ -1,3 +1,4 @@
+import { queryOwnerTerrain } from '../public/js/owner-forest-terrain-authority.js';
 import crypto from 'node:crypto';
 import ForestHomestead from '../server/db/models/ForestHomestead.js';
 import { buildForestHomesteadService, canonicalHomesteadCommand } from '../server/services/forestHomestead.js';
@@ -117,6 +118,54 @@ describe('transactional homestead authority', () => {
     expect((await mutate(h, pack)).holdings).toEqual(initial.holdings);
     await expectAsync(mutate(h, command('piece-pack', moved.revision + 1, { pieceId: place.operationId })))
       .toBeRejectedWithError('HOME_PIECE_CHANGED');
+  });
+  it('checks elevated construction against active terrain and existing ground reservations', async () => {
+    const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
+    const seed = createHomeStudyFixture({ generation: 4 }).seed;
+    const worldWithTerrain = { ...world(), worldSeed: seed, terrain: { generationVersion: 4 } };
+    const { readSpatialGround } = buildForestHomesteadGeography({
+      TreeModel: empty, MarkerModel: empty, readGarden: async () => ({ plants: [{ worldX: 5000, worldY: 5000 }] }),
+      readTerrain: async ({ bounds }) => queryOwnerTerrain({ seed, bounds, generationVersion: 4, records: [] })
+    });
+    const record = await establish(harness());
+    const ground = await readSpatialGround({ record, world: worldWithTerrain, ownerUserId: OWNER, session: {},
+      build: { joints: [{ x: 5000, y: 5000 }], benches: [] } });
+    expect(ground(5000, 5000).reserved).toBeTrue();
+    expect(ground(7000, 7000).reserved).toBeTrue();
+    const clearPlots = [4780, 4820, 4860, 4900, 5100, 5140, 5180].filter(x => ground(x, 5000).placeable);
+    expect(clearPlots.length).toBeGreaterThan(0);
+  });
+  it('commits elevated space and its bench through the same revision and timber ledger', async () => {
+    const h = harness({ readSpatialGround: async () => () => ({ z: 0, placeable: true }) });
+    const before = await establish(h);
+    let current = before;
+    const save = async edit => {
+      const intent = command('spatial-edit', current.revision, edit ? { edit } : {});
+      current = await mutate(h, intent);
+      return intent;
+    };
+    const uuid = () => crypto.randomUUID();
+    const corners = [];
+    for (const [x, y] of [[5000, 5000], [5120, 5000], [5000, 5120]]) {
+      const id = uuid();
+      await save({ action: 'establish', id, point: { x, y, z: 0 }, height: 48 });
+      corners.push(id + '/top');
+    }
+    const panel = uuid(), bench = uuid();
+    await save({ action: 'span', id: panel, corners });
+    const place = await save({ action: 'bench', id: bench, point: { x: 5030, y: 5030, z: 48 }, support: panel, rotation: 1 });
+    expect(current.holdings.timber).toBe(before.holdings.timber - 15);
+    expect((await mutate(h, place)).operation.replayed).toBeTrue();
+    expect((await h.service.read({ ownerUserId: OWNER })).spatial.benches[0].z).toBe(48);
+    expect(homesteadPlacementAllowed(current, { worldX: 5050, worldY: 5050 })).toBeFalse();
+    const committed = h.record();
+    await expectAsync(mutate(h, command('spatial-edit', current.revision, { edit: { action: 'pack', id: panel } })))
+      .toBeRejectedWithError('HOME_STRUCTURE_BLOCKED');
+    expect(h.record()).toEqual(committed);
+    await save({ action: 'pack', id: bench });
+    expect(current.holdings.timber).toBe(before.holdings.timber - 9);
+    const cart = await mutate(h, command('cart', current.revision, { design: DEFAULT_CART_DESIGN }));
+    expect(cart.holdings).toEqual(current.holdings);
   });
   it('saves a shelter with the shared timber ledger and validates both connected roofs together', async () => {
     const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };

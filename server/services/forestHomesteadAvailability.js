@@ -9,3 +9,7 @@ export function forestHomesteadDevelopmentEnabled(ownerUserId, environment = pro
   return String(environment.FOREST_HOMESTEAD_DEV_OWNER_IDS || '').split(',')
     .map(id => id.trim()).filter(id => /^[a-f0-9]{24}$/.test(id)).includes(String(ownerUserId));
 }
+
+export function forestSpatialDevelopmentEnabled(ownerUserId, environment = process.env) {
+  return environment.FOREST_SPATIAL_DEV === 'true' && forestHomesteadDevelopmentEnabled(ownerUserId, environment);
+}

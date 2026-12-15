@@ -16,6 +16,7 @@ import { generateForestTreeAssetV3 } from '../../server/services/forestTreeGener
 import { encodeForestSceneAssets } from '../../server/services/forestSceneAssetTransport.js';
 import { initI18n } from '../../server/services/i18n.js';
 import { uiPrefixAndLangContext } from '../../server/middleware/uiPrefix.js';
+import { registerSpatialStudy } from '../lib/forestSpatialStudy.js';
 import { editStructure, STRUCTURE_TIMBER } from '../../public/js/forest-structure.js';
 
 const OWNER = '64b00000000000000000a093';
@@ -25,8 +26,9 @@ const ACTIVATION = 'a9300000-0000-4000-8000-000000000002';
 export function createHomeCartStudyApp(options = {}) {
   if (process.env.NODE_ENV === 'production') throw new Error('Home/cart study is development-only.');
   const fixture = options.persistence?.fixture || createHomeStudyFixture(options);
-  const structural = options.structural === true;
-  if (structural) {
+  const spatial = options.spatial === true;
+  const structural = options.structural === true || spatial;
+  if (structural && !spatial) {
     [[-140, -122], [-195, -91], [-157, -198], [146, -202]].forEach(([x, y], index) => {
       const tree = { id: `shelter-grove-${index}`, x, y, radius: 35, kind: 'tree', collisionRadius: 20 };
       fixture.obstacles.push(tree);
@@ -47,7 +49,8 @@ export function createHomeCartStudyApp(options = {}) {
   const trees = fixture.obstacles.filter(o => o.kind === 'tree').map((o, i) => ({ id: o.id,
     worldX: o.x, worldY: o.y, collisionRadius: o.collisionRadius, scale: 1, assetKey: assets[i % assets.length].cacheKey }));
   const app = express();
-  if (structural) {
+  if (spatial) registerSpatialStudy(app, express.json({ limit: '4kb' }), requireForestAuthoredMutationOrigin);
+  if (structural && !spatial) {
     let state = { pieces: [], timber: STRUCTURE_TIMBER, revision: 0 };
     const maxSpan = options.structureMaxSpan;
     const view = () => ({ ...state, maxSpan, connectedMoves: true });
@@ -103,6 +106,7 @@ export function createHomeCartStudyApp(options = {}) {
   });
   app.use(express.static('public'));
   if (structural) {
+    if (spatial) app.get('/__study/spatial-entry.js', (req, res) => res.sendFile(`${process.cwd()}/scripts/dev/forestSpatialEntry.js`));
     app.get('/__study/structure-entry.js', (req, res) => res.sendFile(`${process.cwd()}/scripts/dev/forestStructureEntry.js`));
     app.get('/__study/structure.css', (req, res) => res.sendFile(`${process.cwd()}/scripts/dev/forestStructureStudy.css`));
   }
@@ -132,15 +136,15 @@ export function createHomeCartStudyApp(options = {}) {
       }
       if (!structural && plan.status !== 'ready') return res.status(409).send(`<h1>No connected site in this study</h1><p>${plan.reason}</p><p>The existing world was not changed.</p><a href="/__study/report">Study report</a>`);
       const spawn = { ...model.bootstrap.spawn,
-        worldX: saved?.arrival?.worldX ?? plan?.spawn.x ?? model.bootstrap.spawn.worldX,
-        worldY: saved?.arrival?.worldY ?? plan?.spawn.y ?? model.bootstrap.spawn.worldY };
+        worldX: spatial ? -96 : saved?.arrival?.worldX ?? plan?.spawn.x ?? model.bootstrap.spawn.worldX,
+        worldY: spatial ? 30 : saved?.arrival?.worldY ?? plan?.spawn.y ?? model.bootstrap.spawn.worldY };
       model.bootstrap.spawn = spawn;
       model.bootstrap.delivery.initialCells = ownerForestCellsAround(spawn, 720);
       const data = { plan, generation: fixture.generation, extent: 3600, ...(saved ? { saved } : {}) };
       let html = pug.renderFile(`views/${view}.pug`, { ...res.locals, ...model })
         .replace(/<script>[\s\S]*?<\/script>/g, '')
         .replace(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/g,
-          (tag, src) => src === '/js/owner-forest.js' ? `<script type="module" src="/__study/${structural ? 'structure-entry' : 'entry'}.js"></script>` : '')
+          (tag, src) => src === '/js/owner-forest.js' ? `<script type="module" src="/__study/${spatial ? 'spatial-entry' : structural ? 'structure-entry' : 'entry'}.js"></script>` : '')
         .replace(/<link\b[^>]*href="https?:[^>]*>/g, '');
       html = html.replace('</head>', '<link rel="stylesheet" href="/__study/style.css"><link rel="stylesheet" href="/css/forest-companion.css"></head>')
         .replace('</body>', `<script type="application/json" id="home-cart-study">${JSON.stringify(data).replace(/</g, '\\u003c')}</script></body>`);
@@ -197,15 +201,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         console.log(JSON.stringify({ generation, seed, occupancy, ...r }));
       }
     }
-  } else if (['serve', 'structure', 'structure-wide'].includes(action)) {
+  } else if (['serve', 'structure', 'structure-wide', 'spatial'].includes(action)) {
     const structural = action !== 'serve', wider = action === 'structure-wide';
-    const { app, plan } = createHomeCartStudyApp({ structural, ...(wider ? { structureMaxSpan: 200 } : {}),
-      generation: Number(process.env.FOREST_CART_GENERATION ?? 4),
-      seed: STUDY_SEEDS[Number(process.env.FOREST_CART_SEED ?? 0)], occupancy: process.env.FOREST_CART_OCCUPANCY || 'mixed' });
-    const port = Number(process.env.FOREST_CART_PORT || (wider ? 4187 : structural ? 4186 : 4183));
+    const spatial = action === 'spatial';
+    const { app, plan } = createHomeCartStudyApp({ structural, spatial, ...(wider ? { structureMaxSpan: 200 } : {}),
+      generation: Number(process.env.FOREST_CART_GENERATION ?? (spatial ? 0 : 4)),
+      seed: STUDY_SEEDS[Number(process.env.FOREST_CART_SEED ?? 0)], occupancy: process.env.FOREST_CART_OCCUPANCY || (spatial ? 'empty' : 'mixed') });
+    const port = Number(process.env.FOREST_CART_PORT || (spatial ? 4192 : wider ? 4187 : structural ? 4186 : 4183));
     const server = app.listen(port, '127.0.0.1');
     await once(server, 'listening');
     console.log(`${structural ? 'Unsettled forest' : 'Home/cart'} study: http://127.0.0.1:${server.address().port}/en/forest`);
     if (plan) console.log(JSON.stringify(plan));
-  } else throw new Error('Use forestHomeCartFixture.js serve|report|structure|structure-wide');
+  } else throw new Error('Use forestHomeCartFixture.js serve|report|structure|structure-wide|spatial');
 }

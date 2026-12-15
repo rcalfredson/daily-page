@@ -51,7 +51,7 @@ import {
   replaceOwnerForestAuthoredRegion
 } from './owner-forest-scene.js';
 
-export function startOwnerForest({ createExtension = () => null, createTraveler, unifiedNavigation = false } = {}) {
+export function startOwnerForest({ createExtension = () => null, createTraveler, unifiedNavigation = false, positionNamespace } = {}) {
   const payload = document.getElementById('owner-forest-bootstrap');
   const copyPayload = document.getElementById('owner-forest-copy');
   const viewport = document.querySelector('[data-owner-forest-viewport]');
@@ -60,7 +60,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   const bootstrap = JSON.parse(payload.textContent);
   const copy = JSON.parse(copyPayload.textContent);
   const forestSeed = bootstrap.environment?.seed;
-  const positionKey = forestSeed && `forest-position:${forestSeed}`;
+  const positionKey = forestSeed && `forest-position:${forestSeed}${positionNamespace ? `:${positionNamespace}` : ''}`;
   const terrainToken = bootstrap.terrain?.token ?? null;
   const savedPosition = bootstrap.returnDestination ? null : readSavedPosition();
   const context = canvas.getContext('2d');
@@ -268,6 +268,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       loadNearbyCells(); loadNearbyAuthoredCells(); updateFocus(); requestRender();
     },
     requestRender,
+    reframe() { frameCamera(); requestRender(); },
     reloadRegions: () => {
       loadedCells.clear(); loadedAuthoredCells.clear(); retryNearbyAfter = 0;
       loadNearbyCells(); loadNearbyAuthoredCells();
@@ -296,7 +297,11 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       const saved = JSON.parse(window.localStorage.getItem(positionKey));
       if (saved?.terrainToken === terrainToken && [saved.worldX, saved.worldY].every(
         value => Number.isFinite(value) && Math.abs(value) <= OWNER_FOREST_COORDINATE_LIMIT
-      )) return { worldX: saved.worldX, worldY: saved.worldY };
+      )) return {
+        worldX: saved.worldX, worldY: saved.worldY,
+        ...(typeof saved.support === 'string' && Number.isFinite(saved.worldZ)
+          ? { support: saved.support, worldZ: saved.worldZ } : {})
+      };
     } catch { /* The forest can be entered without access to browser storage. */ }
     return null;
   }
@@ -311,7 +316,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
 
   function rememberPosition(time) {
     if (!positionKey || arrivalPending() || extension?.hidePlayer?.()) return;
-    positionToSave = { worldX: player.worldX, worldY: player.worldY, terrainToken };
+    positionToSave = { worldX: player.worldX, worldY: player.worldY, terrainToken,
+      ...(player.support ? { support: player.support, worldZ: player.worldZ } : {}) };
     if (time >= nextPositionWrite) flushPosition(time);
   }
 
@@ -854,10 +860,10 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       || !ownerForestCellsAround(player, bootstrap.spatialIndex.cellSize)
         .every(cell => loadedCells.has(ownerForestCellId(cell))))) return;
     restoringPosition = false;
-    const clear = !loadFailed && terrain.sample(player).walkable
-      && !ownerForestPositionCollides(player, [...placementsById.values()])
-      && !traveler?.blocksMovement(player)
-      && extension?.canWalk?.(player, player) !== false;
+    const clear = !loadFailed && (extension?.restorePosition
+      ? extension.restorePosition(player)
+      : terrain.sample(player).walkable && !ownerForestPositionCollides(player, [...placementsById.values()])
+        && !traveler?.blocksMovement(player) && extension?.canWalk?.(player, player) !== false);
     if (!clear) {
       if (!loadFailed) {
         try { window.localStorage.removeItem(positionKey); } catch { /* Storage may be unavailable. */ }
@@ -1114,7 +1120,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         worldY: placement.preview.worldY
       }] : []),
       ...(!arrivalPending() && !extension?.hidePlayer?.()
-        ? [{ kind: 'player', id: '~player', player: true, worldY: player.worldY + terrain.elevation(player) }] : [])
+        ? [{ kind: 'player', id: '~player', player: true, worldY: extension?.playerDepth?.(player) ?? player.worldY + terrain.elevation(player) }] : [])
     ].sort((a, b) => a.worldY - b.worldY || a.kind.localeCompare(b.kind)
       || a.id.localeCompare(b.id));
     const placementBounds = extension?.placementPaintBounds?.();
@@ -1145,7 +1151,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         terrain.paintDepth(context, item, view);
       } else if (item.player) {
         paintForestHumanoid(context, Math.round(player.worldX - view.x),
-          Math.round(player.worldY - view.y - terrain.elevation(player)), {
+          Math.round(player.worldY - view.y - (player.worldZ ?? terrain.elevation(player))), {
             profile: FOREST_HUMANOID_PROFILES.player,
             motion: playerMotion,
             gesture: extension?.playerGesture?.() || null,
@@ -1166,7 +1172,9 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   }
 
   function frameCamera() {
-    Object.assign(camera, ownerForestCamera(player, camera, { reserveDock: extension?.reserveDock }));
+    const focus = player.worldZ == null ? player : { ...player, worldY: player.worldY - player.worldZ };
+    Object.assign(camera, ownerForestCamera(focus, camera, { reserveDock: extension?.reserveDock }));
+    extension?.frameCamera?.(camera);
   }
 
   function resize() {

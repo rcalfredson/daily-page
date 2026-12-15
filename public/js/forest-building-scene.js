@@ -48,7 +48,7 @@ function buildingIcon(kind) {
 }
 
 export function createForestBuildingScene({ api, dock, read, canPlace, canSit, canRemainSeated, canReach, blocked,
-  canEditFence, moveFence, packFence, save, say, openShelter }) {
+  canEditFence, moveFence, packFence, save, say, openShelter, openSpatial, canOpenSpatial, spatialBench }) {
   const viewport = dock.closest('[data-owner-forest-viewport]');
   const openBuild = viewport.querySelector('[data-build-open]');
   const fromSatchel = viewport.querySelector('[data-build-from-satchel]');
@@ -73,6 +73,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
             <small>${item.timber} timber</small>
           </button>`).join('')}
         ${openShelter ? '<button type="button" class="forest-build-tile" data-build-shelter aria-controls="structure-workbench"><span class="structure-icon" data-icon="covering" aria-hidden="true"></span><strong>Shelter</strong><small>Posts &amp; coverings</small></button>' : ''}
+        ${openSpatial ? '<button type="button" class="forest-build-tile" data-build-space><span class="structure-icon" data-icon="post" aria-hidden="true"></span><strong>Build space</strong><small>Timbers &amp; panels</small></button>' : ''}
       </div>
       <p data-piece-palette-status role="status" hidden></p>
     </section>
@@ -109,6 +110,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
   const balance = control('balance'), paletteStatus = control('palette-status');
   const choices = buildItems.map(([kind, item]) => ({ kind, item, button: palette.querySelector(`[data-build-${kind}]`) }));
   const shelter = palette.querySelector('[data-build-shelter]');
+  const spatial = palette.querySelector('[data-build-space]');
   const near = control('near'), sit = control('sit'), move = control('move'), pack = control('pack');
   const transfer = control('transfer');
   const nearTitle = control('near-title');
@@ -147,7 +149,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     api.closeMore?.();
     showPalette(true);
     update(api.state());
-    (choices.find(({ button }) => !button.disabled)?.button ?? (shelter && !shelter.disabled ? shelter : close)).focus({ preventScroll: true });
+    (choices.find(({ button }) => !button.disabled)?.button ?? (shelter && !shelter.disabled ? shelter : spatial && !spatial.disabled ? spatial : close)).focus({ preventScroll: true });
   }
   function closePalette() {
     showPalette(false);
@@ -315,6 +317,11 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     stand();
     openShelter();
   });
+  spatial?.addEventListener('click', () => {
+    showPalette(false);
+    stand();
+    openSpatial();
+  });
   palette.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     closePalette();
@@ -328,7 +335,12 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
   });
   for (const { kind, button } of choices) {
     button.addEventListener('click', () => {
-      if (palette.hidden || button.disabled || !canPlace() || blocked()) return;
+      if (palette.hidden || button.disabled || blocked()) return;
+      if (kind === 'bench' && spatialBench?.available()) {
+        showPalette(false); stand(); spatialBench.place();
+        return;
+      }
+      if (!canPlace()) return;
       showPalette(false);
       begin(kind);
     });
@@ -460,15 +472,20 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     move.disabled = pack.disabled = editBlocked(nearby);
     if (palette.hidden) return;
     if (shelter) shelter.disabled = !canPlace() || record.starterSuppliesClaimed === false;
+    if (spatial) spatial.disabled = !canOpenSpatial() || record.starterSuppliesClaimed === false;
     const hint = record.starterSuppliesClaimed === false ? 'Unpack starter supplies at home to build.'
-      : !canPlace() ? 'Build on foot in the top-down view.'
+      : spatialBench?.available() ? '' : !canPlace() ? 'Build on foot in the top-down view.'
       : pieces.length >= FOREST_BUILDING_LIMIT ? 'Pack up a piece to make room for another.'
       : choices.every(({ item }) => record.holdings.timber < item.timber) ? 'You need more timber to build.'
       : '';
     updateText(balance, `${record.holdings.timber} timber available`);
     updateText(paletteStatus, hint);
     paletteStatus.hidden = !hint;
-    for (const { item, button } of choices) {
+    for (const { kind, item, button } of choices) {
+      if (spatialBench?.available()) {
+        button.disabled = kind !== 'bench' || blocked() || record.holdings.timber < item.timber;
+        continue;
+      }
       button.disabled = Boolean(hint) || blocked() || Boolean(draft) || record.holdings.timber < item.timber;
     }
   }

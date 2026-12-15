@@ -1,3 +1,4 @@
+import { spatialFootprintClear, spatialGeometry } from '../../public/js/forest-spatial-construction.js';
 import { coveringCorners, coveringFootprint, structureClear } from '../../public/js/forest-structure.js';
 import ForestWritingTree from '../db/models/ForestWritingTree.js';
 import ForestAuthoredObject from '../db/models/ForestAuthoredObject.js';
@@ -34,11 +35,19 @@ function withPlantedTrees(land, { orchard }) {
   const trees = orchardTrees(orchard).map(({ point }) => ({ ...point, radius: ORCHARD_PLANTING_RADIUS }));
   return { ...land, obstacles: [...land.obstacles, ...trees] };
 }
-function withBuildingPieces(land, { pieces = [], structures = [] }) {
+function withBuildingPieces(land, { pieces = [], structures = [], spatial }) {
   const existing = pieces.map(piece => ({ ...piece.point, radius: FOREST_BUILDING_PIECES[piece.kind].radius }));
   const shelters = structures.flatMap(piece => piece.kind === 'post' ? [{ ...piece.footing, radius: 16 }]
     : coveringFootprint(coveringCorners(structures, piece), 24, 20));
-  return { ...land, obstacles: [...land.obstacles, ...existing, ...shelters] };
+  const timber = spatial ? spatialGeometry(spatial) : null;
+  const elevated = timber ? timber.surfaces.flatMap(surface => coveringFootprint(surface.corners, 24, 20)) : [];
+  for (const { from, to } of timber?.members ?? []) {
+    const count = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 24));
+    for (let i = 0; i <= count; i++) elevated.push({ x: from.x + (to.x - from.x) * i / count,
+      y: from.y + (to.y - from.y) * i / count, radius: 18 });
+  }
+  for (const { x, y } of spatial?.benches ?? []) elevated.push({ x, y, radius: FOREST_BUILDING_PIECES.bench.radius });
+  return { ...land, obstacles: [...land.obstacles, ...existing, ...shelters, ...elevated] };
 }
 
 export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, MarkerModel = ForestAuthoredObject,
@@ -127,6 +136,7 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
         const clear = fixedHomesteadClear(record, amberClearingEnabled(args.ownerUserId));
         if (!fencePreservesAccess(piece, record.pieces, p => land.terrainAt(p).walkable && clear(p)
           && structureClear(record.structures, p, { postsOnly: true })
+          && spatialFootprintClear(record.spatial, p)
           && land.obstacles.every(o => Math.hypot(o.x - p.worldX, o.y - p.worldY) > o.collisionRadius + p.radius))) {
           throw new ForestHomesteadError('HOME_PIECE_ACCESS_BLOCKED');
         }
@@ -147,7 +157,37 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
     return ({ x, y, radius }) => {
       const p = { worldX: x, worldY: y, radius };
       return forestStructureSiteAllowed(record, p) && fixedClear(p) && land.terrainAt(p).placeable
+        && spatialFootprintClear(record.spatial, p)
         && occupied.every(o => Math.hypot(x - o.x, y - o.y) > radius + o.radius);
+    };
+  }
+  async function readSpatialGround({ record, build, ...args }) {
+    const zones = new Map(), size = 1920;
+    const positions = [...build.joints, ...build.benches];
+    for (const { x, y } of positions) {
+      // Each member and panel is at most 190 units across. This apron includes its
+      // full extent, even when its joints are in different spatial regions.
+      const cx = Math.floor(x / size), cy = Math.floor(y / size);
+      const key = `${cx}:${cy}`;
+      if (zones.has(key)) continue;
+      const apron = 224;
+      zones.set(key, await geography(args, { minX: cx * size - apron, maxX: (cx + 1) * size + apron,
+        minY: cy * size - apron, maxY: (cy + 1) * size + apron }));
+    }
+    const fixedClear = fixedHomesteadClear(record, amberClearingEnabled(args.ownerUserId));
+    return (x, y) => {
+      const cx = Math.floor(x / size), cy = Math.floor(y / size);
+      const matching = zones.get(`${cx}:${cy}`);
+      const land = matching ?? [...zones.entries()].find(([key]) => {
+        const [ix, iy] = key.split(':').map(Number);
+        return x >= ix * size - 224 && x <= (ix + 1) * size + 224
+          && y >= iy * size - 224 && y <= (iy + 1) * size + 224;
+      })?.[1];
+      const p = { worldX: x, worldY: y, radius: 8 };
+      const placeable = Boolean(land?.terrainAt(p).placeable && forestStructureSiteAllowed(record, p)
+        && fixedClear(p) && structureClear(record.structures, p)
+        && land.obstacles.every(o => Math.hypot(o.x - x, o.y - y) > o.radius + p.radius));
+      return { z: 0, placeable, reserved: !placeable };
     };
   }
   async function validateFenceRun({ record, pieces, ...args }) {
@@ -264,12 +304,12 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
     const fixedClear = fixedHomesteadClear(next, amberClearingEnabled(args.ownerUserId));
     const clear = p => Math.abs(p.worldX) + p.radius < 999_980_000 && Math.abs(p.worldY) + p.radius < 999_980_000
       && fixedClear(p) && landscape.terrainAt(p).walkable && forestBuildingClear(next.pieces, p)
-      && structureClear(next.structures, p)
+      && structureClear(next.structures, p) && spatialFootprintClear(next.spatial, p)
       && landscape.obstacles.every(o => Math.hypot(o.x - p.worldX, o.y - p.worldY) > o.collisionRadius + p.radius);
     const cart = { ...next.parking, design: next.cartDesign || DEFAULT_CART_DESIGN };
     return cartPoseClear(cart, clear) ? cartDismount(cart, clear) : null;
   }
   return { planSite, planOrchard, planOuting, planEdge, suggestProvisioner, villageAvailable, validateOrchardPlanting,
-    validatePiecePlacement, validateFenceRun, readStructureLand, arrival,
+    validatePiecePlacement, validateFenceRun, readStructureLand, readSpatialGround, arrival,
     validatePlacement: async args => Boolean(await arrival(args)) };
 }
