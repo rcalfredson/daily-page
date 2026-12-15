@@ -1,3 +1,4 @@
+import { spatialFootprintClear } from './forest-spatial-construction.js';
 import { structureClear } from './forest-structure.js';
 // Shared spatial contract. Publication/ownership/terrain checks belong to the server transaction.
 import { constructionHomeFootprint, DEFAULT_HOME_DESIGN } from './forest-construction-design.js';
@@ -81,7 +82,8 @@ export function homesteadPlacementAllowed(home, { worldX, worldY, radius = 17, w
   const point = { x: worldX, y: worldY };
   // This apron covers the entire compound cart and every supported dismount path.
   return Math.hypot(worldX - parking.worldX, worldY - parking.worldY) > 110 + radius
-    && (!checkStructures || structureClear(home.structures, { worldX, worldY, radius }))
+    && (!checkStructures || structureClear(home.structures, { worldX, worldY, radius })
+      && spatialFootprintClear(home.spatial, { worldX, worldY, radius }))
     && (!checkPieces || forestBuildingClear(home.pieces, { worldX, worldY, radius }))
     && homePlacementAllowed(layout, { ...point, radius, writer })
     && (!orchard || orchardPlacementAllowed(layout, orchard, point, radius))

@@ -1,3 +1,4 @@
+import { spatialGeometry } from '../../public/js/forest-spatial-construction.js';
 import { coveringCorners } from '../../public/js/forest-structure.js';
 import { rockyCliffTerrainProtections, rockyEdgeGeometry } from '../../public/js/forest-rocky-edge.js';
 import ForestHomestead from '../db/models/ForestHomestead.js';
@@ -42,24 +43,39 @@ export function homesteadTerrainProtections(home) {
   for (const piece of home.pieces || []) {
     points.push({ id: `piece:${piece.id}`, ...piece.point, radius: FOREST_BUILDING_PIECES[piece.kind].radius + 12 });
   }
+  function protectTriangle(corners, emit = add) {
+    const midpoints = corners.map((a, index) => {
+      const b = corners[(index + 1) % corners.length];
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    });
+    const triangles = [...corners.map((corner, index) =>
+      [corner, midpoints[index], midpoints[(index + 2) % corners.length]]), midpoints];
+    for (const triangle of triangles) {
+      const x = Math.round(triangle.reduce((sum, p) => sum + p.x / 3, 0));
+      const y = Math.round(triangle.reduce((sum, p) => sum + p.y / 3, 0));
+      const radius = Math.ceil(Math.max(...triangle.map(p => Math.hypot(x - p.x, y - p.y)))) + 24;
+      emit(x, y, radius);
+    }
+  }
   for (const piece of home.structures || []) {
     if (piece.kind === 'post') add(piece.footing.x, piece.footing.y, 30);
-    else {
-      const corners = coveringCorners(home.structures, piece);
-      const midpoints = corners.map((a, index) => {
-        const b = corners[(index + 1) % corners.length];
-        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      });
-      // Four small discs protect the roof's footprint without filling a region's protection budget.
-      const triangles = [...corners.map((corner, index) =>
-        [corner, midpoints[index], midpoints[(index + 2) % corners.length]]), midpoints];
-      for (const triangle of triangles) {
-        const x = Math.round(triangle.reduce((sum, p) => sum + p.x / 3, 0));
-        const y = Math.round(triangle.reduce((sum, p) => sum + p.y / 3, 0));
-        const radius = Math.ceil(Math.max(...triangle.map(p => Math.hypot(x - p.x, y - p.y)))) + 24;
-        add(x, y, radius);
-      }
+    else protectTriangle(coveringCorners(home.structures, piece));
+  }
+  if (home.spatial) {
+    const { members, surfaces } = spatialGeometry(home.spatial);
+    // Stacked floors with the same plan protect the same ground.
+    const discs = new Map();
+    function protect(x, y, radius) {
+      const key = `${x}:${y}`;
+      if (!discs.has(key) || discs.get(key).radius < radius) discs.set(key, { x, y, radius });
     }
+    for (const { from, to } of members) {
+      const radius = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 2) + 25;
+      protect(Math.round((from.x + to.x) / 2), Math.round((from.y + to.y) / 2), radius);
+    }
+    for (const surface of surfaces) protectTriangle(surface.corners, protect);
+    for (const { x, y } of home.spatial.benches) protect(x, y, 36);
+    for (const { x, y, radius } of discs.values()) add(x, y, radius);
   }
   add(Math.round(home.parking.worldX), Math.round(home.parking.worldY));
   if (home.orchard) {

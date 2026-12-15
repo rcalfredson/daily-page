@@ -1,4 +1,4 @@
-import { forestHomesteadDevelopmentEnabled, homesteadDevelopmentEnvironment } from '../server/services/forestHomesteadAvailability.js';
+import { forestHomesteadDevelopmentEnabled, forestSpatialDevelopmentEnabled, homesteadDevelopmentEnvironment } from '../server/services/forestHomesteadAvailability.js';
 import { buildForestHomesteadApplication } from '../server/services/forestHomesteadApplication.js';
 import { buildForestHomesteadGeography } from '../server/services/forestHomesteadGeography.js';
 import { amberClearingStone, amberClearingStoneFootprint } from '../public/js/forest-amber-clearing.js';
@@ -26,6 +26,18 @@ describe('main forest homestead integration', () => {
     const WorldModel = { findOne: () => ({ lean: async () => world }) };
     return { service, geography, world, record, arrival, WorldModel };
   }
+  it('requires an explicit local spatial opt-in alongside the homestead allowlist', async () => {
+    const environment = { FOREST_HOMESTEAD_DEV_OWNER_IDS: OWNER };
+    expect(forestSpatialDevelopmentEnabled(OWNER, environment)).toBeFalse();
+    expect(forestSpatialDevelopmentEnabled(OWNER, { ...environment, FOREST_SPATIAL_DEV: 'true' })).toBeTrue();
+    expect(forestSpatialDevelopmentEnabled(OWNER,
+      { ...environment, FOREST_SPATIAL_DEV: 'true', USE_PRODUCTION_DB: 'yes' })).toBeFalse();
+    const h = setup();
+    const app = buildForestHomesteadApplication({ ...h, enabled: () => true, spatialEnabled: () => false });
+    await expectAsync(app.mutate({ ownerUserId: OWNER, command: { action: 'spatial-edit' } }))
+      .toBeRejectedWithError('HOME_DISABLED');
+    expect(h.service.mutate).not.toHaveBeenCalled();
+  });
   it('keeps established homes readable and recoverable when new establishment is disabled', async () => {
     if (!homesteadDevelopmentEnvironment()) return;
     const h = setup(), app = buildForestHomesteadApplication({ ...h, enabled: () => false });

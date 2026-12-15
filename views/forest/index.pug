@@ -131,7 +131,7 @@ block content
                 span.owner-forest__key-hint  · P
               button.owner-forest__garden-open(type='button' data-garden-open aria-controls='forest-garden-panel' aria-expanded='false') Satchel
               if homesteadEnabled
-                button(type='button' data-build-open data-structure-enabled=structureEnabled ? 'true' : 'false' aria-controls='forest-build-palette' aria-expanded='false' hidden) Build
+                button(type='button' data-build-open data-spatial-enabled=spatialEnabled ? 'true' : 'false' data-structure-enabled=structureEnabled ? 'true' : 'false' aria-controls='forest-build-palette' aria-expanded='false' hidden) Build
               button(type='button' data-owner-forest-more aria-controls='forest-more-panel' aria-expanded='false') More
             section#forest-more-panel.owner-forest__more(data-owner-forest-more-panel hidden aria-label='More forest actions')
               button.owner-forest__place-marker(

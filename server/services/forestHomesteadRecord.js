@@ -1,3 +1,4 @@
+import { spatialBuildTimber, validSpatialBuild } from '../../public/js/forest-spatial-construction.js';
 import { POST_HEIGHTS, STRUCTURE_COST, STRUCTURE_LIMIT, STRUCTURE_MAX_SPAN,
   coveringProblem, postProblem, structureTimber, validStructureFooting } from '../../public/js/forest-structure.js';
 import { validateConstructionDesign, constructionCartCost } from '../../public/js/forest-construction-design.js';
@@ -151,7 +152,8 @@ export function validateHomestead(record, scope) {
   const counterJars = Array.isArray(record.pieces) ? record.pieces.filter(piece => piece?.item === QUINCE_JAM).length : 0;
   const expected = [...fields, ...(onboarding ? ['starterSuppliesClaimed'] : []), ...(hasCompanion ? ['companion'] : []),
     ...(hasOrchard ? ['orchard'] : []), ...(hasVillage ? ['village'] : []), ...(hasRockyEdge ? ['rockyEdge'] : []),
-    ...(hasPieces ? ['pieces'] : []), ...(hasStructures ? ['structures'] : [])];
+    ...(hasPieces ? ['pieces'] : []), ...(hasStructures ? ['structures'] : []),
+    ...(Object.hasOwn(record, 'spatial') ? ['spatial'] : [])];
   const built = hasHomesteadCart(record);
   if (!exact(Object.fromEntries(Object.entries(record).filter(([k]) => k !== '_id')), expected)
     || onboarding && (typeof record.starterSuppliesClaimed !== 'boolean'
@@ -169,6 +171,7 @@ export function validateHomestead(record, scope) {
     || counterJars > 0 && record.village?.version !== 2
     || hasVillage && !validVillage(record, counterJars)
     || hasStructures && !validStructures(record.structures)
+    || Object.hasOwn(record, 'spatial') && !validSpatialBuild(record.spatial)
     || hasPieces && (!Array.isArray(record.pieces) || record.pieces.length > FOREST_BUILDING_LIMIT
       || [...record.pieces].some(piece => !exact(piece, ['id', 'kind', 'point', 'rotation', 'timber',
         ...(piece && Object.hasOwn(piece, 'item') ? ['item'] : [])])
@@ -182,7 +185,7 @@ export function validateHomestead(record, scope) {
     || !materials(record.holdings) || !materials(record.cartCommitment)
     || !Object.keys(HOMESTEAD_MATERIAL_CAPACITY).every(k =>
       (built || record.cartCommitment[k] === 0)
-      && record.holdings[k] + record.cartCommitment[k] + (k === 'timber' ? forestBuildingTimber(record.pieces) + structureTimber(record.structures) : 0)
+      && record.holdings[k] + record.cartCommitment[k] + (k === 'timber' ? forestBuildingTimber(record.pieces) + structureTimber(record.structures) + spatialBuildTimber(record.spatial) : 0)
         === (onboarding && !record.starterSuppliesClaimed ? 0 : HOMESTEAD_MATERIAL_CAPACITY[k]))
     || !Number.isSafeInteger(record.revision) || record.revision < 1
     || !Array.isArray(record.receipts) || !record.receipts.length || record.receipts.length > HOMESTEAD_RECEIPT_LIMIT

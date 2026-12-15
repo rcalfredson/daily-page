@@ -389,3 +389,59 @@
 [data-build-shelter] .structure-icon::before {
   inset: 8px 0 5px;
 }
+
+.forest-spatial-modes,
+.forest-spatial-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.forest-spatial-modes button {
+  flex: 1 0 auto;
+}
+
+.forest-spatial-tools button[aria-pressed="true"] {
+  border-color: #efd18a;
+  background: #654b2b;
+}
+
+.forest-spatial-edit {
+  margin-top: 0.4rem;
+}
+
+.forest-spatial-edit label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.forest-spatial-edit select {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  color: inherit;
+  background: #514032;
+}
+
+.forest-spatial-controls + .forest-spatial-controls {
+  margin-top: 4px;
+}
+
+.forest-spatial-tools [data-space-walk] {
+  touch-action: none;
+}
+
+.forest-spatial-tools .forest-spatial-modes[hidden] {
+  display: none;
+}
+
+@media (min-width: 850px) {
+  [data-owner-forest-dock][data-spatial-open] {
+    left: auto;
+    right: 12px;
+    width: min(25rem, 42%);
+    transform: none;
+  }
+}
