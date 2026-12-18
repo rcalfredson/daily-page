@@ -79,6 +79,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     id: null,
     type: null,
     aiming: false,
+    orbiting: false,
     walkControl: false,
     originX: 0,
     originY: 0,
@@ -396,6 +397,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     pointer.id = null;
     pointer.type = null;
     pointer.aiming = false;
+    pointer.orbiting = false;
     pointer.walkControl = false;
     pointer.x = 0;
     pointer.y = 0;
@@ -405,6 +407,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   }
 
   function updatePointer(event) {
+    const previousX = pointer.x, previousY = pointer.y;
+    const wasDrag = forestTouchGestureIntent(pointer.maximumDistance) === 'drag';
     pointer.x = event.clientX;
     pointer.y = event.clientY;
     const deltaX = pointer.x - pointer.originX;
@@ -413,7 +417,13 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       pointer.maximumDistance,
       Math.hypot(deltaX, deltaY)
     );
-    if (pointer.aiming) extension?.placementTouchAim?.(event, forestTouchGestureIntent(pointer.maximumDistance) === 'drag');
+    const isDrag = forestTouchGestureIntent(pointer.maximumDistance) === 'drag';
+    if (pointer.orbiting) {
+      if (isDrag) extension.perspectiveMouseDrag(
+        pointer.x - (wasDrag ? previousX : pointer.originX),
+        pointer.y - (wasDrag ? previousY : pointer.originY)
+      );
+    } else if (pointer.aiming) extension?.placementTouchAim?.(event, isDrag);
     else if (pointer.type !== 'mouse') {
       const offset = ownerForestJoystickOffset(deltaX, deltaY);
       joystickStick.style.transform = `translate(${offset.x}px, ${offset.y}px)`;
@@ -1607,7 +1617,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     traveler?.update(time);
     const cameraMoved = extension?.advancePerspective?.(elapsed, reducedMotion.matches);
     const keyboardDirection = normalizedMovement(keys);
-    const pointerDirection = pointer.id === null || pointer.aiming ? { x: 0, y: 0 } : touchMovement(
+    const pointerDirection = pointer.id === null || pointer.aiming || pointer.orbiting ? { x: 0, y: 0 } : touchMovement(
       pointer.x - pointer.originX,
       pointer.y - pointer.originY
     );
@@ -1716,6 +1726,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     viewport.focus({ preventScroll: true });
     pointer.id = event.pointerId;
     pointer.type = event.pointerType;
+    pointer.orbiting = Boolean(!isTouch && extension?.perspectiveMouseDrag
+      && (extension.cameraDragActive?.() ?? extension.perspectiveActive?.()) && (event.button === 0 || event.button === 2));
     pointer.walkControl = Boolean(walkControl);
     pointer.aiming = Boolean(isTouch && !walkControl && extension?.placementTouchAim?.(event));
     pointer.originX = event.clientX;
@@ -1742,14 +1754,20 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     updatePointer(event);
     const wasTap = forestTouchGestureIntent(pointer.maximumDistance) === 'tap';
     const aimed = pointer.aiming;
+    const orbiting = pointer.orbiting;
     const walkedWithControl = pointer.walkControl;
     clearPointer();
     event.preventDefault();
-    if (aimed || walkedWithControl) return;
+    if (aimed) {
+      if (wasTap) extension?.placementTouchTap?.(event);
+      return;
+    }
+    if (wasTap && event.button === 2 && event.pointerType === 'mouse' && extension?.sceneRightClick?.(event)) return;
+    if (walkedWithControl || orbiting && event.button !== 0) return;
     if (wasTap && extension?.plantingClick?.(event)) return;
     if (wasTap && !placement.active && !extension?.plantingActive?.() && !extension?.perspectiveActive?.()) {
       const bounds = viewport.getBoundingClientRect();
-      const point = {
+      const point = extension?.scenePoint?.(event) ?? {
         worldX: event.clientX - bounds.left + camera.x,
         worldY: event.clientY - bounds.top + camera.y
       };
@@ -1782,6 +1800,9 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     }
   };
   viewport.addEventListener('pointerup', stopPointer);
+  viewport.addEventListener('lostpointercapture', event => {
+    if (pointer.id === event.pointerId) clearPointer();
+  });
   viewport.addEventListener('pointercancel', (event) => {
     if (pointer.id !== event.pointerId) return;
     clearPointer();

@@ -73,7 +73,35 @@ function footprint(x, y, radius) {
   }))];
 }
 
-export function createForestSpace({ ground, surfaces = [], members = [], objects = [], obstacles = [] }) {
+// Clip a steep face to the body's height before testing its footprint.
+// This also covers vertical walls whose projection is just a line.
+function barrierBlocksBody({ corners }, { x, y, z, height, radius }) {
+  let polygon = corners;
+  for (const level of [z + 4, z + height]) {
+    const input = polygon;
+    polygon = [];
+    for (const [i, a] of input.entries()) {
+      const b = input[(i + 1) % input.length];
+      const inside = p => level === z + 4 ? p.z > level : p.z < level;
+      if (inside(a)) polygon.push(a);
+      if (inside(a) !== inside(b)) polygon.push(at(a, b, (level - a.z) / (b.z - a.z)));
+    }
+    if (!polygon.length) return false;
+  }
+  let positive = false, negative = false;
+  for (const [i, a] of polygon.entries()) {
+    const b = polygon[(i + 1) % polygon.length];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const t = Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(a.x + dx * t - x, a.y + dy * t - y) < radius + 1) return true;
+    const side = cross(a, b, { x, y });
+    if (side > 0) positive = true;
+    if (side < 0) negative = true;
+  }
+  return positive !== negative;
+}
+
+export function createForestSpace({ ground, surfaces = [], barriers = [], members = [], objects = [], obstacles = [] }) {
   const supports = new Map(surfaces.map(surface => [surface.id, surface]));
   const terrainHeight = (x, y) => {
     const sample = ground(x, y);
@@ -84,6 +112,7 @@ export function createForestSpace({ ground, surfaces = [], members = [], objects
   const bodyClear = (body, ignore) => {
     const { x, y, z, radius, height } = body;
     const supportingPlane = supports.get(body.support)?.plane;
+    if (barriers.some(face => barrierBlocksBody(face, body))) return false;
     if (members.some(member => {
       // A frame laid in the walking surface is underfoot, including at ramp seams.
       if (supportingPlane && [member.from, member.to].every(p => Math.abs(supportingPlane(p.x, p.y) - p.z) <= 1)) return false;

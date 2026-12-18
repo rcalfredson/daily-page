@@ -448,8 +448,8 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       async submit(command) {
         const state = saves.snapshot();
         if (state.status === 'reload') { window.location.reload(); return { saved: false }; }
-        const { action, id, point, height, ends, corners, from, grounded, rotation, support } = command;
-        const edit = Object.fromEntries(Object.entries({ action, id, point, height, ends, corners, from, grounded, rotation, support })
+        const { action, id, point, start, height, ends, attachments, corners, from, grounded, rotation, support } = command;
+        const edit = Object.fromEntries(Object.entries({ action, id, point, start, height, ends, attachments, corners, from, grounded, rotation, support })
           .filter(([, value]) => value !== undefined));
         const saved = state.pending?.action === 'spatial-edit' ? await saves.retry() : state.status === 'stale'
           ? (await saves.refresh(), false) : await saves.save('spatial-edit', { edit });
@@ -547,7 +547,6 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     restorePosition: spatial ? p => useSpatial(p) ? spatial.restorePosition(p)
       : api.state().terrain.sample(p).walkable && canWalk(p, p) : undefined,
     playerDepth: spatial?.playerDepth,
-    frameCamera: spatial?.frameCamera,
     travelerSiteAllowed(p) {
       const animal = companionPosition();
       return homePlacementAllowed(layout, { x: p.worldX, y: p.worldY, radius: p.radius, writer: 'writing' })
@@ -562,9 +561,11 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     },
     plantingActive: placing,
     plantingClick: event => spatial?.plantingClick(event) || shelter?.plantingClick(event) || building?.aim(event) || orchard?.plantingClick(event),
+    sceneRightClick: event => spatial?.sceneRightClick(event),
     plantingKey: event => spatial?.plantingKey(event) || shelter?.plantingKey(event) || building?.key(event) || orchard?.plantingKey(event),
     placementControlsContain: target => spatial?.placementControlsContain(target) || shelter?.placementControlsContain(target) || building?.placementControlsContain(target),
     placementWalkControl: target => spatial?.placementWalkControl(target) || shelter?.placementWalkControl(target) || building?.placementWalkControl(target),
+    placementTouchTap: event => spatial?.placementTouchTap(event),
     placementTouchAim: (event, dragging) => spatial?.placementTouchAim(event) || shelter?.placementTouchAim(event) || building?.placementTouchAim(event, dragging),
     walked: () => building?.walked(),
     travelerInteractionAllowed: () => !mounted && !mountRequested && !editor.active && !placing(),

@@ -135,6 +135,23 @@ describe('transactional homestead authority', () => {
     const clearPlots = [4780, 4820, 4860, 4900, 5100, 5140, 5180].filter(x => ground(x, 5000).placeable);
     expect(clearPlots.length).toBeGreaterThan(0);
   });
+  it('reloads and refunds a vertical panel as one ordered boundary', async () => {
+    const h = harness({ readSpatialGround: async () => () => ({ z: 0, placeable: true }) });
+    let current = await establish(h);
+    const save = async edit => {
+      current = await mutate(h, command('spatial-edit', current.revision, { edit }));
+    };
+    const a = crypto.randomUUID(), b = crypto.randomUUID(), id = crypto.randomUUID();
+    await save({ action: 'establish', id: a, point: { x: 5000, y: 5000, z: 0 }, height: 48 });
+    await save({ action: 'establish', id: b, point: { x: 5120, y: 5000, z: 0 }, height: 48 });
+    const timber = current.holdings.timber;
+    const corners = [a + '/base', b + '/base', b + '/top', a + '/top'];
+    await save({ action: 'span', id, corners });
+    const reloaded = await h.service.read({ ownerUserId: OWNER });
+    expect(reloaded.spatial.surfaces).toEqual([{ id, corners, cost: 3 }]);
+    await save({ action: 'pack', id });
+    expect(current.holdings.timber).toBe(timber);
+  });
   it('commits elevated space and its bench through the same revision and timber ledger', async () => {
     const h = harness({ readSpatialGround: async () => () => ({ z: 0, placeable: true }) });
     const before = await establish(h);
@@ -167,6 +184,31 @@ describe('transactional homestead authority', () => {
     const cart = await mutate(h, command('cart', current.revision, { design: DEFAULT_CART_DESIGN }));
     expect(cart.holdings).toEqual(current.holdings);
   });
+  it('replays and reloads a foundation built from bare ground with fractional joint coordinates', async () => {
+    const h = harness({ readSpatialGround: async () => () => ({ z: 0, placeable: true }) });
+    const before = await establish(h);
+    const first = crypto.randomUUID(), second = crypto.randomUUID();
+    const edits = [
+      { action: 'lay', id: first, start: { x: 5000, y: 5000, z: 0 }, point: { x: 5060, y: 5021, z: 0 } },
+      { action: 'extend', id: second, from: first + '/end', point: { x: 5093, y: 5032.55, z: 0 }, grounded: true }
+    ];
+    let current = before;
+    let lastIntent;
+    for (const edit of edits) {
+      lastIntent = command('spatial-edit', current.revision, { edit });
+      current = await mutate(h, lastIntent);
+    }
+
+    expect((await mutate(h, lastIntent)).operation.replayed).toBeTrue();
+    const reloaded = await h.service.read({ ownerUserId: OWNER });
+    expect(reloaded.spatial.joints).toEqual([
+      { id: first + '/base', x: 5000, y: 5000, z: 0, grounded: true },
+      { id: first + '/end', x: 5060, y: 5021, z: 0, grounded: true },
+      { id: second + '/end', x: 5093, y: 5032.55, z: 0, grounded: true }
+    ]);
+    expect(reloaded.holdings.timber).toBe(before.holdings.timber - 4);
+  });
+
   it('saves a shelter with the shared timber ledger and validates both connected roofs together', async () => {
     const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
     const geography = buildForestHomesteadGeography({

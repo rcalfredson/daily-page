@@ -62,7 +62,7 @@ export function homesteadTerrainProtections(home) {
     else protectTriangle(coveringCorners(home.structures, piece));
   }
   if (home.spatial) {
-    const { members, surfaces } = spatialGeometry(home.spatial);
+    const { members, faces } = spatialGeometry(home.spatial);
     // Stacked floors with the same plan protect the same ground.
     const discs = new Map();
     function protect(x, y, radius) {
@@ -73,7 +73,7 @@ export function homesteadTerrainProtections(home) {
       const radius = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 2) + 25;
       protect(Math.round((from.x + to.x) / 2), Math.round((from.y + to.y) / 2), radius);
     }
-    for (const surface of surfaces) protectTriangle(surface.corners, protect);
+    for (const face of faces) protectTriangle(face.corners, protect);
     for (const { x, y } of home.spatial.benches) protect(x, y, 36);
     for (const { x, y, radius } of discs.values()) add(x, y, radius);
   }

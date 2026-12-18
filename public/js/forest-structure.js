@@ -56,12 +56,15 @@ export function insideCovering(point, corners) {
 
 function edgeDistance(point, a, b) {
   const dx = b.x - a.x, dy = b.y - a.y;
-  const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy)));
+  const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(point.x - a.x - dx * t, point.y - a.y - dy * t);
 }
 
 export function intersectsCovering(point, corners, radius) {
-  return insideCovering(point, corners)
+  // A vertical panel projects to a finite line, with no interior.
+  const [a, b, c] = corners;
+  const area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  return Math.abs(area) > 0.001 && insideCovering(point, corners)
     || corners.some((a, index) => edgeDistance(point, a, corners[(index + 1) % 3]) <= radius);
 }
 

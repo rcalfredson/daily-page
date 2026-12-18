@@ -14,7 +14,7 @@ document.querySelector('#owner-forest-title').textContent = prepared ? 'The ramp
 const lede = document.querySelector('.owner-forest__lede');
 lede.textContent = prepared
   ? 'Walk east up the hillside, then north up the timber ramp. Place a bench on the deck and try sitting on it.'
-  : 'Raise posts, join their joints, and span panels. A shallow panel can carry you to the next place you want to build.';
+  : 'Drag to turn the camera, or open View for camera controls. In 3D, scroll to zoom.';
 const other = document.createElement('a');
 other.className = 'button';
 other.href = prepared ? '/en/forest' : '/en/forest?site=prepared';
@@ -25,6 +25,7 @@ startOwnerForest({ positionNamespace: `spatial-${site}`, createExtension: api =>
   const extension = createForestSpatialScene(api, {
     read: () => record,
     ground: spatialStudyGround,
+    orbit: true,
     recover: () => ({ x: -96, y: 30, z: spatialStudyGround(-96, 30).z, support: 'ground' }),
     async submit(command) {
       const result = await fetch(route, {

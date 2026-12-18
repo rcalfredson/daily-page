@@ -1,5 +1,5 @@
 import { createSpatialStudyState, spatialStudyGround } from '../scripts/lib/forestSpatialStudy.js';
-import { editSpatialBuild, emptySpatialBuild, playerCanKeepSupport, spatialBuildSpace } from '../public/js/forest-spatial-construction.js';
+import { editSpatialBuild, emptySpatialBuild, playerCanKeepSupport, spatialBuildSpace, timberWithinReach } from '../public/js/forest-spatial-construction.js';
 import { GROUND_SUPPORT, SPACE_BODY_HEIGHT } from '../public/js/forest-space.js';
 
 describe('forest spatial construction', () => {
@@ -10,6 +10,30 @@ describe('forest spatial construction', () => {
     return next;
   };
 
+  it('places a long nearby timber while keeping high framing out of reach from the ground', () => {
+    const start = { x: 0, y: 0, z: 98 }, end = { x: 180, y: 0, z: 98 };
+    expect(timberWithinReach(start, end, stance(15, 60, 24))).toBeTrue();
+    expect(timberWithinReach(start, end, stance(15, 200, 24))).toBeFalse();
+    expect(timberWithinReach(start, { ...start, z: 240 }, stance(0, 0, 24))).toBeFalse();
+  });
+
+  it('adds two doorway posts to a continuous sill and leaves the threshold walkable', () => {
+    let build = edit(emptySpatialBuild(), { action: 'lay', id: 'sill',
+      start: { x: 0, y: 0, z: 24 }, point: { x: 160, y: 0, z: 24 } });
+    build = edit(build, { action: 'join', id: 'left', attachments: [
+      { member: 'sill', fraction: 0.375, split: 'sill-rest' },
+      { point: { x: 60, y: 0, z: 72 }, grounded: false }
+    ] });
+    build = edit(build, { action: 'join', id: 'right', attachments: [
+      { member: 'sill-rest', fraction: 0.4, split: 'sill-end' },
+      { point: { x: 100, y: 0, z: 72 }, grounded: false }
+    ] });
+    build = edit(build, { action: 'connect', id: 'lintel', ends: ['left/end', 'right/end'] });
+    expect(build.timber).toBe(112);
+    expect(build.members.find(piece => piece.id === 'sill-rest').ends).toEqual(['left/base', 'right/base']);
+    expect(spatialBuildSpace(build, spatialStudyGround, []).traverse(stance(80, -25, 24), 80, 25)).not.toBeNull();
+  });
+
   it('resolves a footing from the terrain sampler at fractional elevation', () => {
     const build = edit(emptySpatialBuild(), {
       action: 'establish', id: 'hillside', point: { x: -87, y: 40, z: 7 }, height: 48
@@ -17,6 +41,22 @@ describe('forest spatial construction', () => {
     expect(build.joints[0].z).toBeCloseTo(6.6, 5);
     expect(build.joints[0].grounded).toBeTrue();
   });
+  it('lays the first timber directly on the terrain with two new footings', () => {
+    const before = emptySpatialBuild();
+    const command = { action: 'lay', id: 'first', start: { x: -87, y: 40, z: 7 }, point: { x: -36, y: 40, z: 17 } };
+    const build = edit(before, command);
+    expect(build.members[0].ends).toEqual(['first/base', 'first/end']);
+    expect(build.joints.map(joint => joint.grounded)).toEqual([true, true]);
+    expect(build.joints[0].z).toBeCloseTo(6.6, 5);
+    expect(build.joints[1].z).toBeCloseTo(16.8, 5);
+    expect(build.timber).toBe(before.timber - 2);
+
+    const invalid = editSpatialBuild(before, { ...command, start: { ...command.start, z: 24 } }, spatialStudyGround);
+    expect(invalid.problem).toContain('stable ground');
+    expect(before.joints).toEqual([]);
+    expect(before.timber).toBe(120);
+  });
+
   it('uses the same walking rules through natural slope, ramp, deck and back down', () => {
     const build = edit(createSpatialStudyState(true), {
       action: 'connect', id: 'ramp-seam', ends: ['front-left/top', 'front-right/top']

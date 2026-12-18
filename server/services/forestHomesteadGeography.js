@@ -40,7 +40,7 @@ function withBuildingPieces(land, { pieces = [], structures = [], spatial }) {
   const shelters = structures.flatMap(piece => piece.kind === 'post' ? [{ ...piece.footing, radius: 16 }]
     : coveringFootprint(coveringCorners(structures, piece), 24, 20));
   const timber = spatial ? spatialGeometry(spatial) : null;
-  const elevated = timber ? timber.surfaces.flatMap(surface => coveringFootprint(surface.corners, 24, 20)) : [];
+  const elevated = timber ? timber.faces.flatMap(surface => coveringFootprint(surface.corners, 24, 20)) : [];
   for (const { from, to } of timber?.members ?? []) {
     const count = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 24));
     for (let i = 0; i <= count; i++) elevated.push({ x: from.x + (to.x - from.x) * i / count,
