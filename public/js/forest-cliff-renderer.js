@@ -1,5 +1,5 @@
 import { paintCliffAvatar } from './forest-cliff-avatar.js';
-import { forestBuildingParts } from './forest-building-pieces.js';
+import { forestBenchParts, forestBuildingParts } from './forest-building-pieces.js';
 import { cliffCartSeat, paintCliffCart, paintCliffMallow } from './forest-cliff-vehicle.js';
 import { rockyCliffHeight } from './forest-rocky-cliff.js';
 import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
@@ -20,7 +20,7 @@ attribute vec3 position;
 attribute vec3 color;
 attribute vec2 texCoord;
 uniform vec3 eye, forward, right, up;
-uniform float aspect, framing;
+uniform float aspect, framing, orthographicHeight;
 varying vec3 pigment;
 varying float distance;
 varying vec3 landscape;
@@ -30,9 +30,13 @@ void main() {
   float z = dot(relative, forward);
   gl_Position = vec4(dot(relative, right) * 1.5 / aspect, dot(relative, up) * 1.5 + framing * z,
     z * 1.009 - 10.04, z);
+  if (orthographicHeight > 0.0) {
+    gl_Position = vec4(dot(relative, right) * 2.0 / (aspect * orthographicHeight),
+      dot(relative, up) * 2.0 / orthographicHeight + framing, (z - 6.0) / 547.0 - 1.0, 1.0);
+  }
   pigment = color;
   uv = texCoord;
-  distance = z;
+  distance = orthographicHeight > 0.0 ? 0.0 : z;
   landscape = position;
 }`;
 const fragmentSource = `
@@ -87,6 +91,19 @@ function mesh() {
       quad(low[i], low[next], top[next], top[i], color);
     }
   }
+  function timber(a, b, radius, color) {
+    const axis = unit(subtract(b, a));
+    const side = scale(unit(cross(axis, Math.abs(axis[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), radius);
+    const up = cross(side, axis);
+    const offsets = [add(side, up), subtract(up, side), scale(add(side, up), -1), subtract(side, up)];
+    const start = offsets.map(offset => add(a, offset)), end = offsets.map(offset => add(b, offset));
+    quad(...start, color);
+    quad(...end, color);
+    for (let i = 0; i < 4; i++) {
+      const next = (i + 1) % 4;
+      quad(start[i], start[next], end[next], end[i], color);
+    }
+  }
   function crown(origin, radius, height, color, count = 7) {
     for (let i = 0; i < count; i++) {
       const point = (index) => {
@@ -96,10 +113,10 @@ function mesh() {
       triangle(point(i), add(origin, [0, height, 0]), point(i + 1), color);
     }
   }
-  return { vertices, triangle, quad, box, crown };
+  return { vertices, triangle, quad, box, crown, timber };
 }
 
-function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure) {
+function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, spatial) {
   const { cliff } = edge, model = mesh();
   const grass = [0.43, 0.52, 0.34], upland = [0.49, 0.49, 0.38];
   const samples = new Map();
@@ -162,7 +179,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure) 
         const atFace = cliff.lowland && u < cliff.lowland.rimAt(v) + 49;
         const grassy = cliff.lowland ? normal[1] > (atFace ? .69 : .46) || h > -4
           : h < 4 || normal[1] > 0.94 && h > 85;
-        const color = grassy
+        const color = spatial || grassy
           ? groundPigment : scale(stone, layered);
         model.triangle(p, q, r, color);
       }
@@ -312,7 +329,32 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure) 
     const drop = p => add(p, [0, -2, 0]);
     model.triangle(drop(a), drop(c), drop(b), scale(color, 0.80), false);
   }
-  return model.vertices;
+  const faded = mesh();
+  if (spatial) {
+    for (const { from, to } of spatial.members) {
+      model.timber(locate(from, from.z), locate(to, to.z), 3, [0.57, 0.41, 0.25]);
+    }
+    for (const { id, corners, faces, normal } of spatial.panels) {
+      const face = spatial.fade.has(id) ? faded : model;
+      const offset = scale([normal.x, normal.z, normal.y], normal.z < 0 ? 2 : -2);
+      const top = p => locate(p, p.z);
+      const bottom = p => add(top(p), offset);
+      for (const triangle of faces) {
+        face.triangle(...triangle.corners.map(top), [0.67, 0.50, 0.32], false);
+        face.triangle(...triangle.corners.map(bottom), [0.46, 0.32, 0.20], false);
+      }
+      for (const [i, a] of corners.entries()) {
+        const b = corners[(i + 1) % corners.length];
+        face.quad(top(a), top(b), bottom(b), bottom(a), [0.54, 0.38, 0.24]);
+      }
+    }
+    for (const bench of spatial.benches) for (const part of forestBenchParts(bench.rotation)) {
+      const color = [1, 3, 5].map(index => Number.parseInt(part.color.slice(index, index + 2), 16) / 255);
+      model.box(locate({ x: bench.x + part.x, y: bench.y + part.y }, bench.z + part.bottom),
+        part.width / 2, part.height, part.depth / 2, color);
+    }
+  }
+  return { solid: model.vertices, faded: faded.vertices };
 }
 
 export function forestCliffCamera(player, cliff, yaw, pitch, follow) {
@@ -340,9 +382,26 @@ export function projectCliffPoint(canvas, camera, dockHeight, point) {
   const relative = subtract(point, camera.eye);
   const depth = dot(relative, camera.forward);
   if (depth < 6 || depth > 1100) return null;
+  if (camera.orthographicHeight) {
+    return { x: 0.5 + dot(relative, camera.right) / (aspect * camera.orthographicHeight),
+      y: 0.5 - dot(relative, camera.up) / camera.orthographicHeight - framing / 2, depth };
+  }
   const x = 0.5 + dot(relative, camera.right) * 0.75 / (aspect * depth);
   const y = 0.5 - (dot(relative, camera.up) * 0.75 / depth + framing / 2);
   return { x, y, depth };
+}
+
+export function rayFromCliffPoint(canvas, camera, dockHeight, x, y) {
+  const { aspect, framing } = cliffFraming(canvas, dockHeight);
+  return add(camera.forward, add(scale(camera.right, (x - 0.5) * aspect / 0.75),
+    scale(camera.up, (0.5 - y - framing / 2) / 0.75)));
+}
+
+export function orthographicRay(canvas, camera, dockHeight, x, y) {
+  const { aspect, framing } = cliffFraming(canvas, dockHeight);
+  const height = camera.orthographicHeight;
+  return { origin: add(camera.eye, add(scale(camera.right, (x - 0.5) * aspect * height),
+    scale(camera.up, (0.5 - y - framing / 2) * height))), direction: camera.forward };
 }
 
 // Small enough to read as contact under the boots. Sample a grid so it lies
@@ -385,11 +444,11 @@ export function createCliffRenderer(canvas) {
   const textureCoordinates = gl.getAttribLocation(program, 'texCoord');
   gl.enableVertexAttribArray(positions);
   gl.enableVertexAttribArray(colors);
-  const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'modelOpacity', 'contactOpacity'].map(name =>
+  const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'orthographicHeight', 'modelOpacity', 'contactOpacity'].map(name =>
     [name, gl.getUniformLocation(program, name)]));
   gl.enable(gl.DEPTH_TEST);
   gl.uniform1f(uniforms.modelOpacity, 1);
-  const worldBuffer = gl.createBuffer(), actorBuffer = gl.createBuffer(), shadowBuffer = gl.createBuffer();
+  const worldBuffer = gl.createBuffer(), fadedBuffer = gl.createBuffer(), actorBuffer = gl.createBuffer(), shadowBuffer = gl.createBuffer();
 
   function drawContact(base, cliff, opacity) {
     const vertices = contactVertices(base, cliff);
@@ -421,10 +480,31 @@ export function createCliffRenderer(canvas) {
     gl.vertexAttribPointer(colors, 3, gl.FLOAT, false, 24, 12);
     gl.drawArrays(gl.TRIANGLES, 0, count);
   };
-  let surfaces = 0;
+  function drawPanelPreview({ faces, color }, origin) {
+    const vertices = [];
+    const [r, g, b, alpha] = color;
+    for (const face of faces) for (const point of face.corners) {
+      vertices.push(point.x - origin.x, point.z, point.y - origin.y, r, g, b);
+    }
+    // Keep the avatar and beams in front. Bias coplanar previews slightly
+    // toward the camera so a floor can be seen against the terrain.
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(-1, -1);
+    gl.enable(gl.BLEND);
+    gl.blendColor(0, 0, 0, alpha);
+    gl.blendFuncSeparate(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA, gl.ONE, gl.ZERO);
+    gl.depthMask(false);
+    draw(actorBuffer, upload(actorBuffer, vertices, gl.DYNAMIC_DRAW));
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+  }
+  let surfaces = 0, fadedSurfaces = 0;
   return {
-    build(edge, seed, trees, rocks, worldSeed, pieces = [], structure = { posts: [], coverings: [] }) {
-      surfaces = upload(worldBuffer, scenery(edge, seed, trees, rocks, worldSeed, pieces, structure), gl.STATIC_DRAW);
+    build(edge, seed, trees, rocks, worldSeed, pieces = [], structure = { posts: [], coverings: [] }, spatial) {
+      const scene = scenery(edge, seed, trees, rocks, worldSeed, pieces, structure, spatial);
+      surfaces = upload(worldBuffer, scene.solid, gl.STATIC_DRAW);
+      fadedSurfaces = upload(fadedBuffer, scene.faded, gl.STATIC_DRAW);
     },
     render(edge, player, camera, pose, travel, dockHeight = 0) {
       if (gl.isContextLost()) return false;
@@ -435,11 +515,17 @@ export function createCliffRenderer(canvas) {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(uniforms.aspect, aspect);
       gl.uniform1f(uniforms.framing, framing);
-      for (const [key, value] of Object.entries(camera)) gl.uniform3fv(uniforms[key], value);
+      gl.uniform1f(uniforms.orthographicHeight, camera.orthographicHeight ?? 0);
+      for (const key of ['eye', 'forward', 'right', 'up']) gl.uniform3fv(uniforms[key], camera[key]);
       draw(worldBuffer, surfaces);
+      if (fadedSurfaces) {
+        gl.uniform1f(uniforms.modelOpacity, 0.28);
+        draw(fadedBuffer, fadedSurfaces);
+        gl.uniform1f(uniforms.modelOpacity, 1);
+      }
       const actors = mesh();
       const { cliff } = edge;
-      const { cart, mounted, companion, wheel, elevationAt } = travel;
+      const { cart, mounted, companion, wheel, elevationAt, avatarElevation } = travel;
       if (cart && Math.hypot(cart.worldX - player.worldX, cart.worldY - player.worldY) < 850) {
         paintCliffCart(actors, cliff.origin, cart, { wheel, elevation: elevationAt(cart) });
       }
@@ -451,7 +537,7 @@ export function createCliffRenderer(canvas) {
       const follow = Math.hypot(position.worldX - cliff.origin.x - camera.eye[0], position.worldY - cliff.origin.y - camera.eye[2]);
       const opacity = Math.max(0, Math.min(1, (follow - 25) / 19));
       if (opacity > 0) {
-        const base = [position.worldX - cliff.origin.x, mounted ? elevationAt(cart) : rockyCliffHeight(cliff, player),
+        const base = [position.worldX - cliff.origin.x, mounted ? elevationAt(cart) : avatarElevation ?? rockyCliffHeight(cliff, player),
           position.worldY - cliff.origin.y];
         if (!mounted && !pose.sitting) drawContact(base, cliff, opacity);
         const avatar = mesh();
@@ -462,6 +548,7 @@ export function createCliffRenderer(canvas) {
         draw(actorBuffer, upload(actorBuffer, avatar.vertices, gl.DYNAMIC_DRAW));
         gl.uniform1f(uniforms.modelOpacity, 1);
       }
+      if (travel.panelPreview) drawPanelPreview(travel.panelPreview, cliff.origin);
       return true;
     }
   };

@@ -1,20 +1,37 @@
 import { intersectsCovering } from './forest-structure.js';
 import { FOREST_BUILDING_PIECES } from './forest-building-pieces.js';
-import { createForestSpace, GROUND_SUPPORT, spaceDistance, supportsIntersect, triangleGeometry, triangleSupport } from './forest-space.js';
+import { createForestSpace, GROUND_SUPPORT, spaceDistance } from './forest-space.js';
+import { spatialPanel, cutsPanel, panelsIntersect } from './forest-spatial-panels.js';
 
 export const SPATIAL_REACH = 175;
-const MAX_LENGTH = 190;
+export const SPATIAL_MIN_MEMBER_LENGTH = 12;
+export const SPATIAL_MAX_SPAN = 190;
+export function timberWithinReach(start, end, player) {
+  const workingHeight = player.z + 24;
+  if (Math.max(Math.abs(start.z - workingHeight), Math.abs(end.z - workingHeight)) > SPATIAL_REACH) return false;
+  const x = end.x - start.x, y = end.y - start.y, z = end.z - start.z;
+  const dx = player.x - start.x, dy = player.y - start.y, dz = workingHeight - start.z;
+  const along = Math.min(1, Math.max(0, (dx * x + dy * y + dz * z) / (x * x + y * y + z * z || 1)));
+  return Math.hypot(dx - along * x, dy - along * y, dz - along * z) <= SPATIAL_REACH;
+}
+
+export function timberAttachmentPoint(member, fraction) {
+  const { from, to } = member;
+  return { x: from.x + (to.x - from.x) * fraction, y: from.y + (to.y - from.y) * fraction,
+    z: from.z + (to.z - from.z) * fraction };
+}
 const WORLD_LIMIT = 999_980_000;
 const MEMBER_COST = 2, SURFACE_COST = 3, BENCH_COST = FOREST_BUILDING_PIECES.bench.timber;
 export const emptySpatialBuild = (timber = 120) => ({ joints: [], members: [], surfaces: [], benches: [], timber, revision: 0 });
 
 export function spatialGeometry(build) {
   const joints = new Map(build.joints.map(point => [point.id, point]));
-  const faces = build.surfaces.map(surface => triangleGeometry(surface.id, surface.corners.map(id => joints.get(id)))).filter(Boolean);
+  const panels = build.surfaces.map(surface => spatialPanel(surface.id, surface.corners.map(id => joints.get(id)))).filter(Boolean);
   return {
-    joints, faces,
+    joints, panels, faces: panels.flatMap(panel => panel.faces),
     members: build.members.map(member => ({ ...member, from: joints.get(member.ends[0]), to: joints.get(member.ends[1]) })),
-    surfaces: faces.map(face => triangleSupport(face.id, face.corners)).filter(Boolean)
+    surfaces: panels.filter(panel => panel.plane),
+    barriers: panels.filter(panel => !panel.plane).flatMap(panel => panel.faces)
   };
 }
 const footprintGeometry = new WeakMap();
@@ -22,12 +39,12 @@ export function spatialFootprintClear(build, { worldX: x, worldY: y, radius }) {
   if (!build) return true;
   let geometry = footprintGeometry.get(build);
   if (!geometry) { geometry = spatialGeometry(build); footprintGeometry.set(build, geometry); }
-  const { members, surfaces } = geometry;
+  const { members, faces } = geometry;
   return members.every(({ from, to }) => {
     const dx = to.x - from.x, dy = to.y - from.y;
     const t = Math.max(0, Math.min(1, ((x - from.x) * dx + (y - from.y) * dy) / (dx * dx + dy * dy || 1)));
     return Math.hypot(x - from.x - dx * t, y - from.y - dy * t) > radius + 3;
-  }) && surfaces.every(surface => !intersectsCovering({ x, y }, surface.corners, radius))
+  }) && faces.every(face => !intersectsCovering({ x, y }, face.corners, radius))
     && build.benches.every(bench => Math.hypot(x - bench.x, y - bench.y) > radius + FOREST_BUILDING_PIECES.bench.radius);
 }
 
@@ -39,8 +56,13 @@ export function spatialBuildSpace(build, ground, obstacles) {
   return createForestSpace({ ...spatialGeometry(build), ground, objects: build.benches.map(spatialBenchBody), obstacles });
 }
 
-const validPosition = p => p && [p.x, p.y, p.z].every(n => Number.isSafeInteger(n) && Math.abs(n) < WORLD_LIMIT);
+const withinWorld = n => Number.isFinite(n) && Math.abs(n) < WORLD_LIMIT;
+const validJointPosition = p => p && [p.x, p.y, p.z].every(withinWorld);
+const validEditPoint = (point, action) => validJointPosition(point) && Number.isSafeInteger(point.z)
+  && (!['bench', 'move-bench'].includes(action) || [point.x, point.y].every(Number.isSafeInteger));
 const distinct = (ids, size) => Array.isArray(ids) && ids.length === size && new Set(ids).size === size;
+
+const validBoundary = ids => Array.isArray(ids) && ids.length >= 3 && ids.length <= 64 && distinct(ids, ids.length);
 
 function timberIntersects(a, b) {
   const shared = a.ends.find(id => b.ends.includes(id));
@@ -68,7 +90,7 @@ function timberIntersects(a, b) {
 }
 
 export function spatialBuildProblem(build, ground, obstacles = []) {
-  const { joints, members, surfaces, faces } = spatialGeometry(build);
+  const { joints, members, panels, faces } = spatialGeometry(build);
   const points = build.joints;
   if (points.some((p, i) => points.slice(i + 1).some(other => spaceDistance(p, other) < 4))) return 'Reuse the joint already there.';
   if (points.some(p => p.grounded && (!ground(p.x, p.y)?.placeable || Math.abs(ground(p.x, p.y).z - p.z) > 0.01))) {
@@ -80,7 +102,7 @@ export function spatialBuildProblem(build, ground, obstacles = []) {
   for (const [i, member] of members.entries()) {
     const { from, to, ends } = member;
     const length = spaceDistance(from, to);
-    if (length < 12 || length > MAX_LENGTH) return 'Keep each timber between 12 and 190 units long.';
+    if (length < SPATIAL_MIN_MEMBER_LENGTH || length > SPATIAL_MAX_SPAN) return 'Keep each timber between 12 and 190 units long.';
     if (members.slice(i + 1).some(other => ends.every(id => other.ends.includes(id)))) return 'There is already a timber between those joints.';
     if (members.slice(i + 1).some(other => timberIntersects(member, other))) return 'The timbers intersect away from a shared joint.';
     const count = Math.ceil(length / 4);
@@ -91,36 +113,30 @@ export function spatialBuildProblem(build, ground, obstacles = []) {
       if (land?.reserved || land?.z > z + 1 || obstacles.some(o => z >= o.z - 3 && z <= o.z + o.height + 3
         && Math.hypot(o.x - x, o.y - y) < o.radius + 3)) return 'The timber hits the ground or an obstruction.';
     }
-    for (const surface of surfaces) {
-      const a = from.z - surface.plane(from.x, from.y), b = to.z - surface.plane(to.x, to.y);
-      if (a * b >= 0 || Math.abs(a) < 0.01 || Math.abs(b) < 0.01) continue;
-      const t = a / (a - b);
-      if (surface.height(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t) !== null) {
-        return 'A timber cuts through a surface.';
-      }
-    }
+    if (panels.some(panel => cutsPanel(from, to, panel))) return 'A timber cuts through a surface.';
   }
-  if (faces.length !== build.surfaces.length || faces.some(face => face.area < 80)) return 'Spread the joints farther apart.';
-  if (surfaces.length !== faces.length) return 'This panel needs a walkable slope.';
-  for (const [index, surface] of surfaces.entries()) {
-    const corners = surface.corners;
-    if (surface.slope > 0.65 || corners.some((p, i) => {
+  if (panels.length !== build.surfaces.length) return 'Trace a flat panel in order around its edge.';
+  for (const [index, panel] of panels.entries()) {
+    if (panel.area < 80) return 'Spread the joints farther apart.';
+    if (panel.corners.some((p, i, corners) => {
       const length = spaceDistance(p, corners[(i + 1) % corners.length]);
-      return length < 12 || length > MAX_LENGTH;
-    })) return 'Keep the span short and the slope walkable.';
+      return length < SPATIAL_MIN_MEMBER_LENGTH || length > SPATIAL_MAX_SPAN;
+    })) return 'Keep each panel edge between 12 and 190 units long.';
+    if (panels.slice(index + 1).some(other => panelsIntersect(panel, other))) return 'These surfaces would intersect.';
+  }
+  for (const { corners } of faces) {
     for (const [i, a] of corners.entries()) {
       const b = corners[(i + 1) % 3], c = corners[(i + 2) % 3];
       const count = Math.ceil(Math.max(spaceDistance(a, b), spaceDistance(a, c)) / 6);
       for (let j = 0; j <= count; j++) for (let k = 0; k <= count - j; k++) {
         const x = a.x + (b.x - a.x) * j / count + (c.x - a.x) * k / count;
         const y = a.y + (b.y - a.y) * j / count + (c.y - a.y) * k / count;
-        const z = surface.plane(x, y);
+        const z = a.z + (b.z - a.z) * j / count + (c.z - a.z) * k / count;
         const land = ground(x, y);
         if (land?.reserved || land?.z > z + 1 || obstacles.some(o => z >= o.z - 3 && z <= o.z + o.height + 3
           && Math.hypot(o.x - x, o.y - y) < o.radius + 2)) return 'The span hits the ground or an obstruction.';
       }
     }
-    if (surfaces.slice(index + 1).some(other => supportsIntersect(surface, other))) return 'These surfaces would intersect.';
   }
   // Vertical height is not a story limit. Each joint needs a short horizontal path to grounding.
   for (let pass = 0; pass < points.length; pass++) {
@@ -150,22 +166,38 @@ const pieceId = value => typeof value === 'string' && /^[a-f0-9-]{36}$/.test(val
 const jointId = value => typeof value === 'string' && /^[a-f0-9-]{36}\/(base|top|end)$/.test(value);
 const worldsupport = value => value === GROUND_SUPPORT || pieceId(value);
 const editFields = {
-  establish: ['point', 'height'], connect: ['ends'], extend: ['point', 'from', 'grounded'],
+  establish: ['point', 'height'], lay: ['start', 'point'], connect: ['ends'], extend: ['point', 'from', 'grounded'],
+  join: ['attachments'],
   span: ['corners'], move: ['point'], bench: ['point', 'rotation', 'support'],
   'move-bench': ['point', 'rotation', 'support'], pack: []
 };
+function validAttachments(attachments, validPiece, validJoint = jointId) {
+  return Array.isArray(attachments) && attachments.length === 2 && attachments.some(end => end?.member)
+    && attachments.every(end => exact(end, ['joint']) && validJoint(end.joint)
+      || exact(end, ['member', 'fraction', 'split']) && validPiece(end.member) && validPiece(end.split)
+        && end.fraction > 0 && end.fraction < 1 && Number.isFinite(end.fraction)
+      || exact(end, ['point', 'grounded']) && exact(end.point, ['x', 'y', 'z'])
+        && validEditPoint(end.point, 'extend') && typeof end.grounded === 'boolean');
+}
 export function canonicalSpatialEdit(input) {
   const fields = Object.hasOwn(editFields, input?.action) && editFields[input.action];
   if (!fields || !exact(input, ['action', 'id', ...fields])
     || !(input.action === 'move' ? jointId(input.id) : pieceId(input.id))
-    || fields.includes('point') && (!exact(input.point, ['x', 'y', 'z']) || !validPosition(input.point))
+    || fields.includes('point') && (!exact(input.point, ['x', 'y', 'z']) || !validEditPoint(input.point, input.action))
+    || fields.includes('start') && (!exact(input.start, ['x', 'y', 'z']) || !validEditPoint(input.start, input.action))
     || fields.includes('height') && (!Number.isInteger(input.height) || input.height < 24 || input.height > 84)
     || fields.includes('grounded') && (typeof input.grounded !== 'boolean' || !jointId(input.from))
     || fields.includes('ends') && (!distinct(input.ends, 2) || !input.ends.every(jointId))
-    || fields.includes('corners') && (!distinct(input.corners, 3) || !input.corners.every(jointId))
+    || fields.includes('attachments') && !validAttachments(input.attachments, pieceId)
+    || fields.includes('corners') && (!validBoundary(input.corners) || !input.corners.every(jointId))
     || fields.includes('support') && (!worldsupport(input.support) || ![0, 1, 2, 3].includes(input.rotation))) return null;
   const command = Object.fromEntries(['action', 'id', ...fields].map(k => [k, input[k]]));
-  if (command.point) command.point = { x: input.point.x, y: input.point.y, z: input.point.z };
+  for (const key of ['point', 'start']) {
+    if (command[key]) {
+      const { x, y, z } = command[key];
+      command[key] = { x, y, z };
+    }
+  }
   return command;
 }
 
@@ -175,7 +207,7 @@ export function validSpatialBuild(build) {
     || build.joints.length > 192 || build.members.length + build.surfaces.length + build.benches.length > 96) return false;
   const joints = new Set();
   for (const p of build.joints) {
-    if (!exact(p, ['id', 'x', 'y', 'z', 'grounded']) || !jointId(p.id) || !validPosition({ ...p, z: Math.round(p.z) })
+    if (!exact(p, ['id', 'x', 'y', 'z', 'grounded']) || !jointId(p.id) || !validJointPosition(p)
       || joints.has(p.id) || typeof p.grounded !== 'boolean') return false;
     joints.add(p.id);
   }
@@ -185,10 +217,10 @@ export function validSpatialBuild(build) {
     uniquePieces.add(piece.id);
   }
   const refsValid = (refs, length) => distinct(refs, length) && refs.every(id => joints.has(id));
-  if (!build.members.every(p => exact(p, ['id', 'cost', 'ends']) && p.cost === MEMBER_COST && refsValid(p.ends, 2))
-    || !build.surfaces.every(p => exact(p, ['id', 'cost', 'corners']) && p.cost === SURFACE_COST && refsValid(p.corners, 3))
+  if (!build.members.every(p => exact(p, ['id', 'cost', 'ends']) && [0, MEMBER_COST].includes(p.cost) && refsValid(p.ends, 2))
+    || !build.surfaces.every(p => exact(p, ['id', 'cost', 'corners']) && p.cost === SURFACE_COST && validBoundary(p.corners) && p.corners.every(id => joints.has(id)))
     || !build.benches.every(p => exact(p, ['id', 'cost', 'x', 'y', 'z', 'support', 'rotation'])
-      && p.cost === BENCH_COST && validPosition({ ...p, z: Math.round(p.z) }) && [0, 1, 2, 3].includes(p.rotation) && worldsupport(p.support)
+      && p.cost === BENCH_COST && validEditPoint({ ...p, z: Math.round(p.z) }, 'bench') && [0, 1, 2, 3].includes(p.rotation) && worldsupport(p.support)
       && (p.support === GROUND_SUPPORT || build.surfaces.some(surface => surface.id === p.support)))) return false;
   return true;
 }
@@ -208,17 +240,23 @@ export function editSpatialBuild(build, command, ground, obstacles = []) {
     return sample?.placeable && Math.abs(sample.z - p.z) <= 0.501 ? { ...p, z: sample.z } : null;
   }
   if (action !== 'pack' && action !== 'move' && action !== 'move-bench' && existing) return fail('That piece already exists.');
-  if (action === 'establish') {
-    if (!validPosition(point) || !Number.isInteger(command.height) || command.height < 24 || command.height > 84) return fail('Choose a footing and post height.');
-    const base = footing(point);
-    if (!base) return fail('A footing needs stable ground.');
-    const bottom = node(base, '/base', true), top = node({ ...base, z: Math.round(base.z + command.height) }, '/top', false);
-    next.joints.push(bottom, top);
-    next.members.push({ id, ends: [bottom.id, top.id], cost: MEMBER_COST });
+  if (action === 'establish' || action === 'lay') {
+    const laysOnGround = action === 'lay';
+    const start = laysOnGround ? command.start : point;
+    if (!validEditPoint(start, action) || (laysOnGround ? !validEditPoint(point, action)
+      : !Number.isInteger(command.height) || command.height < 24 || command.height > 84)) {
+      return fail(laysOnGround ? 'Choose two points on the ground.' : 'Choose a footing and post height.');
+    }
+    const base = footing(start);
+    const end = laysOnGround ? footing(point) : base && { ...base, z: Math.round(base.z + command.height) };
+    if (!base || !end) return fail('A footing needs stable ground.');
+    const first = node(base, '/base', true), second = node(end, laysOnGround ? '/end' : '/top', laysOnGround);
+    next.joints.push(first, second);
+    next.members.push({ id, ends: [first.id, second.id], cost: MEMBER_COST });
   } else if (action === 'connect' || action === 'extend') {
     let ends = command.ends;
     if (action === 'extend') {
-      if (!known([command.from]) || !validPosition(point) || typeof command.grounded !== 'boolean') return fail('Choose a joint and new end.');
+      if (!known([command.from]) || !validEditPoint(point, action) || typeof command.grounded !== 'boolean') return fail('Choose a joint and new end.');
       const endPoint = command.grounded ? footing(point) : point;
       if (!endPoint) return fail('A footing needs stable ground.');
       const end = node(endPoint, '/end', command.grounded);
@@ -226,11 +264,59 @@ export function editSpatialBuild(build, command, ground, obstacles = []) {
       ends = [command.from, end.id];
     } else if (!distinct(ends, 2) || !known(ends)) return fail('Choose two different joints.');
     next.members.push({ id, ends, cost: MEMBER_COST });
+  } else if (action === 'join') {
+    const name = value => typeof value === 'string' && value.length > 0;
+    if (!validAttachments(command.attachments, name, name)) return fail('Choose two timber ends.');
+    if (command.attachments[0].member && command.attachments[0].member === command.attachments[1].member) {
+      return fail('There is already a timber between those points.');
+    }
+    const ends = [];
+    for (const [index, end] of command.attachments.entries()) {
+      if (end.joint) {
+        if (!joints.has(end.joint)) return fail('That joint is gone.');
+        ends.push(end.joint);
+        continue;
+      }
+      let point = end.point, grounded = end.grounded;
+      const member = end.member && next.members.find(piece => piece.id === end.member);
+      if (end.member) {
+        if (!member || id === end.split || next.members.some(piece => piece.id === end.split)
+          || next.surfaces.some(piece => piece.id === end.split) || next.benches.some(piece => piece.id === end.split)) {
+          return fail('Choose a timber to attach to.');
+        }
+        const [a, b] = member.ends.map(key => joints.get(key));
+        point = timberAttachmentPoint({ from: a, to: b }, end.fraction);
+        grounded = Boolean(a.grounded && b.grounded && ground(point.x, point.y)?.placeable
+          && Math.abs(ground(point.x, point.y).z - point.z) <= 0.01);
+        const joint = node(point, index ? '/end' : '/base', grounded);
+        member.ends[1] = joint.id;
+        next.members.push({ id: end.split, ends: [joint.id, b.id], cost: 0 });
+        for (const surface of next.surfaces) {
+          const edge = surface.corners.findIndex((key, i, corners) => {
+            const other = corners[(i + 1) % corners.length];
+            return key === a.id && other === b.id || key === b.id && other === a.id;
+          });
+          if (edge >= 0) {
+            if (surface.corners.length >= 64) return fail('This panel has too many boundary joints.');
+            surface.corners.splice(edge + 1, 0, joint.id);
+          }
+        }
+        next.joints.push(joint);
+        ends.push(joint.id);
+        continue;
+      }
+      if (grounded) point = footing(point);
+      if (!point) return fail('A footing needs stable ground.');
+      const joint = node(point, index ? '/end' : '/base', grounded);
+      next.joints.push(joint);
+      ends.push(joint.id);
+    }
+    next.members.push({ id, ends, cost: MEMBER_COST });
   } else if (action === 'span') {
-    if (!distinct(command.corners, 3) || !known(command.corners)) return fail('Choose three different joints.');
+    if (!validBoundary(command.corners) || !known(command.corners)) return fail('Choose 3 to 64 different joints in order.');
     next.surfaces.push({ id, corners: [...command.corners], cost: SURFACE_COST });
   } else if (action === 'move') {
-    if (!joints.has(id) || !validPosition(point)) return fail('Choose a joint and target.');
+    if (!joints.has(id) || !validEditPoint(point, action)) return fail('Choose a joint and target.');
     const joint = joints.get(id);
     const moved = joint.grounded ? footing(point) : point;
     if (!moved) return fail('A footing needs stable ground.');
@@ -238,7 +324,7 @@ export function editSpatialBuild(build, command, ground, obstacles = []) {
   } else if (action === 'bench' || action === 'move-bench') {
     const bench = next.benches.find(piece => piece.id === id);
     if (action === 'move-bench' && !bench) return fail('That bench is gone.');
-    if (!validPosition(point) || typeof command.support !== 'string'
+    if (!validEditPoint(point, action) || typeof command.support !== 'string'
       || ![0, 1, 2, 3].includes(command.rotation)) return fail('Choose a place for the bench.');
     const shape = { id, x: point.x, y: point.y, support: command.support, rotation: command.rotation, cost: BENCH_COST };
     const pose = spatialBuildSpace(next, ground, obstacles).place(spatialBenchBody(shape), id);
@@ -253,7 +339,8 @@ export function editSpatialBuild(build, command, ground, obstacles = []) {
     const used = new Set([...next.members.flatMap(p => p.ends), ...next.surfaces.flatMap(p => p.corners)]);
     next.joints = next.joints.filter(p => used.has(p.id));
   } else return fail('Choose an edit.');
-  const cost = ({ establish: MEMBER_COST, connect: MEMBER_COST, extend: MEMBER_COST, span: SURFACE_COST, bench: BENCH_COST })[action] ?? 0;
+  const cost = ({ establish: MEMBER_COST, lay: MEMBER_COST, connect: MEMBER_COST, extend: MEMBER_COST, join: MEMBER_COST,
+    span: SURFACE_COST, bench: BENCH_COST })[action] ?? 0;
   next.timber += action === 'pack' ? existing.cost : -cost;
   if (next.timber < 0) return fail('You need more timber.');
   if (next.members.length + next.surfaces.length + next.benches.length > 96) return fail('Pack a piece to make room.');
@@ -263,15 +350,15 @@ export function editSpatialBuild(build, command, ground, obstacles = []) {
 
 function hasGroundRoute(build, support, ground) {
   const neighbors = new Set([support]);
-  const triangles = spatialGeometry(build).surfaces;
+  const panels = spatialGeometry(build).surfaces;
   for (const id of neighbors) {
-    const surface = triangles.find(triangle => triangle.id === id);
+    const surface = panels.find(panel => panel.id === id);
     if (!surface) continue;
     for (const [index, a] of surface.corners.entries()) {
-      const b = surface.corners[(index + 1) % 3];
+      const b = surface.corners[(index + 1) % surface.corners.length];
       const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
       if ([a, b, middle].every(p => Math.abs((ground(p.x, p.y)?.z ?? Infinity) - p.z) <= 2)) return true;
-      for (const other of triangles) {
+      for (const other of panels) {
         if (!neighbors.has(other.id) && other.corners.includes(a) && other.corners.includes(b)) neighbors.add(other.id);
       }
     }
