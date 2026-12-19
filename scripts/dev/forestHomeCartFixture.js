@@ -17,6 +17,7 @@ import { encodeForestSceneAssets } from '../../server/services/forestSceneAssetT
 import { initI18n } from '../../server/services/i18n.js';
 import { uiPrefixAndLangContext } from '../../server/middleware/uiPrefix.js';
 import { registerSpatialStudy } from '../lib/forestSpatialStudy.js';
+import { SPATIAL_LANDSCAPE_VERSION } from '../../public/js/forest-spatial-study-ground.js';
 import { editStructure, STRUCTURE_TIMBER } from '../../public/js/forest-structure.js';
 
 const OWNER = '64b00000000000000000a093';
@@ -49,7 +50,9 @@ export function createHomeCartStudyApp(options = {}) {
   const trees = fixture.obstacles.filter(o => o.kind === 'tree').map((o, i) => ({ id: o.id,
     worldX: o.x, worldY: o.y, collisionRadius: o.collisionRadius, scale: 1, assetKey: assets[i % assets.length].cacheKey }));
   const app = express();
-  if (spatial) registerSpatialStudy(app, express.json({ limit: '4kb' }), requireForestAuthoredMutationOrigin);
+  const spatialLandscape = spatial ? { version: SPATIAL_LANDSCAPE_VERSION, seed: world.worldSeed,
+    writingTrees: trees.map(({ id, worldX, worldY, collisionRadius }) => ({ id, worldX, worldY, collisionRadius })) } : null;
+  if (spatial) registerSpatialStudy(app, express.json({ limit: '4kb' }), requireForestAuthoredMutationOrigin, spatialLandscape);
   if (structural && !spatial) {
     let state = { pieces: [], timber: STRUCTURE_TIMBER, revision: 0 };
     const maxSpan = options.structureMaxSpan;
@@ -140,7 +143,8 @@ export function createHomeCartStudyApp(options = {}) {
         worldY: spatial ? 30 : saved?.arrival?.worldY ?? plan?.spawn.y ?? model.bootstrap.spawn.worldY };
       model.bootstrap.spawn = spawn;
       model.bootstrap.delivery.initialCells = ownerForestCellsAround(spawn, 720);
-      const data = { plan, generation: fixture.generation, extent: 3600, ...(saved ? { saved } : {}) };
+      const data = { plan, generation: fixture.generation, extent: 3600,
+        ...(spatialLandscape ? { spatialLandscape } : {}), ...(saved ? { saved } : {}) };
       let html = pug.renderFile(`views/${view}.pug`, { ...res.locals, ...model })
         .replace(/<script>[\s\S]*?<\/script>/g, '')
         .replace(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/g,

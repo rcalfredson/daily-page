@@ -32,7 +32,7 @@ void main() {
     z * 1.009 - 10.04, z);
   if (orthographicHeight > 0.0) {
     gl_Position = vec4(dot(relative, right) * 2.0 / (aspect * orthographicHeight),
-      dot(relative, up) * 2.0 / orthographicHeight + framing, (z - 6.0) / 547.0 - 1.0, 1.0);
+      dot(relative, up) * 2.0 / orthographicHeight + framing, (z - 6.0) / 897.0 - 1.0, 1.0);
   }
   pigment = color;
   uv = texCoord;
@@ -42,6 +42,7 @@ void main() {
 const fragmentSource = `
 precision mediump float;
 uniform float modelOpacity, contactOpacity;
+uniform vec2 groundOrigin;
 varying vec3 pigment;
 varying float distance;
 varying vec3 landscape;
@@ -54,7 +55,7 @@ void main() {
     return;
   }
   float fog = smoothstep(240.0, 1120.0, distance);
-  vec3 flecks = floor(landscape * 0.62);
+  vec3 flecks = floor((landscape + vec3(groundOrigin.x, 0.0, groundOrigin.y)) * 0.62);
   float grain = fract(dot(flecks, vec3(0.31831, 0.38197, 0.41421)));
   // Thin out fragments near first person while preserving normal depth testing.
   if (modelOpacity < 1.0) {
@@ -136,6 +137,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
     return scale(pigment, 0.98 + broad * 0.11 + mottling * 0.036 + (noise(x, z) - 0.5) * 0.023);
   };
   const groundPigment = ([x, y, z]) => {
+    if (spatial?.landscape) return spatial.landscape.pigment(cliff.origin.x + x, cliff.origin.y + z);
     const pigment = groundColor(x, z);
     if (!cliff.lowland || y > -45) return pigment;
     const { u, v } = cliff.local({ x: cliff.origin.x + x, y: cliff.origin.y + z });
@@ -155,7 +157,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
   const flat = (u, v) => locate(cliff.world(u, v), 0);
   // Tile the ground around the relief so the old forest floor cannot cover the basin.
   const horizon = Math.max(1360, right + 320);
-  for (const [uMin, uMax, vMin, vMax] of [
+  if (!spatial?.landscape) for (const [uMin, uMax, vMin, vMax] of [
     [-horizon, left, -horizon, horizon], [right, horizon, -horizon, horizon],
     [left, right, -horizon, low], [left, right, high, horizon]
   ]) {
@@ -277,7 +279,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
   // the sight line. The loaded writing trees use their real positions.
   const nearbyTracks = tracks.flatMap(path =>
     path.slice(1).map((b, i) => [path[i], b]));
-  for (let x = -980; x < 980; x += 64) {
+  if (!spatial?.landscape) for (let x = -980; x < 980; x += 64) {
     for (let z = -980; z < 980; z += 64) {
       const density = environment(x, z)?.treeDensityPermille ?? 880;
       const px = x + noise(x, z, 1) * 47, pz = z + noise(x, z, 2) * 47;
@@ -291,10 +293,13 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
   }
   for (const p of trees) {
     const local = locate({ x: p.worldX, y: p.worldY }, rockyCliffHeight(cliff, p));
-    if (Math.hypot(local[0], local[2]) < 950) tree(local, 65 + 33 * noise(local[0], local[2]), [0.32, 0.48, 0.28]);
+    const variation = spatial?.landscape ? rockyEdgeSeed(`${worldSeed}:${p.id}`) / 0x100000000 : noise(local[0], local[2]);
+    if (Math.hypot(local[0], local[2]) < (spatial?.landscape ? 1680 : 950)) {
+      tree(local, 65 + 33 * variation, [0.32, 0.48, 0.28]);
+    }
   }
   // Low vegetation and scree break up the open ground without adding invisible barriers.
-  for (let x = -410; x < 410; x += 26) {
+  if (!spatial?.landscape) for (let x = -410; x < 410; x += 26) {
     for (let z = -410; z < 410; z += 26) {
       if (noise(x, z, 17) < 0.64) continue;
       const wx = x + noise(x, z, 19) * 22 + cliff.origin.x;
@@ -307,6 +312,19 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
       for (let i = -1; i <= 1; i++) {
         model.triangle(add(base, [i * 2, 0, i * 1.7]), add(base, [i * 4 + 1, 3 + 5 * noise(x, z, i + 25), -2]),
           add(base, [i * 2 + 2, 0, i * 1.7 + 2]), color, false);
+      }
+    }
+  }
+  if (spatial?.landscape) {
+    const { x, y } = cliff.origin;
+    for (const feature of spatial.landscape.features({ minX: x + left, maxX: x + right, minY: y + low, maxY: y + high })) {
+      const base = locate(feature, feature.z);
+      if (feature.kind === 'tree') tree(base, feature.height, feature.color);
+      else if (feature.kind === 'stone') rock(feature, feature.color);
+      else for (let blade = -1; blade <= 1; blade++) {
+        model.triangle(add(base, [blade * 2, 0.1, blade + 2]),
+          add(base, [blade * 4 + 1, feature.height - Math.abs(blade), blade]),
+          add(base, [blade * 2 + 2, 0.1, blade + 4]), feature.color, false);
       }
     }
   }
@@ -381,7 +399,7 @@ export function projectCliffPoint(canvas, camera, dockHeight, point) {
   const { aspect, framing } = cliffFraming(canvas, dockHeight);
   const relative = subtract(point, camera.eye);
   const depth = dot(relative, camera.forward);
-  if (depth < 6 || depth > 1100) return null;
+  if (depth < 6 || depth > (camera.orthographicHeight ? 1800 : 1100)) return null;
   if (camera.orthographicHeight) {
     return { x: 0.5 + dot(relative, camera.right) / (aspect * camera.orthographicHeight),
       y: 0.5 - dot(relative, camera.up) / camera.orthographicHeight - framing / 2, depth };
@@ -444,7 +462,7 @@ export function createCliffRenderer(canvas) {
   const textureCoordinates = gl.getAttribLocation(program, 'texCoord');
   gl.enableVertexAttribArray(positions);
   gl.enableVertexAttribArray(colors);
-  const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'orthographicHeight', 'modelOpacity', 'contactOpacity'].map(name =>
+  const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'orthographicHeight', 'modelOpacity', 'contactOpacity', 'groundOrigin'].map(name =>
     [name, gl.getUniformLocation(program, name)]));
   gl.enable(gl.DEPTH_TEST);
   gl.uniform1f(uniforms.modelOpacity, 1);
@@ -503,6 +521,8 @@ export function createCliffRenderer(canvas) {
   return {
     build(edge, seed, trees, rocks, worldSeed, pieces = [], structure = { posts: [], coverings: [] }, spatial) {
       const scene = scenery(edge, seed, trees, rocks, worldSeed, pieces, structure, spatial);
+      const origin = spatial?.landscape && edge.cliff.origin;
+      gl.uniform2f(uniforms.groundOrigin, origin ? origin.x : 0, origin ? origin.y : 0);
       surfaces = upload(worldBuffer, scene.solid, gl.STATIC_DRAW);
       fadedSurfaces = upload(fadedBuffer, scene.faded, gl.STATIC_DRAW);
     },
