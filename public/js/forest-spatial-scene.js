@@ -26,7 +26,7 @@ const rounded = p => jointPoint({ x: Math.round(p.x), y: Math.round(p.y), z: p.z
 const noObstacles = Object.freeze([]);
 const geometryDepth = (p, player) => (p.z > (player.worldZ ?? 0) + 5 ? 4000 : 0) + p.y + p.z;
 
-export function createForestSpatialScene(api, { read, submit, ground, obstacles = () => noObstacles, openButton, canEdit = () => true, groundStep = () => true, recover = () => null, orbit = false }) {
+export function createForestSpatialScene(api, { read, submit, ground, obstacles = () => noObstacles, openButton, canEdit = () => true, groundStep = () => true, recover = () => null, orbit = false, landscape }) {
   const dock = document.querySelector('[data-owner-forest-dock]');
   const canvas = document.querySelector('[data-owner-forest-canvas]');
   const viewport = canvas.closest('[data-owner-forest-viewport]');
@@ -98,7 +98,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     model();
     return { geometry, record: read(), anchor: timberStart(), seated: seated?.bench, paint: paintTargets,
       panelPreview: !tools.hidden && mode === 'span' ? spanPreview() : null };
-  }) : null;
+  }, landscape) : null;
   let memberAim = null;
   let showSupports = false, lastMouseAim = null;
   let aimPointer = window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse';

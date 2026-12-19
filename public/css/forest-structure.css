@@ -485,6 +485,24 @@
   color: var(--forest-ink);
 }
 
+.forest-spatial-opening {
+  position: absolute;
+  z-index: 2;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0.5rem 0.85rem;
+  max-width: calc(100% - 2rem);
+  border: 1px solid #728365;
+  border-radius: 9px;
+  background: var(--forest-binding);
+  color: #f8efd9;
+  text-align: center;
+  pointer-events: none;
+}
+
+.forest-spatial-view[hidden] { display: none; }
+
 .forest-spatial-view button {
   min-width: 44px;
   min-height: 44px;

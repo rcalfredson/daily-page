@@ -1,5 +1,6 @@
 import { createCliffRenderer, orthographicRay, projectCliffPoint, rayFromCliffPoint } from './forest-cliff-renderer.js';
 import { forestBuildingFacing } from './forest-building-pieces.js';
+import { SPATIAL_TERRAIN_STEP } from './forest-spatial-study-ground.js';
 import { SPATIAL_MAX_SPAN, SPATIAL_MIN_MEMBER_LENGTH } from './forest-spatial-construction.js';
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -396,7 +397,7 @@ function perspectiveView(canvas, camera, dockHeight, origin, faces, focus, ancho
     ray(p) {
       if (camera.orthographicHeight) {
         const { origin, direction } = orthographicRay(canvas, camera, dockHeight, p.x / bounds.width, p.y / bounds.height);
-        return { origin: world(origin), direction: { x: direction[0], y: direction[2], z: direction[1] }, limit: 1100 };
+        return { origin: world(origin), direction: { x: direction[0], y: direction[2], z: direction[1] }, limit: 1800 };
       }
       const direction = rayFromCliffPoint(canvas, camera, dockHeight, p.x / bounds.width, p.y / bounds.height);
       return { origin: eye, direction: { x: direction[0], y: direction[2], z: direction[1] }, limit: 650 };
@@ -423,7 +424,7 @@ function perspectiveView(canvas, camera, dockHeight, origin, faces, focus, ancho
   return { scene, fade };
 }
 
-export function createForestSpatialView(api, canvas, ground, read) {
+export function createForestSpatialView(api, canvas, ground, read, landscape) {
   const viewport = canvas.closest('[data-owner-forest-viewport]');
   const perspective = document.createElement('canvas');
   perspective.className = 'forest-cliff-viewport';
@@ -435,9 +436,15 @@ export function createForestSpatialView(api, canvas, ground, read) {
   overlay.hidden = true;
   canvas.after(perspective, overlay);
   const context = overlay.getContext('2d');
+  const opening = document.createElement('p');
+  opening.className = 'forest-spatial-opening';
+  opening.setAttribute('role', 'status');
+  opening.textContent = 'Opening the clearing…';
+  overlay.after(opening);
 
   const controls = document.createElement('div');
   controls.className = 'forest-spatial-view';
+  controls.hidden = true;
   controls.innerHTML = `
     <button type="button" class="forest-view-trigger" aria-expanded="false" aria-controls="forest-view-options">
       <span class="forest-view-compass" aria-hidden="true"></span>
@@ -541,6 +548,8 @@ export function createForestSpatialView(api, canvas, ground, read) {
     active = false;
     painted = null;
     perspective.hidden = overlay.hidden = true;
+    opening.hidden = true;
+    controls.hidden = false;
     refresh();
     status.textContent = 'Perspective is unavailable. You can keep building in plan view.';
     status.hidden = false;
@@ -582,6 +591,9 @@ export function createForestSpatialView(api, canvas, ground, read) {
       if (unavailableRenderer) return false;
       const { player, placements, terrain, playerMotion, reducedMotion, busy } = api.state();
       if (busy) {
+        // Saved positions resolve asynchronously. Keep the opening state on
+        // screen until the camera can draw the first frame at the arrival point.
+        if (!opening.hidden) return true;
         close();
         painted = null;
         perspective.hidden = overlay.hidden = true;
@@ -595,11 +607,13 @@ export function createForestSpatialView(api, canvas, ground, read) {
       const camera = active ? forestSpatialOrbit(focus, ground, yaw, inclination, distance)
         : { ...forestSpatialOrbit(focus, ground, planYaw, 0.85, 570), orthographicHeight: canvas.clientHeight * 0.9 };
       camera.eye = [camera.eye[0] - origin.x, camera.eye[1], camera.eye[2] - origin.y];
+      const extent = landscape ? 1440 : 720;
       const cliff = {
-        origin, step: 24, limits: { left: -720, right: 720, low: -720, high: 720 },
+        origin, step: SPATIAL_TERRAIN_STEP, limits: { left: -extent, right: extent, low: -extent, high: extent },
         world: (u, v) => ({ x: u + origin.x, y: v + origin.y }),
         local: ({ x, y }) => ({ u: x - origin.x, v: y - origin.y }),
-        sample: (u, v) => ground(origin.x + u, origin.y + v)?.z ?? 0
+        sample: (u, v) => landscape ? landscape.elevation(origin.x + u, origin.y + v)
+          : ground(origin.x + u, origin.y + v)?.z ?? 0
       };
       const edge = { natural: true, cliff };
       // A change in hints or tools should not move an endpoint under the pointer.
@@ -610,10 +624,10 @@ export function createForestSpatialView(api, canvas, ground, read) {
         const { scene, fade } = perspectiveView(perspective, camera, dockHeight, origin, geometry.faces, focus, anchor);
         const key = JSON.stringify([origin, record.revision, placements.map(p => p.id), [...fade]]);
         if (key !== sceneryKey) {
-          const rocks = terrain.depthItems({ x: origin.x - 720, y: origin.y - 720, width: 1440, height: 1440 })
+          const rocks = landscape ? [] : terrain.depthItems({ x: origin.x - 720, y: origin.y - 720, width: 1440, height: 1440 })
             .flatMap(item => item.rock ? [item.rock] : []);
-          renderer.build(edge, 48, placements, rocks, api.worldSeed, [], undefined, {
-            members: geometry.members, panels: geometry.panels, benches: record.benches, fade
+          renderer.build(edge, 48, landscape?.writingTrees.length ? landscape.writingTrees : placements, rocks, api.worldSeed, [], undefined, {
+            members: geometry.members, panels: geometry.panels, benches: record.benches, fade, landscape
           });
           sceneryKey = key;
         }
@@ -629,6 +643,8 @@ export function createForestSpatialView(api, canvas, ground, read) {
         context.clearRect(0, 0, perspective.clientWidth, perspective.clientHeight);
         painted = scene;
         paint(context, scene);
+        opening.hidden = true;
+        controls.hidden = false;
         return true;
       } catch { unavailable(); return false; }
     }

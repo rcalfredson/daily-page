@@ -1,6 +1,6 @@
 import { editSpatialBuild, emptySpatialBuild, playerCanKeepSupport } from '../../public/js/forest-spatial-construction.js';
 
-import { spatialStudyGround } from '../../public/js/forest-spatial-study-ground.js';
+import { createSpatialStudyLandscape, spatialStudyGround } from '../../public/js/forest-spatial-study-ground.js';
 export { spatialStudyGround };
 
 export function createSpatialStudyState(prepared) {
@@ -24,7 +24,9 @@ export function createSpatialStudyState(prepared) {
   return state;
 }
 
-export function registerSpatialStudy(app, json, sameOrigin) {
+export function registerSpatialStudy(app, json, sameOrigin, { seed, writingTrees }) {
+  const landscape = createSpatialStudyLandscape(seed, { writingTrees });
+  const obstacles = landscape.obstacles();
   const states = new Map(['empty', 'prepared'].map(site => [site, { build: createSpatialStudyState(site === 'prepared'), receipts: new Map() }]));
   const route = '/__study/spatial/:site';
   app.get(route, (req, res) => {
@@ -51,9 +53,9 @@ export function registerSpatialStudy(app, json, sameOrigin) {
     if (!stance || typeof stance.support !== 'string' || ![stance.x, stance.y, stance.z].every(Number.isFinite)) {
       return res.status(400).json({ problem: 'Choose a valid working position.' });
     }
-    const next = editSpatialBuild(site.build, command, spatialStudyGround);
+    const next = editSpatialBuild(site.build, command, landscape.ground, obstacles);
     if (next.problem) return res.status(422).json(next);
-    if (!playerCanKeepSupport(site.build, next, stance, spatialStudyGround)) {
+    if (!playerCanKeepSupport(site.build, next, stance, landscape.ground, obstacles)) {
       return res.status(422).json({ problem: 'Step off this surface before editing it.' });
     }
     site.build = next;

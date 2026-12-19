@@ -1,6 +1,6 @@
 /* global document, window */
 import { startOwnerForest } from '/js/owner-forest-runtime.js';
-import { spatialStudyGround } from '/js/forest-spatial-study-ground.js';
+import { createSpatialStudyLandscape } from '/js/forest-spatial-study-ground.js';
 import { createForestSpatialScene } from '/js/forest-spatial-scene.js';
 
 const prepared = new URLSearchParams(window.location.search).get('site') === 'prepared';
@@ -9,6 +9,7 @@ const route = `/__study/spatial/${site}`;
 const response = await fetch(route);
 if (!response.ok) throw new Error('The building clearing could not load.');
 let record = await response.json();
+const config = JSON.parse(document.querySelector('#home-cart-study').textContent).spatialLandscape;
 document.querySelector('main.owner-forest').classList.add('structure-study-page');
 document.querySelector('#owner-forest-title').textContent = prepared ? 'The ramp and deck' : 'The building clearing';
 const lede = document.querySelector('.owner-forest__lede');
@@ -22,11 +23,17 @@ other.textContent = prepared ? 'Build from bare ground' : 'Try the prepared ramp
 document.querySelector('.owner-forest__actions').prepend(other);
 
 startOwnerForest({ positionNamespace: `spatial-${site}`, createExtension: api => {
+  const landscape = createSpatialStudyLandscape(config?.seed ?? api.worldSeed,
+    { legacyGrade: !config, writingTrees: config?.writingTrees });
+  const obstacles = config ? landscape.obstacles() : [];
+  const { ground } = landscape;
   const extension = createForestSpatialScene(api, {
     read: () => record,
-    ground: spatialStudyGround,
+    ground,
+    landscape,
+    obstacles: () => obstacles,
     orbit: true,
-    recover: () => ({ x: -96, y: 30, z: spatialStudyGround(-96, 30).z, support: 'ground' }),
+    recover: () => ({ x: -96, y: 30, z: ground(-96, 30).z, support: 'ground' }),
     async submit(command) {
       const result = await fetch(route, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(command)
@@ -37,18 +44,43 @@ startOwnerForest({ positionNamespace: `spatial-${site}`, createExtension: api =>
       return { saved: result.ok, message: value.problem };
     }
   });
+  const color = channels => `rgb(${channels.map(value => Math.round(value * 255)).join(' ')})`;
+  const bounds = view => ({ minX: view.x - 96, minY: view.y - 96, maxX: view.x + view.width + 96, maxY: view.y + view.height + 96 });
   return {
     ...extension,
     paintGround(ctx, view) {
-      ctx.save();
-      ctx.fillStyle = '#98af7240';
-      ctx.fillRect(-120 - view.x, 0, 120, view.height);
-      ctx.strokeStyle = '#a6ba7f55';
-      ctx.lineWidth = 2;
-      for (const x of [-120, -90, -60, -30, 0]) {
-        ctx.beginPath(); ctx.moveTo(x - view.x, 0); ctx.lineTo(x - view.x, view.height); ctx.stroke();
+      const step = 48;
+      for (let x = Math.floor(view.x / step) * step; x < view.x + view.width; x += step) {
+        for (let y = Math.floor(view.y / step) * step; y < view.y + view.height; y += step) {
+          ctx.fillStyle = color(landscape.pigment(x, y));
+          ctx.fillRect(x - view.x, y - view.y, step, step);
+        }
       }
-      ctx.restore();
+    },
+    depthItems(view) {
+      return [...extension.depthItems(), ...landscape.features(bounds(view)).map(feature => ({
+        id: feature.id, kind: 'extension', feature, worldY: feature.y + feature.z
+      }))];
+    },
+    paintDepth(ctx, item, view) {
+      if (!item.feature) { extension.paintDepth(ctx, item, view); return; }
+      const { x, y, z, height, radius, kind, color: hue } = item.feature;
+      const u = x - view.x, v = y - view.y - z;
+      ctx.fillStyle = color(hue);
+      ctx.beginPath();
+      if (kind === 'stone') ctx.ellipse(u, v - height / 3, radius, height * .6, 0, 0, Math.PI * 2);
+      else {
+        if (kind === 'tree') {
+          ctx.fillStyle = '#59432c';
+          ctx.fillRect(u - radius / 2, v - height / 2, radius, height / 2);
+          ctx.fillStyle = color(hue);
+        }
+        const width = kind === 'tree' ? height * .25 : height * .5;
+        ctx.moveTo(u - width, v - (kind === 'tree' ? height * .23 : 0));
+        ctx.lineTo(u + width, v - (kind === 'tree' ? height * .23 : 0));
+        ctx.lineTo(u, v - height);
+      }
+      ctx.fill();
     }
   };
 } });
