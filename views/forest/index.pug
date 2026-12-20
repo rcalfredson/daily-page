@@ -50,6 +50,7 @@ block content
           aria-label=t('forestScene.viewportLabel')
           aria-describedby='owner-forest-help'
           data-owner-forest-viewport
+          data-owner-forest-orbit=spatialEnabled ? 'true' : undefined
         )
           canvas.owner-forest__canvas(data-owner-forest-canvas)
           .owner-forest__joystick(data-owner-forest-joystick hidden aria-hidden='true')

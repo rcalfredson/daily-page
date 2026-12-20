@@ -327,4 +327,16 @@ describe('forest owner region asset delivery', () => {
     expect(JSON.stringify(result.assets[0])).not.toContain(OWNER_USER_ID);
     expect(JSON.stringify(result.assets[0])).not.toContain(TREE_ID);
   });
+
+  it('keeps spatial form out of ordinary raster reads even after an opted-in read of the same tree', async () => {
+    const { readManifest, ForestWritingTreeModel } = harness();
+    const deliver = buildForestOwnerRegionAssetDeliveryService({ readManifest, ForestWritingTreeModel });
+    const request = { ownerUserId: OWNER_USER_ID, cells: CELLS, assetKeys: [ASSET_KEY], transport: FOREST_ASSET_TRANSPORT_RASTER };
+    const first = await deliver(request);
+    const { spatial, ...sprite } = (await deliver({ ...request, includeSpatial: true })).assets[0];
+    expect(spatial.branches.length).toBeGreaterThan(1);
+    expect(spatial.foliage.length).toBeGreaterThan(1);
+    expect(sprite).toEqual(first.assets[0]);
+    expect((await deliver(request)).assets[0]).toEqual(sprite);
+  });
 });

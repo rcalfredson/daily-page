@@ -5,6 +5,7 @@ import { rockyCliffHeight } from './forest-rocky-cliff.js';
 import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
 import { sampleOwnerForestEnvironment } from './owner-forest-environment.js';
 import { rockyEdgeSeed } from './forest-rocky-edge.js';
+import { FOREST_AMBIENT_WIND } from './forest-scene-math.js';
 
 const add = (a, b) => a.map((x, i) => x + b[i]);
 const subtract = (a, b) => a.map((x, i) => x - b[i]);
@@ -14,19 +15,42 @@ const dot = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0);
 const unit = a => scale(a, 1 / (Math.hypot(...a) || 1));
 export const CLIFF_FOLLOW_DISTANCE = 84;
 const SUN = unit([-0.55, 0.82, -0.46]);
+const GUST_WAVE = [0.0048, 0.0017];
+const GUST_ENVELOPE = [0.008, -0.004];
+// Rebase each phase in world coordinates so a gust is continuous across scene rebuilds.
+const windPhase = ({ x, y }, seconds) => [
+  (seconds / 7 - GUST_WAVE[0] * x - GUST_WAVE[1] * y) % 1,
+  (seconds * 0.36 - GUST_ENVELOPE[0] * x - GUST_ENVELOPE[1] * y) % (2 * Math.PI),
+  (seconds * 18) % (2 * Math.PI)
+];
 
 const vertexSource = `
 attribute vec3 position;
 attribute vec3 color;
 attribute vec2 texCoord;
+attribute vec3 windFlex;
 uniform vec3 eye, forward, right, up;
 uniform float aspect, framing, orthographicHeight;
+uniform vec3 windPhase;
 varying vec3 pigment;
 varying float distance;
 varying vec3 landscape;
 varying vec2 uv;
 void main() {
-  vec3 relative = position - eye;
+  vec3 bent = position;
+  if (windFlex.x > 0.0 || windFlex.y > 0.0) {
+    float cycle = fract(windPhase.x - dot(position.xz, vec2(${GUST_WAVE.join(', ')})));
+    float pulse = smoothstep(0.08, 0.23, cycle) * (1.0 - smoothstep(0.25, 0.66, cycle));
+    float strength = 0.77 + 0.23 * sin(windPhase.y - dot(position.xz, vec2(${GUST_ENVELOPE.join(', ')})));
+    float pressure = pulse * strength;
+    bent.xz += vec2(0.94, 0.34) * windFlex.x * (0.12 + 0.88 * pressure);
+    if (windFlex.y > 0.0) {
+      float phase = windPhase.z + windFlex.z;
+      float flick = 0.74 * sin(phase) + 0.26 * sin(2.0 * phase + 0.7);
+      bent += vec3(0.42, -0.18, -0.36) * windFlex.y * (0.26 + 0.74 * pressure) * flick;
+    }
+  }
+  vec3 relative = bent - eye;
   float z = dot(relative, forward);
   gl_Position = vec4(dot(relative, right) * 1.5 / aspect, dot(relative, up) * 1.5 + framing * z,
     z * 1.009 - 10.04, z);
@@ -42,12 +66,17 @@ void main() {
 const fragmentSource = `
 precision mediump float;
 uniform float modelOpacity, contactOpacity;
+uniform vec4 pickColor;
 uniform vec2 groundOrigin;
 varying vec3 pigment;
 varying float distance;
 varying vec3 landscape;
 varying vec2 uv;
 void main() {
+  if (pickColor.a > 0.0) {
+    gl_FragColor = pickColor;
+    return;
+  }
   if (contactOpacity > 0.0) {
     vec2 offset = uv * 2.0 - 1.0;
     float mask = 1.0 - smoothstep(0.03, 1.0, dot(offset, offset));
@@ -92,12 +121,13 @@ function mesh() {
       quad(low[i], low[next], top[next], top[i], color);
     }
   }
-  function timber(a, b, radius, color) {
+  function timber(a, b, radius, color, endRadius = radius) {
     const axis = unit(subtract(b, a));
     const side = scale(unit(cross(axis, Math.abs(axis[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), radius);
     const up = cross(side, axis);
     const offsets = [add(side, up), subtract(up, side), scale(add(side, up), -1), subtract(side, up)];
-    const start = offsets.map(offset => add(a, offset)), end = offsets.map(offset => add(b, offset));
+    const start = offsets.map(offset => add(a, offset));
+    const end = offsets.map(offset => add(b, scale(offset, endRadius / radius)));
     quad(...start, color);
     quad(...end, color);
     for (let i = 0; i < 4; i++) {
@@ -117,8 +147,61 @@ function mesh() {
   return { vertices, triangle, quad, box, crown, timber };
 }
 
+// Corners are the tip, raised midrib, right edge, stem, and left edge.
+const LEAF_FACETS = [[0, 1, 2], [2, 1, 3], [3, 1, 4], [4, 1, 0]];
+const LEAF_LEVER = [1, 0.42, 0.5, 0, 0.5];
+const LEAF_VERTEX_LEVERS = LEAF_FACETS.flat().map(corner => LEAF_LEVER[corner]);
+
+function paintSpatialWritingTree(model, base, tree, distant) {
+  const { branches, foliage, rootFlare, bark, palette } = tree.spatial;
+  const size = tree.scale;
+  const wood = hexColor(bark), colors = palette.map(hexColor);
+  const position = (x, y, z) => add(base, [x * size, y * size, z * size]);
+  const radius = value => value * size * Math.SQRT1_2;
+  const [flareHeight, flareWidth] = rootFlare;
+  const rootRadius = branches[0][4];
+  model.timber(base, position(0, flareHeight, 0), radius(rootRadius + flareWidth), wood, radius(rootRadius));
+
+  for (const [parent, x, y, z, width] of branches) {
+    if (parent < 0 || distant && width < 0.7) continue;
+    const [, ax, ay, az, startWidth] = branches[parent];
+    model.timber(position(ax, ay, az), position(x, y, z), radius(startWidth), wood, radius(width));
+  }
+  const leavesStart = model.vertices.length / 6;
+  const leafMotion = [];
+  const step = distant ? 3 : 1;
+  const spread = distant ? 1.32 : 1;
+  for (let i = 0; i < foliage.length; i += step) {
+    const [x, y, z, rx, ry, angle, shade] = foliage[i];
+    const c = Math.cos(angle), s = Math.sin(angle);
+    // Fold each leaf around its midrib and vary its orientation through the crown.
+    const yaw = Math.atan2(x, Math.abs(z) + 14) * 0.7 + Math.sin(angle * 3) * 0.4;
+    const side = Math.cos(yaw), depth = Math.sin(yaw);
+    const leaf = (u, v, rib = 0) => {
+      const horizontal = (u * c - v * s) * spread;
+      return position(x + horizontal * side - rib * depth, y + (u * s + v * c) * spread,
+        z + horizontal * depth + rib * side);
+    };
+    const points = [leaf(0, ry), leaf(0, 0, rx * 0.8), leaf(rx, 0), leaf(0, -ry), leaf(-rx, 0)];
+    const lit = colors[shade], shaded = colors[Math.max(3, shade)];
+    for (const [facet, [a, b, c]] of LEAF_FACETS.entries()) {
+      model.triangle(points[a], points[b], points[c], facet === 1 || facet === 2 ? shaded : lit, false);
+    }
+    leafMotion.push({ reach: Math.min(1.5, ry * size * 0.42), phase: (i * 2.399963 + yaw) % (2 * Math.PI) });
+  }
+  return { leavesStart, leafMotion };
+}
+
 function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, spatial) {
   const { cliff } = edge, model = mesh();
+  const owner = spatial?.owner;
+  const targets = [];
+  const windRanges = [];
+  function target(kind, id, paint) {
+    const first = model.vertices.length / 6;
+    paint();
+    targets.push({ kind, id, first, count: model.vertices.length / 6 - first });
+  }
   const grass = [0.43, 0.52, 0.34], upland = [0.49, 0.49, 0.38];
   const samples = new Map();
   const environment = (x, z) => {
@@ -157,7 +240,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
   const flat = (u, v) => locate(cliff.world(u, v), 0);
   // Tile the ground around the relief so the old forest floor cannot cover the basin.
   const horizon = Math.max(1360, right + 320);
-  if (!spatial?.landscape) for (const [uMin, uMax, vMin, vMax] of [
+  if (!spatial?.landscape && !owner) for (const [uMin, uMax, vMin, vMax] of [
     [-horizon, left, -horizon, horizon], [right, horizon, -horizon, horizon],
     [left, right, -horizon, low], [left, right, high, horizon]
   ]) {
@@ -187,6 +270,34 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
       }
       face(a, b, c);
       face(c, b, d);
+    }
+  }
+  if (owner) {
+    const water = p => locate(p, 0.25);
+    for (const stream of owner.terrain.streams.filter(Boolean)) {
+      for (const { points, outline } of stream.channels) {
+        for (let i = 1; i < points.length; i++) {
+          const a = outline.length - i;
+          model.quad(...[outline[i - 1], outline[i], outline[a - 1], outline[a]].map(water), [0.24, 0.46, 0.48], false);
+        }
+      }
+      for (const basin of [stream.source, stream.outlet]) {
+        const center = water(basin);
+        for (const [i, p] of basin.outline.entries()) {
+          model.triangle(center, water(p), water(basin.outline[(i + 1) % basin.outline.length]), [0.25, 0.47, 0.49], false);
+        }
+      }
+    }
+    for (const bridge of owner.terrain.bridges) {
+      for (const { points, fill, role } of bridge.surfaces) {
+        if (role === 'shadow') continue;
+        const color = hexColor(fill);
+        const [a, ...rest] = points.map(p => locate(p, p.z));
+        for (let i = 1; i < rest.length; i++) model.triangle(a, rest[i - 1], rest[i], color);
+      }
+      for (const { from, to, width, colors } of bridge.members) {
+        model.timber(locate(from, from.z), locate(to, to.z), width / 2, hexColor(colors[0]));
+      }
     }
   }
   function trail(path, width, color, elevation) {
@@ -279,7 +390,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
   // the sight line. The loaded writing trees use their real positions.
   const nearbyTracks = tracks.flatMap(path =>
     path.slice(1).map((b, i) => [path[i], b]));
-  if (!spatial?.landscape) for (let x = -980; x < 980; x += 64) {
+  if (!spatial?.landscape && !owner) for (let x = -980; x < 980; x += 64) {
     for (let z = -980; z < 980; z += 64) {
       const density = environment(x, z)?.treeDensityPermille ?? 880;
       const px = x + noise(x, z, 1) * 47, pz = z + noise(x, z, 2) * 47;
@@ -293,13 +404,60 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
   }
   for (const p of trees) {
     const local = locate({ x: p.worldX, y: p.worldY }, rockyCliffHeight(cliff, p));
-    const variation = spatial?.landscape ? rockyEdgeSeed(`${worldSeed}:${p.id}`) / 0x100000000 : noise(local[0], local[2]);
-    if (Math.hypot(local[0], local[2]) < (spatial?.landscape ? 1680 : 950)) {
-      tree(local, 65 + 33 * variation, [0.32, 0.48, 0.28]);
+    const distance = Math.hypot(local[0], local[2]);
+    if (!owner && distance >= (spatial?.landscape ? 1680 : 950)) continue;
+    const paint = () => {
+      if (p.spatial) {
+        const start = model.vertices.length / 6;
+        const { leavesStart, leafMotion } = paintSpatialWritingTree(model, local, p, distance > 540);
+        const height = p.spatial.branches.reduce((top, branch) => Math.max(top, branch[2]), 1) * p.scale;
+        windRanges.push({ start, leavesStart, leafMotion, end: model.vertices.length / 6, base: local[1], height });
+      } else {
+        const variation = spatial?.landscape || owner
+          ? rockyEdgeSeed(`${worldSeed}:${p.id}`) / 0x100000000 : noise(local[0], local[2]);
+        tree(local, (owner ? p.height : undefined) ?? 65 + 33 * variation, [0.32, 0.48, 0.28]);
+      }
+    };
+    if (owner) target('tree', p.id, paint);
+    else paint();
+  }
+  for (const marker of owner?.markers ?? []) {
+    const post = locate({ x: marker.worldX, y: marker.worldY }, rockyCliffHeight(cliff, marker));
+    target('marker', marker.objectId, () => {
+      model.box(post, 2, 23, 2, [0.33, 0.27, 0.22]);
+      model.box(add(post, [0, 20, 0]), 8, 8, 4, [0.78, 0.66, 0.32]);
+      for (const side of [-1, 1]) {
+        model.box(add(post, [0, 23, side * 4]), 5, 2, 0.25, [0.42, 0.32, 0.21]);
+        if (marker.writingLink) for (const page of [-1, 1]) {
+          model.box(add(post, [page * 2.3, 23, side * 4.3]), 1.8, 3, 0.25, [0.93, 0.87, 0.69]);
+        }
+      }
+    });
+  }
+  for (const plant of owner?.plants ?? []) {
+    const base = locate({ x: plant.worldX, y: plant.worldY }, rockyCliffHeight(cliff, plant));
+    const height = plant.stage === 'flowering' ? 16 : 9;
+    model.crown(base, height / 2, height, [0.34, 0.49, 0.24]);
+    if (plant.stage === 'flowering') model.box(add(base, [0, height - 4, 0]), 2.5, 5, 2.5, [0.88, 0.61, 0.22]);
+  }
+  if (owner?.home) {
+    const { minX, maxX, minY, maxY } = owner.home;
+    const center = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+    if (Math.abs(center.x - cliff.origin.x) < horizon && Math.abs(center.y - cliff.origin.y) < horizon) {
+      const w = (maxX - minX) / 2, d = (maxY - minY) / 2;
+      const point = (x, y, z) => locate({ x: center.x + x, y: center.y + y }, z);
+      model.box(point(0, 0, 0), w, 68, d, [0.57, 0.43, 0.29]);
+      for (const side of [-1, 1]) {
+        model.quad(point(-w - 5, 0, 102), point(w + 5, 0, 102),
+          point(w + 5, side * (d + 5), 68), point(-w - 5, side * (d + 5), 68), [0.39, 0.28, 0.22]);
+        model.triangle(point(side * w, -d, 68), point(side * w, 0, 102),
+          point(side * w, d, 68), [0.57, 0.43, 0.29]);
+      }
+      model.box(point(0, d + 1, 0), 9, 35, 1, [0.30, 0.23, 0.16]);
     }
   }
   // Low vegetation and scree break up the open ground without adding invisible barriers.
-  if (!spatial?.landscape) for (let x = -410; x < 410; x += 26) {
+  if (!spatial?.landscape && !owner) for (let x = -410; x < 410; x += 26) {
     for (let z = -410; z < 410; z += 26) {
       if (noise(x, z, 17) < 0.64) continue;
       const wx = x + noise(x, z, 19) * 22 + cliff.origin.x;
@@ -333,7 +491,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
     if (Math.abs(x - cliff.origin.x) > horizon || Math.abs(y - cliff.origin.y) > horizon) continue;
     const floor = rockyCliffHeight(cliff, { worldX: x, worldY: y });
     for (const part of forestBuildingParts(piece, pieces)) {
-      const color = [1, 3, 5].map(index => Number.parseInt(part.color.slice(index, index + 2), 16) / 255);
+      const color = hexColor(part.color);
       model.box(locate({ x: x + part.x, y: y + part.y }, floor + part.bottom), part.width / 2, part.height, part.depth / 2, color);
     }
   }
@@ -367,13 +525,35 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
       }
     }
     for (const bench of spatial.benches) for (const part of forestBenchParts(bench.rotation)) {
-      const color = [1, 3, 5].map(index => Number.parseInt(part.color.slice(index, index + 2), 16) / 255);
+      const color = hexColor(part.color);
       model.box(locate({ x: bench.x + part.x, y: bench.y + part.y }, bench.z + part.bottom),
         part.width / 2, part.height, part.depth / 2, color);
     }
   }
-  return { solid: model.vertices, faded: faded.vertices };
+  return { solid: model.vertices, faded: faded.vertices, targets, windRanges };
 }
+
+function treeWindFlex(solid, ranges) {
+  const vertexCount = solid.length / 6;
+  const flex = new Float32Array(vertexCount * 3);
+  for (const { start, leavesStart, leafMotion, end, base, height } of ranges) {
+    for (let i = start; i < end; i++) {
+      const heightFraction = Math.max(0, Math.min(1, (solid[i * 6 + 1] - base) / height));
+      flex[i * 3] = heightFraction ** 2.6 * FOREST_AMBIENT_WIND.maximumDisplacement * 0.68;
+    }
+    for (const [leaf, { reach, phase }] of leafMotion.entries()) {
+      const leafStart = leavesStart + leaf * LEAF_VERTEX_LEVERS.length;
+      for (const [vertex, lever] of LEAF_VERTEX_LEVERS.entries()) {
+        const offset = (leafStart + vertex) * 3;
+        flex[offset + 1] = reach * lever;
+        flex[offset + 2] = phase;
+      }
+    }
+  }
+  return flex;
+}
+
+const hexColor = value => [1, 3, 5].map(index => Number.parseInt(value.slice(index, index + 2), 16) / 255);
 
 export function forestCliffCamera(player, cliff, yaw, pitch, follow) {
   const forward = [Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch)];
@@ -460,13 +640,15 @@ export function createCliffRenderer(canvas) {
   gl.useProgram(program);
   const positions = gl.getAttribLocation(program, 'position'), colors = gl.getAttribLocation(program, 'color');
   const textureCoordinates = gl.getAttribLocation(program, 'texCoord');
+  const flexAttribute = gl.getAttribLocation(program, 'windFlex');
   gl.enableVertexAttribArray(positions);
   gl.enableVertexAttribArray(colors);
-  const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'orthographicHeight', 'modelOpacity', 'contactOpacity', 'groundOrigin'].map(name =>
+  const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'orthographicHeight', 'modelOpacity', 'contactOpacity', 'groundOrigin', 'pickColor', 'windPhase'].map(name =>
     [name, gl.getUniformLocation(program, name)]));
   gl.enable(gl.DEPTH_TEST);
   gl.uniform1f(uniforms.modelOpacity, 1);
   const worldBuffer = gl.createBuffer(), fadedBuffer = gl.createBuffer(), actorBuffer = gl.createBuffer(), shadowBuffer = gl.createBuffer();
+  let windBuffer, hasWind = false, windActive = false;
 
   function drawContact(base, cliff, opacity) {
     const vertices = contactVertices(base, cliff);
@@ -498,6 +680,15 @@ export function createCliffRenderer(canvas) {
     gl.vertexAttribPointer(colors, 3, gl.FLOAT, false, 24, 12);
     gl.drawArrays(gl.TRIANGLES, 0, count);
   };
+  function enableWind() {
+    if (!windActive) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, windBuffer);
+    gl.vertexAttribPointer(flexAttribute, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(flexAttribute);
+  }
+  function disableWind() {
+    if (windActive) gl.disableVertexAttribArray(flexAttribute);
+  }
   function drawPanelPreview({ faces, color }, origin) {
     const vertices = [];
     const [r, g, b, alpha] = color;
@@ -517,14 +708,70 @@ export function createCliffRenderer(canvas) {
     gl.disable(gl.BLEND);
     gl.disable(gl.POLYGON_OFFSET_FILL);
   }
-  let surfaces = 0, fadedSurfaces = 0;
+  let surfaces = 0, fadedSurfaces = 0, targets = [];
+  let pickBuffer;
+  function createPickBuffer() {
+    const framebuffer = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    const color = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, color);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, color, 0);
+    const depth = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, 1, 1);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+    return framebuffer;
+  }
   return {
     build(edge, seed, trees, rocks, worldSeed, pieces = [], structure = { posts: [], coverings: [] }, spatial) {
       const scene = scenery(edge, seed, trees, rocks, worldSeed, pieces, structure, spatial);
-      const origin = spatial?.landscape && edge.cliff.origin;
+      const origin = (spatial?.landscape || spatial?.owner) && edge.cliff.origin;
       gl.uniform2f(uniforms.groundOrigin, origin ? origin.x : 0, origin ? origin.y : 0);
       surfaces = upload(worldBuffer, scene.solid, gl.STATIC_DRAW);
       fadedSurfaces = upload(fadedBuffer, scene.faded, gl.STATIC_DRAW);
+      targets = scene.targets;
+      hasWind = scene.windRanges.length > 0;
+      if (hasWind) {
+        windBuffer ??= gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, windBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, treeWindFlex(scene.solid, scene.windRanges), gl.STATIC_DRAW);
+      }
+    },
+    pick(x, y) {
+      if (!targets.length || gl.isContextLost() || x < 0 || x >= 1 || y < 0 || y >= 1) return null;
+      const { width, height } = canvas;
+      pickBuffer ??= createPickBuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, pickBuffer);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return null;
+      }
+      // Render only the tapped pixel, using the same projection and opaque geometry.
+      gl.viewport(-Math.floor(x * width), Math.floor(y * height) - height + 1, width, height);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.DITHER);
+      gl.uniform4f(uniforms.pickColor, 0, 0, 0, 1);
+      // Use the visible frame's wind phase and vertex weights for picking too.
+      enableWind();
+      draw(worldBuffer, surfaces);
+      gl.depthFunc(gl.LEQUAL);
+      for (const [i, { first, count }] of targets.entries()) {
+        const index = i + 1;
+        gl.uniform4f(uniforms.pickColor, (index & 255) / 255, ((index >> 8) & 255) / 255, (index >> 16) / 255, 1);
+        gl.drawArrays(gl.TRIANGLES, first, count);
+      }
+      const pixel = new Uint8Array(4);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      disableWind();
+      gl.depthFunc(gl.LESS);
+      gl.enable(gl.DITHER);
+      gl.uniform4f(uniforms.pickColor, 0, 0, 0, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, width, height);
+      const target = targets[pixel[0] + (pixel[1] << 8) + (pixel[2] << 16) - 1];
+      return target ? { kind: target.kind, id: target.id } : null;
     },
     render(edge, player, camera, pose, travel, dockHeight = 0) {
       if (gl.isContextLost()) return false;
@@ -537,7 +784,13 @@ export function createCliffRenderer(canvas) {
       gl.uniform1f(uniforms.framing, framing);
       gl.uniform1f(uniforms.orthographicHeight, camera.orthographicHeight ?? 0);
       for (const key of ['eye', 'forward', 'right', 'up']) gl.uniform3fv(uniforms[key], camera[key]);
+      windActive = hasWind && !pose.reducedMotion;
+      if (windActive) {
+        gl.uniform3fv(uniforms.windPhase, windPhase(edge.cliff.origin, window.performance.now() / 1000));
+        enableWind();
+      }
       draw(worldBuffer, surfaces);
+      disableWind();
       if (fadedSurfaces) {
         gl.uniform1f(uniforms.modelOpacity, 0.28);
         draw(fadedBuffer, fadedSurfaces);

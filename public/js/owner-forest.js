@@ -4,7 +4,9 @@ import { createHomesteadClient } from './forest-homestead-client.js';
 import { hasRegionalRelief } from './owner-forest-relief.js';
 
 const start = document.querySelector('[data-homestead-start]');
-if (!start) startOwnerForest();
+const createOrbit = document.querySelector('[data-owner-forest-orbit="true"]')
+  ? (await import('./owner-forest-orbit.js').catch(() => ({}))).createOwnerForestOrbit : undefined;
+if (!start) startOwnerForest({ createOrbit });
 else {
   const copy = start.querySelector('[data-homestead-start-copy]');
   const action = start.querySelector('[data-homestead-start-action]');
@@ -46,7 +48,7 @@ else {
       if (copy.textContent !== message) copy.textContent = message;
       action.disabled = state.busy || finding || busy;
     }
-    const forest = startOwnerForest({ unifiedNavigation: true, createTraveler, createExtension(extensionApi) {
+    const forest = startOwnerForest({ unifiedNavigation: true, createTraveler, createOrbit, createExtension(extensionApi) {
       api = extensionApi;
       api.navigation.register('suggested-clearing', () => site
         ? [{ id: 'home', label: 'Suggested clearing', worldX: site.x, worldY: site.y, nearbyRadius: 85 }]
@@ -140,7 +142,7 @@ else {
         document.querySelector('[data-forest-traveler-dialog]') ? import('./forest-traveler.js') : {}
       ]);
       if (record.established) {
-        startOwnerForest({ unifiedNavigation: true, createTraveler: createForestTraveler,
+        startOwnerForest({ unifiedNavigation: true, createTraveler: createForestTraveler, createOrbit,
           createExtension: api => install(api, record, createHomesteadExtension) });
       } else offerClearing(record, createHomesteadExtension, createForestTraveler);
     } catch {

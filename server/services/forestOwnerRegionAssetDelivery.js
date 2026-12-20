@@ -158,7 +158,8 @@ export function buildForestOwnerRegionAssetDeliveryService({
     cells,
     cursor = null,
     assetKeys: assetKeyValue,
-    transport: transportValue = FOREST_ASSET_TRANSPORT_RUNS
+    transport: transportValue = FOREST_ASSET_TRANSPORT_RUNS,
+    includeSpatial = false
   }) {
     const ownerUserId = canonicalOwner(ownerValue);
     const assetKeys = canonicalAssetKeys(assetKeyValue);
@@ -206,7 +207,7 @@ export function buildForestOwnerRegionAssetDeliveryService({
 
     let runtimeAssets;
     try {
-      ({ assets: runtimeAssets } = prepareAssets(authorizedPlacements, projections));
+      ({ assets: runtimeAssets } = prepareAssets(authorizedPlacements, projections, { includeSpatial }));
     } catch {
       fail('OWNER_REGION_ASSET_DELIVERY_FAILED', 'An authorized asset could not be prepared.');
     }
@@ -218,7 +219,13 @@ export function buildForestOwnerRegionAssetDeliveryService({
 
     let encoded;
     try {
-      encoded = await encodeAssets(runtimeAssets, transport);
+      // The shared raster cache is keyed by visual identity and serves both readers.
+      const sprites = includeSpatial ? runtimeAssets.map(asset => {
+        const sprite = { ...asset };
+        delete sprite.spatial;
+        return sprite;
+      }) : runtimeAssets;
+      encoded = await encodeAssets(sprites, transport);
     } catch {
       fail('OWNER_REGION_ASSET_DELIVERY_FAILED', 'An authorized asset could not be encoded.');
     }
@@ -233,7 +240,9 @@ export function buildForestOwnerRegionAssetDeliveryService({
       status: 'ready',
       transport,
       assetContract: manifest.assetContract,
-      assets: encoded.assets
+      assets: includeSpatial ? encoded.assets.map((asset, index) => ({
+        ...asset, spatial: runtimeAssets[index].spatial
+      })) : encoded.assets
     };
   };
 }

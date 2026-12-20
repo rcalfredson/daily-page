@@ -1,6 +1,7 @@
 import { buildForestHomesteadRouteHandler } from './forestHomestead.js';
 import { buildForestTravelerRouteHandler } from './forestTraveler.js';
 import { forestHomesteadApplication } from '../../services/forestHomesteadApplication.js';
+import { forestSpatialDevelopmentEnabled } from '../../services/forestHomesteadAvailability.js';
 import { forestGarden } from '../../services/forestGarden.js';
 import { ForestGardenError } from '../../services/forestGardenStore.js';
 import { readForestOwnerTerrainRegion } from '../../services/forestOwnerTerrainRegion.js';
@@ -617,7 +618,8 @@ export function buildForestOwnerRegionRouteHandler({
 }
 
 export function buildForestOwnerRegionAssetRouteHandler({
-  deliverAssets = deliverForestOwnerRegionAssets
+  deliverAssets = deliverForestOwnerRegionAssets,
+  spatialEnabled = forestSpatialDevelopmentEnabled
 } = {}) {
   return async function forestOwnerRegionAssetRoute(req, res) {
     if (!req.user?.id) {
@@ -630,7 +632,8 @@ export function buildForestOwnerRegionAssetRouteHandler({
       const request = assetRequest(req.query);
       const delivery = await deliverAssets({
         ownerUserId: req.user.id,
-        ...request
+        ...request,
+        ...(spatialEnabled(req.user.id) ? { includeSpatial: true } : {})
       });
       return res.status(200).json(delivery);
     } catch (error) {

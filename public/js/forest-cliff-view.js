@@ -323,7 +323,8 @@ export function createCliffView({ api, dock, geometry, canUse, read, say, vehicl
           const location = site.natural ? site.id : `${record.version}:${record.cliff}`;
           const key = `${location}:${record.seed}:${rocks.map(p => p.id).join(',')}:${placements.map(p => p.id).join(',')}:${JSON.stringify(pieces)}`;
           if (key !== sceneKey) {
-            renderer.build(site, record.seed, placements, rocks, api.worldSeed, pieces);
+            const trees = api.writingTreeAppearance ? placements.map(api.writingTreeAppearance) : placements;
+            renderer.build(site, record.seed, trees, rocks, api.worldSeed, pieces);
             sceneKey = key;
           }
         }

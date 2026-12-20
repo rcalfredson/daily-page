@@ -1,3 +1,5 @@
+import { buildSpatialTree } from './spatialTree.js';
+
 export const FOREST_TREE_ASSET_SCHEMA_VERSION = 3;
 export const FOREST_RENDERER_ID = 'daily-page-forest-v3';
 export const FOREST_TREE_MAX_PERCH_ANCHORS = 5;
@@ -77,7 +79,7 @@ export function treeAssetCacheKey({
   ].filter(Boolean).join(':');
 }
 
-export function buildForestTreeAsset(generationResult) {
+export function buildForestTreeAsset(generationResult, { includeSpatial = false } = {}) {
   const { phenotype, rendererVersion, seed, wood, foliage, architecture } = generationResult;
   const cacheKey = treeAssetCacheKey({
     seed,
@@ -102,6 +104,7 @@ export function buildForestTreeAsset(generationResult) {
     bounds: visualBounds(layers, wood.width, wood.height),
     perchAnchors: deriveForestTreePerchAnchors(generationResult),
     layers,
+    ...(includeSpatial ? { spatial: buildSpatialTree(generationResult) } : {}),
     identity: {
       architecture: {
         branchStartHeight: architecture.branchStartHeight,

@@ -19,7 +19,7 @@ export function forestSceneAssetPoolSize() {
   return sceneAssetCache.size;
 }
 
-export function prepareForestSceneAssets(placements, assetProjections = new Map()) {
+export function prepareForestSceneAssets(placements, assetProjections = new Map(), { includeSpatial = false } = {}) {
   const startedAt = performance.now();
   const assets = [];
   const required = new Map(placements.map((placement) => [placement.assetKey, placement]));
@@ -27,23 +27,29 @@ export function prepareForestSceneAssets(placements, assetProjections = new Map(
   let generationDurationMilliseconds = 0;
 
   for (const [assetKey, placement] of required) {
-    if (!sceneAssetCache.has(assetKey)) {
+    let asset = sceneAssetCache.get(assetKey);
+    if (!asset || includeSpatial && !asset.spatial) {
       const generationStartedAt = performance.now();
       const phenotype = resolveForestPhenotype(placement.phenotypeId);
       if (!phenotype) throw new Error(`Unknown forest phenotype: ${placement.phenotypeId}`);
       const projection = assetProjections.get(assetKey);
-      const asset = projection
-        ? generateProjectedForestTreeAssetV3(projection)
+      asset = projection
+        ? generateProjectedForestTreeAssetV3(projection, { includeSpatial })
         : generateForestTreeAssetV3(
           { id: `forest-scene-specimen-${placement.treeSeed}` },
-          { seed: placement.treeSeed, phenotype }
+          { seed: placement.treeSeed, phenotype, includeSpatial }
         );
       if (asset.cacheKey !== assetKey) throw new Error('Prepared tree asset identity mismatch.');
       sceneAssetCache.set(assetKey, asset);
       generatedAssetCount += 1;
       generationDurationMilliseconds += performance.now() - generationStartedAt;
     }
-    assets.push(sceneAssetCache.get(assetKey));
+    if (includeSpatial || !asset.spatial) assets.push(asset);
+    else {
+      const rasterAsset = { ...asset };
+      delete rasterAsset.spatial;
+      assets.push(rasterAsset);
+    }
   }
 
   return {
