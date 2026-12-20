@@ -92,6 +92,27 @@ describe('v3 forest runtime tree assets', () => {
     }
   });
 
+  it('can send the same specimen as a spatial asset without changing the sprite', () => {
+    for (const phenotype of FOREST_PHENOTYPES) {
+      const generation = generateForestTreeV3(post, { seed: 202, phenotype });
+      const { spatial, ...sprite } = buildForestTreeAsset(generation, { includeSpatial: true });
+      expect(sprite).toEqual(buildForestTreeAsset(generation));
+      expect(spatial.branches.length).toBe(generation.nodes.length);
+      expect(spatial.branches[0].slice(0, 4)).toEqual([-1, 0, 0, 0]);
+      const node = generation.nodes.at(-1);
+      const [parent, x, height, depth, radius] = spatial.branches.at(-1);
+      expect(parent).toBe(node.parentId);
+      expect(x).toBeCloseTo(node.worldX * Math.cos(phenotype.cameraYaw) + node.worldZ * Math.sin(phenotype.cameraYaw), 2);
+      expect(height).toBeCloseTo(phenotype.groundY - node.worldY, 2);
+      expect(Math.hypot(x, depth)).toBeCloseTo(Math.hypot(node.worldX, node.worldZ), 1);
+      expect(radius).toBeCloseTo(node.radius, 2);
+      expect(spatial.bark).toBe(generation.wood.palette.mid);
+      expect(spatial.palette).toEqual(Object.values(generation.foliage.palette));
+      expect(spatial.foliage.length).toBe(generation.foliage.leaves.length);
+      expect(spatial.foliage.every(leaf => leaf.length === 7 && leaf.every(Number.isFinite))).toBeTrue();
+    }
+  });
+
   it('varies cache identity with seed, renderer, phenotype, and schema versions', () => {
     const identity = {
       seed: 1,

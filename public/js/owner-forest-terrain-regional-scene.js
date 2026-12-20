@@ -141,7 +141,25 @@ export function createRegionalTerrainScene({ descriptor, fetchRegion }) {
     } else paintForestBoulder(ctx, ownerForestBoulderPresentation(item.rock), camera);
     ctx.restore();
   }
+  function orbitTerrain(camera) {
+    const areas = [...cells.values()].filter(area => intersects({
+      minX: area.column * 1920, maxX: (area.column + 1) * 1920,
+      minY: area.row * 1920, maxY: (area.row + 1) * 1920
+    }, camera));
+    const entries = visible(camera);
+    const edge = relief?.near({ x: camera.x + camera.width / 2, y: camera.y + camera.height / 2 },
+      Math.hypot(camera.width, camera.height) / 2);
+    return {
+      key: [...areas.map(area => area.id), ...entries.map(entry => entry.feature.id), edge?.id].sort().join(','),
+      streams: entries.map(({ feature }) => feature.stream),
+      bridges: entries.flatMap(entry => entry.bridges.filter(({ geometry }) => bridgeVisible(geometry, camera))
+        .map(({ model }) => model)),
+      rocks: areas.flatMap(area => area.boulders),
+      relief: edge?.cliff
+    };
+  }
   return { ensure, ready, sample, paintGround, depthItems, paintDepth,
+    orbitTerrain,
     reliefNear: (p, radius) => relief?.near({ x: p.worldX, y: p.worldY }, radius),
     elevation: p => {
       const b = sample(p).bridge;

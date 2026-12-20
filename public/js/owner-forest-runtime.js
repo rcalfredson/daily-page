@@ -41,6 +41,7 @@ import {
   ownerForestCellsAround,
   ownerForestFocusedMarker,
   ownerForestJoystickOffset,
+  OWNER_FOREST_MARKER_RADIUS,
   ownerForestMarkerAtPoint,
   ownerForestMarkerPreview,
   ownerForestMovementDirection,
@@ -51,7 +52,7 @@ import {
   replaceOwnerForestAuthoredRegion
 } from './owner-forest-scene.js';
 
-export function startOwnerForest({ createExtension = () => null, createTraveler, unifiedNavigation = false, positionNamespace } = {}) {
+export function startOwnerForest({ createExtension = () => null, createTraveler, createOrbit, unifiedNavigation = false, positionNamespace } = {}) {
   const payload = document.getElementById('owner-forest-bootstrap');
   const copyPayload = document.getElementById('owner-forest-copy');
   const viewport = document.querySelector('[data-owner-forest-viewport]');
@@ -100,6 +101,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   let focusedTree = null;
   let focusedMarker = null;
   let frame = null;
+  let orbitPainted = false;
   let lastTime = null;
   let lastPaintTime = -Infinity;
   let loading = false;
@@ -208,11 +210,11 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     }
   }, true);
 
-  let extension = null, traveler = null;
+  let extension = null, traveler = null, orbit = null;
   const navigation = unifiedNavigation ? createForestNavigation({
     dock: document.querySelector('[data-owner-forest-dock]'), more: morePanel,
     focus: () => viewport.focus({ preventScroll: true }),
-    state: () => ({ player, rotation: extension?.navigationRotation?.(),
+    state: () => ({ player, rotation: orbit?.active() ? orbit.rotation() : extension?.navigationRotation?.(),
       available: !arrivalPending() && !placement.active && !inspectedTreeId && !inspectedMarkerId
       && document.querySelector('[data-forest-garden]').hidden && document.querySelector('[data-garden-toolbar]').hidden })
   }) : null;
@@ -230,6 +232,15 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     navigation,
     worldSeed: bootstrap.environment?.seed,
     closeMore,
+    writingTreeAppearance(tree) {
+      const asset = assetsByKey.get(tree.assetKey);
+      if (!asset) return tree;
+      return {
+        ...tree,
+        spatial: asset.spatial?.version === 1 ? asset.spatial : undefined,
+        height: asset.dimensions.height * tree.scale
+      };
+    },
     state() {
       const walkingBlocked = Boolean(inspectedTreeId || inspectedMarkerId || arrivalPending() || traveler?.open())
         || !document.querySelector('[data-forest-garden]').hidden
@@ -286,6 +297,18 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     orchardProgress: () => extension?.orchardProgress?.(),
     orchardStatus: walled => extension?.orchardSurveyStatus?.(walled),
     surveyOrchard: walled => extension?.surveyOrchard?.(walled)
+  });
+  orbit = createOrbit?.(extensionApi, canvas, {
+    available: () => loadedInitialGrove && !arrivalPending() && !placement.active
+      && viewport.dataset.hudGardenPlacing !== 'true' && viewport.dataset.hudGardenOpen !== 'true'
+      && !traveler?.open() && !extension?.plantingActive?.() && !extension?.hidePlayer?.()
+      && !extension?.perspectiveActive?.(),
+    readContent: () => extension?.orbitContent?.(),
+    readEntities: (bounds, trees) => ({
+      trees: trees.map(extensionApi.writingTreeAppearance),
+      markers: [...markersById.values()],
+      plants: garden.depthItems(bounds).flatMap(item => item.plant && !item.plant.preview ? [item.plant] : [])
+    })
   });
 
   function cellQuery(cells) {
@@ -419,7 +442,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     );
     const isDrag = forestTouchGestureIntent(pointer.maximumDistance) === 'drag';
     if (pointer.orbiting) {
-      if (isDrag) extension.perspectiveMouseDrag(
+      const drag = orbit?.active() ? orbit.drag : extension?.perspectiveMouseDrag;
+      if (isDrag) drag?.(
         pointer.x - (wasDrag ? previousX : pointer.originX),
         pointer.y - (wasDrag ? previousY : pointer.originY)
       );
@@ -1105,6 +1129,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     if (document.hidden) return;
     lastPaintTime = time;
     context.imageSmoothingEnabled = false;
+    orbitPainted = orbit?.paint() ?? false;
+    if (orbitPainted) return;
     if (extension?.paintPerspective?.()) return;
     const view = traveler?.frameConversation(camera, player) || camera;
     paintGround(view);
@@ -1626,7 +1652,9 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       keyboardDirection,
       pointerDirection
     });
-    const direction = extension?.movementDirection?.(inputDirection) || inputDirection;
+    const orbitActive = orbit?.active() ?? false;
+    const direction = orbitActive ? orbit.direction(inputDirection)
+      : extension?.movementDirection?.(inputDirection) || inputDirection;
     if (direction.x || direction.y) {
       returnedTreeId = null;
       returnedMarkerId = null;
@@ -1661,7 +1689,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     if (time >= nextPositionWrite) flushPosition(time);
     navigation?.update(time);
     // Keep movement responsive, but ambient foliage/water need only 30 paints per second.
-    if (cameraMoved || direction.x || direction.y || (!reducedMotion.matches && time - lastPaintTime >= 1000 / 30 - 1)) render(time);
+    if (orbitActive !== orbitPainted || cameraMoved || direction.x || direction.y
+      || (!reducedMotion.matches && time - lastPaintTime >= 1000 / 30 - 1)) render(time);
     window.requestAnimationFrame(tick);
   }
 
@@ -1671,13 +1700,14 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   viewport.addEventListener('keydown', (event) => {
     const key = keyFor(event.key);
     if (event.target !== viewport) {
-      if (!key || event.altKey || event.ctrlKey || event.metaKey || !extension?.placementControlsContain?.(event.target)) return;
+      if (!key || event.altKey || event.ctrlKey || event.metaKey
+        || !(orbit?.contains(event.target) || extension?.placementControlsContain?.(event.target))) return;
       viewport.focus({ preventScroll: true });
       keys[key] = true;
       event.preventDefault();
       return;
     }
-    if (extension?.perspectiveKey?.(event)) { event.preventDefault(); return; }
+    if (orbit?.key(event) || extension?.perspectiveKey?.(event)) { event.preventDefault(); return; }
     if (extension?.plantingKey?.(event)) { event.preventDefault(); return; }
     if (traveler?.open()) {
       if (event.key === 'Escape') traveler.close();
@@ -1726,8 +1756,9 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     viewport.focus({ preventScroll: true });
     pointer.id = event.pointerId;
     pointer.type = event.pointerType;
-    pointer.orbiting = Boolean(!isTouch && extension?.perspectiveMouseDrag
-      && (extension.cameraDragActive?.() ?? extension.perspectiveActive?.()) && (event.button === 0 || event.button === 2));
+    const canOrbit = orbit?.active() || extension?.perspectiveMouseDrag
+      && (extension.cameraDragActive?.() ?? extension.perspectiveActive?.());
+    pointer.orbiting = Boolean(!isTouch && canOrbit && (event.button === 0 || event.button === 2));
     pointer.walkControl = Boolean(walkControl);
     pointer.aiming = Boolean(isTouch && !walkControl && extension?.placementTouchAim?.(event));
     pointer.originX = event.clientX;
@@ -1766,24 +1797,28 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     if (walkedWithControl || orbiting && event.button !== 0) return;
     if (wasTap && extension?.plantingClick?.(event)) return;
     if (wasTap && !placement.active && !extension?.plantingActive?.() && !extension?.perspectiveActive?.()) {
-      const bounds = viewport.getBoundingClientRect();
-      const point = extension?.scenePoint?.(event) ?? {
-        worldX: event.clientX - bounds.left + camera.x,
-        worldY: event.clientY - bounds.top + camera.y
-      };
-      const selectedMarker = ownerForestMarkerAtPoint({
-        point,
-        player,
-        markers: [...markersById.values()],
-        interactionRadius: bootstrap.spawn.interactionRadius
-      });
-      const selected = ownerForestPlacementAtPoint({
-        point,
-        player,
-        placements: [...placementsById.values()],
-        assetsByKey,
-        interactionRadius: bootstrap.spawn.interactionRadius
-      });
+      const interactionRadius = bootstrap.spawn.interactionRadius;
+      let selectedMarker, selected;
+      if (orbit?.active()) {
+        const hit = orbit.pick(event);
+        const inReach = (entity, radius) => entity && Math.hypot(
+          player.worldX - entity.worldX, player.worldY - entity.worldY) <= interactionRadius + radius;
+        if (hit?.kind === 'marker') {
+          const marker = markersById.get(hit.id);
+          if (inReach(marker, OWNER_FOREST_MARKER_RADIUS)) selectedMarker = marker;
+        } else if (hit?.kind === 'tree') {
+          const tree = placementsById.get(hit.id);
+          if (inReach(tree, tree?.collisionRadius)) selected = tree;
+        }
+      } else {
+        const bounds = viewport.getBoundingClientRect();
+        const point = extension?.scenePoint?.(event) ?? {
+          worldX: event.clientX - bounds.left + camera.x,
+          worldY: event.clientY - bounds.top + camera.y
+        };
+        selectedMarker = ownerForestMarkerAtPoint({ point, player, markers: [...markersById.values()], interactionRadius });
+        selected = ownerForestPlacementAtPoint({ point, player, placements: [...placementsById.values()], assetsByKey, interactionRadius });
+      }
       if (selectedMarker) {
         focusedMarker = selectedMarker;
         focusedTree = null;
@@ -1813,7 +1848,9 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     else if (focusedTree) requestInspection(focusedTree);
   });
   inspectionClose.addEventListener('click', () => closeInspection());
-  inspectionBackdrop.addEventListener('click', () => {
+  // A touch can synthesize a click on the backdrop that its own pointerup just opened.
+  inspectionBackdrop.addEventListener('pointerup', event => {
+    if (event.button !== 0) return;
     if (inspectedMarkerId) closeMarkerInspection();
     else closeInspection();
   });

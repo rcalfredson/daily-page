@@ -1,0 +1,45 @@
+import { createForestSpatialView } from './forest-spatial-view.js';
+import { emptySpatialBuild, spatialGeometry } from './forest-spatial-construction.js';
+import { coveringCorners } from './forest-structure.js';
+
+const emptyBuild = emptySpatialBuild(0);
+const emptyContent = {};
+
+export function createOwnerForestOrbit(api, canvas, { available, readContent, readEntities }) {
+  let previousRecord, geometry = spatialGeometry(emptyBuild), structure;
+  function read() {
+    const { record } = readContent() ?? emptyContent;
+    if (record !== previousRecord) {
+      const structures = record?.structures ?? [];
+      geometry = spatialGeometry(record?.spatial ?? emptyBuild);
+      structure = {
+        posts: structures.filter(piece => piece.kind === 'post').map(({ footing, height }) => ({ point: footing, height })),
+        coverings: structures.filter(piece => piece.kind === 'covering').map(piece => ({ corners: coveringCorners(structures, piece) }))
+      };
+      previousRecord = record;
+    }
+    return { geometry, record: { revision: record?.revision ?? 0, benches: record?.spatial?.benches ?? [] } };
+  }
+
+  return createForestSpatialView(api, canvas, null, read, undefined, {
+    ownerAvailable: available,
+    ownerScene(bounds, placements) {
+      const { terrain } = api.state();
+      const inView = p => p.worldX >= bounds.x && p.worldX <= bounds.x + bounds.width
+        && p.worldY >= bounds.y && p.worldY <= bounds.y + bounds.height;
+      const { trees, markers, plants } = readEntities(bounds, placements.filter(inView));
+      const { record, home, actors } = readContent() ?? emptyContent;
+      const terrainScene = terrain.orbitTerrain(bounds);
+      return {
+        key: [
+          terrainScene.key,
+          trees.map(p => [p.id, p.worldX, p.worldY, p.assetKey, p.scale, p.spatial?.version, p.height]),
+          markers.map(p => [p.objectId, p.worldX, p.worldY, Boolean(p.writingLink)]),
+          plants.map(p => [p.plantId, p.worldX, p.worldY, p.stage])
+        ],
+        trees, markers: markers.filter(inView), plants, terrain: terrainScene, home, actors, structure,
+        pieces: record?.pieces
+      };
+    }
+  });
+}

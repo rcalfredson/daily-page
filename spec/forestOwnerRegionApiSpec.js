@@ -409,6 +409,24 @@ describe('forest owner region asset API', () => {
     expect(res.body).toBe(delivery);
   });
 
+  it('includes spatial tree form only through the owner development gate', async () => {
+    const deliverAssets = jasmine.createSpy('deliverAssets').and.resolveTo({ assets: [] });
+    const handler = buildForestOwnerRegionAssetRouteHandler({
+      deliverAssets, spatialEnabled: id => id === OWNER_USER_ID
+    });
+    const query = { cells: '0:0', assetKeys: ASSET_KEY };
+    const enabled = response(), ordinary = response(), forged = response();
+    await handler({ user: { id: OWNER_USER_ID }, query }, enabled);
+    await handler({ user: { id: OTHER_OWNER_USER_ID }, query }, ordinary);
+    await handler({ user: { id: OTHER_OWNER_USER_ID }, query: { ...query, includeSpatial: 'true' } }, forged);
+    expect(enabled.statusCode).toBe(200);
+    expect(ordinary.statusCode).toBe(200);
+    expect(forged.statusCode).toBe(400);
+    expect(deliverAssets.calls.argsFor(0)[0].includeSpatial).toBeTrue();
+    expect(deliverAssets.calls.argsFor(1)[0].includeSpatial).toBeUndefined();
+    expect(deliverAssets).toHaveBeenCalledTimes(2);
+  });
+
   it('rejects forged owner, malformed, and repeated asset query fields before delivery',
     async () => {
       const malformedQueries = [

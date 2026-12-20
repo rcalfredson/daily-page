@@ -704,6 +704,9 @@
 
 @media (max-width: 600px) {
   .forest-spatial-view { inset: 8px 8px auto auto; }
+  [data-owner-forest-orbit]:has(> .forest-spatial-view:not([hidden])) > .owner-forest__status-stack {
+    top: 60px;
+  }
   .forest-build-notebook .forest-spatial-modes button { min-height: 54px; }
 }
 

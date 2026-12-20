@@ -577,6 +577,19 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       && previousSaved?.cartDesign?.supports === TANSY_CART_FRAME
       ? previousSaved.parking : null,
     returnClear: p => spatialFootprintClear(previousSaved?.spatial, p) && postsClear(p) && !rockyEdge?.blocks(p) && !cliffSolid(p) && fencesClear(p),
+    orbitContent: () => {
+      const { terrain } = api.state();
+      return {
+        record: previousSaved,
+        home: house(),
+        actors: {
+          cart: hasCart() ? { ...cart, wovenTrim: hasWovenTrim(previousSaved?.village) } : null,
+          companion: companion?.stage === 'joined' ? actor.snapshot() : null,
+          elevationAt: p => terrain.elevation(p),
+          ...presentation
+        }
+      };
+    },
     paintPerspective: () => shelter?.paintPerspective() || (cliffView?.active()
       && cliffView.render({ ...api.state(), gesture: actor.snapshot().gesture })),
     perspectiveActive: () => shelter?.perspectiveActive() || cliffView?.active(),

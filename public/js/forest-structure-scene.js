@@ -607,7 +607,8 @@ export function createForestStructureScene(api, { read, submit, snapshot, siteAl
       if (key !== sceneKey) {
         const rocks = terrain.depthItems({ x: origin.x - 540, y: origin.y - 540, width: 1080, height: 1080 })
           .flatMap(item => item.rock ? [item.rock] : []);
-        renderer.build(edge, 48, placements, rocks, api.worldSeed, [],
+        const trees = api.writingTreeAppearance ? placements.map(api.writingTreeAppearance) : placements;
+        renderer.build(edge, 48, trees, rocks, api.worldSeed, [],
           { posts: posts.map(post => ({ point: post.footing, height: post.height })), coverings });
         sceneKey = key;
       }

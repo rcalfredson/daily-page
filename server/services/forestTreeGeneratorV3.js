@@ -40,7 +40,7 @@ export function generateForestTreeV3(post, options = {}) {
 }
 
 export function generateForestTreeAssetV3(post, options = {}) {
-  return buildForestTreeAsset(generateForestTreeV3(post, options));
+  return buildForestTreeAsset(generateForestTreeV3(post, options), options);
 }
 
 function optionsForProjection(projection) {
@@ -83,6 +83,6 @@ export function generateProjectedForestTreeV3(projection) {
   );
 }
 
-export function generateProjectedForestTreeAssetV3(projection) {
-  return buildForestTreeAsset(generateProjectedForestTreeV3(projection));
+export function generateProjectedForestTreeAssetV3(projection, options) {
+  return buildForestTreeAsset(generateProjectedForestTreeV3(projection), options);
 }

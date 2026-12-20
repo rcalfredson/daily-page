@@ -162,7 +162,17 @@ export function createOwnerForestTerrainScene({ descriptor = null,
     const b = entry.area.bridge;
     return forestBridgeProfileHeight(entry.bridge, (p.worldX - b.x) * b.ux + (p.worldY - b.y) * b.uy);
   }
+  function orbitTerrain(camera) {
+    const entries = visible(camera);
+    return {
+      key: entries.map(({ area }) => area.id).sort().join(','),
+      streams: entries.flatMap(({ area }) => area.stream ? [area.stream] : []),
+      bridges: entries.flatMap(({ model }) => model ? [model] : []),
+      rocks: entries.flatMap(({ area }) => area.boulders)
+    };
+  }
   return { ensure, ready, sample, paintGround, depthItems, paintDepth, elevation,
+    orbitTerrain,
     canMove: (from, to) => {
       if (!descriptor) return true;
       try { return terrainProofMovementAllowed(scene(), { x: from.worldX, y: from.worldY },

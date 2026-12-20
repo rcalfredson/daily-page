@@ -2,6 +2,7 @@ import { createCliffRenderer, orthographicRay, projectCliffPoint, rayFromCliffPo
 import { forestBuildingFacing } from './forest-building-pieces.js';
 import { SPATIAL_TERRAIN_STEP } from './forest-spatial-study-ground.js';
 import { SPATIAL_MAX_SPAN, SPATIAL_MIN_MEMBER_LENGTH } from './forest-spatial-construction.js';
+import { rockyCliffHeight, rockyCliffOverlaps } from './forest-rocky-cliff.js';
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const pointOnRay = ({ origin, direction }, t) => ({
@@ -11,6 +12,9 @@ const subtract = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
 const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
 const pointerIn = bounds => event => ({ x: event.clientX - bounds.left, y: event.clientY - bounds.top });
+
+export const OWNER_FOREST_ORBIT_DISTANCE = 235;
+export const OWNER_FOREST_ORBIT_FOCUS_HEIGHT = 40;
 
 export function spatialPlaneHit(ray, z) {
   if (Math.abs(ray.direction.z) < 0.0001) return null;
@@ -424,7 +428,7 @@ function perspectiveView(canvas, camera, dockHeight, origin, faces, focus, ancho
   return { scene, fade };
 }
 
-export function createForestSpatialView(api, canvas, ground, read, landscape) {
+export function createForestSpatialView(api, canvas, ground, read, landscape, { ownerScene, ownerAvailable } = {}) {
   const viewport = canvas.closest('[data-owner-forest-viewport]');
   const perspective = document.createElement('canvas');
   perspective.className = 'forest-cliff-viewport';
@@ -440,6 +444,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape) {
   opening.className = 'forest-spatial-opening';
   opening.setAttribute('role', 'status');
   opening.textContent = 'Opening the clearing…';
+  opening.hidden = Boolean(ownerScene);
   overlay.after(opening);
 
   const controls = document.createElement('div');
@@ -479,7 +484,8 @@ export function createForestSpatialView(api, canvas, ground, read, landscape) {
     showOptions(false, true);
   }, { capture: true });
 
-  let renderer, active = false, yaw = Math.PI / 2, inclination = 0.45, distance = 140;
+  let renderer, active = false, yaw = Math.PI / 2, inclination = 0.45;
+  let distance = ownerScene ? OWNER_FOREST_ORBIT_DISTANCE : 140;
   let planYaw = Math.PI / 3, unavailableRenderer = false;
   let sceneryKey, painted = null;
 
@@ -504,9 +510,13 @@ export function createForestSpatialView(api, canvas, ground, read, landscape) {
         active = true;
         status.hidden = true;
         refresh();
-      } catch { unavailable(); }
+      } catch {
+        unavailable();
+        if (ownerScene) return;
+      }
     }
-    showOptions(false, true);
+    showOptions(false, !ownerScene);
+    if (ownerScene) api.focus();
   });
 
   const adjust = (turn = 0, tilt = 0, zoom = 0) => {
@@ -532,8 +542,8 @@ export function createForestSpatialView(api, canvas, ground, read, landscape) {
     toggle.textContent = active ? 'Switch to 2D' : 'Switch to 3D';
     toggle.setAttribute('aria-label', active ? 'Switch to 2D' : 'Switch to 3D');
     toggle.hidden = unavailableRenderer;
-    viewport.classList.toggle('forest-spatial-orbit', !unavailableRenderer);
-    for (const [index, row] of rows.entries()) row.hidden = unavailableRenderer || !active && index > 0;
+    viewport.classList.toggle('forest-spatial-orbit', !unavailableRenderer && (!ownerScene || active && ownerAvailable()));
+    for (const [index, row] of rows.entries()) row.hidden = unavailableRenderer || !active && (ownerScene || index > 0);
     if (render) api.requestRender();
   }
   refresh(false);
@@ -551,16 +561,19 @@ export function createForestSpatialView(api, canvas, ground, read, landscape) {
     opening.hidden = true;
     controls.hidden = false;
     refresh();
-    status.textContent = 'Perspective is unavailable. You can keep building in plan view.';
+    status.textContent = ownerScene ? '3D view is unavailable. You can keep exploring in 2D.'
+      : 'Perspective is unavailable. You can keep building in plan view.';
     status.hidden = false;
+    if (ownerScene) showOptions(true);
   }
   perspective.addEventListener('webglcontextlost', unavailable);
   const overScene = target => target === canvas || target === viewport;
   viewport.addEventListener('contextmenu', event => {
-    if (!unavailableRenderer && event.pointerType !== 'touch' && overScene(event.target)) event.preventDefault();
+    if (!unavailableRenderer && (!ownerScene || active && ownerAvailable())
+      && event.pointerType !== 'touch' && overScene(event.target)) event.preventDefault();
   });
   viewport.addEventListener('wheel', event => {
-    if (!active || event.ctrlKey || !overScene(event.target)) return;
+    if (!active || ownerScene && !ownerAvailable() || event.ctrlKey || !overScene(event.target)) return;
     const unit = event.deltaMode === 1 ? 5 : event.deltaMode === 2 ? 35 : 0.25;
     adjust(0, 0, clamp(event.deltaY * unit, -36, 36));
     event.preventDefault();
@@ -568,7 +581,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape) {
 
   return {
     contains: element => controls.contains(element),
-    active: () => active,
+    active: () => active && (!ownerScene || ownerAvailable()),
     canDrag: () => !unavailableRenderer,
     drag: (x, y) => adjust(-x * 0.008, y * 0.007),
     rotation: () => unavailableRenderer ? 0 : 270 + (active ? yaw : planYaw) * 180 / Math.PI,
@@ -579,6 +592,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape) {
     },
     key(event) {
       if (event.altKey || event.ctrlKey || event.metaKey) return false;
+      if (ownerScene && (!active || !ownerAvailable())) return false;
       if (unavailableRenderer || !active && !['[', ']'].includes(event.key)) return false;
       const keys = { '[': [-0.17], ']': [0.17], PageUp: [0, -0.14], PageDown: [0, 0.14],
         ',': [0, 0, -22], '.': [0, 0, 22] };
@@ -587,10 +601,25 @@ export function createForestSpatialView(api, canvas, ground, read, landscape) {
       return true;
     },
     projection: () => painted,
+    pick(event) {
+      if (!painted || !active || !ownerAvailable?.()) return null;
+      const bounds = perspective.getBoundingClientRect();
+      return renderer.pick((event.clientX - bounds.left) / bounds.width, (event.clientY - bounds.top) / bounds.height);
+    },
     paint() {
+      if (ownerScene) {
+        const available = ownerAvailable();
+        controls.hidden = !available;
+        viewport.classList.toggle('forest-spatial-orbit', available && active);
+        if (!active || !available) {
+          perspective.hidden = overlay.hidden = true;
+          painted = null;
+          return false;
+        }
+      }
       if (unavailableRenderer) return false;
       const { player, placements, terrain, playerMotion, reducedMotion, busy } = api.state();
-      if (busy) {
+      if (busy && !ownerScene) {
         // Saved positions resolve asynchronously. Keep the opening state on
         // screen until the camera can draw the first frame at the arrival point.
         if (!opening.hidden) return true;
@@ -602,17 +631,27 @@ export function createForestSpatialView(api, canvas, ground, read, landscape) {
       const { geometry, record, anchor, seated, paint, panelPreview } = read();
       const position = seated ? { worldX: seated.x, worldY: seated.y, worldZ: seated.z } : player;
       const origin = { x: Math.round(position.worldX / 480) * 480, y: Math.round(position.worldY / 480) * 480 };
+      const extent = landscape ? 1440 : 720;
+      const bounds = { x: origin.x - extent, y: origin.y - extent, width: extent * 2, height: extent * 2 };
+      const owner = ownerScene?.(bounds, placements);
+      const groundHeight = (x, y) => {
+        const point = { worldX: x, worldY: y };
+        const cliff = owner?.terrain.relief;
+        return cliff && rockyCliffOverlaps(cliff, point) ? rockyCliffHeight(cliff, point) : 0;
+      };
+      const cameraGround = owner ? (x, y) => ({ z: Math.max(groundHeight(x, y), terrain.elevation({ worldX: x, worldY: y, radius: 0 })) }) : ground;
+      const avatarElevation = position.worldZ ?? (owner ? terrain.elevation(position) || groundHeight(position.worldX, position.worldY) : undefined);
       const focus = { x: position.worldX, y: position.worldY,
-        z: (position.worldZ ?? ground(position.worldX, position.worldY)?.z ?? 0) + 24 };
-      const camera = active ? forestSpatialOrbit(focus, ground, yaw, inclination, distance)
+        z: (avatarElevation ?? ground?.(position.worldX, position.worldY)?.z ?? 0)
+          + (owner ? OWNER_FOREST_ORBIT_FOCUS_HEIGHT : 24) };
+      const camera = active ? forestSpatialOrbit(focus, cameraGround, yaw, inclination, distance)
         : { ...forestSpatialOrbit(focus, ground, planYaw, 0.85, 570), orthographicHeight: canvas.clientHeight * 0.9 };
       camera.eye = [camera.eye[0] - origin.x, camera.eye[1], camera.eye[2] - origin.y];
-      const extent = landscape ? 1440 : 720;
       const cliff = {
         origin, step: SPATIAL_TERRAIN_STEP, limits: { left: -extent, right: extent, low: -extent, high: extent },
         world: (u, v) => ({ x: u + origin.x, y: v + origin.y }),
         local: ({ x, y }) => ({ u: x - origin.x, v: y - origin.y }),
-        sample: (u, v) => landscape ? landscape.elevation(origin.x + u, origin.y + v)
+        sample: (u, v) => owner ? groundHeight(origin.x + u, origin.y + v) : landscape ? landscape.elevation(origin.x + u, origin.y + v)
           : ground(origin.x + u, origin.y + v)?.z ?? 0
       };
       const edge = { natural: true, cliff };
@@ -622,18 +661,19 @@ export function createForestSpatialView(api, canvas, ground, read, landscape) {
         perspective.hidden = overlay.hidden = false;
         const dockHeight = Math.min(perspective.clientHeight * 0.65, perspective.clientWidth < 700 ? 144 : 96);
         const { scene, fade } = perspectiveView(perspective, camera, dockHeight, origin, geometry.faces, focus, anchor);
-        const key = JSON.stringify([origin, record.revision, placements.map(p => p.id), [...fade]]);
+        const key = JSON.stringify([origin, record.revision, owner?.key ?? placements.map(p => p.id), [...fade]]);
         if (key !== sceneryKey) {
-          const rocks = landscape ? [] : terrain.depthItems({ x: origin.x - 720, y: origin.y - 720, width: 1440, height: 1440 })
-            .flatMap(item => item.rock ? [item.rock] : []);
-          renderer.build(edge, 48, landscape?.writingTrees.length ? landscape.writingTrees : placements, rocks, api.worldSeed, [], undefined, {
-            members: geometry.members, panels: geometry.panels, benches: record.benches, fade, landscape
+          const rocks = owner?.terrain.rocks ?? (landscape ? [] : terrain.depthItems(bounds)
+            .flatMap(item => item.rock ? [item.rock] : []));
+          renderer.build(edge, 48, owner?.trees ?? (landscape?.writingTrees.length ? landscape.writingTrees : placements),
+            rocks, api.worldSeed, owner?.pieces, owner?.structure, {
+            members: geometry.members, panels: geometry.panels, benches: record.benches, fade, landscape, owner
           });
           sceneryKey = key;
         }
         const motion = seated ? { ...playerMotion, facingRadians: forestBuildingFacing(seated.rotation), speed: 0 } : playerMotion;
         if (!renderer.render(edge, position, camera, { motion, sitting: Boolean(seated), reducedMotion },
-          { avatarElevation: position.worldZ, panelPreview }, dockHeight)) {
+          { ...owner?.actors, avatarElevation, panelPreview }, dockHeight)) {
           throw new Error('Perspective unavailable');
         }
         if (overlay.width !== perspective.width || overlay.height !== perspective.height) {
@@ -642,7 +682,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape) {
         context.setTransform(overlay.width / perspective.clientWidth, 0, 0, overlay.height / perspective.clientHeight, 0, 0);
         context.clearRect(0, 0, perspective.clientWidth, perspective.clientHeight);
         painted = scene;
-        paint(context, scene);
+        paint?.(context, scene);
         opening.hidden = true;
         controls.hidden = false;
         return true;
