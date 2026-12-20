@@ -62,6 +62,20 @@ describe('live owner terrain scene', () => {
     await expectAsync(broken.ensure({ worldX: 0, worldY: 0 })).toBeRejected();
   });
 
+  it('fetches only the entering districts when crossing a signed terrain boundary', async () => {
+    const fetchRegion = jasmine.createSpy('fetchRegion').and.callFake(async url => response(url));
+    const terrain = createOwnerForestTerrainScene({ descriptor, fetchRegion });
+    const west = { worldX: -1, worldY: 40 }, east = { worldX: 1, worldY: 40 };
+    await terrain.ensure(west);
+    const before = terrain.sample(west);
+    await terrain.ensure(east);
+    const request = new URL(fetchRegion.calls.mostRecent().args[0], 'https://example.test').searchParams;
+    expect(request.get('districts')).toBe('1:-1,1:0,1:1');
+    expect(terrain.sample(west)).toEqual(before);
+    await terrain.ensure(west);
+    expect(fetchRegion).toHaveBeenCalledTimes(2);
+  });
+
   it('preserves the legacy terrain-free scene and validates walking around existing tree bodies', () => {
     expect(createOwnerForestTerrainScene().sample({ worldX: 0, worldY: 0 }).walkable).toBeTrue();
     const records = [{ id: 'tree:first', x: 320, y: 330, radius: 47 },

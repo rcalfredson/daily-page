@@ -6,6 +6,7 @@ import { buildForestBridgeModel3d, forestBridgeProfileHeight, FOREST_BRIDGE_DEFI
 import { projectForestPoint3d } from './forest-projection.js';
 import { createOwnerForestRelief, hasRegionalRelief } from './owner-forest-relief.js';
 import { paintCliffMap } from './forest-relief-paint.js';
+import { rockyCliffHeight } from './forest-rocky-cliff.js';
 
 const around = p => Array.from({ length: 9 }, (_, i) => ({ column: Math.floor(p.worldX / 1920) + i % 3 - 1,
   row: Math.floor(p.worldY / 1920) + Math.floor(i / 3) - 1 }));
@@ -64,7 +65,8 @@ export function createRegionalTerrainScene({ descriptor, fetchRegion }) {
   async function ensure(p) {
     if (ready(p)) return;
     if (pending) { await pending; return ensure(p); }
-    const requested = around(p);
+    const neighborhood = around(p);
+    const requested = neighborhood.filter(d => !cells.has(key(d)));
     pending = (async () => {
       const query = new URLSearchParams({ districts: requested.map(key).join(','), token: descriptor.token });
       const response = await fetchRegion(`${descriptor.regionPath}?${query}`);
@@ -95,6 +97,11 @@ export function createRegionalTerrainScene({ descriptor, fetchRegion }) {
           const actor = bridgeActor(b); return { geometry: b, actor, model: buildForestBridgeModel3d(actor) };
         }) });
       for (const area of response.districts) { cells.delete(key(area)); cells.set(key(area), area); }
+      for (const district of neighborhood) {
+        const id = key(district), area = cells.get(id);
+        cells.delete(id);
+        cells.set(id, area);
+      }
       while (cells.size > 25) cells.delete(cells.keys().next().value);
       for (const id of features.keys()) if (![...cells.values()].some(d => d.featureId === id)) features.delete(id);
     })();
@@ -147,19 +154,17 @@ export function createRegionalTerrainScene({ descriptor, fetchRegion }) {
       minY: area.row * 1920, maxY: (area.row + 1) * 1920
     }, camera));
     const entries = visible(camera);
-    const edge = relief?.near({ x: camera.x + camera.width / 2, y: camera.y + camera.height / 2 },
-      Math.hypot(camera.width, camera.height) / 2);
     return {
-      key: [...areas.map(area => area.id), ...entries.map(entry => entry.feature.id), edge?.id].sort().join(','),
+      key: [...areas.map(area => area.id), ...entries.map(entry => entry.feature.id)].sort().join(','),
       streams: entries.map(({ feature }) => feature.stream),
       bridges: entries.flatMap(entry => entry.bridges.filter(({ geometry }) => bridgeVisible(geometry, camera))
         .map(({ model }) => model)),
-      rocks: areas.flatMap(area => area.boulders),
-      relief: edge?.cliff
+      rocks: areas.flatMap(area => area.boulders)
     };
   }
   return { ensure, ready, sample, paintGround, depthItems, paintDepth,
     orbitTerrain,
+    reliefHeight: point => rockyCliffHeight(relief?.near({ x: point.worldX, y: point.worldY })?.cliff, point),
     reliefNear: (p, radius) => relief?.near({ x: p.worldX, y: p.worldY }, radius),
     elevation: p => {
       const b = sample(p).bridge;
