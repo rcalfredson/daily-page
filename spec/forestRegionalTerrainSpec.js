@@ -76,7 +76,9 @@ describe('generation 5 escarpments', () => {
     const edge = scene.reliefNear({ worldX: 1750, worldY: 0 }, 850);
     const pose = p => ({ worldX: p.x, worldY: p.y, radius: 11 });
     const rim = pose(edge.cliff.lookout), valley = pose(edge.cliff.lowland.view);
+    expect(scene.reliefHeight(valley)).toBeCloseTo(edge.cliff.lowland.view.elevation, 6);
     await scene.ensure(rim);
+    expect(scene.reliefHeight(valley)).toBeCloseTo(edge.cliff.lowland.view.elevation, 6);
     expect(scene.sample(rim).walkable).toBeTrue();
     expect(scene.sample(valley).surface).toBe('escarpment');
     const { u, v } = edge.cliff.local(edge.cliff.lookout);
@@ -239,6 +241,20 @@ describe('generation 4 private transport and live scene', () => {
     const lake = { worldX: outlet.x, worldY: outlet.y };
     await terrain.ensure(lake);
     expect(terrain.sample(lake).walkable).toBeFalse();
+  });
+  it('keeps the shared river and bridge models when requesting only entering districts', async () => {
+    const fetchRegion = jasmine.createSpy('fetchRegion').and.callFake(fetcher());
+    const terrain = createOwnerForestTerrainScene({ descriptor: forestTerrainDescriptor(world), fetchRegion });
+    await terrain.ensure({ worldX: 1919, worldY: 0 });
+    const bounds = { x: -1400, y: -1400, width: 4600, height: 4800 };
+    const before = terrain.orbitTerrain(bounds);
+    await terrain.ensure({ worldX: 1921, worldY: 0 });
+    const districts = new URL(fetchRegion.calls.mostRecent().args[0], 'https://example.test').searchParams.get('districts');
+    expect(districts).toBe('2:-1,2:0,2:1');
+    const after = terrain.orbitTerrain(bounds);
+    expect(before.streams.length).toBeGreaterThan(0);
+    expect(after.streams[0]).toBe(before.streams[0]);
+    expect(after.bridges).toEqual(before.bridges);
   });
   it('rejects missing shared features, invalid vertices, and changed geometry before caching', async () => {
     for (const change of [r => { r.features = []; }, r => { r.features[0].stream.points[0].x = NaN; },

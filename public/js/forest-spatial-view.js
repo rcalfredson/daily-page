@@ -2,7 +2,7 @@ import { createCliffRenderer, orthographicRay, projectCliffPoint, rayFromCliffPo
 import { forestBuildingFacing } from './forest-building-pieces.js';
 import { SPATIAL_TERRAIN_STEP } from './forest-spatial-study-ground.js';
 import { SPATIAL_MAX_SPAN, SPATIAL_MIN_MEMBER_LENGTH } from './forest-spatial-construction.js';
-import { rockyCliffHeight, rockyCliffOverlaps } from './forest-rocky-cliff.js';
+import { ownerOrbitGroundWindow } from './owner-forest-orbit-ground.js';
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const pointOnRay = ({ origin, direction }, t) => ({
@@ -630,17 +630,15 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
       }
       const { geometry, record, anchor, seated, paint, panelPreview } = read();
       const position = seated ? { worldX: seated.x, worldY: seated.y, worldZ: seated.z } : player;
-      const origin = { x: Math.round(position.worldX / 480) * 480, y: Math.round(position.worldY / 480) * 480 };
       const extent = landscape ? 1440 : 720;
-      const bounds = { x: origin.x - extent, y: origin.y - extent, width: extent * 2, height: extent * 2 };
+      const groundWindow = ownerScene && ownerOrbitGroundWindow(position);
+      const origin = groundWindow?.origin
+        ?? { x: Math.round(position.worldX / 480) * 480, y: Math.round(position.worldY / 480) * 480 };
+      const bounds = groundWindow?.bounds ?? { x: origin.x - extent, y: origin.y - extent, width: extent * 2, height: extent * 2 };
       const owner = ownerScene?.(bounds, placements);
-      const groundHeight = (x, y) => {
-        const point = { worldX: x, worldY: y };
-        const cliff = owner?.terrain.relief;
-        return cliff && rockyCliffOverlaps(cliff, point) ? rockyCliffHeight(cliff, point) : 0;
-      };
-      const cameraGround = owner ? (x, y) => ({ z: Math.max(groundHeight(x, y), terrain.elevation({ worldX: x, worldY: y, radius: 0 })) }) : ground;
-      const avatarElevation = position.worldZ ?? (owner ? terrain.elevation(position) || groundHeight(position.worldX, position.worldY) : undefined);
+      const groundHeight = (x, y) => terrain.reliefHeight({ worldX: x, worldY: y });
+      const cameraGround = owner ? (x, y) => ({ z: terrain.elevation({ worldX: x, worldY: y, radius: 0 }) || groundHeight(x, y) }) : ground;
+      const avatarElevation = position.worldZ ?? (owner ? terrain.elevation(position) || terrain.reliefHeight(position) : undefined);
       const focus = { x: position.worldX, y: position.worldY,
         z: (avatarElevation ?? ground?.(position.worldX, position.worldY)?.z ?? 0)
           + (owner ? OWNER_FOREST_ORBIT_FOCUS_HEIGHT : 24) };
@@ -667,7 +665,8 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
             .flatMap(item => item.rock ? [item.rock] : []));
           renderer.build(edge, 48, owner?.trees ?? (landscape?.writingTrees.length ? landscape.writingTrees : placements),
             rocks, api.worldSeed, owner?.pieces, owner?.structure, {
-            members: geometry.members, panels: geometry.panels, benches: record.benches, fade, landscape, owner
+            members: geometry.members, panels: geometry.panels, benches: record.benches, fade, landscape, owner,
+            ...(groundWindow ? { groundTiles: groundWindow.tiles, reliefHeight: terrain.reliefHeight } : {})
           });
           sceneryKey = key;
         }

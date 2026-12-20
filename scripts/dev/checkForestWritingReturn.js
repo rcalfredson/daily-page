@@ -400,6 +400,56 @@ try {
     };
     await enterOrbit(`returnTree=${TREE}`, 1280);
     await waitFor(orbitVisible);
+    const seam = JSON.parse(await evaluate(`(async () => {
+      const { createCliffRenderer } = await import('/js/forest-cliff-renderer.js');
+      const { forestSpatialOrbit } = await import('/js/forest-spatial-view.js');
+      const { ownerOrbitGroundWindow } = await import('/js/owner-forest-orbit-ground.js');
+      const { createForestHumanoidMotion } = await import('/js/forest-humanoid.js');
+      const canvas = document.createElement('canvas');
+      canvas.style.cssText = 'position:absolute;left:-1000px;width:400px;height:300px';
+      document.body.append(canvas);
+      const renderer = createCliffRenderer(canvas);
+      const gl = canvas.getContext('webgl');
+      const bufferData = gl.bufferData.bind(gl);
+      let uploads = 0;
+      gl.bufferData = (target, data, usage) => {
+        if (usage === gl.STATIC_DRAW && data.length) uploads++;
+        bufferData(target, data, usage);
+      };
+      const height = ({ worldX, worldY }) => 18 * Math.sin(worldX / 140) + 11 * Math.sin(worldY / 90);
+      const player = { worldX: 0, worldY: 80 };
+      const pose = { reducedMotion: true, motion: createForestHumanoidMotion() };
+      const paint = worldX => {
+        const { origin, tiles } = ownerOrbitGroundWindow({ worldX, worldY: player.worldY });
+        const cliff = {
+          origin, limits: { left: 0, right: 0, low: 0, high: 0 },
+          local: p => ({ u: p.x - origin.x, v: p.y - origin.y }),
+          sample: (u, v) => height({ worldX: u + origin.x, worldY: v + origin.y })
+        };
+        const edge = { natural: true, cliff };
+        renderer.build(edge, 48, [], [], 'orbit-seam', [], undefined, {
+          owner: { terrain: { streams: [], bridges: [] } }, groundTiles: tiles, reliefHeight: height,
+          members: [], panels: [], benches: []
+        });
+        const camera = forestSpatialOrbit({ x: player.worldX, y: player.worldY, z: 40 }, () => ({ z: 0 }), 1.7, 0.45, 235);
+        camera.eye[0] -= origin.x;
+        camera.eye[2] -= origin.y;
+        renderer.render(edge, player, camera, pose, {});
+        const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+        gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        return pixels;
+      };
+      const west = paint(-1), initialUploads = uploads;
+      const east = paint(1);
+      canvas.remove();
+      const solid = west.filter((value, i) => i % 4 === 3 && value === 255).length;
+      const changed = east.filter((value, i) => Math.abs(west[i] - value) > 2).length;
+      return JSON.stringify({ initialUploads, changed, solid, added: uploads - initialUploads });
+    })()`, true));
+    assert.equal(seam.initialUploads, 25);
+    assert.equal(seam.added, 5, 'One crossing uploads only the entering strip of ground');
+    assert.ok(seam.solid > 10000 && seam.changed === 0, `Overlapping ground survives camera rebasing ${JSON.stringify(seam)}`);
+    console.log('PASS the terrain stays visually stable across a signed orbit origin shift with five new tile uploads');
     await evaluate(`document.querySelector('.forest-view-trigger').click()`);
     const sceneFrame = () => send('browsingContext.captureScreenshot', { context });
     const frame = await sceneFrame();

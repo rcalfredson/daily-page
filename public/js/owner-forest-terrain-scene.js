@@ -72,7 +72,8 @@ export function createOwnerForestTerrainScene({ descriptor = null,
   async function ensure(position) {
     if (!descriptor || ready(position)) return;
     if (pending) { await pending; return ensure(position); }
-    const requested = ownerTerrainDistrictsAround(position);
+    const neighborhood = ownerTerrainDistrictsAround(position);
+    const requested = neighborhood.filter(d => !cache.has(`${d.cellX}:${d.cellY}`));
     pending = (async () => {
       const query = new URLSearchParams({ districts: requested.map(d => `${d.cellX}:${d.cellY}`).join(','),
         token: descriptor.token });
@@ -97,6 +98,11 @@ export function createOwnerForestTerrainScene({ descriptor = null,
           angleMilliradians: Math.atan2(b.uy, b.ux) * 1000,
           definitionId: FOREST_BRIDGE_DEFINITION_ID } : null;
         cache.set(id, { area, bridge, model: bridge ? buildForestBridgeModel3d(bridge) : null });
+      }
+      for (const { cellX, cellY } of neighborhood) {
+        const id = `${cellX}:${cellY}`, entry = cache.get(id);
+        cache.delete(id);
+        cache.set(id, entry);
       }
       while (cache.size > 25) cache.delete(cache.keys().next().value);
     })();
@@ -172,7 +178,7 @@ export function createOwnerForestTerrainScene({ descriptor = null,
     };
   }
   return { ensure, ready, sample, paintGround, depthItems, paintDepth, elevation,
-    orbitTerrain,
+    orbitTerrain, reliefHeight: () => 0,
     canMove: (from, to) => {
       if (!descriptor) return true;
       try { return terrainProofMovementAllowed(scene(), { x: from.worldX, y: from.worldY },
