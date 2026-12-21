@@ -15,6 +15,18 @@ const pointerIn = bounds => event => ({ x: event.clientX - bounds.left, y: event
 
 export const OWNER_FOREST_ORBIT_DISTANCE = 235;
 export const OWNER_FOREST_ORBIT_FOCUS_HEIGHT = 40;
+const PLAN_YAW = Math.PI / 4;
+const PLAN_ELEVATION = 40 * Math.PI / 180;
+
+export function ownerPlanView(canvas, focus, ground, yaw = PLAN_YAW, zoom = 1) {
+  // Ease out on narrow screens so the areas beside the player stay usable.
+  // Keep framing stable as nearby actions and construction controls appear.
+  const narrow = clamp((480 - canvas.clientWidth) / 200, 0, 1);
+  const scale = clamp((0.7 + narrow * 0.08) * zoom, 0.45, 1.25);
+  const camera = forestSpatialOrbit(focus, ground, yaw, PLAN_ELEVATION, 570);
+  camera.orthographicHeight = canvas.clientHeight * scale;
+  return { camera, dockHeight: Math.min(canvas.clientHeight * 0.2, 72 + narrow * 40) };
+}
 
 export function spatialPlaneHit(ray, z) {
   if (Math.abs(ray.direction.z) < 0.0001) return null;
@@ -420,6 +432,7 @@ function perspectiveView(canvas, camera, dockHeight, origin, faces, focus, ancho
   const fade = new Set();
   for (const point of [focus, anchor].filter(Boolean)) {
     const projected = camera.orthographicHeight && scene.project(point);
+    if (projected && point === focus) scene.pivot = projected;
     const ray = projected ? scene.ray(projected) : { origin: eye, direction: subtract(point, eye), limit: 1 };
     const depth = projected ? projected.depth - 2 : 0.98;
     for (const face of faces) if (triangleDepth(ray, face) < depth) fade.add(face.id);
@@ -486,7 +499,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
 
   let renderer, active = false, yaw = Math.PI / 2, inclination = 0.45;
   let distance = ownerScene ? OWNER_FOREST_ORBIT_DISTANCE : 140;
-  let planYaw = Math.PI / 3, planScale = 0.9, unavailableRenderer = false;
+  let planYaw = ownerScene ? PLAN_YAW : Math.PI / 3, planZoom = 1, unavailableRenderer = false;
   let sceneryKey, painted = null, lastOwnerPlan = false;
   const showingOwnerScene = () => Boolean(!unavailableRenderer && ownerAvailable() && (active || ownerPlan()));
 
@@ -523,7 +536,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
   const adjust = (turn = 0, tilt = 0, zoom = 0) => {
     if (!active) {
       planYaw = (planYaw + turn) % (Math.PI * 2);
-      if (zoom) planScale = clamp(planScale * Math.exp(zoom / 170), 0.45, 1.25);
+      if (zoom) planZoom = clamp(planZoom * Math.exp(zoom / 170), 0.6, 1.7);
       if (turn || zoom) api.requestRender();
       return;
     }
@@ -592,7 +605,19 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
     contains: element => controls.contains(element),
     active: () => ownerScene ? showingOwnerScene() : active,
     canDrag: () => !unavailableRenderer,
-    drag: (x, y) => adjust(-x * 0.008, y * 0.007),
+    drag(dx, dy, event) {
+      if (active || !ownerScene) return adjust(-dx * 0.008, dy * 0.007);
+      if (!painted?.pivot) return;
+      // Measure the signed angle swept about the projected focus, including HUD framing.
+      const cursor = painted.pointer(event);
+      const x = cursor.x - painted.pivot.x;
+      const y = cursor.y - painted.pivot.y;
+      const cross = x * dy - y * dx;
+      const dot = (x - dx) * x + (y - dy) * y;
+      // Limit sensitivity near the pivot, where crossing it could flip the view.
+      const turn = Math.atan2(cross, Math.max(dot, 48 ** 2));
+      adjust(-turn);
+    },
     rotation: () => unavailableRenderer ? 0 : 270 + (active ? yaw : planYaw) * 180 / Math.PI,
     direction({ x, y }) {
       if (unavailableRenderer) return { x, y };
@@ -668,8 +693,15 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
         focus.z = (avatarElevation + cameraGround(traveler.tansy.worldX, traveler.tansy.worldY).z) / 2 + 26;
       }
       const cameraDistance = dialogueHeight ? Math.max(distance, OWNER_FOREST_ORBIT_DISTANCE) : distance;
-      const camera = active ? forestSpatialOrbit(focus, cameraGround, yaw, inclination, cameraDistance)
-        : { ...forestSpatialOrbit(focus, cameraGround, planYaw, 0.85, 570), orthographicHeight: canvas.clientHeight * planScale };
+      let camera, planDockHeight;
+      if (active) {
+        camera = forestSpatialOrbit(focus, cameraGround, yaw, inclination, cameraDistance);
+      } else if (ownerScene) {
+        ({ camera, dockHeight: planDockHeight } = ownerPlanView(canvas, focus, cameraGround, planYaw, planZoom));
+      } else {
+        camera = forestSpatialOrbit(focus, cameraGround, planYaw, 0.85, 570);
+        camera.orthographicHeight = canvas.clientHeight * 0.9;
+      }
       camera.eye = [camera.eye[0] - origin.x, camera.eye[1], camera.eye[2] - origin.y];
       const cliff = {
         origin, step: SPATIAL_TERRAIN_STEP, limits: { left: -extent, right: extent, low: -extent, high: extent },
@@ -684,7 +716,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
         renderer ??= createCliffRenderer(perspective);
         perspective.hidden = overlay.hidden = false;
         const dockHeight = dialogueHeight ? dialogueHeight + 8
-          : Math.min(perspective.clientHeight * 0.65, perspective.clientWidth < 700 ? 144 : 96);
+          : planDockHeight ?? Math.min(perspective.clientHeight * 0.65, perspective.clientWidth < 700 ? 144 : 96);
         const { scene, fade } = perspectiveView(perspective, camera, dockHeight, origin, geometry.faces, focus, anchor);
         const key = JSON.stringify([origin, record.revision, owner?.key ?? placements.map(p => p.id), [...fade]]);
         if (key !== sceneryKey) {

@@ -460,17 +460,17 @@ try {
       actions: [{ type: 'keyDown', value: 'd' }, { type: 'pause', duration: ms }, { type: 'keyUp', value: 'd' }] }] });
     const tapWorld = async (point, pointerType) => {
       const { x, y } = JSON.parse(await evaluate(`(async () => {
-        const { forestSpatialOrbit, OWNER_FOREST_ORBIT_DISTANCE, OWNER_FOREST_ORBIT_FOCUS_HEIGHT } = await import('/js/forest-spatial-view.js');
+        const { forestSpatialOrbit, ownerPlanView, OWNER_FOREST_ORBIT_DISTANCE, OWNER_FOREST_ORBIT_FOCUS_HEIGHT } = await import('/js/forest-spatial-view.js');
         const { projectCliffPoint } = await import('/js/forest-cliff-renderer.js');
         const canvas = document.querySelector('.forest-cliff-viewport');
         const rect = canvas.getBoundingClientRect();
         const dock = Math.min(rect.height * 0.65, rect.width < 700 ? 144 : 96);
         const focus = { x: 0, y: 0, z: OWNER_FOREST_ORBIT_FOCUS_HEIGHT };
         const ground = () => ({ z: 0 });
-        const camera = document.querySelector('.forest-view-mode').textContent === 'Plan'
-          ? { ...forestSpatialOrbit(focus, ground, Math.PI / 3, 0.85, 570), orthographicHeight: rect.height * 0.9 }
-          : forestSpatialOrbit(focus, ground, Math.PI / 2, 0.45, OWNER_FOREST_ORBIT_DISTANCE);
-        const p = projectCliffPoint(canvas, camera, dock, ${JSON.stringify(point)});
+        const plan = document.querySelector('.forest-view-mode').textContent === 'Plan'
+          ? ownerPlanView(canvas, focus, ground) : null;
+        const camera = plan?.camera ?? forestSpatialOrbit(focus, ground, Math.PI / 2, 0.45, OWNER_FOREST_ORBIT_DISTANCE);
+        const p = projectCliffPoint(canvas, camera, plan?.dockHeight ?? dock, ${JSON.stringify(point)});
         return JSON.stringify({ x: Math.round(rect.left + p.x * rect.width), y: Math.round(rect.top + p.y * rect.height) });
       })()`, true));
       await send('input.performActions', { context, actions: [{ type: 'pointer', id: pointerType,
@@ -485,6 +485,7 @@ try {
       await enterOrbit('', width, 'terrain-orbit-spatial', async () => {
         await waitFor(planVisible);
         await waitFor(`!document.querySelector('[data-owner-forest-nearby]').hidden`);
+        await capture(`owner-plan-default-${width}`);
         await tapWorld([-34, 22, 44], pointerType);
         await waitFor(`document.querySelector('[data-owner-forest-inspection-link]').getAttribute('href')?.includes('returnTree=${TREE}')`);
         await click('[data-owner-forest-inspection-close]');
@@ -554,6 +555,31 @@ try {
     await click('button[aria-label="Zoom in"]');
     await click('.forest-view-trigger');
     await evaluate("document.querySelector('[data-owner-forest-viewport]').focus()");
+    // The navigation arrow reports camera rotation independently of the rendered scene.
+    await waitFor(`document.querySelector('[data-forest-navigation-destination] option[value="home"]')`);
+    await evaluate(`document.querySelector('[data-forest-navigation-destination]').value = 'home';
+      document.querySelector('[data-forest-navigation-destination]').dispatchEvent(new Event('change'));
+      document.querySelector('[data-forest-navigation-go]').click()`);
+    const bearing = "parseFloat(document.querySelector('[data-forest-navigation-arrow]').style.transform.slice(7))";
+    await waitFor(`Number.isFinite(${bearing})`);
+    const center = JSON.parse(await evaluate(`(() => {
+      const r = document.querySelector('.forest-cliff-viewport').getBoundingClientRect();
+      return JSON.stringify([Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2 - 75)]);
+    })()`));
+    for (const [x, y] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+      const start = { x: center[0] + 84 * x, y: center[1] + 84 * y };
+      const end = { x: start.x - 28 * y, y: start.y + 28 * x };
+      const before = await evaluate(bearing);
+      for (const clockwise of [true, false]) {
+        await send('input.performActions', { context, actions: [{ type: 'pointer', id: 'mouse',
+          parameters: { pointerType: 'mouse' }, actions: [
+            { type: 'pointerMove', ...(clockwise ? start : end) }, { type: 'pointerDown', button: 0 },
+            { type: 'pointerMove', ...(clockwise ? end : start), duration: 120 }, { type: 'pointerUp', button: 0 }
+          ] }] });
+        await waitFor(clockwise ? `${bearing} > ${before} + 5` : `Math.abs(${bearing} - ${before}) < 1`);
+      }
+    }
+    console.log('PASS Plan rotates clockwise and counterclockwise from all four sides');
     await walk(340);
     await waitFor(`${position}?.worldX > 0 && ${position}.worldY < 0 && ${planVisible}`);
     await enterOrbit('forestView=classic', 1280, 'terrain-orbit-home', async () => {
@@ -693,6 +719,7 @@ try {
         await waitFor(planVisible);
         await holdKeys(['t']);
         await waitFor(`${travelerOpen} && ${planVisible}`);
+        await capture(`owner-plan-tansy-${width}`);
         await holdKeys(['\uE00C']);
         await waitFor(`!(${travelerOpen}) && ${viewportFocused}`);
         await switchView();
