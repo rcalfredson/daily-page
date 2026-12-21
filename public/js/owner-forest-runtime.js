@@ -451,7 +451,8 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       const drag = orbit?.active() ? orbit.drag : extension?.perspectiveMouseDrag;
       if (isDrag) drag?.(
         pointer.x - (wasDrag ? previousX : pointer.originX),
-        pointer.y - (wasDrag ? previousY : pointer.originY)
+        pointer.y - (wasDrag ? previousY : pointer.originY),
+        event
       );
     } else if (pointer.aiming) extension?.placementTouchAim?.(event, isDrag);
     else if (pointer.type !== 'mouse') {
