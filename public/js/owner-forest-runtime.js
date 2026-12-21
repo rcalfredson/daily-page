@@ -303,7 +303,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       && viewport.dataset.hudGardenPlacing !== 'true' && viewport.dataset.hudGardenOpen !== 'true'
       && !extension?.plantingActive?.() && !extension?.hidePlayer?.()
       && !extension?.perspectiveActive?.(),
-    readTraveler: () => traveler?.orbitActors(player),
+    readTraveler: () => traveler?.orbitActors(),
     readContent: () => extension?.orbitContent?.(),
     readEntities: (bounds, trees) => ({
       trees: trees.map(extensionApi.writingTreeAppearance),
@@ -1641,7 +1641,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     lastTime = time;
     garden.update(time);
     extension?.update?.(time);
-    traveler?.update(time);
+    traveler?.update(time, elapsed);
     const cameraMoved = extension?.advancePerspective?.(elapsed, reducedMotion.matches);
     const keyboardDirection = normalizedMovement(keys);
     const pointerDirection = pointer.id === null || pointer.aiming || pointer.orbiting ? { x: 0, y: 0 } : touchMovement(

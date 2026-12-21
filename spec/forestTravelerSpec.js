@@ -7,8 +7,8 @@ import { buildForestTravelerRouteHandler } from '../server/api/v1/forestTraveler
 const OWNER = '507f1f77bcf86cd799439011';
 const FOREST = '11111111-1111-4111-8111-111111111111';
 
-describe('Tansy’s offer after a save error', () => {
-  let dom, previous, memory, traveler, destinations, player;
+describe('Tansy’s encounter', () => {
+  let dom, previous, memory, traveler, destinations, player, reducedMotion, requestRender;
   const spawn = { worldX: 0, worldY: 0, radius: 11 };
   const control = name => document.querySelector(`[data-forest-traveler-${name}]`);
   const choices = () => [...control('dialog').querySelectorAll('button:not([hidden])')].map(button => button.textContent);
@@ -16,10 +16,10 @@ describe('Tansy’s offer after a save error', () => {
   function startTraveler(provisioner, orchardProgress, navigate) {
     traveler = createForestTraveler({
       memory, spawn, provisioner, orchardProgress, navigation: { navigate, register(_group, provider) { destinations = provider; } },
-      state: () => ({ player, busy: false, placements: [],
+      state: () => ({ player, busy: false, placements: [], reducedMotion,
         terrain: { sample: () => ({ placeable: true }), canMove: () => true } }),
       regionLoaded: () => true, canRest: () => true, occupied: () => false,
-      canTalk: () => true, fittedCart: () => null, requestRender() {}, focus() {}
+      canTalk: () => true, fittedCart: () => null, requestRender, focus() {}
     });
     traveler.update(0);
   }
@@ -54,6 +54,8 @@ describe('Tansy’s offer after a save error', () => {
     dialog.close = () => { dialog.open = false; };
     memory = { forestId: FOREST, introduced: false, frameOwned: false };
     player = spawn;
+    reducedMotion = false;
+    requestRender = jasmine.createSpy('requestRender');
   });
 
   afterEach(() => {
@@ -61,6 +63,65 @@ describe('Tansy’s offer after a save error', () => {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
     }
     dom.window.close();
+  });
+
+  it('turns on approach, holds the greeting direction as the player moves, and resets on departure', () => {
+    startTraveler();
+    const { tansy, cart, motion: idle } = traveler.orbitActors();
+    const cartFacing = Math.atan2(cart.worldY - tansy.worldY, cart.worldX - tansy.worldX);
+    const turn = (dx, dy, time, frames = 1) => {
+      player = { ...spawn, worldX: tansy.worldX + dx, worldY: tansy.worldY + dy };
+      for (let frame = 0; frame < frames; frame++) traveler.update(time + frame * 50, 0.05);
+      return traveler.orbitActors().motion;
+    };
+    expect(idle.facingRadians).toBeCloseTo(cartFacing);
+    const firstStep = turn(-70, 0, 50);
+    expect(firstStep.targetFacingRadians).toBeCloseTo(Math.PI);
+    expect(firstStep.facingRadians).not.toBeCloseTo(cartFacing);
+    expect(Math.cos(firstStep.facingRadians)).toBeGreaterThan(-0.99);
+    expect(traveler.startConversation()).toBeFalse();
+
+    expect(turn(0, 84, 100, 9).facingRadians).toBeCloseTo(Math.PI);
+    expect(control('talk').hidden).toBeTrue();
+    expect(turn(0, 45, 550).facingRadians).toBeCloseTo(Math.PI);
+    expect(control('talk').hidden).toBeFalse();
+    expect(traveler.orbitActors().tansy).toEqual(tansy);
+
+    const firstStepBack = turn(0, 105, 600);
+    expect(firstStepBack.targetFacingRadians).toBeCloseTo(cartFacing);
+    expect(firstStepBack.facingRadians).not.toBeCloseTo(cartFacing);
+    expect(turn(0, 84, 650, 9).facingRadians).toBeCloseTo(cartFacing);
+    expect(turn(0, 70, 1100).targetFacingRadians).toBeCloseTo(Math.PI / 2);
+    expect(traveler.orbitActors().motion.speed).toBe(0);
+  });
+
+  it('faces the player’s current position when they talk, and glances at the cart when asked', () => {
+    startTraveler();
+    approachTansy(10);
+    for (let frame = 1; frame <= 10; frame++) traveler.update(frame * 50, 0.05);
+    const { tansy, cart } = traveler.orbitActors();
+    player = { ...spawn, worldX: tansy.worldX, worldY: tansy.worldY + 40 };
+    expect(traveler.startConversation()).toBeTrue();
+    for (let frame = 11; frame <= 20; frame++) traveler.update(frame * 50, 0.05);
+    expect(traveler.orbitActors().motion.facingRadians).toBeCloseTo(Math.PI / 2);
+
+    control('ask').click();
+    const cartFacing = Math.atan2(cart.worldY - tansy.worldY, cart.worldX - tansy.worldX);
+    traveler.update(1050, 0.05);
+    expect(traveler.orbitActors().motion.targetFacingRadians).toBeCloseTo(cartFacing);
+    expect(traveler.orbitActors().motion.facingRadians).not.toBeCloseTo(cartFacing);
+    traveler.close();
+    traveler.update(1100, 0.05);
+    expect(traveler.orbitActors().motion.facingRadians).toBeCloseTo(Math.PI / 2);
+  });
+
+  it('shows the new facing immediately with reduced motion', () => {
+    reducedMotion = true;
+    startTraveler();
+    requestRender.calls.reset();
+    approachTansy(50);
+    expect(traveler.orbitActors().motion.facingRadians).toBeCloseTo(Math.PI);
+    expect(requestRender).toHaveBeenCalledTimes(1);
   });
 
   for (const [button, action, frameOwned] of [
