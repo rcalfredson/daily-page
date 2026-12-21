@@ -52,17 +52,27 @@ export function paintCliffAvatar(mesh, base, { motion, gesture, reducedMotion, s
   box(center - .2, 0, hip + .7, 8.4, 12.2, 10.4, colors.torso);
   box(center + 4, 0, hip + 1.1, .25, 1, 9.6, colors.torsoShadow);
   box(center + 4, -2.26, hip + 2.6, .2, 1, 6.5, colors.torsoHighlight);
+  if (colors.patch) {
+    box(center + 4.06, 2.65, hip + 4, .25, 3, 3.2, colors.outline);
+    box(center + 4.23, 2.65, hip + 4.45, .16, 2.25, 2.3, colors.patch);
+  }
 
   for (const side of [-1, 1]) {
     const swing = side < 0 ? gait.leftArm : gait.rightArm;
     const stroke = reducedMotion ? 0 : Math.sin(gesture?.phase || 0);
     const reach = gesture && side === 1 ? (gesture.type === 'scratch' ? 12 + stroke * 2 : 8 + stroke * 2) : null;
     const elbow = [center + (mounted ? 2.6 : sitting ? 1.7 : reach === null ? swing * .45 : reach * .42), hip + 5.6];
-    const hand = [center + (mounted ? 6 : sitting ? 3.6 : reach ?? swing),
+    const holdingStaff = colors.staff && side === 1;
+    const hand = [center + (holdingStaff ? 3 : mounted ? 6 : sitting ? 3.6 : reach ?? swing),
       hip + (mounted ? 8 : sitting ? 3 : reach === null ? .1 : 6.8)];
     limb([center - .4, hip + 9.8], elbow, side * 7.1, 3.7, colors.torsoShadow);
     limb(elbow, hand, side * 7.1, 2.8, colors.skin);
     box(hand[0], side * 7.1, hand[1] - 1.15, 2.8, 2.8, 2.5, colors.skin);
+    if (holdingStaff) {
+      const staffTop = hand[1] + 4;
+      box(hand[0] + .3, 8.4, 0, 1.7, 1.7, staffTop, colors.staff);
+      box(hand[0] + .3, 8.4, staffTop - 1, 2.25, 2.25, 1.35, colors.patch);
+    }
   }
 
   box(center, 0, hip + 10.3, 4.4, 4.5, 3.4, colors.skinShadow);

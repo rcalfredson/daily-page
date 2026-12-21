@@ -5,7 +5,7 @@ import { coveringCorners } from './forest-structure.js';
 const emptyBuild = emptySpatialBuild(0);
 const emptyContent = {};
 
-export function createOwnerForestOrbit(api, canvas, { available, readContent, readEntities }) {
+export function createOwnerForestOrbit(api, canvas, { available, readContent, readEntities, readTraveler }) {
   let previousRecord, geometry = spatialGeometry(emptyBuild), structure;
   function read() {
     const { record } = readContent() ?? emptyContent;
@@ -39,6 +39,7 @@ export function createOwnerForestOrbit(api, canvas, { available, readContent, re
           plants.map(p => [p.plantId, p.worldX, p.worldY, p.stage])
         ],
         trees, markers: visibleMarkers, plants, terrain: terrainScene, home, actors, structure,
+        traveler: readTraveler(),
         pieces: record?.pieces
       };
     }

@@ -573,7 +573,8 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
       && event.pointerType !== 'touch' && overScene(event.target)) event.preventDefault();
   });
   viewport.addEventListener('wheel', event => {
-    if (!active || ownerScene && !ownerAvailable() || event.ctrlKey || !overScene(event.target)) return;
+    if (!active || ownerScene && (!ownerAvailable() || api.state().walkingBlocked)
+      || event.ctrlKey || !overScene(event.target)) return;
     const unit = event.deltaMode === 1 ? 5 : event.deltaMode === 2 ? 35 : 0.25;
     adjust(0, 0, clamp(event.deltaY * unit, -36, 36));
     event.preventDefault();
@@ -636,13 +637,22 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
         ?? { x: Math.round(position.worldX / 480) * 480, y: Math.round(position.worldY / 480) * 480 };
       const bounds = groundWindow?.bounds ?? { x: origin.x - extent, y: origin.y - extent, width: extent * 2, height: extent * 2 };
       const owner = ownerScene?.(bounds, placements);
+      const traveler = owner?.traveler;
+      const dialogueHeight = traveler?.dialogueHeight || 0;
+      if (dialogueHeight && !options.hidden) showOptions(false);
       const groundHeight = (x, y) => terrain.reliefHeight({ worldX: x, worldY: y });
       const cameraGround = owner ? (x, y) => ({ z: terrain.elevation({ worldX: x, worldY: y, radius: 0 }) || groundHeight(x, y) }) : ground;
       const avatarElevation = position.worldZ ?? (owner ? terrain.elevation(position) || terrain.reliefHeight(position) : undefined);
       const focus = { x: position.worldX, y: position.worldY,
         z: (avatarElevation ?? ground?.(position.worldX, position.worldY)?.z ?? 0)
           + (owner ? OWNER_FOREST_ORBIT_FOCUS_HEIGHT : 24) };
-      const camera = active ? forestSpatialOrbit(focus, cameraGround, yaw, inclination, distance)
+      if (dialogueHeight) {
+        focus.x = (focus.x + traveler.tansy.worldX) / 2;
+        focus.y = (focus.y + traveler.tansy.worldY) / 2;
+        focus.z = (avatarElevation + cameraGround(traveler.tansy.worldX, traveler.tansy.worldY).z) / 2 + 26;
+      }
+      const cameraDistance = dialogueHeight ? Math.max(distance, OWNER_FOREST_ORBIT_DISTANCE) : distance;
+      const camera = active ? forestSpatialOrbit(focus, cameraGround, yaw, inclination, cameraDistance)
         : { ...forestSpatialOrbit(focus, ground, planYaw, 0.85, 570), orthographicHeight: canvas.clientHeight * 0.9 };
       camera.eye = [camera.eye[0] - origin.x, camera.eye[1], camera.eye[2] - origin.y];
       const cliff = {
@@ -657,7 +667,8 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
       try {
         renderer ??= createCliffRenderer(perspective);
         perspective.hidden = overlay.hidden = false;
-        const dockHeight = Math.min(perspective.clientHeight * 0.65, perspective.clientWidth < 700 ? 144 : 96);
+        const dockHeight = dialogueHeight ? dialogueHeight + 8
+          : Math.min(perspective.clientHeight * 0.65, perspective.clientWidth < 700 ? 144 : 96);
         const { scene, fade } = perspectiveView(perspective, camera, dockHeight, origin, geometry.faces, focus, anchor);
         const key = JSON.stringify([origin, record.revision, owner?.key ?? placements.map(p => p.id), [...fade]]);
         if (key !== sceneryKey) {
@@ -672,7 +683,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
         }
         const motion = seated ? { ...playerMotion, facingRadians: forestBuildingFacing(seated.rotation), speed: 0 } : playerMotion;
         if (!renderer.render(edge, position, camera, { motion, sitting: Boolean(seated), reducedMotion },
-          { ...owner?.actors, avatarElevation, panelPreview }, dockHeight)) {
+          { elevationAt: terrain.elevation, ...owner?.actors, traveler, avatarElevation, panelPreview }, dockHeight)) {
           throw new Error('Perspective unavailable');
         }
         if (overlay.width !== perspective.width || overlay.height !== perspective.height) {

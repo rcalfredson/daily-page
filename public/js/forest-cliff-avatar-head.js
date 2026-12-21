@@ -118,7 +118,7 @@ function headColors(profile) {
   return {
     H: rgb(profile.hair), h: rgb(profile.hairHighlight), S: rgb(profile.skin), s: rgb(profile.skinShadow),
     ...eyeColors,
-    cap: profile.headwear && [profile.outline, profile.headwearShadow, profile.headwear].map(rgb)
+    cap: profile.headwear && [profile.outline, profile.headwearShadow, profile.headwear, profile.headwearHighlight].map(rgb)
   };
 }
 
@@ -148,7 +148,18 @@ export function paintCliffAvatarHead(mesh, forward, height, at, heading, profile
   mesh.quad(...lid(HEIGHT), colors.H);
   mesh.quad(...lid(0).reverse(), colors.s);
 
-  if (colors.cap) {
+  if (profile?.id === 'visitor') {
+    const [outline, shade, cloth, highlight] = colors.cap;
+    // The hood folds down around the gray hair and tapers toward the back.
+    mesh.box(point(-5.1, 0, 1), 1.65, 10.8, 6.7, shade, heading);
+    for (const side of [-6.05, 6.05]) {
+      mesh.box(point(-1.8, side, 4.2), 4.9, 7.8, .8, shade, heading);
+    }
+    mesh.box(point(-.3, 0, 11), 6.45, 1.4, 7, outline, heading);
+    mesh.box(point(-1, 0, 12.4), 5.95, 2.9, 6.6, cloth, heading);
+    mesh.box(point(-2.35, 0, 15.3), 4.35, 1.6, 5.35, cloth, heading);
+    mesh.box(point(-3.7, -1.7, 16.9), 2.2, .35, 2.6, highlight, heading);
+  } else if (colors.cap) {
     const [outline, band, crown] = colors.cap;
     // The cap's dark rim and stepped orange crown follow the standing sprite.
     const rimDepth = 6.25, rimWidth = 7, rimY = 11.1;

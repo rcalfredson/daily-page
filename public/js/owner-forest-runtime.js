@@ -301,8 +301,9 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   orbit = createOrbit?.(extensionApi, canvas, {
     available: () => loadedInitialGrove && !arrivalPending() && !placement.active
       && viewport.dataset.hudGardenPlacing !== 'true' && viewport.dataset.hudGardenOpen !== 'true'
-      && !traveler?.open() && !extension?.plantingActive?.() && !extension?.hidePlayer?.()
+      && !extension?.plantingActive?.() && !extension?.hidePlayer?.()
       && !extension?.perspectiveActive?.(),
+    readTraveler: () => traveler?.orbitActors(player),
     readContent: () => extension?.orbitContent?.(),
     readEntities: (bounds, trees) => ({
       trees: trees.map(extensionApi.writingTreeAppearance),
@@ -1707,12 +1708,12 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       event.preventDefault();
       return;
     }
-    if (orbit?.key(event) || extension?.perspectiveKey?.(event)) { event.preventDefault(); return; }
-    if (extension?.plantingKey?.(event)) { event.preventDefault(); return; }
     if (traveler?.open()) {
       if (event.key === 'Escape') traveler.close();
       return;
     }
+    if (orbit?.key(event) || extension?.perspectiveKey?.(event)) { event.preventDefault(); return; }
+    if (extension?.plantingKey?.(event)) { event.preventDefault(); return; }
     if (event.key === 'Escape' && placement.active) {
       stopPlacement();
       event.preventDefault();

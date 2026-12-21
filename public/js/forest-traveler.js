@@ -292,12 +292,23 @@ export function createForestTraveler(api) {
   finish.addEventListener('click', () => save());
   remember.addEventListener('click', () => save('remember-amber-clearing'));
 
+  function motionAt(player) {
+    const { tansy } = site;
+    if (distance(player, tansy) > TALK_RADIUS) return idleMotion;
+    const facing = dialog.open && lookingAt ? lookingAt : player;
+    return { ...idleMotion, facingRadians: Math.atan2(facing.worldY - tansy.worldY, facing.worldX - tansy.worldX) };
+  }
+
   return {
     update,
     startConversation,
     blocksMovement: (to, from) => travelerBlocksMovement(site, to, from),
     open: () => dialog.open,
     close: () => { if (dialog.open) dialog.close(); },
+    orbitActors: player => site && {
+      tansy: site.tansy, cart: site.cart, motion: motionAt(player),
+      dialogueHeight: dialog.open ? dialog.offsetHeight : 0
+    },
     frameConversation(camera, player) {
       if (!dialog.open) return camera;
       const { tansy, cart } = site;
@@ -321,12 +332,8 @@ export function createForestTraveler(api) {
       const { tansy, cart } = site;
       if (item.type === 'tansy') {
         const { player } = api.state();
-        const nearby = distance(player, tansy) <= TALK_RADIUS;
-        const facing = dialog.open && lookingAt ? lookingAt : player;
-        const motion = nearby ? { ...idleMotion,
-          facingRadians: Math.atan2(facing.worldY - tansy.worldY, facing.worldX - tansy.worldX) } : idleMotion;
         paintForestHumanoid(ctx, Math.round(tansy.worldX - camera.x), Math.round(tansy.worldY - camera.y),
-          { profile: FOREST_HUMANOID_PROFILES.visitor, motion, reducedMotion, resting: true });
+          { profile: FOREST_HUMANOID_PROFILES.visitor, motion: motionAt(player), reducedMotion, resting: true });
       } else if (item.type === 'cart-support') {
         paintStudyCartSupport(ctx, item, camera);
       } else {
