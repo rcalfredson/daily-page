@@ -84,6 +84,8 @@ describe('generation 5 escarpments', () => {
     const { u, v } = edge.cliff.local(edge.cliff.lookout);
     expect(scene.canMove(rim, pose(edge.cliff.world(u + 45, v)))).toBeFalse();
     expect(scene.reliefNear(rim, 0).id).toBe(edge.id);
+    const orbit = scene.orbitTerrain({ x: rim.worldX - 600, y: rim.worldY - 600, width: 1200, height: 1200 });
+    expect(orbit.floorTrees).toEqual(edge.cliff.lowland.floorTrees);
   });
 
   it('keeps a dry entrance corridor when an escarpment blocks an otherwise clear direction', () => {

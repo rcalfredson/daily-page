@@ -2,11 +2,11 @@ import { regionalId, sampleRegionalTerrain, regionalMovementAllowed } from './ow
 import { buildOwnerTerrainWaterPresentation, paintOwnerTerrainWater, ownerForestBoulderPresentation }
   from './owner-forest-terrain-presentation.js';
 import { paintForestBoulder } from './forest-terrain-paint.js';
-import { buildForestBridgeModel3d, forestBridgeProfileHeight, FOREST_BRIDGE_DEFINITION_ID } from './forest-bridges.js';
+import { buildForestBridgeModel3d, FOREST_BRIDGE_DEFINITION_ID } from './forest-bridges.js';
 import { projectForestPoint3d } from './forest-projection.js';
 import { createOwnerForestRelief, hasRegionalRelief } from './owner-forest-relief.js';
 import { paintCliffMap } from './forest-relief-paint.js';
-import { rockyCliffHeight } from './forest-rocky-cliff.js';
+import { ownerTerrainReliefHeight, ownerTerrainSurfaceHeight } from './owner-forest-terrain-authority.js';
 
 const around = p => Array.from({ length: 9 }, (_, i) => ({ column: Math.floor(p.worldX / 1920) + i % 3 - 1,
   row: Math.floor(p.worldY / 1920) + Math.floor(i / 3) - 1 }));
@@ -154,21 +154,27 @@ export function createRegionalTerrainScene({ descriptor, fetchRegion }) {
       minY: area.row * 1920, maxY: (area.row + 1) * 1920
     }, camera));
     const entries = visible(camera);
+    const formations = new Map();
+    if (relief) for (const { column, row } of areas) {
+      const formation = relief.near({ x: column * 1920 + 960, y: row * 1920 + 960 }, Math.SQRT2 * 960);
+      if (formation) formations.set(formation.id, formation.cliff);
+    }
     return {
-      key: [...areas.map(area => area.id), ...entries.map(entry => entry.feature.id)].sort().join(','),
+      key: [...areas.map(area => area.id), ...entries.map(entry => entry.feature.id), ...formations.keys()].sort().join(','),
       streams: entries.map(({ feature }) => feature.stream),
       bridges: entries.flatMap(entry => entry.bridges.filter(({ geometry }) => bridgeVisible(geometry, camera))
         .map(({ model }) => model)),
-      rocks: areas.flatMap(area => area.boulders)
+      rocks: areas.flatMap(area => area.boulders),
+      floorTrees: [...formations.values()].flatMap(cliff => cliff.lowland?.floorTrees ?? [])
     };
   }
   return { ensure, ready, sample, paintGround, depthItems, paintDepth,
     orbitTerrain,
-    reliefHeight: point => rockyCliffHeight(relief?.near({ x: point.worldX, y: point.worldY })?.cliff, point),
+    reliefHeight: point => ownerTerrainReliefHeight({ x: point.worldX, y: point.worldY }, relief),
     reliefNear: (p, radius) => relief?.near({ x: p.worldX, y: p.worldY }, radius),
     elevation: p => {
-      const b = sample(p).bridge;
-      return b ? forestBridgeProfileHeight(bridgeActor(b), (p.worldX - b.x) * b.ux + (p.worldY - b.y) * b.uy) : 0;
+      const land = sample(p);
+      return land.surface === 'bridge' ? ownerTerrainSurfaceHeight({ x: p.worldX, y: p.worldY }, land.bridge) : 0;
     },
     canMove: (from, to) => {
       try { return regionalMovementAllowed(scene(), { x: from.worldX, y: from.worldY },

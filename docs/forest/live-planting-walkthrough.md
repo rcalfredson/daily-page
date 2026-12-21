@@ -51,8 +51,8 @@ Garden GET also serves as the bounded owner diagnostic inventory. Marker diagnos
 TTL: lifting returns its cutting, and account deletion drains and verifies the entire garden.
 
 The forest uses one bottom dock for nearby interactions and everyday actions. **Plant cutting**
-appears beside **Satchel** when stock is available; **More** contains **Place a marker** and
-collapsed **Help & forest info**, including the nearby writing-tree count. Touch devices get
+appears beside **Satchel** when stock is available. Use **Menu → Navigation → Place a marker**.
+**Menu → Help & forest info** contains guidance, including the nearby writing-tree count. Touch devices get
 touch instructions without keyboard hints. Planting and marker previews replace the ordinary
 actions, and opening the satchel or an inspection hides the dock. Successful garden feedback
 disappears after 4.5 seconds; errors retain their explanation in the satchel and remain visible
@@ -85,7 +85,7 @@ controls. A read started before a command cannot overwrite that command's result
   persistence, cancellation, lifting confirmation, lost-response recovery, reduced-motion rendering,
   emulated touch drag, and overflow checks. Screenshots were inspected at normal scale.
 - Interface cleanup: Firefox checks at 320px, 390px and 1280px covered the shared dock,
-  collection feedback expiry, More/Escape, marker placement, planting/cancellation, satchel,
+  collection feedback expiry, Menu/Escape, marker placement, planting/cancellation, satchel,
   nearby immature plants, expanded Help, and guide selection, live bearing/distance and arrival.
   Garden writes were intercepted in this layout
   review to preserve the saved fixture account. The writing/marker regression below was rerun.

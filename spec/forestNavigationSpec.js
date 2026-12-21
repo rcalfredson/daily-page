@@ -54,7 +54,12 @@ describe('shared forest destination authority', () => {
 describe('shared forest navigation controls', () => {
   let dom, previous, nav, available, focus;
   beforeEach(() => {
-    dom = new JSDOM('<div id="dock"><section id="more"></section></div>');
+    dom = new JSDOM(`<div id="dock"><section id="more">
+      <details class="forest-navigation-picker" name="forest-more-actions">
+        <summary>Navigation</summary>
+        <button data-owner-forest-place-marker>Place a marker</button>
+      </details>
+    </section></div>`);
     previous = ['window', 'document'].map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
     globalThis.window = dom.window; globalThis.document = dom.window.document;
     available = true; focus = jasmine.createSpy('focus');
@@ -68,6 +73,12 @@ describe('shared forest navigation controls', () => {
     if (descriptor) Object.defineProperty(globalThis, k, descriptor); else delete globalThis[k];
   }); dom.window.close(); });
   const el = name => document.querySelector(`[data-forest-navigation-${name}]`);
+  it('keeps marker placement independent of the destination selection', () => {
+    const marker = document.querySelector('[data-owner-forest-place-marker]');
+    expect(el('go').disabled).toBeTrue();
+    expect(marker.disabled).toBeFalse();
+    expect(marker.closest('details')).toBe(el('go').closest('details'));
+  });
   it('uses the same compass for picker and contextual destination selection, with one Stop action', () => {
     const select = el('destination'); select.value = 'home'; select.dispatchEvent(new window.Event('change'));
     el('go').click(); expect(el('copy').textContent).toBe('Home · 300 steps');

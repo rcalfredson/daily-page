@@ -89,6 +89,7 @@ try {
     await click('[data-owner-forest-more]');
     assert.equal(await evaluate(`document.querySelector('[data-owner-forest-more]').getAttribute('aria-expanded')`),'true');
     await capture(`dock-${width}-more`);
+    await click('.forest-navigation-picker summary');
     await click('[data-owner-forest-place-marker]');
     await wait(`!document.querySelector('[data-owner-forest-placement]').hidden`);
     assert.equal(await evaluate(`document.querySelector('[data-owner-forest-more-panel]').hidden`),true);
@@ -115,7 +116,7 @@ try {
     assert.equal(await check(),true,'immature plant actions fit');
     await capture(`dock-${width}-immature`);
     await click('[data-owner-forest-more]');
-    await click('.owner-forest__more summary');
+    await click('[data-forest-help-menu] summary');
     assert.equal(await check(),true,'expanded Help fits');
     await capture(`dock-${width}-help`);
     await click('[data-owner-forest-more]');

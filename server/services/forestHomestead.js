@@ -312,10 +312,8 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
           if (next.starterSuppliesClaimed === false) fail('HOME_SUPPLIES_REQUIRED');
           const state = { ...(previous.spatial ?? emptySpatialBuild()), timber: next.holdings.timber, revision: previous.revision };
           const edit = command.edit;
-          const provisional = editSpatialBuild(state, edit, () => ({ z: 0, placeable: true }));
           const blocked = problem => { throw Object.assign(new ForestHomesteadError('HOME_STRUCTURE_BLOCKED'), { problem }); };
-          if (provisional.problem) blocked(provisional.problem);
-          const ground = await readSpatialGround({ ...scope, world, record: previous, build: provisional, session });
+          const ground = await readSpatialGround({ ...scope, world, record: previous, build: state, edit, session });
           const updated = editSpatialBuild(state, edit, ground);
           if (updated.problem) blocked(updated.problem);
           next.spatial = { version: 1, joints: updated.joints, members: updated.members, surfaces: updated.surfaces, benches: updated.benches };

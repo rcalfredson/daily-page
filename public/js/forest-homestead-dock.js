@@ -5,9 +5,14 @@ export function compactForestHomesteadDock(viewport, dock, bar) {
   const more = dock.querySelector('[data-owner-forest-more-panel]');
   if (!actions || !more) return null;
 
-  const before = more.querySelector('[data-owner-forest-place-marker]');
+  const home = more.querySelector('[data-forest-home-menu]');
+  home.hidden = false;
+  delete home.dataset.unsettled;
+  home.append(bar.querySelector('.home-study-workshop'));
+  const before = more.querySelector('[data-forest-help-menu]');
   function group(name) {
     const details = document.createElement('details');
+    details.name = 'forest-more-actions';
     details.className = 'forest-homestead-dock-group';
     details.hidden = true;
     const summary = document.createElement('summary');
@@ -17,40 +22,23 @@ export function compactForestHomesteadDock(viewport, dock, bar) {
     return details;
   }
 
-  for (const query of ['[data-garden-open]', '[data-garden-plant]']) {
-    const control = dock.querySelector(query);
-    if (control) more.insertBefore(control, before);
-  }
-  const atHome = group('At home');
-  const workshop = bar.querySelector('.home-study-workshop');
-  atHome.append(workshop);
-
-  const driving = group('Driving');
-  driving.append(...bar.querySelectorAll('[data-study-reverse], [data-study-careful], [data-study-careful-help]'));
+  const driving = group('Cart');
+  const recover = more.querySelector('[data-study-recover]');
+  driving.append(...bar.querySelectorAll('[data-study-reverse], [data-study-careful], [data-study-careful-help]'), recover);
   const companionActions = dock.querySelector('.forest-companion-actions');
   const companion = companionActions && group('Mallow');
   companion?.append(companionActions);
-  for (const detail of more.querySelectorAll(':scope > details')) {
-    detail.name = 'forest-more-actions';
-    const summary = detail.querySelector('summary');
-    const content = document.createElement('div');
-    content.className = 'forest-more-detail';
-    while (summary.nextSibling) content.append(summary.nextSibling);
-    detail.append(content);
-  }
   actions.prepend(bar.querySelector('[data-study-mount]'));
   viewport.querySelector('.owner-forest__status-stack')?.append(bar.querySelector('[data-study-guide]'));
   viewport.dataset.forestCompactDock = 'true';
 
   return {
     update(mounted) {
-      atHome.hidden = workshop.hidden;
-      driving.hidden = !mounted;
+      driving.hidden = !mounted && recover.hidden;
       if (companion) {
         companion.hidden = companionActions.hidden;
         if (companion.hidden) companion.open = false;
       }
-      if (atHome.hidden) atHome.open = false;
       if (driving.hidden) driving.open = false;
     }
   };

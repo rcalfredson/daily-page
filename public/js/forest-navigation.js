@@ -28,16 +28,15 @@ export function createForestNavigationState() {
 
 export function createForestNavigation({ dock, more, state, focus }) {
   const model = createForestNavigationState();
-  const picker = document.createElement('details'); picker.className = 'forest-navigation-picker';
-  picker.innerHTML = '<summary>Navigate</summary><label for="forest-navigation-destination">Destination</label><select id="forest-navigation-destination" data-forest-navigation-destination><option value="">Choose a destination</option></select><button type="button" data-forest-navigation-go disabled>Guide me</button><p data-forest-navigation-notice role="status" aria-live="polite"></p>';
-  more.prepend(picker);
+  const picker = more.querySelector('.forest-navigation-picker');
+  picker.querySelector('summary').insertAdjacentHTML('afterend', '<label for="forest-navigation-destination">Destination</label><select id="forest-navigation-destination" data-forest-navigation-destination><option value="">Choose a destination</option></select><button type="button" data-forest-navigation-go disabled>Guide me</button><p data-forest-navigation-notice role="status" aria-live="polite"></p>');
   const compass = document.createElement('section'); compass.className = 'owner-forest__navigation';
   compass.dataset.forestNavigation = ''; compass.hidden = true; compass.setAttribute('aria-label', 'Navigation');
   compass.innerHTML = '<span class="owner-forest__navigation-arrow" data-forest-navigation-arrow role="img" aria-label="Direction">↑</span><p data-forest-navigation-copy></p><button type="button" data-forest-navigation-stop>Stop</button>';
   dock.prepend(compass);
   const announcer = document.createElement('span'); announcer.className = 'sr-only';
   announcer.setAttribute('role', 'status'); dock.append(announcer);
-  const select = picker.querySelector('select'), go = picker.querySelector('button');
+  const select = picker.querySelector('select'), go = picker.querySelector('[data-forest-navigation-go]');
   const notice = picker.querySelector('[data-forest-navigation-notice]');
   const copy = compass.querySelector('p'), arrow = compass.querySelector('span');
   let signature = '', lastUpdate = -Infinity;

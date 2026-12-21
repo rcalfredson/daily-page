@@ -9,6 +9,14 @@ cart and companion modules. The development study imports the same modules; the 
 needs `/__study` scripts. The ordinary page keeps its existing entrance and canonical writing/marker
 return resolution. It does not move the player to the parked cart on every visit.
 
+With `FOREST_SPATIAL_DEV=true`, allowlisted local owners start in **Plan** even before
+choosing a clearing. Use **View** to rotate, zoom or switch to **3D**. Each camera keeps
+its own angle and zoom during the visit, including across **Build space** sessions.
+For comparison, open `/forest?forestView=classic` to use the pixel-art exploration view.
+This option leaves the development gates in place. The flat renderer also handles
+WebGL fallback and activities that still require the original controls, including
+cart driving, marker placement and planting.
+
 New accounts in the local development allowlist receive an explicit **Make my clearing** choice.
 Establishment uses the existing transactional site planner and reservations, rather than replacing
 terrain or moving writing/garden objects. No suitable site means establishment cannot complete;
@@ -18,13 +26,13 @@ operation identity across reload, including when it committed before its respons
 Established homes/cart/Mallow use the same revision checks, material accounting, exact retries,
 parking authority and recognition as the saved study. Initial read failure holds entry until retry
 so an unread saved house cannot disappear from collision. Unsafe parking offers recovery through
-More; saved construction remains intact. New establishment can be disabled without hiding existing
+**Menu → Cart**. Saved construction remains intact. New establishment can be disabled without hiding existing
 homes in the development environment.
 
 The normal interface omits study instructions, destination scenery, the pale test trail, performance
 snapshots and network simulation. Workshop controls appear near home, boarding appears near the
-cart, and driving controls appear while mounted. **Guide me home**, **Find my cart**, and **Recover
-cart at home** live in More. The center-return action retains its ordinary meaning and asks the
+cart, and driving controls appear while mounted. Choose Home or your cart under **Menu → Navigation**. Find **Recover
+cart at home** under **Menu → Cart**. The center-return action retains its ordinary meaning and asks the
 player to step out if mounted. The companion retains physical greetings/following and the small
 contextual dock. The top-down camera leaves room for the dock based on viewport size. Garden and marker
 previews respect home/access/parking reservations locally as well as through server validation.
@@ -94,8 +102,8 @@ design](home-cart-expedition-implementation-brief.md#7-spatial-foundation-home-a
 
 | What the player sees and does | Feedback and saved state |
 | --- | --- |
-| Enter at the usual forest entrance or writing return. Choose **Find a home clearing**, follow the compass, and select **Make my clearing** near the marked spot. **Later** puts the invitation in More for the visit. | The house appears, the compass destination becomes Home, and the confirmation saves the chosen site, reservations and editable house. The parking area is empty. |
-| At the workshop, choose **Unpack starter supplies**. **Shape house** is available as soon as the clearing is yours. | The Satchel gains 96 timber and 24 cloth, enough for every basic cart design. A confirmation shows the balance. The supply claim and credit save together. House finishes are free and house edits save independently. |
+| Enter at the usual forest entrance or writing return. Choose **Find a home clearing**, follow the compass, and select **Make my clearing** near the marked spot. On mobile or after choosing **Later**, use **Menu → Home & building**. | The house appears, the compass destination becomes Home, and the confirmation saves the chosen site, reservations and editable house. The parking area is empty. |
+| At the workshop, choose **Menu → Home & building → Unpack starter supplies**. **Shape house** is available as soon as the clearing is yours. | The Satchel gains 96 timber and 24 cloth, enough for every basic cart design. A confirmation shows the balance. The supply claim and credit save together. House finishes are free and house edits save independently. |
 | Open **Build first cart**, choose a design and select **Assemble cart**. | The editor previews the parts and costs. Assembly leaves a visible parked cart and updates the Satchel. The design, parking and material commitment save together. Canceling the preview costs nothing, and redesigning refunds the stored commitment for reuse. |
 | Approach the mule and choose **Offer hand**, then **Come along**. These actions can happen before cart assembly. | Mallow physically approaches for the greeting and follows after the invitation. The introduction and invitation save as separate facts. The cart reminds the player to invite Mallow until **Enter cart** becomes available. Parking still saves when the player steps out. |
 
@@ -135,7 +143,7 @@ based on the cart present at the visit.
 Run the application preview command above and open `http://127.0.0.1:4185/en/forest`.
 
 1. Walk out from the entrance and look for the patched ochre canopy, or choose **Covered cart**
-   under **More → Navigate**. Approach on foot and press **T** or select **Talk to Tansy**.
+   under **Menu → Navigation**. Approach on foot and press **T** or select **Talk to Tansy**.
 2. Select **Did you make that canopy?**, then **Maybe later**. Reload, follow **Tansy Rook** in the
    compass, and talk to her again. She should remember the conversation and offer the frame again.
 3. Select **Take the frame** and reload. You can do this before making a clearing or after building
@@ -155,7 +163,7 @@ account to repeat the entire first meeting.
 
 Tansy’s **Know any good roads?** choice is available before or after cart assembly and frame
 acceptance. Choose **Remember the clearing** to save the tip. Once you have a homestead,
-**Amber Clearing** appears in **More → Navigate**, including after reload. This saves one
+**Amber Clearing** appears in **Menu → Navigation**, including after reload. This saves one
 fact on the owner world. The compass selection and the inspection stay visit-local.
 
 1. Start the [application preview](#availability-and-local-review), find Tansy, and remember the
@@ -167,7 +175,7 @@ fact on the owner world. The compass selection and the inspection stay visit-loc
    Walk over and choose **Listen at the split stone**. The description replaces the button while
    you’re nearby, and movement works immediately. Step away and come back to listen again.
 4. Reboard and choose **Home → Guide me**. Follow the same trail back and step out in the yard.
-   Repeat with the Ridge frame fitted. **Recover cart at home** remains available in More.
+   Repeat with the Ridge frame fitted. **Recover cart at home** remains available in **Menu → Cart**.
 
 The original planner samples an 84-step half-width corridor, a turning square at the bend and
 a 210-by-210 endpoint square. Version 1 saves only the axis-aligned route centerline from home
@@ -207,18 +215,18 @@ described above.
 
 1. With a homestead, cart, and Mallow ready, ask Tansy **Seen any fruit trees?** and **Mark the
    orchard fork**. Board at home and follow the pale road to the cairn. **Orchard Fork**
-   is in **More → Navigate** if you want the compass.
+   is in **Menu → Navigation** if you want the compass.
 2. At the cairn, take the left branch for quince, or investigate the blue flowers by the right
    branch for damson. The cairn is solid and sits off the cart's turning area. The wheel tracks
    fade near the fork. Look for a worn parking patch and a fruit tree beyond it. Step out and
    collect a seed.
-3. Open **More → Satchel** on foot and select **Choose spot** beside a seed. Hover around your
+3. Open **Satchel** on foot and select **Choose spot** beside a seed. Hover around your
    avatar to aim the preview, or walk and turn to position it with keys or touch. Plant on
    clear, dry ground anywhere in your forest. For an easy spot near home, follow the compass
    to the seed’s suggested spot. Small stones mark it, and **Suggested spot** snaps the preview
    there when you’re close. Click the ground to plant where you’re aiming, press **Enter**,
    or choose **Plant here**.
-   **Cancel** or **Escape** puts the seed away. Use **More → Navigate** to find your planted
+   **Cancel** or **Escape** puts the seed away. Use **Menu → Navigation** to find your planted
    tree again and pick its first fruit.
 4. Open **Customize cart** at the workshop, choose a cover and the new option under **Cloth
    color**, and save. Reload to check the tree and the canopy. The other branch stays open
@@ -256,12 +264,12 @@ FOREST_APPLICATION_OUTING_REVIEW=true FOREST_APPLICATION_PREVIEW_PORT=44317 npm 
 
 1. Open `http://127.0.0.1:44317/en/forest`. The reserved preview owner starts with a cart and
    Mallow. Head along the pale road toward Amber Clearing, or select **Provisioner’s stall** in
-   **More → Navigate**.
+   **Menu → Navigation**.
 2. Pull off beside the stall, step out, and ask Tansy **Seen any fruit trees?** Choose
    **Remember the orchard road**. The compass points toward Orchard Fork. Stop at the split
    stone if the route takes you there and you feel like exploring.
 3. At the cairn, look for the track that carries on beyond the original two branches. Use
-   **Orchard wall pull-off** in Navigate if you want a bearing to the parking patch.
+   **Orchard wall pull-off** in **Menu → Navigation** if you want a bearing to the parking patch.
 4. Step out and explore the wall on foot. If you find quince and have yet to collect a seed for
    that family, collect one and choose a planting spot from your Satchel. You can also bring it
    past the stall and ask Tansy for directions to a suggested spot at home. You can inspect the wild trees again after
@@ -296,7 +304,7 @@ at midnight in your browser’s time zone.
 They share the same one-fruit slot in the Satchel, and fruit from either tree uses the same jam recipe.
 With a quince in the Satchel, **Save a seed** uses the fruit and adds a seed you can plant with
 **Choose spot**. You can carry one seed saved from fruit at a time. Planting uses the seed after
-the spot is confirmed. Find the new tree under **More → Navigate**. It bears its first quince
+the spot is confirmed. Find the new tree under **Menu → Navigation**. It bears its first quince
 24 hours after planting and can supply another seed or another batch of jam.
 If an older save showed a jar on Tansy’s stall shelf, walk to the counter and choose
 **Take your jar from Tansy’s shelf**. It stays claimable even after you make another batch.
@@ -318,7 +326,7 @@ nvm use 24.15.0
 FOREST_APPLICATION_BARTER_REVIEW=true FOREST_APPLICATION_PREVIEW_PORT=44317 npm run forest:homestead-application
 ```
 
-1. Open `http://127.0.0.1:44317/en/forest`. Use **More → Navigate → Provisioner’s stall** to find
+1. Open `http://127.0.0.1:44317/en/forest`. Use **Menu → Navigation → Provisioner’s stall** to find
    the lay-by. Park, step out, and follow the path around the counter to the hearth.
 2. Open **Your stand** and **Set out quince jam** on the **Shelf**. Read what Tansy says. Switch
    to **Barter mat** and watch the jar move forward. Try taking it back into the Satchel and
@@ -363,10 +371,9 @@ FOREST_APPLICATION_ESCARPMENT_REVIEW=true FOREST_APPLICATION_PREVIEW_PORT=44318 
 The saved Rocky Edge outing described below applies to older terrain generations.
 
 The development homestead shares a compact dock across both views. The cart action is available
-directly when nearby. Open **More → At home** for the workshop and starter supplies, and
-**More → Satchel** to choose a planting spot for a seed. **More** opens a bottom strip that
-scrolls sideways on narrow screens. Choosing a group such as **Navigate** or **Mallow**
-opens its controls just above the strip.
+directly when nearby. Open **Menu → Home & building** for Build, the workshop and starter
+supplies. Choose **Satchel** in the dock to pick a planting spot for a seed. The menu
+scrolls vertically and expands one category at a time.
 
 Use the walled orchard preview above with a mapped orchard and
 [live terrain](../testing/forest-live-terrain-walkthrough.md). Restart the preview to pick up
@@ -375,9 +382,9 @@ for a safe fit for the basin beyond the two-rock pass. Existing turnouts, approa
 keep their positions. If the basin would conflict with a saved feature or existing terrain,
 the forest keeps its previous Rocky Edge. The chosen layout is saved before the visit begins.
 
-1. Choose **Rocky Edge turnout** in Navigate while mounted. **Explore Rocky Edge in 3D**
+1. Choose **Rocky Edge turnout** in **Menu → Navigation** while mounted. **Explore Rocky Edge in 3D**
    becomes available on the last stretch of the cart road. In 3D, use A/D or left/right to
-   steer and W/S or up/down to roll. Use **More → Driving → Careful driving** for a tighter
+   steer and W/S or up/down to roll. Use **Menu → Cart → Careful driving** for a tighter
    approach.
    Park at the turnout and choose **Step out**. The view stays in 3D during the parking save,
    as you dismount, and when you board again.
@@ -387,7 +394,7 @@ the forest keeps its previous Rocky Edge. The chosen layout is saved before the 
    Drag to look around while walking with the keyboard. On touch, drag on the left to walk and on
    the right to look.
    Scroll to move the camera smoothly in or out, or choose **View → First person** to move all
-   the way in. **More** also holds the Satchel and Mallow’s nearby actions.
+   the way in. Find Mallow’s nearby actions under **Menu → Mallow**.
    Hold the bracket keys to turn or Page Up and Page Down to tilt the camera.
 3. At the overlook, choose **Look over the rim** and try first person to see the creek winding
    through the trees below. Use **View → Top-down view** or Escape to switch back at the same

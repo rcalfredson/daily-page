@@ -1,4 +1,7 @@
 import { queryOwnerTerrain } from '../public/js/owner-forest-terrain-authority.js';
+import { createOwnerForestTerrainScene } from '../public/js/owner-forest-terrain-scene.js';
+import { ESCARPMENT_GENERATION } from '../public/js/owner-forest-relief.js';
+import { buildForestOwnerTerrainRegionService, forestTerrainDescriptor } from '../server/services/forestOwnerTerrainRegion.js';
 import crypto from 'node:crypto';
 import ForestHomestead from '../server/db/models/ForestHomestead.js';
 import { buildForestHomesteadService, canonicalHomesteadCommand } from '../server/services/forestHomestead.js';
@@ -134,6 +137,43 @@ describe('transactional homestead authority', () => {
     expect(ground(7000, 7000).reserved).toBeTrue();
     const clearPlots = [4780, 4820, 4860, 4900, 5100, 5140, 5180].filter(x => ground(x, 5000).placeable);
     expect(clearPlots.length).toBeGreaterThan(0);
+  });
+  it('saves a footing at the elevation streamed to the owner camera', async () => {
+    const terrainToken = `${FOREST}:1`;
+    const activeWorld = { ...world(), terrain: { schemaVersion: 1, generationVersion: ESCARPMENT_GENERATION,
+      activationId: FOREST, revision: 1, state: 'active', phase: 'ready', cursor: null } };
+    const readTerrain = async ({ bounds }) => queryOwnerTerrain({
+      seed: activeWorld.worldSeed, bounds, generationVersion: ESCARPMENT_GENERATION, records: []
+    });
+    const readRegion = buildForestOwnerTerrainRegionService({ readTerrain,
+      WorldModel: { findOne: () => query(activeWorld), exists: async () => true },
+      DeletionModel: { exists: () => query(null) } });
+    const terrain = createOwnerForestTerrainScene({ descriptor: forestTerrainDescriptor(activeWorld),
+      fetchRegion: async url => {
+        const params = new URL(url, 'https://forest.test').searchParams;
+        return copy(await readRegion({ ownerUserId: OWNER, token: params.get('token'),
+          districts: params.get('districts').split(',').map(key => {
+            const [cellX, cellY] = key.split(':').map(Number);
+            return { cellX, cellY };
+          }) }));
+      } });
+    const point = { worldX: 1856, worldY: 808, radius: 8 };
+    await terrain.ensure(point);
+    const height = terrain.reliefHeight(point);
+    expect(height).toBeLessThan(-1);
+    expect(terrain.sample(point).placeable).toBeTrue();
+    const empty = { find: () => ({ sort: () => ({ limit: () => ({ session: () => query([]) }) }) }) };
+    const { readSpatialGround } = buildForestHomesteadGeography({
+      TreeModel: empty, MarkerModel: empty, readGarden: async () => null, readTerrain
+    });
+    const h = harness({ readSpatialGround, WorldModel: { findOne: () => query(activeWorld), updateOne: async () => ({ matchedCount: 1 }) } });
+    const home = await mutate(h, command('establish', 0, { terrainToken }));
+    const edit = { action: 'establish', id: crypto.randomUUID(), point: { x: point.worldX, y: point.worldY, z: 0 }, height: 48 };
+    await expectAsync(mutate(h, command('spatial-edit', home.revision, { terrainToken, edit })))
+      .toBeRejectedWithError('HOME_STRUCTURE_BLOCKED');
+    edit.point.z = Math.round(height);
+    const saved = await mutate(h, command('spatial-edit', home.revision, { terrainToken, edit }));
+    expect(saved.spatial.joints[0].z).toBeCloseTo(height, 8);
   });
   it('reloads and refunds a vertical panel as one ordered boundary', async () => {
     const h = harness({ readSpatialGround: async () => () => ({ z: 0, placeable: true }) });

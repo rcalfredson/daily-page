@@ -26,12 +26,13 @@ const rounded = p => jointPoint({ x: Math.round(p.x), y: Math.round(p.y), z: p.z
 const noObstacles = Object.freeze([]);
 const geometryDepth = (p, player) => (p.z > (player.worldZ ?? 0) + 5 ? 4000 : 0) + p.y + p.z;
 
-export function createForestSpatialScene(api, { read, submit, ground, obstacles = () => noObstacles, openButton, canEdit = () => true, groundStep = () => true, recover = () => null, orbit = false, landscape }) {
+export function createForestSpatialScene(api, { read, submit, ground, obstacles = () => noObstacles, openButton, canEdit = () => true, groundStep = () => true, recover = () => null, orbit = false, landscape, readProjection }) {
   const dock = document.querySelector('[data-owner-forest-dock]');
   const canvas = document.querySelector('[data-owner-forest-canvas]');
   const viewport = canvas.closest('[data-owner-forest-viewport]');
   const tools = document.createElement('section');
-  tools.className = `structure-study forest-spatial-tools${orbit ? ' forest-build-notebook' : ''}`;
+  const notebook = orbit || Boolean(readProjection);
+  tools.className = `structure-study forest-spatial-tools${notebook ? ' forest-build-notebook' : ''}`;
   tools.hidden = true;
   tools.setAttribute('aria-label', 'Build in the forest');
   tools.innerHTML = `
@@ -41,9 +42,9 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
       <button type="button" data-space-done>Done</button>
     </header>
     <div id="forest-spatial-modes" class="forest-spatial-modes" role="group" aria-label="Building tools">
-      ${Object.entries(modes).map(([name, label]) => `<button type="button" data-space-tool="${name}" aria-pressed="false">${orbit
+      ${Object.entries(modes).map(([name, label]) => `<button type="button" data-space-tool="${name}" aria-pressed="false">${notebook
         ? `<span class="structure-icon" data-icon="${toolIcons[name]}" aria-hidden="true"></span>` : ''}${label}</button>`).join('')}
-      ${orbit ? '' : '<button type="button" data-space-supports aria-label="Show ground supports" aria-pressed="false">Supports</button>'}
+      ${notebook ? '' : '<button type="button" data-space-supports aria-label="Show ground supports" aria-pressed="false">Supports</button>'}
     </div>
     <div class="forest-spatial-edit" hidden>
       <div class="forest-spatial-controls" data-space-endpoint role="group" aria-label="Timber endpoint height" hidden>
@@ -94,11 +95,12 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
   let hoveredTarget = null;
   let draftEdit = null, lastGround = null;
   let anchor = null, snapped = null, endpointLevel = null, alignment = null;
-  const view = orbit ? createForestSpatialView(api, canvas, groundAt, () => {
+  function readView() {
     model();
     return { geometry, record: read(), anchor: timberStart(), seated: seated?.bench, paint: paintTargets,
       panelPreview: !tools.hidden && mode === 'span' ? spanPreview() : null };
-  }, landscape) : null;
+  }
+  const view = orbit ? createForestSpatialView(api, canvas, groundAt, readView, landscape) : null;
   let memberAim = null;
   let showSupports = false, lastMouseAim = null;
   let aimPointer = window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse';
@@ -499,7 +501,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
   }
 
   function sceneView() {
-    return view?.projection() ?? spatialPlanView(api.state().camera, canvas.getBoundingClientRect());
+    return view?.projection() ?? readProjection?.() ?? spatialPlanView(api.state().camera, canvas.getBoundingClientRect());
   }
 
   viewport.addEventListener('contextmenu', event => {
@@ -857,6 +859,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     close: () => open(false),
     isOpen: () => !tools.hidden,
     reserveDock: true,
+    readView,
     paintPerspective: () => view?.paint(),
     perspectiveActive: () => view?.active(),
     cameraDragActive: () => view?.canDrag(),

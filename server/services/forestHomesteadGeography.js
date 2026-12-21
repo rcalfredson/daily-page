@@ -5,7 +5,7 @@ import ForestAuthoredObject from '../db/models/ForestAuthoredObject.js';
 import { validateTree, validateMarker } from './forestAuthoredPlacement.js';
 import { readForestGardenStore } from './forestGardenStore.js';
 import { readForestOwnerTerrain } from './forestOwnerTerrain.js';
-import { sampleOwnerTerrain } from '../../public/js/owner-forest-terrain-authority.js';
+import { ownerTerrainSurfaceHeight, sampleOwnerTerrain } from '../../public/js/owner-forest-terrain-authority.js';
 import { cartPoseClear, cartDismount, discIntersectsRectangle } from '../../public/js/forest-cart-motion.js';
 import { constructionHomeFootprint, DEFAULT_CART_DESIGN } from '../../public/js/forest-construction-design.js';
 import { amberClearingStone, amberClearingStoneFootprint } from '../../public/js/forest-amber-clearing.js';
@@ -82,11 +82,17 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
         }
       }
     }
-    const terrainAt = p => {
+    const terrainAt = (p, withElevation = false) => {
       if (!world.terrain) return { walkable: true, placeable: true };
-      const scene = scenes.get(`${Math.floor(p.worldX / 1920)}:${Math.floor(p.worldY / 1920)}`);
+      const column = Math.floor(p.worldX / 1920), row = Math.floor(p.worldY / 1920);
+      const scene = scenes.get(`${column}:${row}`);
       if (!scene) return { walkable: false, placeable: false };
-      return sampleOwnerTerrain(scene, { x: p.worldX, y: p.worldY }, p.radius);
+      const point = { x: p.worldX, y: p.worldY };
+      const sample = sampleOwnerTerrain(scene, point, p.radius);
+      if (!withElevation) return sample;
+      const bridge = sample.surface === 'bridge'
+        ? sample.bridge ?? scene.districts.find(d => d.column === column && d.row === row)?.bridge : null;
+      return { ...sample, z: ownerTerrainSurfaceHeight(point, bridge, scene.relief) };
     };
     return { obstacles, terrainAt };
   }
@@ -161,9 +167,10 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
         && occupied.every(o => Math.hypot(x - o.x, y - o.y) > radius + o.radius);
     };
   }
-  async function readSpatialGround({ record, build, ...args }) {
+  async function readSpatialGround({ record, build, edit, ...args }) {
     const zones = new Map(), size = 1920;
-    const positions = [...build.joints, ...build.benches];
+    const placements = [edit?.point, edit?.start, ...(edit?.attachments ?? []).map(end => end.point)].filter(Boolean);
+    const positions = [...build.joints, ...build.benches, ...placements];
     for (const { x, y } of positions) {
       // Each member and panel is at most 190 units across. This apron includes its
       // full extent, even when its joints are in different spatial regions.
@@ -184,10 +191,11 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
           && y >= iy * size - 224 && y <= (iy + 1) * size + 224;
       })?.[1];
       const p = { worldX: x, worldY: y, radius: 8 };
-      const placeable = Boolean(land?.terrainAt(p).placeable && forestStructureSiteAllowed(record, p)
+      const terrain = land?.terrainAt(p, true);
+      const placeable = Boolean(terrain?.placeable && forestStructureSiteAllowed(record, p)
         && fixedClear(p) && structureClear(record.structures, p)
         && land.obstacles.every(o => Math.hypot(o.x - x, o.y - y) > o.radius + p.radius));
-      return { z: 0, placeable, reserved: !placeable };
+      return { z: terrain?.z ?? 0, placeable, reserved: !placeable, walkable: terrain?.walkable === true };
     };
   }
   async function validateFenceRun({ record, pieces, ...args }) {

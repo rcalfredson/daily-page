@@ -224,7 +224,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   });
   if (justEstablished) {
     if (discIntersectsRectangle(api.state().player, house())) api.setPlayer({ worldX: plan.parking.x, worldY: plan.parking.y });
-    say(needsSupplies() ? 'This clearing is yours. Open More → At home to unpack your starter supplies.'
+    say(needsSupplies() ? 'This clearing is yours. Open Menu → Home & building to unpack your starter supplies.'
       : 'This clearing is yours.');
   }
   function clearGround(p, from) {
@@ -389,7 +389,8 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     }
     return true;
   }
-  const structureEnabled = integrated && viewport.querySelector('[data-structure-enabled="true"]');
+  const spatialEnabled = integrated && Boolean(viewport.querySelector('[data-spatial-enabled="true"]'));
+  const structureEnabled = integrated && !spatialEnabled && viewport.querySelector('[data-structure-enabled="true"]');
   const shelter = saves && (structureEnabled || previousSaved.structures?.length)
     ? createForestStructureScene(api, {
       embedded: true,
@@ -411,7 +412,6 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
         return { saved, message: saves.snapshot().message };
       }
     }) : null;
-  const spatialEnabled = integrated && Boolean(viewport.querySelector('[data-spatial-enabled="true"]'));
   const emptySpace = emptySpatialBuild(0);
   let spatialRecord, spatialSource;
   function readSpatial() {
@@ -428,6 +428,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   const spatial = integrated && saves && (spatialEnabled || previousSaved.spatial)
     ? createForestSpatialScene(api, {
       read: readSpatial,
+      readProjection: spatialEnabled && api.orbitProjection,
       openButton: document.createElement('button'),
       canEdit: () => spatialEnabled && !needsSupplies() && !mounted && !cliffView?.active(),
       recover: () => ({ x: 0, y: 0, z: 0, support: GROUND_SUPPORT }),
@@ -442,7 +443,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
           && !orchard?.blocks(p) && !rockyEdge?.blocks(p) && !cliffSolid(p)
           && placements.every(tree => Math.hypot(x - tree.worldX, y - tree.worldY) > tree.collisionRadius + 24);
         if (!sample.walkable) return { z: 0, placeable: false, reserved: true, walkable: false };
-        return { z: terrain.elevation(p), placeable, reserved: !placeable };
+        return { z: terrain.elevation(p) || terrain.reliefHeight(p), placeable, reserved: !placeable };
       },
       groundStep: (from, to) => api.state().terrain.canMove(from, to) && api.travelerClear(to) && canWalk(from, to),
       async submit(command) {
@@ -581,7 +582,8 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
       const { terrain } = api.state();
       return {
         record: previousSaved,
-        home: house(),
+        spatialView: spatial?.readView,
+        home: { ...house(), design: homeDesign },
         actors: {
           cart: hasCart() ? { ...cart, wovenTrim: hasWovenTrim(previousSaved?.village) } : null,
           companion: companion?.stage === 'joined' ? actor.snapshot() : null,
@@ -590,6 +592,8 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
         }
       };
     },
+    orbitBuilding: () => spatial?.isOpen(),
+    orbitSeated: () => spatial?.hidePlayer(),
     paintPerspective: () => shelter?.paintPerspective() || (cliffView?.active()
       && cliffView.render({ ...api.state(), gesture: actor.snapshot().gesture })),
     perspectiveActive: () => shelter?.perspectiveActive() || cliffView?.active(),
@@ -704,7 +708,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
         workshopHelp.hidden = true;
         document.querySelector('[data-study-recover]').hidden = !hasCart();
         const recovery = saves?.snapshot().record.recoveryRequired;
-        if (recovery && !message) say('Your cart needs a clear parking spot. Choose Recover cart at home in More.');
+        if (recovery && !message) say('Your cart needs a clear parking spot. Open Menu → Cart → Recover cart at home.');
       }
       careful.hidden = !mounted; careful.disabled = saveBlocked(); carefulHelp.hidden = !mounted || !precision;
       reverseButton.hidden = !mounted; reverseButton.textContent = reversing ? 'Reverse: on' : 'Reverse';

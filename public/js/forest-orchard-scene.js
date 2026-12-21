@@ -534,7 +534,7 @@ export function createForestOrchardScene({ api, dock, layout, read, canAct, canA
       if (scene()) {
         api.navigation.navigate('orchard-fork');
         say(walled ? 'Follow the compass to the cairn. Look for the road that carries on beyond it.'
-          : 'Orchard Fork is in Navigate. The pale road leads as far as the cairn.');
+          : 'Orchard Fork is in Navigation. The pale road leads as far as the cairn.');
       }
     },
     destinations(mounted) {

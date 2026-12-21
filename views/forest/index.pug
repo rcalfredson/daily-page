@@ -131,16 +131,16 @@ block content
                 | Plant cutting
                 span.owner-forest__key-hint  · P
               button.owner-forest__garden-open(type='button' data-garden-open aria-controls='forest-garden-panel' aria-expanded='false') Satchel
+              button(type='button' data-owner-forest-more aria-controls='forest-more-panel' aria-expanded='false') Menu
+            section#forest-more-panel.owner-forest__more(data-owner-forest-more-panel hidden aria-label='Forest menu')
               if homesteadEnabled
-                button(type='button' data-build-open data-spatial-enabled=spatialEnabled ? 'true' : 'false' data-structure-enabled=structureEnabled ? 'true' : 'false' aria-controls='forest-build-palette' aria-expanded='false' hidden) Build
-              button(type='button' data-owner-forest-more aria-controls='forest-more-panel' aria-expanded='false') More
-            section#forest-more-panel.owner-forest__more(data-owner-forest-more-panel hidden aria-label='More forest actions')
-              button.owner-forest__place-marker(
-                type='button'
-                data-owner-forest-place-marker
-                disabled
-              )= t('forestScene.markers.place')
-              details
+                details(name='forest-more-actions' data-forest-home-menu hidden)
+                  summary Home & building
+                  button(type='button' data-build-open data-spatial-enabled=spatialEnabled ? 'true' : 'false' data-structure-enabled=structureEnabled ? 'true' : 'false' aria-controls='forest-build-palette' aria-expanded='false' hidden) Build
+              details.forest-navigation-picker(name='forest-more-actions')
+                summary Navigation
+                button.owner-forest__place-marker(type='button' data-owner-forest-place-marker disabled)= t('forestScene.markers.place')
+              details(name='forest-more-actions' data-forest-help-menu)
                 summary Help & forest info
                 p.owner-forest__touch-help Touch and drag to walk. Tap a nearby plant, tree or marker to interact.
                 p#owner-forest-help.owner-forest__help= t('forestScene.help')

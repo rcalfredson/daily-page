@@ -1,11 +1,11 @@
 import { buildOwnerTerrainWaterPresentation, paintOwnerTerrainWater, ownerForestBoulderPresentation } from './owner-forest-terrain-presentation.js';
 import { paintForestBoulder } from './forest-terrain-paint.js';
 import { sampleTerrainProof, terrainProofMovementAllowed } from './owner-forest-terrain.js';
-import { buildForestBridgeModel3d, forestBridgeProfileHeight, FOREST_BRIDGE_DEFINITION_ID }
+import { buildForestBridgeModel3d, FOREST_BRIDGE_DEFINITION_ID }
   from './forest-bridges.js';
 import { projectForestPoint3d } from './forest-projection.js';
 import { createRegionalTerrainScene } from './owner-forest-terrain-regional-scene.js';
-import { isRegionalTerrain } from './owner-forest-terrain-authority.js';
+import { isRegionalTerrain, ownerTerrainSurfaceHeight } from './owner-forest-terrain-authority.js';
 import { hasRegionalRelief } from './owner-forest-relief.js';
 
 export function ownerTerrainDistrictsAround(position) {
@@ -166,7 +166,7 @@ export function createOwnerForestTerrainScene({ descriptor = null,
     if (sample(p).surface !== 'bridge') return 0;
     const entry = cache.get(`${Math.floor(p.worldX / 1920)}:${Math.floor(p.worldY / 1920)}`);
     const b = entry.area.bridge;
-    return forestBridgeProfileHeight(entry.bridge, (p.worldX - b.x) * b.ux + (p.worldY - b.y) * b.uy);
+    return ownerTerrainSurfaceHeight({ x: p.worldX, y: p.worldY }, b);
   }
   function orbitTerrain(camera) {
     const entries = visible(camera);
