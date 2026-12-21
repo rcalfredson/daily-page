@@ -21,11 +21,15 @@ else {
     let site = null, api, finding = false, dismissed = false;
     let notice = '';
     const client = createHomesteadClient({ initial: record });
+    const compact = window.matchMedia('(max-width: 600px)');
+    const statusStack = start.parentElement;
+    const more = document.querySelector('[data-owner-forest-more]');
+    const morePanel = document.querySelector('[data-owner-forest-more-panel]');
     const resume = document.createElement('button');
     resume.type = 'button';
     resume.textContent = 'Home clearing';
     resume.hidden = true;
-    document.querySelector('[data-owner-forest-more-panel]').append(resume);
+    morePanel.append(resume);
     const nearby = () => {
       if (!site) return false;
       const { player } = api.state();
@@ -34,19 +38,32 @@ else {
     function update() {
       const state = client.snapshot();
       const { busy } = api.state();
-      start.hidden = busy || dismissed;
-      later.hidden = Boolean(state.pending) || ['reload', 'stale'].includes(state.status);
+      const needsRecovery = Boolean(state.pending) || ['reload', 'stale'].includes(state.status);
+      start.hidden = busy || !compact.matches && dismissed;
+      resume.hidden = compact.matches || !dismissed;
+      later.hidden = compact.matches || needsRecovery;
       later.disabled = state.busy || finding;
       const atSite = nearby();
       const label = state.status === 'reload' ? 'Reload forest' : state.pending ? 'Retry save'
         : state.status === 'stale' ? 'Retry loading' : atSite ? 'Make my clearing'
           : site ? 'Guide me to the clearing' : 'Find a home clearing';
-      const message = state.pending || ['reload', 'stale'].includes(state.status) ? state.message
+      const message = needsRecovery ? state.message
         : finding ? 'Looking for a clearing…' : notice || (atSite ? 'Make this spot your home clearing?'
           : site ? 'Walk to the suggested clearing to take a look.' : 'You can make a home clearing whenever you’re ready.');
       if (action.textContent !== label) action.textContent = label;
       if (copy.textContent !== message) copy.textContent = message;
+      copy.hidden = compact.matches && !needsRecovery && !finding && !notice && !site;
       action.disabled = state.busy || finding || busy;
+    }
+    function layoutClearingOffer() {
+      const hadFocus = start.contains(document.activeElement) || document.activeElement === resume;
+      const host = compact.matches ? morePanel : statusStack;
+      if (start.parentElement !== host) host.prepend(start);
+      update();
+      if (hadFocus) {
+        if (!start.hidden && (!compact.matches || !morePanel.hidden)) action.focus({ preventScroll: true });
+        else more.focus({ preventScroll: true });
+      }
     }
     const forest = startOwnerForest({ unifiedNavigation: true, createTraveler, createOrbit, createExtension(extensionApi) {
       api = extensionApi;
@@ -69,13 +86,21 @@ else {
       };
     } });
     action.hidden = false;
-    update();
-    later.onclick = () => { dismissed = true; resume.hidden = false; update(); api.focus(); };
+    layoutClearingOffer();
+    compact.addEventListener('change', layoutClearingOffer);
+    later.onclick = () => { dismissed = true; update(); api.focus(); };
     resume.onclick = () => {
-      dismissed = false; resume.hidden = true;
-      document.querySelector('[data-owner-forest-more]').click();
+      dismissed = false;
+      more.click();
       update(); action.focus({ preventScroll: true });
     };
+    function guideToClearing() {
+      api.navigation.navigate('home');
+      if (!api.state().busy) {
+        api.closeMore();
+        api.focus();
+      }
+    }
     action.onclick = async () => {
       const state = client.snapshot();
       if (state.status === 'reload') { window.location.reload(); return; }
@@ -89,6 +114,8 @@ else {
         if (current.record.established) {
           site = null;
           resume.remove();
+          compact.removeEventListener('change', layoutClearingOffer);
+          api.closeMore();
           forest.installExtension(extensionApi => install(extensionApi, current.record, createExtension, true));
           api.focus();
           return;
@@ -99,7 +126,7 @@ else {
           api.requestRender();
         }
       } else if (site) {
-        api.navigation.navigate('home'); api.focus();
+        guideToClearing();
       } else {
         finding = true; notice = ''; update();
         try {
@@ -112,7 +139,7 @@ else {
           if (!response.ok) {
             notice = result.code === 'HOME_SITE_UNAVAILABLE' ? 'No suitable clearing is available right now.' : 'Could not look for a clearing. Try again.';
           } else {
-            site = result.site; api.navigation.navigate('home'); api.focus(); api.requestRender();
+            site = result.site; guideToClearing(); api.requestRender();
           }
         } catch { notice = 'Could not look for a clearing. Try again.'; }
         finally { finding = false; }

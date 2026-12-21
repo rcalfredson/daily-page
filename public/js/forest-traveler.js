@@ -53,6 +53,7 @@ export function createForestTraveler(api) {
   const accept = dialog.querySelector('[data-forest-traveler-accept]');
   const finish = dialog.querySelector('[data-forest-traveler-finish]');
   const leave = dialog.querySelector('[data-forest-traveler-leave]');
+  const compactExit = dialog.querySelector('[data-forest-traveler-exit]');
   const memory = api.memory;
   const provisioner = api.provisioner?.();
   const atProvisioner = Boolean(provisioner);
@@ -101,7 +102,7 @@ export function createForestTraveler(api) {
     if (orchardProgress) orchardProgress.hidden = true;
     accept.hidden = finish.hidden = saving;
     leave.hidden = !saving;
-    (saving ? leave : accept).focus({ preventScroll: true });
+    focusAction(saving ? leave : accept);
     api.requestRender();
   }
 
@@ -134,7 +135,7 @@ export function createForestTraveler(api) {
     else if (memory.introduced) line.textContent = '“Well, there’s my canopy inspector. That spare ridge frame is still yours if you want it.”';
     else line.textContent = '“Name’s Tansy Rook. I’ve buried more boots than kin. That cart’s outlasted every pair.”';
     if (saving) showAnswer();
-    else (!ask.hidden ? ask : !accept.hidden ? accept : leave).focus({ preventScroll: true });
+    else focusAction(!ask.hidden ? ask : !accept.hidden ? accept : leave);
     api.requestRender();
   }
 
@@ -150,7 +151,7 @@ export function createForestTraveler(api) {
     status.hidden = !saving && !memory.amberClearingClue;
     if (memory.amberClearingClue) status.textContent = 'Look for Amber Clearing in Navigate once you have a home clearing.';
     line.textContent = '“I rest at Amber Clearing when the road’s been long. Follow the pale trail from your home clearing to the split stone with the amber reeds. Get down and listen when the wind eases. You can hear the stems tapping the stone.”';
-    (saving ? leave : remember.hidden ? back : remember).focus({ preventScroll: true });
+    focusAction(saving ? leave : remember.hidden ? back : remember);
     api.requestRender();
   }
 
@@ -223,6 +224,7 @@ export function createForestTraveler(api) {
   });
   back.addEventListener('click', showGreeting);
   leave.addEventListener('click', () => dialog.close());
+  compactExit?.addEventListener('click', () => dialog.close());
   dialog.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -235,6 +237,11 @@ export function createForestTraveler(api) {
   });
   const dialogSize = new window.ResizeObserver(api.requestRender);
   dialogSize.observe(dialog);
+
+  function focusAction(button) {
+    (button === leave && compactExit?.offsetWidth ? compactExit : button).focus({ preventScroll: true });
+  }
+
   async function save(action) {
     const acceptingFrame = action === 'accept-frame';
     const savingClue = action === 'remember-amber-clearing';
@@ -243,7 +250,7 @@ export function createForestTraveler(api) {
     accept.disabled = finish.disabled = remember.disabled = back.disabled = true;
     leave.hidden = false;
     leave.textContent = 'Leave';
-    leave.focus({ preventScroll: true });
+    focusAction(leave);
     status.hidden = false;
     status.textContent = savingClue ? 'Saving the clearing…' : acceptingFrame ? 'Saving your frame…' : 'Saving your introduction…';
     try {
