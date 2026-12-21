@@ -10,6 +10,7 @@ import { ForestOwnerTreeInspectionError } from '../../server/services/forestOwne
 // Isolated Firefox BiDi walkthrough; no database connection or real account.
 // Start Firefox with --headless --no-remote --profile /tmp/forest-return-firefox
 // --remote-debugging-port 9224, then run this script with Node 24.
+// Set FOREST_TANSY_BROWSER=true to walk through the owner 3D traveler encounter.
 /* global WebSocket */
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -19,6 +20,7 @@ import pug from 'pug';
 import { buildForestOwnerSceneBootstrapService } from '../../server/services/forestOwnerSceneBootstrap.js';
 import { buildForestOwnerReturnDestinationService } from '../../server/services/forestOwnerReturnDestination.js';
 import { buildForestRouteHandler } from '../../server/routes/forest.js';
+import { buildForestTravelerRouteHandler } from '../../server/api/v1/forestTraveler.js';
 import { forestWritingReturn } from '../../server/middleware/forestWritingReturn.js';
 import { initI18n } from '../../server/services/i18n.js';
 import { uiPrefixAndLangContext } from '../../server/middleware/uiPrefix.js';
@@ -63,11 +65,13 @@ const terrainProtections = [
   { id: `marker:${MARKER}`, x: -1420, y: 1500, radius: 45 },
   { id: `marker:${PLACE}`, x: -1580, y: 1500, radius: 45 }
 ];
+const travelerFacts = {};
 const terrainWorld = () => ({
   schemaVersion: 1, forestId: FOREST, ownerUserId: OWNER, worldRole: 'primary', status: 'active',
   worldSeed: terrainSeed, placementPolicyVersion: 1,
   environmentPolicyVersion: 1, environmentSchemaVersion: 1, worldGenerationVersion: 1,
-  reconciliation: { state: 'idle' }, ...(scenario.startsWith('terrain') ? { terrain: terrainActivation } : {})
+  reconciliation: { state: 'idle' }, ...(scenario.startsWith('terrain') ? { terrain: terrainActivation } : {}),
+  ...(scenario === 'terrain-orbit-tansy' ? travelerFacts : {})
 });
 const readTerrainFixture = async ({ bounds }) => queryTerrainProof({
   seed: terrainWorld().worldSeed, bounds, records: terrainProtections, generationVersion: terrainGeneration });
@@ -169,7 +173,17 @@ app.get('/forest', (req, res, next) => {
     res.send(html);
   };
   next();
-}, buildForestRouteHandler({ readBootstrap }));
+}, buildForestRouteHandler({ readBootstrap: options => readBootstrap({
+  ...options, ...(scenario === 'terrain-orbit-tansy' ? { includeTraveler: true } : {})
+}) }));
+app.post('/api/v1/forest/traveler', buildForestTravelerRouteHandler({
+  enabled: () => scenario === 'terrain-orbit-tansy',
+  WorldModel: { updateOne: async ({ forestId }, { $set }) => {
+    if (forestId !== FOREST) return { matchedCount: 0 };
+    Object.assign(travelerFacts, $set);
+    return { matchedCount: 1 };
+  } }
+}));
 app.get('/api/v1/forest/homestead', (_req, res, next) => {
   if (scenario === 'terrain-orbit-home') {
     const parking = { x: -1660, y: 1590 };
@@ -368,18 +382,104 @@ try {
     console.log('PASS experimental/live shared-painter style comparison rendered');
   }
 
-  if (process.env.FOREST_ORBIT_BROWSER === 'true') {
-    const enterOrbit = async (locator, width, fixture = 'terrain-orbit', beforeOrbit) => {
-      await send('browsingContext.setViewport', { context, viewport: { width, height: 900 }, devicePixelRatio: 1 });
-      await navigate(`${base}/en/forest?${locator}&fixture=${fixture}`);
-      await waitFor(`document.querySelector('.forest-spatial-view')?.hidden === false`);
-      await evaluate(`document.querySelector('[data-owner-forest-viewport]').scrollIntoView({ block: 'center' });
-        if (!document.querySelector('[data-homestead-start]').hidden) document.querySelector('[data-homestead-start-later]').click()`);
-      await beforeOrbit?.();
-      await evaluate(`document.querySelector('.forest-view-trigger').click();
-        document.querySelector('[data-spatial-view-toggle]').click()`);
+  const switchView = () => evaluate(`document.querySelector('.forest-view-trigger').click();
+    document.querySelector('[data-spatial-view-toggle]').click()`);
+  const enterOrbit = async (locator, width, fixture = 'terrain-orbit', beforeOrbit) => {
+    await send('browsingContext.setViewport', { context, viewport: { width, height: 900 }, devicePixelRatio: 1 });
+    await navigate(`${base}/en/forest?${locator}&fixture=${fixture}`);
+    await waitFor(`document.querySelector('.forest-spatial-view')?.hidden === false`);
+    await evaluate(`document.querySelector('[data-owner-forest-viewport]').scrollIntoView({ block: 'center' });
+      if (!document.querySelector('[data-homestead-start]').hidden) document.querySelector('[data-homestead-start-later]').click()`);
+    await beforeOrbit?.();
+    await switchView();
+  };
+  const orbitVisible = `document.querySelector('.forest-cliff-viewport')?.hidden === false`;
+
+  if (process.env.FOREST_TANSY_BROWSER === 'true') {
+    const position = `JSON.parse(localStorage.getItem('forest-position:${terrainSeed}'))`;
+    const travelerControl = name => `[data-forest-traveler-${name}]`;
+    const travelerOpen = `document.querySelector('${travelerControl('dialog')}').open`;
+    const talkVisible = `!document.querySelector('${travelerControl('talk')}').hidden`;
+    const viewportSelector = '[data-owner-forest-viewport]';
+    const viewportFocused = `document.activeElement.matches('${viewportSelector}')`;
+    const click = selector => evaluate(`document.querySelector('${selector}').click()`);
+    const holdKeys = (keys, duration = 50) => send('input.performActions', { context,
+      actions: [{ type: 'key', id: 'keyboard', actions: [
+        ...keys.map(value => ({ type: 'keyDown', value })), { type: 'pause', duration },
+        ...keys.map(value => ({ type: 'keyUp', value }))
+      ] }] });
+    const touch = async (selector, dx = 0, dy = 0) => {
+      const { x, y } = JSON.parse(await evaluate(`(() => {
+        const rect = document.querySelector('${selector}').getBoundingClientRect();
+        return JSON.stringify({ x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) });
+      })()`));
+      await send('input.performActions', { context, actions: [{ type: 'pointer', id: 'touch',
+        parameters: { pointerType: 'touch' }, actions: [
+          { type: 'pointerMove', x, y }, { type: 'pointerDown', button: 0 },
+          ...(dx || dy ? [{ type: 'pointerMove', x: x + dx, y: y + dy, duration: 70 }, { type: 'pause', duration: 240 }] : []),
+          { type: 'pointerUp', button: 0 }
+        ] }] });
     };
-    const orbitVisible = `document.querySelector('.forest-cliff-viewport')?.hidden === false`;
+    for (const width of [1280, 390]) {
+      if (width === 390) await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
+      await enterOrbit('', width, 'terrain-orbit-tansy');
+      await waitFor(orbitVisible);
+      assert.equal(await evaluate(talkVisible), false, 'Tansy starts outside conversation range');
+      await waitFor(`document.querySelector('[data-forest-navigation-destination] option[value="tansy"]')`);
+      await evaluate(`const destination = document.querySelector('[data-forest-navigation-destination]');
+        destination.value = 'tansy'; destination.dispatchEvent(new Event('change'));`);
+      await click('[data-forest-navigation-go]');
+      let dx, dy;
+      for (let step = 0; step < 18 && !await evaluate(talkVisible); step++) {
+        const bearing = await evaluate(`document.querySelector('[data-forest-navigation-arrow]').getAttribute('aria-label')`);
+        dx = Number(bearing.includes('east')) - Number(bearing.includes('west'));
+        dy = Number(bearing.includes('south')) - Number(bearing.includes('north'));
+        if (width === 390) await touch('[data-owner-forest-canvas]', dx * 65, dy * 65);
+        else await holdKeys([dx > 0 ? 'd' : dx < 0 ? 'a' : null, dy > 0 ? 's' : dy < 0 ? 'w' : null].filter(Boolean), 260);
+      }
+      await waitFor(talkVisible);
+      // Walking positions are persisted at most once per second.
+      await new Promise(resolve => setTimeout(resolve, 1100));
+      const before = JSON.parse(await evaluate(`JSON.stringify(${position})`));
+      await capture(`tansy-orbit-${width}`);
+      if (width === 390) await touch(travelerControl('talk'));
+      else await holdKeys(['t']);
+      await waitFor(`${travelerOpen} && ${orbitVisible}`);
+      const greeting = await evaluate(`document.querySelector('${travelerControl('line')}').textContent`);
+      assert.match(greeting, width === 1280 ? /Name’s Tansy Rook/ : /canopy inspector/);
+      await capture(`tansy-orbit-dialogue-${width}`);
+      const retreatKeys = [dx > 0 ? 'a' : dx < 0 ? 'd' : null, dy > 0 ? 'w' : dy < 0 ? 's' : null].filter(Boolean);
+      if (width === 1280) {
+        await holdKeys(retreatKeys, 300);
+        assert.deepEqual(JSON.parse(await evaluate(`JSON.stringify(${position})`)), before, 'Dialogue pauses walking');
+        await holdKeys(['\uE00C']);
+        await waitFor(`!(${travelerOpen}) && ${orbitVisible} && ${viewportFocused}`);
+        await switchView();
+        await waitFor(`!(${orbitVisible})`);
+        await holdKeys(['t']);
+        await waitFor(`${travelerOpen} && !(${orbitVisible})`);
+        await holdKeys(['\uE00C']);
+        await waitFor(`!(${travelerOpen}) && ${viewportFocused}`);
+        await switchView();
+        await waitFor(orbitVisible);
+        await holdKeys(['t']);
+        await waitFor(travelerOpen);
+        await click(travelerControl('ask'));
+        await click(travelerControl('finish'));
+      } else {
+        await touch(travelerControl('leave'));
+      }
+      await waitFor(`!(${travelerOpen}) && ${orbitVisible} && ${viewportFocused}`);
+      if (width === 390) await touch('[data-owner-forest-canvas]', -dx * 65, -dy * 65);
+      else await holdKeys(retreatKeys, 300);
+      await waitFor(`(${before.worldX} - ${position}.worldX) * ${dx} +
+        (${before.worldY} - ${position}.worldY) * ${dy} > 4 && ${orbitVisible}`);
+    }
+    assert.equal(travelerFacts.tansyIntroduced, true);
+    console.log('PASS Tansy dialogue, saved introduction and resumed walking in owner orbit at desktop and touch widths before a home clearing');
+  }
+
+  if (process.env.FOREST_ORBIT_BROWSER === 'true') {
     const tap = async (point, pointerType, turn = 0) => {
       const { x, y } = JSON.parse(await evaluate(`(async () => {
         const { forestSpatialOrbit, OWNER_FOREST_ORBIT_DISTANCE, OWNER_FOREST_ORBIT_FOCUS_HEIGHT } = await import('/js/forest-spatial-view.js');

@@ -171,7 +171,7 @@
 .forest-traveler-dialog__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .forest-traveler-dialog__actions button, [data-forest-traveler-talk] { min-height: 44px; }
 .owner-forest__viewport:has(> .forest-traveler-dialog[open]) { touch-action: pan-y; }
-.owner-forest__viewport:has(> .forest-traveler-dialog[open]) :is(.owner-forest__dock, .owner-forest__homestead-status) {
+.owner-forest__viewport:has(> .forest-traveler-dialog[open]) :is(.owner-forest__dock, .owner-forest__homestead-status, .forest-spatial-view) {
   visibility: hidden;
 }
 .owner-forest__viewport[data-more-open='true'] [data-forest-traveler-talk] { display: none; }

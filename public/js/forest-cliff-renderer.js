@@ -1,4 +1,5 @@
 import { paintCliffAvatar } from './forest-cliff-avatar.js';
+import { FOREST_HUMANOID_PROFILES } from './forest-humanoid.js';
 import { forestBenchParts, forestBuildingParts } from './forest-building-pieces.js';
 import { cliffCartSeat, paintCliffCart, paintCliffMallow } from './forest-cliff-vehicle.js';
 import { rockyCliffHeight } from './forest-rocky-cliff.js';
@@ -843,12 +844,20 @@ export function createCliffRenderer(canvas) {
       }
       const actors = mesh();
       const { cliff } = edge;
-      const { cart, mounted, companion, wheel, elevationAt, avatarElevation } = travel;
+      const { cart, mounted, companion, wheel, elevationAt, avatarElevation, traveler } = travel;
       if (cart && Math.hypot(cart.worldX - player.worldX, cart.worldY - player.worldY) < 850) {
         paintCliffCart(actors, cliff.origin, cart, { wheel, elevation: elevationAt(cart) });
       }
       if (mounted || companion && Math.hypot(companion.worldX - player.worldX, companion.worldY - player.worldY) < 850) {
         paintCliffMallow(actors, cliff.origin, travel);
+      }
+      if (traveler && Math.hypot(traveler.tansy.worldX - player.worldX, traveler.tansy.worldY - player.worldY) < 850) {
+        const { tansy, cart: campCart, motion } = traveler;
+        const groundAt = p => elevationAt(p) || rockyCliffHeight(cliff, p);
+        const base = [tansy.worldX - cliff.origin.x, groundAt(tansy), tansy.worldY - cliff.origin.y];
+        drawContact(base, cliff, 1);
+        paintCliffAvatar(actors, base, { motion, reducedMotion: pose.reducedMotion, profile: FOREST_HUMANOID_PROFILES.visitor });
+        paintCliffCart(actors, cliff.origin, campCart, { elevation: groundAt(campCart) });
       }
       draw(actorBuffer, upload(actorBuffer, actors.vertices, gl.DYNAMIC_DRAW));
       const position = mounted ? cliffCartSeat(cart) : player;
