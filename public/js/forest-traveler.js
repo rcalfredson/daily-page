@@ -2,13 +2,18 @@ import { cartFootprint } from './forest-cart-motion.js';
 import { DEFAULT_CART_DESIGN } from './forest-construction-design.js';
 import { WILD_LANTERNBELL } from './forest-garden-rules.js';
 import { paintStudyCart, paintStudyCartSupport, studyCartDepthItems } from './forest-homestead-paint.js';
-import { createForestHumanoidMotion, FOREST_HUMANOID_PROFILES, paintForestHumanoid } from './forest-humanoid.js';
+import {
+  advanceForestHumanoidMotion, createForestHumanoidMotion, FOREST_HUMANOID_PROFILES, paintForestHumanoid
+} from './forest-humanoid.js';
 
 const TALK_RADIUS = 52;
+const NOTICE_RADIUS = 78;
+const DISENGAGE_RADIUS = 96;
 const RECOGNITION_RADIUS = 120;
 const CAMP_ANGLES = [0, 1, -1, 2, -2, 3, -3, 4].map(step => step * Math.PI / 4);
 const CART_DESIGN = { ...DEFAULT_CART_DESIGN, cloth: 'ochre', wood: 'sage' };
 const distance = (a, b) => Math.hypot(a.worldX - b.worldX, a.worldY - b.worldY);
+const directionTo = (from, to) => ({ x: to.worldX - from.worldX, y: to.worldY - from.worldY });
 
 export function travelerBlocksMovement(site, to, from = to) {
   if (!site) return false;
@@ -58,13 +63,21 @@ export function createForestTraveler(api) {
   const provisioner = api.provisioner?.();
   const atProvisioner = Boolean(provisioner);
   let site = provisioner || null, saving = false, showingClue = false, lookingAt = null, lastSiteCheck = -Infinity;
-  let progressDestination = null;
+  let progressDestination = null, playerDirection = null;
   const idleMotion = createForestHumanoidMotion('down');
+  let motion = restingMotion();
   api.navigation.register('traveler', () => site ? [{ ...site.tansy, id: 'tansy',
     label: atProvisioner ? 'Tansy at the stall' : memory.introduced ? 'Tansy Rook' : 'Covered cart', nearbyRadius: TALK_RADIUS }] : []);
 
-  function update(time) {
-    const { player, busy, terrain, placements } = api.state();
+  function restingMotion() {
+    if (!site) return idleMotion;
+    const direction = directionTo(site.tansy, site.cart);
+    const facingRadians = Math.atan2(direction.y, direction.x);
+    return { ...idleMotion, facingRadians, targetFacingRadians: facingRadians };
+  }
+
+  function update(time, elapsedSeconds = 0) {
+    const { player, busy, terrain, placements, reducedMotion } = api.state();
     if (!atProvisioner && !busy && distance(player, api.spawn) < 350 && time - lastSiteCheck >= 500) {
       lastSiteCheck = time;
       const treeClear = p => placements.every(tree => distance(p, tree) > p.radius + tree.collisionRadius);
@@ -88,10 +101,25 @@ export function createForestTraveler(api) {
       if (!site || !site.footprint.every(clear)) {
         site = findTravelerRestSite(api.spawn, p => clear(p) && distance(player, p) >= player.radius + p.radius,
           approachClear);
+        motion = restingMotion();
+        playerDirection = null;
         api.requestRender();
       }
     }
-    talk.hidden = !site || busy || !api.canTalk() || distance(player, site.tansy) > TALK_RADIUS;
+    const range = site ? distance(player, site.tansy) : Infinity;
+    talk.hidden = !site || busy || !api.canTalk() || range > TALK_RADIUS;
+    if (!site) return;
+
+    const { tansy, cart } = site;
+    // Hold the direction of the greeting until the player leaves or starts a conversation.
+    if (!dialog.open && range > DISENGAGE_RADIUS) playerDirection = null;
+    else if (!playerDirection && range <= NOTICE_RADIUS) playerDirection = directionTo(tansy, player);
+    const direction = dialog.open && lookingAt ? directionTo(tansy, lookingAt) : playerDirection ?? directionTo(tansy, cart);
+    const previousFacing = motion.facingRadians;
+    motion = advanceForestHumanoidMotion(motion, {
+      from: tansy, to: tansy, direction, elapsedSeconds, reducedMotion
+    });
+    if (reducedMotion && motion.facingRadians !== previousFacing) api.requestRender();
   }
 
   function showAnswer() {
@@ -202,6 +230,7 @@ export function createForestTraveler(api) {
   function startConversation() {
     const { player, busy } = api.state();
     if (!site || distance(player, site.tansy) > TALK_RADIUS || busy || !api.canTalk() || dialog.open) return false;
+    playerDirection = directionTo(site.tansy, player);
     dialog.show();
     if (saving && showingClue) showClue();
     else showGreeting();
@@ -299,21 +328,14 @@ export function createForestTraveler(api) {
   finish.addEventListener('click', () => save());
   remember.addEventListener('click', () => save('remember-amber-clearing'));
 
-  function motionAt(player) {
-    const { tansy } = site;
-    if (distance(player, tansy) > TALK_RADIUS) return idleMotion;
-    const facing = dialog.open && lookingAt ? lookingAt : player;
-    return { ...idleMotion, facingRadians: Math.atan2(facing.worldY - tansy.worldY, facing.worldX - tansy.worldX) };
-  }
-
   return {
     update,
     startConversation,
     blocksMovement: (to, from) => travelerBlocksMovement(site, to, from),
     open: () => dialog.open,
     close: () => { if (dialog.open) dialog.close(); },
-    orbitActors: player => site && {
-      tansy: site.tansy, cart: site.cart, motion: motionAt(player),
+    orbitActors: () => site && {
+      tansy: site.tansy, cart: site.cart, motion,
       dialogueHeight: dialog.open ? dialog.offsetHeight : 0
     },
     frameConversation(camera, player) {
@@ -338,9 +360,8 @@ export function createForestTraveler(api) {
     paint(ctx, item, camera, reducedMotion) {
       const { tansy, cart } = site;
       if (item.type === 'tansy') {
-        const { player } = api.state();
         paintForestHumanoid(ctx, Math.round(tansy.worldX - camera.x), Math.round(tansy.worldY - camera.y),
-          { profile: FOREST_HUMANOID_PROFILES.visitor, motion: motionAt(player), reducedMotion, resting: true });
+          { profile: FOREST_HUMANOID_PROFILES.visitor, motion, reducedMotion, resting: true });
       } else if (item.type === 'cart-support') {
         paintStudyCartSupport(ctx, item, camera);
       } else {
