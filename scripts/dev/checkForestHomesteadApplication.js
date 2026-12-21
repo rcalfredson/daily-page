@@ -133,7 +133,7 @@ try {
   if (!initialMemory.introduced) {
     await approachTansy();
     assert.match(await line(), /That cart’s outlasted every pair/);
-    assert.equal(await evaluate(`document.querySelector('[data-forest-traveler-ask]').textContent`), 'Did you make that canopy?');
+    assert.equal(await evaluate(`document.querySelector('[data-forest-traveler-ask]').innerText`), 'Ask about her cart');
     await click('[data-forest-traveler-ask]');
     assert.match(await line(), /Every patch/);
     await checkDialoguePlacement();
@@ -167,7 +167,7 @@ try {
     await click('[data-forest-traveler-accept]');
     await wait(`document.querySelector('[data-forest-traveler-line]').textContent.includes('It’s yours')`);
   }
-  await click('[data-forest-traveler-leave]');
+  await click('[data-forest-traveler-exit]');
   const accepted = await read();
   assert.deepEqual(accepted.cartDesign, beforeTraveler.cartDesign);
   assert.equal(accepted.revision, beforeTraveler.revision);

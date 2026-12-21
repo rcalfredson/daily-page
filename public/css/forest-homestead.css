@@ -156,6 +156,16 @@
 }
 .owner-forest__homestead-status:has(button:not([hidden])) { border-radius: 12px; }
 .owner-forest__homestead-status button { min-height: 44px; pointer-events: auto; }
+.owner-forest__more > [data-homestead-start] {
+  max-width: none;
+  padding: 0;
+  margin: 0 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.owner-forest__more > [data-homestead-start] > * { width: 100%; }
 .forest-homestead-save [data-save-retry] { margin-inline-start: 0.5rem; pointer-events: auto; }
 .forest-homestead-save [hidden] { display: none; }
 .forest-homestead-save:has([data-save-status]:empty):has([data-save-retry][hidden]) { display: none; }
@@ -169,9 +179,30 @@
 .forest-traveler-dialog h2 { margin: 0 0 4px; font-size: 1rem; color: inherit; }
 .forest-traveler-dialog p { max-width: 72ch; margin: 0 0 10px; line-height: 1.4; color: inherit; }
 .forest-traveler-dialog__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.forest-traveler-dialog__topic, .forest-traveler-dialog__exit { display: none; }
 .forest-traveler-dialog__actions button, [data-forest-traveler-talk] { min-height: 44px; }
 .owner-forest__viewport:has(> .forest-traveler-dialog[open]) { touch-action: pan-y; }
 .owner-forest__viewport:has(> .forest-traveler-dialog[open]) :is(.owner-forest__dock, .owner-forest__homestead-status, .forest-spatial-view) {
   visibility: hidden;
 }
 .owner-forest__viewport[data-more-open='true'] [data-forest-traveler-talk] { display: none; }
+
+@media (max-width: 600px) {
+  .forest-traveler-dialog { max-height: 45%; padding: 0 10px 8px; }
+  .forest-traveler-dialog__header {
+    position: sticky; top: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 4px 0;
+    background: inherit;
+  }
+  .forest-traveler-dialog__header h2 { margin: 0; }
+  .forest-traveler-dialog p { margin-bottom: 6px; }
+  .forest-traveler-dialog__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .forest-traveler-dialog__actions button {
+    min-width: 44px; padding: 0.25rem 0.45rem; white-space: normal; overflow-wrap: anywhere;
+  }
+  .forest-traveler-dialog__exit { padding-inline: 0.65rem; }
+  .forest-traveler-dialog__question, .forest-traveler-dialog [data-forest-traveler-leave] { display: none; }
+  .forest-traveler-dialog__topic { display: inline; }
+  .forest-traveler-dialog__exit { display: inline-flex; align-items: center; }
+}

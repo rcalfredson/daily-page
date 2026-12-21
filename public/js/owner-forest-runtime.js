@@ -201,7 +201,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     if (morePanel && !morePanel.hidden && !morePanel.contains(event.target) && event.target !== more) closeMore();
   });
   document.querySelector('[data-owner-forest-dock]')?.addEventListener('click', event => {
-    if (event.target.closest('button') && !event.target.closest('[data-owner-forest-more]')) closeMore();
+    if (event.target.closest('button') && !event.target.closest('[data-owner-forest-more], [data-homestead-start]')) closeMore();
   });
   viewport.addEventListener('keydown', event => {
     if (event.key === 'Escape' && morePanel && !morePanel.hidden) {

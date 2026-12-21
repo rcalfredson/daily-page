@@ -57,8 +57,8 @@ block content
             .owner-forest__joystick-stick(data-owner-forest-joystick-stick)
           .owner-forest__status-stack
             if homesteadEnabled
-              section.owner-forest__status.owner-forest__homestead-status(data-homestead-start role='status' aria-live='polite')
-                span(data-homestead-start-copy) Opening your clearing…
+              section.owner-forest__status.owner-forest__homestead-status(data-homestead-start)
+                span(data-homestead-start-copy role='status') Opening your clearing…
                 button(type='button' data-homestead-start-action hidden) Try again
                 button(type='button' data-homestead-start-later hidden) Later
             p.owner-forest__status(data-owner-forest-status data-state='loading' role='status' aria-live='polite')
@@ -147,13 +147,21 @@ block content
                 p(data-owner-forest-info)
           if bootstrap.traveler
             dialog.forest-traveler-dialog(data-forest-traveler-dialog aria-labelledby='forest-traveler-title')
-              h2#forest-traveler-title Tansy Rook
+              header.forest-traveler-dialog__header
+                h2#forest-traveler-title Tansy Rook
+                button.forest-traveler-dialog__exit(type='button' data-forest-traveler-exit) Leave
               p(data-forest-traveler-line aria-live='polite')
               p(data-forest-traveler-status role='status' hidden)
               .forest-traveler-dialog__actions
-                button(type='button' data-forest-traveler-ask) Did you make that canopy?
-                button(type='button' data-forest-traveler-road) Know any good roads?
-                button(type='button' data-forest-traveler-orchard) Seen any fruit trees?
+                button(type='button' data-forest-traveler-ask)
+                  span.forest-traveler-dialog__question Did you make that canopy?
+                  span.forest-traveler-dialog__topic Ask about her cart
+                button(type='button' data-forest-traveler-road)
+                  span.forest-traveler-dialog__question Know any good roads?
+                  span.forest-traveler-dialog__topic Ask about nearby trails
+                button(type='button' data-forest-traveler-orchard)
+                  span.forest-traveler-dialog__question Seen any fruit trees?
+                  span.forest-traveler-dialog__topic Ask where fruit grows
                 button(type='button' data-forest-traveler-orchard-progress hidden)
                 button(type='button' data-forest-traveler-remember hidden) Remember the clearing
                 button(type='button' data-forest-traveler-map-orchard hidden) Mark the orchard fork

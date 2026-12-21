@@ -66,6 +66,7 @@ const terrainProtections = [
   { id: `marker:${PLACE}`, x: -1580, y: 1500, radius: 45 }
 ];
 const travelerFacts = {};
+let clearingLookups = 0;
 const terrainWorld = () => ({
   schemaVersion: 1, forestId: FOREST, ownerUserId: OWNER, worldRole: 'primary', status: 'active',
   worldSeed: terrainSeed, placementPolicyVersion: 1,
@@ -184,7 +185,7 @@ app.post('/api/v1/forest/traveler', buildForestTravelerRouteHandler({
     return { matchedCount: 1 };
   } }
 }));
-app.get('/api/v1/forest/homestead', (_req, res, next) => {
+app.get('/api/v1/forest/homestead', (req, res, next) => {
   if (scenario === 'terrain-orbit-home') {
     const parking = { x: -1660, y: 1590 };
     return res.json({
@@ -198,7 +199,12 @@ app.get('/api/v1/forest/homestead', (_req, res, next) => {
     });
   }
   if (!scenario.startsWith('terrain-orbit')) return next();
-  return res.json({ version: 1, established: false });
+  const terrainToken = `${terrainActivation.activationId}:1`;
+  if (scenario === 'terrain-orbit-tansy' && req.query.site === '1') {
+    if (++clearingLookups === 1) return res.sendStatus(503);
+    return res.json({ forestId: FOREST, terrainToken, site: { x: 72, y: 0 } });
+  }
+  return res.json({ version: 1, established: false, forestId: FOREST, terrainToken });
 });
 app.get('/api/v1/forest/garden', (_req, res, next) => {
   if (!scenario.startsWith('terrain-orbit')) return next();
@@ -389,7 +395,8 @@ try {
     await navigate(`${base}/en/forest?${locator}&fixture=${fixture}`);
     await waitFor(`document.querySelector('.forest-spatial-view')?.hidden === false`);
     await evaluate(`document.querySelector('[data-owner-forest-viewport]').scrollIntoView({ block: 'center' });
-      if (!document.querySelector('[data-homestead-start]').hidden) document.querySelector('[data-homestead-start-later]').click()`);
+      const later = document.querySelector('[data-homestead-start-later]');
+      if (later?.getClientRects().length) later.click()`);
     await beforeOrbit?.();
     await switchView();
   };
@@ -420,10 +427,31 @@ try {
           { type: 'pointerUp', button: 0 }
         ] }] });
     };
-    for (const width of [1280, 390]) {
-      if (width === 390) await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
+    for (const width of [1280, 390, 320]) {
+      const mobile = width < 600;
+      if (mobile) await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
       await enterOrbit('', width, 'terrain-orbit-tansy');
       await waitFor(orbitVisible);
+      if (mobile) {
+        const more = '[data-owner-forest-more]';
+        const clearing = '[data-homestead-start-action]';
+        const clearingVisible = `document.querySelector('${clearing}').getClientRects().length > 0`;
+        assert.equal(await evaluate(clearingVisible), false, 'The clearing offer uses no scene space while More is closed');
+        await touch(more);
+        await waitFor(clearingVisible);
+        assert.equal(await evaluate(`document.querySelector('${clearing}').innerText`), 'Find a home clearing');
+        if (width === 390) {
+          await capture('clearing-in-more-390');
+          await touch(clearing);
+          await waitFor(`document.querySelector('[data-homestead-start-copy]').innerText.includes('Could not look') && ${clearingVisible}`);
+          await touch(clearing);
+          await waitFor(`!(${clearingVisible}) && ${viewportFocused}`);
+          await touch(more);
+          assert.equal(await evaluate(`document.querySelector('${clearing}').innerText`), 'Make my clearing');
+        }
+        await touch(more);
+        await waitFor(`!(${clearingVisible})`);
+      }
       assert.equal(await evaluate(talkVisible), false, 'Tansy starts outside conversation range');
       await waitFor(`document.querySelector('[data-forest-navigation-destination] option[value="tansy"]')`);
       await evaluate(`const destination = document.querySelector('[data-forest-navigation-destination]');
@@ -434,7 +462,7 @@ try {
         const bearing = await evaluate(`document.querySelector('[data-forest-navigation-arrow]').getAttribute('aria-label')`);
         dx = Number(bearing.includes('east')) - Number(bearing.includes('west'));
         dy = Number(bearing.includes('south')) - Number(bearing.includes('north'));
-        if (width === 390) await touch('[data-owner-forest-canvas]', dx * 65, dy * 65);
+        if (mobile) await touch('[data-owner-forest-canvas]', dx * 65, dy * 65);
         else await holdKeys([dx > 0 ? 'd' : dx < 0 ? 'a' : null, dy > 0 ? 's' : dy < 0 ? 'w' : null].filter(Boolean), 260);
       }
       await waitFor(talkVisible);
@@ -442,12 +470,32 @@ try {
       await new Promise(resolve => setTimeout(resolve, 1100));
       const before = JSON.parse(await evaluate(`JSON.stringify(${position})`));
       await capture(`tansy-orbit-${width}`);
-      if (width === 390) await touch(travelerControl('talk'));
+      if (mobile) await touch(travelerControl('talk'));
       else await holdKeys(['t']);
       await waitFor(`${travelerOpen} && ${orbitVisible}`);
       const greeting = await evaluate(`document.querySelector('${travelerControl('line')}').textContent`);
-      assert.match(greeting, width === 1280 ? /Name’s Tansy Rook/ : /canopy inspector/);
+      assert.match(greeting, width === 320 ? /canopy inspector/ : /Name’s Tansy Rook/);
       await capture(`tansy-orbit-dialogue-${width}`);
+      if (mobile) {
+        const metrics = JSON.parse(await evaluate(`(() => {
+          const dialog = document.querySelector('${travelerControl('dialog')}');
+          const height = dialog.getBoundingClientRect().height;
+          const buttons = [...dialog.querySelectorAll('button')].filter(button => button.getClientRects().length);
+          return JSON.stringify({ fraction: height / dialog.parentElement.clientHeight,
+            fits: dialog.scrollHeight <= dialog.clientHeight && dialog.scrollWidth <= dialog.clientWidth,
+            labels: buttons.map(button => button.innerText),
+            rows: new Set(buttons.slice(1).map(button => button.offsetTop)).size,
+            targets: buttons.every(button => button.offsetHeight >= 44 && button.offsetWidth >= 44) });
+        })()`));
+        assert.ok(metrics.fraction <= 0.45 && metrics.fits, JSON.stringify(metrics));
+        assert.deepEqual(metrics.labels, width === 390
+          ? ['Leave', 'Ask about her cart', 'Ask about nearby trails', 'Ask where fruit grows']
+          : ['Leave', 'Ask about nearby trails', 'Ask where fruit grows', 'Take the frame']);
+        assert.equal(metrics.targets, true);
+        assert.ok(metrics.rows <= 2, 'Greeting choices fit in two rows');
+      } else {
+        assert.equal(await evaluate(`document.querySelector('${travelerControl('ask')}').innerText`), 'Did you make that canopy?');
+      }
       const retreatKeys = [dx > 0 ? 'a' : dx < 0 ? 'd' : null, dy > 0 ? 'w' : dy < 0 ? 's' : null].filter(Boolean);
       if (width === 1280) {
         await holdKeys(retreatKeys, 300);
@@ -462,21 +510,27 @@ try {
         await waitFor(`!(${travelerOpen}) && ${viewportFocused}`);
         await switchView();
         await waitFor(orbitVisible);
-        await holdKeys(['t']);
-        await waitFor(travelerOpen);
-        await click(travelerControl('ask'));
-        await click(travelerControl('finish'));
       } else {
-        await touch(travelerControl('leave'));
+        await touch(travelerControl('road'));
+        await waitFor(`document.querySelector('${travelerControl('line')}').innerText.includes('Amber Clearing')`);
+        await touch(travelerControl('exit'));
+        if (width === 390) {
+          await waitFor(`!(${travelerOpen}) && ${viewportFocused}`);
+          await touch(travelerControl('talk'));
+          await waitFor(travelerOpen);
+          await touch(travelerControl('ask'));
+          await waitFor(`document.querySelector('${travelerControl('line')}').innerText.includes('Every patch')`);
+          await touch(travelerControl('finish'));
+        }
       }
       await waitFor(`!(${travelerOpen}) && ${orbitVisible} && ${viewportFocused}`);
-      if (width === 390) await touch('[data-owner-forest-canvas]', -dx * 65, -dy * 65);
+      if (mobile) await touch('[data-owner-forest-canvas]', -dx * 65, -dy * 65);
       else await holdKeys(retreatKeys, 300);
       await waitFor(`(${before.worldX} - ${position}.worldX) * ${dx} +
         (${before.worldY} - ${position}.worldY) * ${dy} > 4 && ${orbitVisible}`);
     }
     assert.equal(travelerFacts.tansyIntroduced, true);
-    console.log('PASS Tansy dialogue, saved introduction and resumed walking in owner orbit at desktop and touch widths before a home clearing');
+    console.log('PASS owner orbit dialogue, saved introduction, compact touch controls and clearing lookup in More');
   }
 
   if (process.env.FOREST_ORBIT_BROWSER === 'true') {
