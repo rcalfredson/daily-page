@@ -29,7 +29,10 @@ else {
     resume.type = 'button';
     resume.textContent = 'Home clearing';
     resume.hidden = true;
-    morePanel.append(resume);
+    const homeMenu = morePanel.querySelector('[data-forest-home-menu]');
+    homeMenu.hidden = false;
+    homeMenu.dataset.unsettled = 'true';
+    homeMenu.append(resume);
     const nearby = () => {
       if (!site) return false;
       const { player } = api.state();
@@ -40,7 +43,7 @@ else {
       const { busy } = api.state();
       const needsRecovery = Boolean(state.pending) || ['reload', 'stale'].includes(state.status);
       start.hidden = busy || !compact.matches && dismissed;
-      resume.hidden = compact.matches || !dismissed;
+      resume.hidden = compact.matches;
       later.hidden = compact.matches || needsRecovery;
       later.disabled = state.busy || finding;
       const atSite = nearby();
@@ -51,15 +54,20 @@ else {
         : finding ? 'Looking for a clearing…' : notice || (atSite ? 'Make this spot your home clearing?'
           : site ? 'Walk to the suggested clearing to take a look.' : 'You can make a home clearing whenever you’re ready.');
       if (action.textContent !== label) action.textContent = label;
+      if (resume.textContent !== label) resume.textContent = label;
       if (copy.textContent !== message) copy.textContent = message;
       copy.hidden = compact.matches && !needsRecovery && !finding && !notice && !site;
-      action.disabled = state.busy || finding || busy;
+      resume.disabled = action.disabled = state.busy || finding || busy;
     }
     function layoutClearingOffer() {
       const hadFocus = start.contains(document.activeElement) || document.activeElement === resume;
-      const host = compact.matches ? morePanel : statusStack;
-      if (start.parentElement !== host) host.prepend(start);
+      const host = compact.matches ? homeMenu : statusStack;
+      if (start.parentElement !== host) {
+        if (compact.matches) host.append(start);
+        else host.prepend(start);
+      }
       update();
+      if (hadFocus && compact.matches && !morePanel.hidden) homeMenu.open = true;
       if (hadFocus) {
         if (!start.hidden && (!compact.matches || !morePanel.hidden)) action.focus({ preventScroll: true });
         else more.focus({ preventScroll: true });
@@ -72,6 +80,25 @@ else {
         : []);
       return {
         update,
+        orbitContent: () => ({ paint(ctx, screen) {
+          if (!site || !api.regionLoaded({ worldX: site.x, worldY: site.y })) return;
+          const { terrain } = api.state();
+          ctx.save();
+          ctx.strokeStyle = '#f4daa0';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          let connected = false;
+          for (let i = 0; i <= 48; i++) {
+            const angle = Math.PI * i / 24;
+            const x = site.x + 36 * Math.cos(angle), y = site.y + 36 * Math.sin(angle);
+            const point = screen.project({ x, y, z: terrain.reliefHeight({ worldX: x, worldY: y }) });
+            if (point && connected) ctx.lineTo(point.x, point.y);
+            else if (point) ctx.moveTo(point.x, point.y);
+            connected = Boolean(point);
+          }
+          ctx.stroke();
+          ctx.restore();
+        } }),
         paintGround(ctx, camera) {
           if (!site || !api.regionLoaded({ worldX: site.x, worldY: site.y })) return;
           ctx.save();
@@ -91,8 +118,10 @@ else {
     later.onclick = () => { dismissed = true; update(); api.focus(); };
     resume.onclick = () => {
       dismissed = false;
-      more.click();
-      update(); action.focus({ preventScroll: true });
+      api.closeMore();
+      update();
+      action.focus({ preventScroll: true });
+      action.click();
     };
     function guideToClearing() {
       api.navigation.navigate('home');

@@ -177,7 +177,7 @@ export function createForestTraveler(api) {
     remember.hidden = memory.amberClearingClue === true;
     back.hidden = false;
     status.hidden = !saving && !memory.amberClearingClue;
-    if (memory.amberClearingClue) status.textContent = 'Look for Amber Clearing in Navigate once you have a home clearing.';
+    if (memory.amberClearingClue) status.textContent = 'Look for Amber Clearing in Navigation once you have a home clearing.';
     line.textContent = '“I rest at Amber Clearing when the road’s been long. Follow the pale trail from your home clearing to the split stone with the amber reeds. Get down and listen when the wind eases. You can hear the stems tapping the stone.”';
     focusAction(saving ? leave : remember.hidden ? back : remember);
     api.requestRender();

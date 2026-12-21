@@ -156,7 +156,7 @@
 }
 .owner-forest__homestead-status:has(button:not([hidden])) { border-radius: 12px; }
 .owner-forest__homestead-status button { min-height: 44px; pointer-events: auto; }
-.owner-forest__more > [data-homestead-start] {
+.owner-forest__more [data-homestead-start] {
   max-width: none;
   padding: 0;
   margin: 0 0 8px;
@@ -165,7 +165,7 @@
   color: inherit;
   text-align: left;
 }
-.owner-forest__more > [data-homestead-start] > * { width: 100%; }
+.owner-forest__more [data-homestead-start] > * { width: 100%; }
 .forest-homestead-save [data-save-retry] { margin-inline-start: 0.5rem; pointer-events: auto; }
 .forest-homestead-save [hidden] { display: none; }
 .forest-homestead-save:has([data-save-status]:empty):has([data-save-retry][hidden]) { display: none; }

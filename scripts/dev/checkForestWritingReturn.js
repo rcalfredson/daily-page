@@ -11,6 +11,7 @@ import { ForestOwnerTreeInspectionError } from '../../server/services/forestOwne
 // Start Firefox with --headless --no-remote --profile /tmp/forest-return-firefox
 // --remote-debugging-port 9224, then run this script with Node 24.
 // Set FOREST_TANSY_BROWSER=true to walk through the owner 3D traveler encounter.
+// Set FOREST_SPATIAL_OWNER_BROWSER=true with FOREST_TERRAIN_GENERATION=4 for construction and elevated traversal.
 /* global WebSocket */
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -25,6 +26,8 @@ import { forestWritingReturn } from '../../server/middleware/forestWritingReturn
 import { initI18n } from '../../server/services/i18n.js';
 import { uiPrefixAndLangContext } from '../../server/middleware/uiPrefix.js';
 import { DEFAULT_HOME_DESIGN } from '../../public/js/forest-construction-design.js';
+import { editSpatialBuild, emptySpatialBuild } from '../../public/js/forest-spatial-construction.js';
+import { randomUUID } from 'node:crypto';
 import { generateForestTreeAssetV3 } from '../../server/services/forestTreeGeneratorV3.js';
 import { encodeForestSceneAssets, FOREST_ASSET_TRANSPORT_RASTER } from '../../server/services/forestSceneAssetTransport.js';
 import { DECIDUOUS_PHENOTYPE, LANTERNWOOD_PHENOTYPE, HIGHLAND_CONIFER_PHENOTYPE } from '../../server/services/forest/v3/phenotype.js';
@@ -76,6 +79,28 @@ const terrainWorld = () => ({
 });
 const readTerrainFixture = async ({ bounds }) => queryTerrainProof({
   seed: terrainWorld().worldSeed, bounds, records: terrainProtections, generationVersion: terrainGeneration });
+let spatialHome;
+function buildSpatialFixture() {
+  let state = emptySpatialBuild(96);
+  const ground = () => ({ z: 0, placeable: true });
+  function add(action, fields) {
+    const id = randomUUID();
+    state = editSpatialBuild(state, { action, id, ...fields }, ground);
+    assert.equal(state.problem, undefined);
+    return id;
+  }
+  const ramp = [], front = [], back = [];
+  for (const y of [-36, 36]) {
+    const post = add('establish', { point: { x: 138, y, z: 0 }, height: 24 });
+    front.push(`${post}/top`);
+    ramp.push(`${add('extend', { from: `${post}/top`, point: { x: 75, y, z: 0 }, grounded: true })}/end`);
+    back.push(`${add('establish', { point: { x: 203, y, z: 0 }, height: 24 })}/top`);
+  }
+  add('span', { corners: [ramp[0], ramp[1], front[1], front[0]] });
+  const deck = add('span', { corners: [front[0], front[1], back[1], back[0]] });
+  add('bench', { point: { x: 176, y: 0, z: 24 }, rotation: 0, support: deck });
+  return state;
+}
 const terrainPredicate = async ({ world, position }) => {
   if (!world?.terrain) return () => true;
   const scene = await readTerrainFixture({ bounds: { minX: position.worldX - 120,
@@ -135,7 +160,9 @@ app.get('/forest', (req, res, next) => {
   requests = [];
   // Use the full production template, but keep unrelated scripts and remote assets out of QA.
   res.render = (view, model) => {
-    if (scenario.startsWith('terrain-orbit')) Object.assign(model, { homesteadEnabled: true, spatialEnabled: true });
+    if (scenario.startsWith('terrain-orbit')) Object.assign(model, {
+      homesteadEnabled: true, structureEnabled: true, spatialEnabled: req.query.legacy !== '1'
+    });
     // Camera-only fixtures use the real production template, movement, terrain and region API.
     // Their temporary spawn is never persisted and adds no production navigation endpoint.
     if (terrainGeneration === 4 && scenario.startsWith('terrain-camera-')) {
@@ -186,9 +213,10 @@ app.post('/api/v1/forest/traveler', buildForestTravelerRouteHandler({
   } }
 }));
 app.get('/api/v1/forest/homestead', (req, res, next) => {
-  if (scenario === 'terrain-orbit-home') {
+  if (scenario === 'terrain-orbit-home' || scenario === 'terrain-orbit-spatial') {
+    if (scenario === 'terrain-orbit-spatial' && spatialHome) return res.json(spatialHome);
     const parking = { x: -1660, y: 1590 };
-    return res.json({
+    const record = {
       version: 1, schemaVersion: 3, established: true, starterSuppliesClaimed: true,
       ownerUserId: OWNER, forestId: FOREST, revision: 1, homeDesign: DEFAULT_HOME_DESIGN, cartDesign: null,
       layout: { version: 1, home: { x: -1660, y: 1500 }, parking,
@@ -196,7 +224,13 @@ app.get('/api/v1/forest/homestead', (req, res, next) => {
       parking: { worldX: parking.x, worldY: parking.y, heading: Math.PI / 2 },
       holdings: { timber: 96, cloth: 24 }, cartCommitment: { timber: 0, cloth: 0 },
       terrainToken: `${terrainActivation.activationId}:1`
-    });
+    };
+    if (scenario === 'terrain-orbit-spatial') {
+      const { timber, revision, ...spatial } = buildSpatialFixture();
+      spatialHome = { ...record, revision, spatial, holdings: { timber, cloth: 24 } };
+      return res.json(spatialHome);
+    }
+    return res.json(record);
   }
   if (!scenario.startsWith('terrain-orbit')) return next();
   const terrainToken = `${terrainActivation.activationId}:1`;
@@ -205,6 +239,17 @@ app.get('/api/v1/forest/homestead', (req, res, next) => {
     return res.json({ forestId: FOREST, terrainToken, site: { x: 72, y: 0 } });
   }
   return res.json({ version: 1, established: false, forestId: FOREST, terrainToken });
+});
+app.post('/api/v1/forest/homestead', (req, res, next) => {
+  if (scenario !== 'terrain-orbit-spatial') return next();
+  const { action, edit, expectedRevision } = req.body;
+  if (action !== 'spatial-edit' || expectedRevision !== spatialHome.revision) return res.sendStatus(400);
+  const { timber, revision, ...spatial } = editSpatialBuild({
+    ...spatialHome.spatial, timber: spatialHome.holdings.timber, revision: spatialHome.revision
+  }, edit, () => ({ z: 0, placeable: true }));
+  if (spatial.problem) return res.status(409).json({ code: 'HOME_STRUCTURE_BLOCKED', problem: spatial.problem });
+  spatialHome = { ...spatialHome, revision, spatial, holdings: { ...spatialHome.holdings, timber } };
+  return res.json(spatialHome);
 });
 app.get('/api/v1/forest/garden', (_req, res, next) => {
   if (!scenario.startsWith('terrain-orbit')) return next();
@@ -222,6 +267,10 @@ app.get('/api/v1/forest/regions', async (req, res) => {
   const cells = String(req.query.cells).split(',');
   requests.push(cells);
   const atTarget = cells.includes('-3:2');
+  if (scenario === 'terrain-orbit-spatial' && cells.includes('-1:0')) {
+    const { placement } = orbitGroveAssets()[1];
+    return res.json({ ...manifest, placements: [{ ...placement, worldX: -34, worldY: 44 }] });
+  }
   if (scenario === 'terrain-orbit-grove' && atTarget) {
     return res.json({ ...manifest, placements: orbitGroveAssets().map(({ placement }) => placement) });
   }
@@ -229,7 +278,7 @@ app.get('/api/v1/forest/regions', async (req, res) => {
   return res.json(atTarget && scenario !== 'missing' ? manifest : { ...manifest, placements: [] });
 });
 app.get('/api/v1/forest/assets', async (req, res) => {
-  if (scenario === 'terrain-orbit-grove') {
+  if (['terrain-orbit-grove', 'terrain-orbit-spatial'].includes(scenario)) {
     const keys = new Set(String(req.query.assetKeys).split(','));
     const visuals = orbitGroveAssets().filter(({ asset }) => keys.has(asset.cacheKey)).map(({ asset }) => asset);
     const { assets } = await encodeForestSceneAssets(visuals, FOREST_ASSET_TRANSPORT_RASTER);
@@ -402,6 +451,128 @@ try {
   };
   const orbitVisible = `document.querySelector('.forest-cliff-viewport')?.hidden === false`;
 
+  const planVisible = `${orbitVisible} && document.querySelector('.forest-view-mode').textContent === 'Plan'`;
+  if (process.env.FOREST_SPATIAL_OWNER_BROWSER === 'true') {
+    const position = `JSON.parse(localStorage.getItem('forest-position:${terrainSeed}'))`;
+    const click = selector => evaluate(`document.querySelector('${selector}').click()`);
+    const toolsOpen = `document.querySelector('[data-owner-forest-dock]').hasAttribute('data-spatial-open')`;
+    const walk = async ms => send('input.performActions', { context, actions: [{ type: 'key', id: 'keyboard',
+      actions: [{ type: 'keyDown', value: 'd' }, { type: 'pause', duration: ms }, { type: 'keyUp', value: 'd' }] }] });
+    const tapWorld = async (point, pointerType) => {
+      const { x, y } = JSON.parse(await evaluate(`(async () => {
+        const { forestSpatialOrbit, OWNER_FOREST_ORBIT_DISTANCE, OWNER_FOREST_ORBIT_FOCUS_HEIGHT } = await import('/js/forest-spatial-view.js');
+        const { projectCliffPoint } = await import('/js/forest-cliff-renderer.js');
+        const canvas = document.querySelector('.forest-cliff-viewport');
+        const rect = canvas.getBoundingClientRect();
+        const dock = Math.min(rect.height * 0.65, rect.width < 700 ? 144 : 96);
+        const focus = { x: 0, y: 0, z: OWNER_FOREST_ORBIT_FOCUS_HEIGHT };
+        const ground = () => ({ z: 0 });
+        const camera = document.querySelector('.forest-view-mode').textContent === 'Plan'
+          ? { ...forestSpatialOrbit(focus, ground, Math.PI / 3, 0.85, 570), orthographicHeight: rect.height * 0.9 }
+          : forestSpatialOrbit(focus, ground, Math.PI / 2, 0.45, OWNER_FOREST_ORBIT_DISTANCE);
+        const p = projectCliffPoint(canvas, camera, dock, ${JSON.stringify(point)});
+        return JSON.stringify({ x: Math.round(rect.left + p.x * rect.width), y: Math.round(rect.top + p.y * rect.height) });
+      })()`, true));
+      await send('input.performActions', { context, actions: [{ type: 'pointer', id: pointerType,
+        parameters: { pointerType }, actions: [
+          { type: 'pointerMove', x, y }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }
+        ] }] });
+    };
+    for (const width of [1280, 390]) {
+      spatialHome = null;
+      if (width === 390) await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
+      const pointerType = width === 390 ? 'touch' : 'mouse';
+      await enterOrbit('', width, 'terrain-orbit-spatial', async () => {
+        await waitFor(planVisible);
+        await waitFor(`!document.querySelector('[data-owner-forest-nearby]').hidden`);
+        await tapWorld([-34, 22, 44], pointerType);
+        await waitFor(`document.querySelector('[data-owner-forest-inspection-link]').getAttribute('href')?.includes('returnTree=${TREE}')`);
+        await click('[data-owner-forest-inspection-close]');
+      });
+      await waitFor(orbitVisible);
+      await tapWorld([-34, 22, 44], pointerType);
+      await waitFor(`document.querySelector('[data-owner-forest-inspection-link]').getAttribute('href')?.includes('returnTree=${TREE}')`);
+      await click('[data-owner-forest-inspection-close]');
+      await click('[data-owner-forest-more]');
+      await click('[data-forest-home-menu] summary');
+      await capture('owner-home-menu-' + width);
+      assert.equal(await evaluate(`(() => {
+        const build = document.querySelector('[data-build-open]');
+        const rect = build.getBoundingClientRect();
+        return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === build;
+      })()`), true, 'Build is reachable in the expanded Home menu');
+      await click('[data-build-open]');
+      assert.equal(await evaluate("document.querySelector('[data-build-shelter]') === null"), true);
+      await click('[data-build-space]');
+      await waitFor(`${toolsOpen} && ${orbitVisible}`);
+      await click('[data-space-tool="timber"]');
+      await tapWorld([-54, 0, -32], pointerType);
+      await waitFor(`!document.querySelector('[data-space-confirm]').hidden && !document.querySelector('[data-space-confirm]').disabled`)
+        .catch(async error => { throw new Error(await evaluate(`document.querySelector('[data-space-status]').textContent`), { cause: error }); });
+      await capture(`owner-spatial-target-${width}`);
+      await click('[data-space-confirm]');
+      await waitFor(`document.querySelector('[data-space-status]').textContent.includes('Timber placed') && ${orbitVisible}`);
+      const [base, top] = spatialHome.spatial.joints.slice(-2);
+      assert.ok(Math.abs(base.x + 54) < 4 && Math.abs(base.y + 32) < 4, JSON.stringify(base));
+      assert.equal(top.z - base.z, 48);
+      await switchView();
+      await waitFor(`${orbitVisible} && document.querySelector('.forest-view-mode').textContent === 'Plan'`);
+      await click('.forest-view-trigger');
+      await click('button[aria-label="Rotate right"]');
+      await click('.forest-view-trigger');
+      await capture(`owner-spatial-plan-${width}`);
+      await click('[data-space-done]');
+      await waitFor(`!(${toolsOpen}) && ${planVisible}`);
+      await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))', true);
+      await capture(`owner-plan-explore-${width}`);
+      await click('[data-owner-forest-more]');
+      await click('[data-forest-home-menu] summary');
+      await click('[data-build-open]');
+      await click('[data-build-space]');
+      await waitFor(`${toolsOpen} && ${planVisible}`);
+      await switchView();
+      await waitFor(`${orbitVisible} && document.querySelector('.forest-view-mode').textContent === '3D'`);
+      await click('[data-space-done]');
+      await waitFor(`!(${toolsOpen}) && ${orbitVisible}`);
+      for (let step = 0; step < 8 && !await evaluate(`${position}?.worldZ >= 24`); step++) await walk(280);
+      await waitFor(`${position}?.worldZ === 24 && ${position}.support !== 'ground'`);
+      const sit = '[data-space-sit]';
+      await waitFor(`document.querySelector('${sit}')?.getClientRects().length > 0`);
+      await click(sit);
+      await waitFor(`document.querySelector('${sit}').textContent === 'Stand up' && ${orbitVisible}`);
+      await capture(`owner-spatial-seat-${width}`);
+      await click(sit);
+      await enterOrbit('', width, 'terrain-orbit-spatial', () => waitFor(planVisible));
+      await waitFor(orbitVisible);
+      assert.equal(spatialHome.spatial.joints.at(-1).id, top.id);
+      await waitFor(`document.querySelector('${sit}')?.getClientRects().length > 0`);
+    }
+    await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
+    await navigate(`${base}/en/forest?fixture=terrain-orbit-home`);
+    await waitFor(planVisible);
+    await click('.forest-view-trigger');
+    await click('button[aria-label="Zoom in"]');
+    await click('.forest-view-trigger');
+    await evaluate("document.querySelector('[data-owner-forest-viewport]').focus()");
+    await walk(340);
+    await waitFor(`${position}?.worldX > 0 && ${position}.worldY < 0 && ${planVisible}`);
+    await enterOrbit('forestView=classic', 1280, 'terrain-orbit-home', async () => {
+      assert.equal(await evaluate("document.querySelector('.forest-view-mode').textContent"), '2D');
+      assert.equal(await evaluate(orbitVisible), false);
+    });
+    await waitFor(orbitVisible);
+    await navigate(`${base}/en/forest?fixture=terrain-orbit-home&legacy=1`);
+    await waitFor(`document.querySelector('[data-build-open]')?.hidden === false`);
+    await click('[data-owner-forest-more]');
+    await click('[data-forest-home-menu] summary');
+    await click('[data-build-open]');
+    await waitFor(`document.querySelector('[data-build-shelter]')?.getClientRects().length > 0`);
+    assert.equal(await evaluate("document.querySelector('[data-build-space]') === null"), true);
+    console.log('PASS Shelter is available only when spatial construction is off');
+    console.log('PASS owner orbit inspects a generated writing tree, targets and saves Timber, traverses a deck, sits and restores elevated position');
+    await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
+  }
+
   if (process.env.FOREST_TANSY_BROWSER === 'true') {
     const position = `JSON.parse(localStorage.getItem('forest-position:${terrainSeed}'))`;
     const travelerControl = name => `[data-forest-traveler-${name}]`;
@@ -430,7 +601,18 @@ try {
     for (const width of [1280, 390, 320]) {
       const mobile = width < 600;
       if (mobile) await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
-      await enterOrbit('', width, 'terrain-orbit-tansy');
+      await enterOrbit('', width, 'terrain-orbit-tansy', async () => {
+        await waitFor(planVisible);
+        const states = await evaluate(`new Promise(resolve => {
+          const canvas = document.querySelector('[data-owner-forest-canvas]');
+          const cursors = new Set([getComputedStyle(canvas).cursor]);
+          const observer = new MutationObserver(() => cursors.add(getComputedStyle(canvas).cursor));
+          observer.observe(canvas.parentElement, { attributes: true, attributeFilter: ['class'] });
+          setTimeout(() => { observer.disconnect(); resolve(JSON.stringify([...cursors])); }, 180);
+        })`, true);
+        assert.deepEqual(JSON.parse(states), ['grab'], 'The Plan canvas keeps its normal cursor before a clearing is claimed');
+        assert.equal(await evaluate(`document.querySelector('[data-build-open]').hidden`), true);
+      });
       await waitFor(orbitVisible);
       if (mobile) {
         const more = '[data-owner-forest-more]';
@@ -438,7 +620,11 @@ try {
         const clearingVisible = `document.querySelector('${clearing}').getClientRects().length > 0`;
         assert.equal(await evaluate(clearingVisible), false, 'The clearing offer uses no scene space while More is closed');
         await touch(more);
+        await capture('owner-menu-' + width);
+        await touch('.forest-navigation-picker summary');
+        await touch('[data-forest-home-menu] summary');
         await waitFor(clearingVisible);
+        assert.equal(await evaluate("document.querySelector('.forest-navigation-picker').open"), false);
         assert.equal(await evaluate(`document.querySelector('${clearing}').innerText`), 'Find a home clearing');
         if (width === 390) {
           await capture('clearing-in-more-390');
@@ -447,6 +633,7 @@ try {
           await touch(clearing);
           await waitFor(`!(${clearingVisible}) && ${viewportFocused}`);
           await touch(more);
+          await touch('[data-forest-home-menu] summary');
           assert.equal(await evaluate(`document.querySelector('${clearing}').innerText`), 'Make my clearing');
         }
         await touch(more);
@@ -503,9 +690,9 @@ try {
         await holdKeys(['\uE00C']);
         await waitFor(`!(${travelerOpen}) && ${orbitVisible} && ${viewportFocused}`);
         await switchView();
-        await waitFor(`!(${orbitVisible})`);
+        await waitFor(planVisible);
         await holdKeys(['t']);
-        await waitFor(`${travelerOpen} && !(${orbitVisible})`);
+        await waitFor(`${travelerOpen} && ${planVisible}`);
         await holdKeys(['\uE00C']);
         await waitFor(`!(${travelerOpen}) && ${viewportFocused}`);
         await switchView();
@@ -530,7 +717,7 @@ try {
         (${before.worldY} - ${position}.worldY) * ${dy} > 4 && ${orbitVisible}`);
     }
     assert.equal(travelerFacts.tansyIntroduced, true);
-    console.log('PASS owner orbit dialogue, saved introduction, compact touch controls and clearing lookup in More');
+    console.log('PASS owner orbit dialogue, saved introduction, compact touch controls and clearing lookup in Menu');
   }
 
   if (process.env.FOREST_ORBIT_BROWSER === 'true') {
@@ -657,10 +844,10 @@ try {
     await waitFor(orbitVisible);
     await evaluate(`document.querySelector('[data-build-open]').click();
       document.querySelector('[data-build-space]').click()`);
-    await waitFor(`document.querySelector('[data-owner-forest-dock]').hasAttribute('data-spatial-open') && !(${orbitVisible})`);
+    await waitFor(`document.querySelector('[data-owner-forest-dock]').hasAttribute('data-spatial-open') && ${orbitVisible}`);
     await evaluate(`document.querySelector('[data-space-done]').click()`);
     await waitFor(orbitVisible);
-    console.log('PASS the existing Timber tools open in plan view and return to orbit when closed');
+    console.log('PASS the Timber tools open and close in the owner orbit');
     const windPreload = await send('script.addPreloadScript', { functionDeclaration: `() => {
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
       let reduced = false;
@@ -926,7 +1113,7 @@ try {
   assert.equal(await evaluate(`document.querySelector('[data-owner-forest-mark-writing]').hidden`), true);
   await evaluate(`document.querySelector('[data-owner-forest-more]').click()`);
   assert.equal(await evaluate(`document.querySelector('[data-owner-forest-more-panel]').hidden`), false);
-  await evaluate(`document.querySelector('[data-owner-forest-place-marker]').click()`);
+  await evaluate(`document.querySelector('.forest-navigation-picker').open = true; document.querySelector('[data-owner-forest-place-marker]').click()`);
   await waitFor(`!document.querySelector('[data-owner-forest-placement-save]').disabled`);
   await evaluate(`document.querySelector('[data-owner-forest-placement-save]').click()`);
   await waitFor(`document.querySelector('[data-owner-forest-sync-status]').hidden`);

@@ -5,7 +5,7 @@ and the construction fixture.
 
 ## Experience
 
-Open **More → Navigate**, choose Home, Parked cart or a saved lanternbell, then **Guide me**.
+Open **Menu → Navigation**, choose Home, Parked cart or a saved lanternbell, then **Guide me**.
 A wild lanternbell is also offered before the starter cutting has been collected. Only one target
 is active. The satchel's existing plant **guide me** action selects that same compass and replaces
 any previous target. **Stop** dismisses guidance. Close proximity is labeled **Nearby**; guidance
@@ -25,7 +25,7 @@ reload starts without an active destination. Background changes from another vis
 through the existing save/garden refresh paths, not a new polling service.
 
 Garden panels, placement and inspection temporarily hide the compass without discarding its target.
-The picker lives in More, sharing its keyboard/touch behavior. Direction has an accessible text
+The picker lives in Menu, sharing its keyboard/touch behavior. Direction has an accessible text
 label; selecting, stopping or losing a destination announces a brief status without announcing every
 distance update. **Recover cart at home** remains a separate world-changing action.
 

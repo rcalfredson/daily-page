@@ -153,7 +153,8 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
   }
   function closePalette() {
     showPalette(false);
-    openBuild.focus({ preventScroll: true });
+    const trigger = openBuild.closest('[hidden]') ? viewport.querySelector('[data-owner-forest-more]') : openBuild;
+    trigger?.focus({ preventScroll: true });
   }
 
   function stand() {

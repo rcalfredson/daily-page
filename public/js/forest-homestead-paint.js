@@ -1,6 +1,6 @@
 import { paintForestCompanion } from './forest-companion-paint.js';
 import { cartDefinition } from './forest-cart-motion.js';
-import { constructionHomeFootprint, TANSY_CART_FRAME } from './forest-construction-design.js';
+import { constructionHomeFootprint, DEFAULT_HOME_DESIGN, TANSY_CART_FRAME } from './forest-construction-design.js';
 import { paintForestHumanoid } from './forest-humanoid.js';
 import { ORCHARD_DYE_PALETTES } from './forest-orchard.js';
 
@@ -16,6 +16,7 @@ const ROOF = { moss: ['#667451', '#506348', '#8c9870'], rust: ['#ac7552', '#8655
 const CLOTH = { ochre: ['#d3ae61', '#b88a43', '#ecd393'], moss: ['#8fa17a', '#637e5e', '#b7c19a'],
   indigo: ['#879da9', '#587786', '#b1c2c2'], ...ORCHARD_DYE_PALETTES };
 export const forestCartPalette = design => ({ wood: WOOD[design.wood], cloth: CLOTH[design.cloth] });
+export const forestHomePalette = (design = DEFAULT_HOME_DESIGN) => ({ wood: WOOD[design.color], roof: ROOF[design.roofColor] });
 function polygon(ctx, points, color, stroke = '#4d4b37') {
   ctx.beginPath(); points.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
   ctx.closePath(); ctx.fillStyle = color; ctx.fill();
@@ -52,7 +53,7 @@ export function paintStudyHome(ctx, home, design, camera) {
   const rect = constructionHomeFootprint(home, design), w = design.width / 2, d = design.depth / 2;
   const center = { x: home.x, y: (rect.minY + rect.maxY) / 2 };
   const p = (x, y, z = 0) => ({ x: Math.round(center.x + x - camera.x), y: Math.round(center.y + y - z - camera.y) });
-  const wood = WOOD[design.color], roof = ROOF[design.roofColor];
+  const { wood, roof } = forestHomePalette(design);
   ctx.save(); ctx.lineJoin = 'round';
   polygon(ctx, [p(-w - 8, -d), p(w + 22, -d + 12), p(w + 22, d + 16), p(-w, d + 16)], 'rgba(20,30,22,.2)', null);
   box(ctx, p, 0, 0, w + 2, d + 1, 7, ['#b1ab8e', '#948e76', '#716f59']);

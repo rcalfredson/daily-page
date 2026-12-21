@@ -89,6 +89,7 @@ try {
   await capture('01-home-large');
   await wait('!document.querySelector("[data-owner-forest-place-marker]").disabled');
   await click('[data-owner-forest-more]');
+  await click('.forest-navigation-picker summary');
   await click('[data-owner-forest-place-marker]');
   assert.equal(await evaluate('document.querySelector("[data-owner-forest-viewport]").dataset.placing'), 'true');
   const beforeMarkerWalk = (await snapshot()).player;

@@ -5,10 +5,10 @@ import { coveringCorners } from './forest-structure.js';
 const emptyBuild = emptySpatialBuild(0);
 const emptyContent = {};
 
-export function createOwnerForestOrbit(api, canvas, { available, readContent, readEntities, readTraveler }) {
+export function createOwnerForestOrbit(api, canvas, { available, plan, readContent, readEntities, readTraveler }) {
   let previousRecord, geometry = spatialGeometry(emptyBuild), structure;
   function read() {
-    const { record } = readContent() ?? emptyContent;
+    const { record, spatialView, paint } = readContent() ?? emptyContent;
     if (record !== previousRecord) {
       const structures = record?.structures ?? [];
       geometry = spatialGeometry(record?.spatial ?? emptyBuild);
@@ -18,11 +18,12 @@ export function createOwnerForestOrbit(api, canvas, { available, readContent, re
       };
       previousRecord = record;
     }
-    return { geometry, record: { revision: record?.revision ?? 0, benches: record?.spatial?.benches ?? [] } };
+    return spatialView?.() ?? { geometry, paint, record: { revision: record?.revision ?? 0, benches: record?.spatial?.benches ?? [] } };
   }
 
   return createForestSpatialView(api, canvas, null, read, undefined, {
     ownerAvailable: available,
+    ownerPlan: plan,
     ownerScene(bounds, placements) {
       const { terrain } = api.state();
       const inView = p => p.worldX >= bounds.x && p.worldX <= bounds.x + bounds.width

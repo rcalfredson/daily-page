@@ -8,6 +8,7 @@ import { sampleOwnerForestEnvironment } from './owner-forest-environment.js';
 import { rockyEdgeSeed } from './forest-rocky-edge.js';
 import { FOREST_AMBIENT_WIND } from './forest-scene-math.js';
 import { buildOwnerOrbitGroundTile } from './owner-forest-orbit-ground.js';
+import { forestHomePalette } from './forest-homestead-paint.js';
 
 const add = (a, b) => a.map((x, i) => x + b[i]);
 const subtract = (a, b) => a.map((x, i) => x - b[i]);
@@ -396,8 +397,11 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
     for (let i = 0; i < 3; i++) model.crown(add(p, [0, height * (0.30 + 0.18 * i), 0]),
       height * (0.25 - 0.045 * i), height * (0.43 - 0.04 * i), scale(hue, 0.88 + i * 0.10), 6);
   }
-  for (const p of cliff.lowland?.floorTrees ?? []) {
-    tree(locate(p, p.elevation), p.height, scale([.27, .43, .32], .88 + noise(p.x, p.y) * .24));
+  for (const p of owner?.terrain.floorTrees ?? cliff.lowland?.floorTrees ?? []) {
+    const local = locate(p, p.elevation);
+    if (!owner || Math.abs(local[0]) < horizon && Math.abs(local[2]) < horizon) {
+      tree(local, p.height, scale([.27, .43, .32], .88 + noise(p.x, p.y) * .24));
+    }
   }
   // Keep decorative silhouettes away from traversable roads and preserve
   // the sight line. The loaded writing trees use their real positions.
@@ -454,17 +458,21 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
     if (plant.stage === 'flowering') model.box(add(base, [0, height - 4, 0]), 2.5, 5, 2.5, [0.88, 0.61, 0.22]);
   }
   if (owner?.home) {
-    const { minX, maxX, minY, maxY } = owner.home;
+    const { minX, maxX, minY, maxY, design } = owner.home;
     const center = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
     if (Math.abs(center.x - cliff.origin.x) < horizon && Math.abs(center.y - cliff.origin.y) < horizon) {
       const w = (maxX - minX) / 2, d = (maxY - minY) / 2;
-      const point = (x, y, z) => locate({ x: center.x + x, y: center.y + y }, z);
-      model.box(point(0, 0, 0), w, 68, d, [0.57, 0.43, 0.29]);
+      const palette = forestHomePalette(design);
+      const rgb = hex => [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+      const wood = rgb(palette.wood[0]), roof = rgb(palette.roof[0]);
+      const elevation = rockyCliffHeight(cliff, { worldX: center.x, worldY: center.y });
+      const point = (x, y, z) => locate({ x: center.x + x, y: center.y + y }, elevation + z);
+      model.box(point(0, 0, 0), w, 68, d, wood);
       for (const side of [-1, 1]) {
         model.quad(point(-w - 5, 0, 102), point(w + 5, 0, 102),
-          point(w + 5, side * (d + 5), 68), point(-w - 5, side * (d + 5), 68), [0.39, 0.28, 0.22]);
+          point(w + 5, side * (d + 5), 68), point(-w - 5, side * (d + 5), 68), roof);
         model.triangle(point(side * w, -d, 68), point(side * w, 0, 102),
-          point(side * w, d, 68), [0.57, 0.43, 0.29]);
+          point(side * w, d, 68), wood);
       }
       model.box(point(0, d + 1, 0), 9, 35, 1, [0.30, 0.23, 0.16]);
     }

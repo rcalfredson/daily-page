@@ -230,6 +230,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
 
   const extensionApi = {
     navigation,
+    orbitProjection: createOrbit && (() => orbit?.active() ? orbit.projection() : null),
     worldSeed: bootstrap.environment?.seed,
     closeMore,
     writingTreeAppearance(tree) {
@@ -298,10 +299,14 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     orchardStatus: walled => extension?.orchardSurveyStatus?.(walled),
     surveyOrchard: walled => extension?.surveyOrchard?.(walled)
   });
+  // The spatial development gate still controls whether this renderer exists.
+  const classicView = new URLSearchParams(window.location.search).get('forestView') === 'classic';
   orbit = createOrbit?.(extensionApi, canvas, {
+    plan: () => !classicView || Boolean(extension?.orbitBuilding?.()),
     available: () => loadedInitialGrove && !arrivalPending() && !placement.active
-      && viewport.dataset.hudGardenPlacing !== 'true' && viewport.dataset.hudGardenOpen !== 'true'
-      && !extension?.plantingActive?.() && !extension?.hidePlayer?.()
+      && viewport.dataset.hudGardenPlacing !== 'true'
+      && (!extension?.plantingActive?.() || extension?.orbitBuilding?.())
+      && (!extension?.hidePlayer?.() || extension?.orbitSeated?.())
       && !extension?.perspectiveActive?.(),
     readTraveler: () => traveler?.orbitActors(),
     readContent: () => extension?.orbitContent?.(),
