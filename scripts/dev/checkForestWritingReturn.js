@@ -10,6 +10,7 @@ import { ForestOwnerTreeInspectionError } from '../../server/services/forestOwne
 // Isolated Firefox BiDi walkthrough; no database connection or real account.
 // Start Firefox with --headless --no-remote --profile /tmp/forest-return-firefox
 // --remote-debugging-port 9224, then run this script with Node 24.
+// Set FOREST_TREE_REVIEW=true with FOREST_RETURN_SCREENSHOT_DIR for matching tree comparisons.
 // Set FOREST_TANSY_BROWSER=true to walk through the owner 3D traveler encounter.
 // Set FOREST_SPATIAL_OWNER_BROWSER=true with FOREST_TERRAIN_GENERATION=4 for construction and elevated traversal.
 /* global WebSocket */
@@ -747,25 +748,56 @@ try {
     console.log('PASS owner orbit dialogue, saved introduction, compact touch controls and clearing lookup in Menu');
   }
 
-  if (process.env.FOREST_ORBIT_BROWSER === 'true') {
-    const tap = async (point, pointerType, turn = 0) => {
-      const { x, y } = JSON.parse(await evaluate(`(async () => {
-        const { forestSpatialOrbit, OWNER_FOREST_ORBIT_DISTANCE, OWNER_FOREST_ORBIT_FOCUS_HEIGHT } = await import('/js/forest-spatial-view.js');
-        const { projectCliffPoint } = await import('/js/forest-cliff-renderer.js');
-        const { spawn } = JSON.parse(document.querySelector('#owner-forest-bootstrap').textContent).returnDestination;
-        const canvas = document.querySelector('.forest-cliff-viewport');
-        const rect = canvas.getBoundingClientRect();
-        const dock = Math.min(rect.height * 0.65, rect.width < 700 ? 144 : 96);
-        const camera = forestSpatialOrbit({ x: spawn.worldX, y: spawn.worldY, z: OWNER_FOREST_ORBIT_FOCUS_HEIGHT },
-          () => ({ z: 0 }), Math.PI / 2 + ${turn}, 0.45, OWNER_FOREST_ORBIT_DISTANCE);
-        const projected = projectCliffPoint(canvas, camera, dock, ${JSON.stringify(point)});
-        return JSON.stringify({ x: Math.round(rect.left + projected.x * rect.width), y: Math.round(rect.top + projected.y * rect.height) });
-      })()`, true));
-      await send('input.performActions', { context, actions: [{ type: 'pointer', id: pointerType,
-        parameters: { pointerType }, actions: [
-          { type: 'pointerMove', x, y }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }
-        ] }] });
-    };
+  const reviewTrees = process.env.FOREST_TREE_REVIEW === 'true';
+  const reviewOrbit = process.env.FOREST_ORBIT_BROWSER === 'true';
+  const tap = async (point, pointerType, turn = 0) => {
+    const { x, y } = JSON.parse(await evaluate(`(async () => {
+      const { forestSpatialOrbit, OWNER_FOREST_ORBIT_DISTANCE, OWNER_FOREST_ORBIT_FOCUS_HEIGHT } = await import('/js/forest-spatial-view.js');
+      const { projectCliffPoint } = await import('/js/forest-cliff-renderer.js');
+      const { spawn } = JSON.parse(document.querySelector('#owner-forest-bootstrap').textContent).returnDestination;
+      const canvas = document.querySelector('.forest-cliff-viewport');
+      const rect = canvas.getBoundingClientRect();
+      const dock = Math.min(rect.height * 0.65, rect.width < 700 ? 144 : 96);
+      const camera = forestSpatialOrbit({ x: spawn.worldX, y: spawn.worldY, z: OWNER_FOREST_ORBIT_FOCUS_HEIGHT },
+        () => ({ z: 0 }), Math.PI / 2 + ${turn}, 0.45, OWNER_FOREST_ORBIT_DISTANCE);
+      const projected = projectCliffPoint(canvas, camera, dock, ${JSON.stringify(point)});
+      return JSON.stringify({ x: Math.round(rect.left + projected.x * rect.width), y: Math.round(rect.top + projected.y * rect.height) });
+    })()`, true));
+    await send('input.performActions', { context, actions: [{ type: 'pointer', id: pointerType,
+      parameters: { pointerType }, actions: [
+        { type: 'pointerMove', x, y }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }
+      ] }] });
+  };
+  if (reviewTrees) {
+    const reduced = await send('script.addPreloadScript', { functionDeclaration: `() => {
+      const native = window.matchMedia.bind(window);
+      window.matchMedia = query => {
+        const media = native(query);
+        if (query.includes('prefers-reduced-motion')) Object.defineProperty(media, 'matches', { value: true });
+        return media;
+      };
+    }` });
+    for (const width of [1280, 390]) {
+      const frames = new Set();
+      for (const style of ['current', 'woodland', 'pixel', 'grove']) {
+        const name = `grove-${width}-${style}`;
+        await enterOrbit(`returnTree=${TREE}&treeStyle=${style}`, width, 'terrain-orbit-grove', async () => {
+          await waitFor(planVisible);
+          await capture(`${name}-plan`);
+        });
+        await waitFor(`${orbitVisible} && document.querySelector('.forest-view-mode').textContent === '3D'`);
+        await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))', true);
+        await capture(`${name}-orbit`);
+        frames.add((await send('browsingContext.captureScreenshot', { context })).data);
+        await tap([target.worldX, 14, target.worldY], width === 390 ? 'touch' : 'mouse');
+        await waitFor(`document.querySelector('[data-owner-forest-inspection-link]').getAttribute('href')?.includes('returnTree=${TREE}')`);
+      }
+      assert.equal(frames.size, 4);
+    }
+    console.log('PASS owner writing tree treatments in Plan and Orbit');
+    await send('script.removePreloadScript', { script: reduced.script });
+  }
+  if (reviewOrbit) {
     await enterOrbit(`returnTree=${TREE}`, 1280);
     await waitFor(orbitVisible);
     const seam = JSON.parse(await evaluate(`(async () => {
