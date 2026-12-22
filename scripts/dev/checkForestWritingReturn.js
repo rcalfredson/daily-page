@@ -10,7 +10,7 @@ import { ForestOwnerTreeInspectionError } from '../../server/services/forestOwne
 // Isolated Firefox BiDi walkthrough; no database connection or real account.
 // Start Firefox with --headless --no-remote --profile /tmp/forest-return-firefox
 // --remote-debugging-port 9224, then run this script with Node 24.
-// Set FOREST_TREE_REVIEW=true with FOREST_RETURN_SCREENSHOT_DIR for matching tree comparisons.
+// Set FOREST_TREE_REVIEW=true with FOREST_RETURN_SCREENSHOT_DIR for Plan and Orbit grove captures.
 // Set FOREST_TANSY_BROWSER=true to walk through the owner 3D traveler encounter.
 // Set FOREST_SPATIAL_OWNER_BROWSER=true with FOREST_TERRAIN_GENERATION=4 for construction and elevated traversal.
 /* global WebSocket */
@@ -778,23 +778,18 @@ try {
       };
     }` });
     for (const width of [1280, 390]) {
-      const frames = new Set();
-      for (const style of ['current', 'woodland', 'pixel', 'grove']) {
-        const name = `grove-${width}-${style}`;
-        await enterOrbit(`returnTree=${TREE}&treeStyle=${style}`, width, 'terrain-orbit-grove', async () => {
-          await waitFor(planVisible);
-          await capture(`${name}-plan`);
-        });
-        await waitFor(`${orbitVisible} && document.querySelector('.forest-view-mode').textContent === '3D'`);
-        await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))', true);
-        await capture(`${name}-orbit`);
-        frames.add((await send('browsingContext.captureScreenshot', { context })).data);
-        await tap([target.worldX, 14, target.worldY], width === 390 ? 'touch' : 'mouse');
-        await waitFor(`document.querySelector('[data-owner-forest-inspection-link]').getAttribute('href')?.includes('returnTree=${TREE}')`);
-      }
-      assert.equal(frames.size, 4);
+      const name = `grove-${width}`;
+      await enterOrbit(`returnTree=${TREE}`, width, 'terrain-orbit-grove', async () => {
+        await waitFor(planVisible);
+        await capture(`${name}-plan`);
+      });
+      await waitFor(`${orbitVisible} && document.querySelector('.forest-view-mode').textContent === '3D'`);
+      await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))', true);
+      await capture(`${name}-orbit`);
+      await tap([target.worldX, 14, target.worldY], width === 390 ? 'touch' : 'mouse');
+      await waitFor(`document.querySelector('[data-owner-forest-inspection-link]').getAttribute('href')?.includes('returnTree=${TREE}')`);
     }
-    console.log('PASS owner writing tree treatments in Plan and Orbit');
+    console.log('PASS Pixel Woodland writing trees in Plan and Orbit');
     await send('script.removePreloadScript', { script: reduced.script });
   }
   if (reviewOrbit) {

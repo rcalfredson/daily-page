@@ -1,4 +1,4 @@
-import { paintCrownClusters, woodlandPalette } from './forest-tree-treatments.js';
+import { paintCrownClusters, woodlandPalette } from './forest-writing-tree-crown.js';
 import { paintCliffAvatar } from './forest-cliff-avatar.js';
 import { FOREST_HUMANOID_PROFILES } from './forest-humanoid.js';
 import { forestBenchParts, forestBuildingParts } from './forest-building-pieces.js';
@@ -199,10 +199,7 @@ const LEAF_FACETS = [[0, 1, 2], [2, 1, 3], [3, 1, 4], [4, 1, 0]];
 const LEAF_LEVER = [1, 0.42, 0.5, 0, 0.5];
 const LEAF_VERTEX_LEVERS = LEAF_FACETS.flat().map(corner => LEAF_LEVER[corner]);
 
-function paintSpatialWritingTree(model, base, tree, distant, style = 'current') {
-  const styled = style !== 'current';
-  const pixel = style === 'pixel';
-  const grove = style === 'grove';
+function paintSpatialWritingTree(model, base, tree, distant) {
   const { branches, foliage, rootFlare, bark, palette } = tree.spatial;
   const { form, stature = 1.5, spread: crownSpread = 1, warmth = 0 } = tree.spatial.crown ?? {};
   const conifer = form === 'conifer', willow = form === 'willow', poplar = form === 'poplar';
@@ -214,7 +211,7 @@ function paintSpatialWritingTree(model, base, tree, distant, style = 'current') 
   const wood = hexColor(bark), colors = palette.map(hexColor);
   const position = (x, y, z) => add(base, [x * breadth, y * vertical, z * breadth]);
   const natural = colors.map(([r, g, b]) => [r * (1 + warmth), g, b * (1 - warmth)]);
-  const tints = styled ? woodlandPalette(natural) : natural;
+  const tints = woodlandPalette(natural);
   // Blend the lower branches into a fluted trunk.
   for (let i = 0; i < 5; i++) {
     const angle = i * Math.PI * 0.4 + crownSpread;
@@ -233,10 +230,10 @@ function paintSpatialWritingTree(model, base, tree, distant, style = 'current') 
     model.timber(position(ax, ay, az), position(x, y, z), radius(startWidth), wood, radius(width));
   }
   const barkEnd = model.vertices.length / 6;
-  if (styled) paintCrownClusters(model, position, foliage, tints, top, style, conifer);
+  paintCrownClusters(model, position, foliage, tints, top, conifer);
   const leavesStart = model.vertices.length / 6;
   const leafMotion = [];
-  const step = distant ? 3 : pixel ? 4 : 1;
+  const step = distant ? 3 : 4;
   const spread = (distant ? 1.32 : 1) * (conifer ? 2.45 : poplar ? 1.28 : 1.55);
   function spray(i, x, y, z, rx, ry, angle, shade) {
     // Tilt clusters in three dimensions so the canopy closes from above as well as in profile.
@@ -252,9 +249,7 @@ function paintSpatialWritingTree(model, base, tree, distant, style = 'current') 
       return position(x + across * side - forward * depth, y + along * rise - rib * slope,
         z + across * depth + forward * side);
     };
-    const points = styled
-      ? [leaf(-rx * .6, ry), leaf(0, 0, rx * .42), leaf(rx, ry * .55), leaf(rx * .54, -ry), leaf(-rx, -ry * .53)]
-      : [leaf(0, ry), leaf(0, 0, rx), leaf(rx, 0), leaf(0, -ry), leaf(-rx, 0)];
+    const points = [leaf(-rx * .6, ry), leaf(0, 0, rx * .42), leaf(rx, ry * .55), leaf(rx * .54, -ry), leaf(-rx, -ry * .53)];
     const light = y / top - (x + z) / 165 + Math.sin(x * 0.24 + z * 0.13) * 0.12;
     const tone = Math.max(0, Math.min(4, Math.round(shade * 0.48 + 3.1 - light * 3.35)));
     const lit = tints[tone], shaded = tints[Math.min(4, tone + 1)];
@@ -264,22 +259,8 @@ function paintSpatialWritingTree(model, base, tree, distant, style = 'current') 
     leafMotion.push({ reach: Math.min(1.5, ry * size * 0.42), phase: (i * 2.399963 + yaw) % (2 * Math.PI) });
   }
   for (let i = 0; i < foliage.length; i += step) {
-    if (styled) {
-      const [x, y, z, rx, ry, angle, shade] = foliage[i];
-      const tip = pixel ? 0.68 : 1.04;
-      const fringe = grove ? 1 + sample(i) * .08 : 1;
-      spray(i, x * fringe, y, z * fringe, rx * tip, ry * tip, angle, shade);
-      if (pixel || grove) continue;
-    } else {
-      spray(i, ...foliage[i]);
-    }
-    // Fill the interior from the same branch tips. Conifers carry wider, tiered fans.
-    if (i % 2 && !conifer) continue;
     const [x, y, z, rx, ry, angle, shade] = foliage[i];
-    const inset = 0.32 + 0.45 * sample(i);
-    const lift = conifer ? -5 : 5;
-    spray(i + 0.5, x * inset, y + lift, z * inset, rx * 1.65, ry * 1.3, -angle, shade);
-    if (conifer) spray(i + 0.25, -z, y - 3, x, rx * 1.6, ry, angle, shade);
+    spray(i, x, y, z, rx * .68, ry * .68, angle, shade);
   }
   if (willow) {
     // Cascades hang from the outer sprays, sharing their flex and wind phase.
@@ -302,7 +283,7 @@ function paintSpatialWritingTree(model, base, tree, distant, style = 'current') 
       }
     }
   }
-  return { leavesStart, leafMotion, height: top * vertical, barkEnd, style };
+  return { leavesStart, leafMotion, height: top * vertical, barkEnd };
 }
 
 function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, spatial) {
@@ -526,7 +507,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
     const paint = () => {
       if (p.spatial) {
         const start = model.vertices.length / 6;
-        const crown = paintSpatialWritingTree(model, local, p, !owner && distance > 540, owner?.treeStyle);
+        const crown = paintSpatialWritingTree(model, local, p, !owner && distance > 540);
         treeShadows.push(...contactVertices(local, cliff, Math.min(4, crown.height / 55)));
         windRanges.push({ start, ...crown, end: model.vertices.length / 6, base: local[1] });
       } else {
@@ -657,11 +638,11 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
 function treeWindFlex(solid, ranges) {
   const vertexCount = solid.length / 6;
   const flex = new Float32Array(vertexCount * 3);
-  for (const { start, leavesStart, leafMotion, end, base, height, barkEnd, style } of ranges) {
+  for (const { start, leavesStart, leafMotion, end, base, height, barkEnd } of ranges) {
     for (let i = start; i < end; i++) {
       const heightFraction = Math.max(0, Math.min(1, (solid[i * 6 + 1] - base) / height));
       // Negative flutter amplitudes mark textured wood and crown faces.
-      if (style !== 'current' && i < leavesStart) {
+      if (i < leavesStart) {
         flex[i * 3 + 1] = i < barkEnd ? -1 : -2;
       }
       flex[i * 3] = heightFraction ** 2.6 * FOREST_AMBIENT_WIND.maximumDisplacement * 0.68;

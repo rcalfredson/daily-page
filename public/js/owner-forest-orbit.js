@@ -6,8 +6,6 @@ const emptyBuild = emptySpatialBuild(0);
 const emptyContent = {};
 
 export function createOwnerForestOrbit(api, canvas, { available, plan, readContent, readEntities, readTraveler }) {
-  const style = new URLSearchParams(window.location.search).get('treeStyle');
-  const treeStyle = ['woodland', 'pixel', 'grove'].includes(style) ? style : 'current';
   let previousRecord, geometry = spatialGeometry(emptyBuild), structure;
   function read() {
     const { record, spatialView, paint } = readContent() ?? emptyContent;
@@ -41,7 +39,7 @@ export function createOwnerForestOrbit(api, canvas, { available, plan, readConte
           visibleMarkers.map(p => [p.objectId, p.worldX, p.worldY, Boolean(p.writingLink)]),
           plants.map(p => [p.plantId, p.worldX, p.worldY, p.stage])
         ],
-        treeStyle, trees, markers: visibleMarkers, plants, terrain: terrainScene, home, actors, structure,
+        trees, markers: visibleMarkers, plants, terrain: terrainScene, home, actors, structure,
         traveler: readTraveler(),
         pieces: record?.pieces
       };
