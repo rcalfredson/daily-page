@@ -1,4 +1,8 @@
-import { buildOwnerOrbitGroundTile, ownerOrbitGroundWindow } from '../public/js/owner-forest-orbit-ground.js';
+import { buildOwnerOrbitGroundTile, ownerGroundContext, ownerOrbitGroundWindow } from '../public/js/owner-forest-orbit-ground.js';
+
+const empty = { terrain: { streams: [], bridges: [] } };
+const build = (tile, seed, owner = empty) =>
+  buildOwnerOrbitGroundTile(tile, seed, () => 0, ownerGroundContext(tile, owner));
 
 describe('world-anchored owner orbit ground', () => {
   it('reuses the overlapping tiles across a signed origin shift', () => {
@@ -14,7 +18,8 @@ describe('world-anchored owner orbit ground', () => {
     const height = ({ worldX, worldY }) => worldX / 4 + worldY / 8;
     const west = { x: -480, y: 0 }, east = { x: 0, y: 0 };
     const atSeam = tile => {
-      const mesh = buildOwnerOrbitGroundTile(tile, 'owner-orbit', height);
+      const { vertices, count } = buildOwnerOrbitGroundTile(tile, 'owner-orbit', height, ownerGroundContext(tile, empty));
+      const mesh = vertices.subarray(0, count * 6);
       const samples = new Map();
       for (let i = 0; i < mesh.length; i += 6) {
         if (tile.x + mesh[i] === 0) samples.set(mesh[i + 2], [mesh[i + 1], ...mesh.slice(i + 3, i + 6)]);
@@ -23,5 +28,33 @@ describe('world-anchored owner orbit ground', () => {
     };
     expect(atSeam(west).size).toBe(21);
     expect(atSeam(west)).toEqual(atSeam(east));
+  });
+
+  it('regenerates a bounded meadow at distant signed coordinates', () => {
+    const tile = { x: -480000000, y: 960000000 };
+    const { vertices, count, plantCount } = build(tile, 'fern');
+    expect(plantCount).toBeGreaterThan(0);
+    expect(plantCount).toBeLessThanOrEqual(20 * 20 * 5 * 21);
+    expect(vertices.length).toBe(count * 6 + plantCount * 7);
+    expect(vertices.every(Number.isFinite)).toBeTrue();
+    const same = build(tile, 'fern').vertices;
+    expect(vertices.every((v, i) => v === same[i])).toBeTrue();
+    expect(build(tile, 'heather').vertices[3]).not.toEqual(vertices[3]);
+  });
+
+  it('keeps the bank, water and home clear while planting adjacent ground', () => {
+    const tile = { x: 0, y: 0 };
+    const pool = [{ x: -100, y: -100 }, { x: 200, y: -100 }, { x: 200, y: 600 }, { x: -100, y: 600 }];
+    const owner = {
+      terrain: { streams: [{ id: 'pool', waterPolygons: [pool] }], bridges: [] },
+      home: { minX: 355, maxX: 500, minY: 0, maxY: 480 }
+    };
+    const { vertices, count, plantCount } = build(tile, 'fern', owner);
+    expect(plantCount).toBeGreaterThan(0);
+    for (let i = count * 6; i < vertices.length; i += 7) {
+      expect(vertices[i]).toBeGreaterThan(200);
+      expect(vertices[i]).toBeLessThan(359);
+    }
+    expect(ownerGroundContext(tile, owner).water.distance(213, 2)).toBe(13);
   });
 });

@@ -8,7 +8,7 @@ import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
 import { sampleOwnerForestEnvironment } from './owner-forest-environment.js';
 import { rockyEdgeSeed } from './forest-rocky-edge.js';
 import { FOREST_AMBIENT_WIND } from './forest-scene-math.js';
-import { buildOwnerOrbitGroundTile } from './owner-forest-orbit-ground.js';
+import { buildOwnerOrbitGroundTile, ownerGroundContext, OWNER_GROUND_TILE_SIZE } from './owner-forest-orbit-ground.js';
 import { forestHomePalette } from './forest-homestead-paint.js';
 
 const add = (a, b) => a.map((x, i) => x + b[i]);
@@ -36,8 +36,8 @@ attribute vec3 windFlex;
 uniform vec3 eye, forward, right, up;
 uniform float aspect, framing, orthographicHeight;
 uniform vec3 windPhase, avatarCenter;
-uniform bool animateTrees;
-uniform vec2 modelOffset;
+uniform bool animateWind;
+uniform vec2 windOffset;
 varying vec3 pigment;
 varying float treeVisibility, treeMaterial;
 varying float distance;
@@ -46,20 +46,20 @@ varying vec2 uv;
 void main() {
   vec3 bent = position;
   bool writingTree = windFlex.x > 0.0 || windFlex.y > 0.0;
-  if (animateTrees && writingTree) {
-    float cycle = fract(windPhase.x - dot(position.xz, vec2(${GUST_WAVE.join(', ')})));
+  // Grass uses a single negative flex weight, without tree sightline fading.
+  if (animateWind && (writingTree || windFlex.x < 0.0)) {
+    float cycle = fract(windPhase.x - dot(position.xz + windOffset, vec2(${GUST_WAVE.join(', ')})));
     float pulse = smoothstep(0.08, 0.23, cycle) * (1.0 - smoothstep(0.25, 0.66, cycle));
-    float strength = 0.77 + 0.23 * sin(windPhase.y - dot(position.xz, vec2(${GUST_ENVELOPE.join(', ')})));
+    float strength = 0.77 + 0.23 * sin(windPhase.y - dot(position.xz + windOffset, vec2(${GUST_ENVELOPE.join(', ')})));
     float pressure = pulse * strength;
-    bent.xz += vec2(0.94, 0.34) * windFlex.x * (0.12 + 0.88 * pressure);
+    bent.xz += vec2(0.94, 0.34) * abs(windFlex.x) * (0.12 + 0.88 * pressure);
     if (windFlex.y > 0.0) {
       float phase = windPhase.z + windFlex.z;
       float flick = 0.74 * sin(phase) + 0.26 * sin(2.0 * phase + 0.7);
       bent += vec3(0.42, -0.18, -0.36) * windFlex.y * (0.26 + 0.74 * pressure) * flick;
     }
   }
-  vec3 sceneOffset = vec3(modelOffset.x, 0.0, modelOffset.y);
-  vec3 relative = bent + sceneOffset - eye;
+  vec3 relative = bent - eye;
   float z = dot(relative, forward);
   gl_Position = vec4(dot(relative, right) * 1.5 / aspect, dot(relative, up) * 1.5 + framing * z,
     z * 1.009 - 10.04, z);
@@ -86,7 +86,7 @@ void main() {
   pigment = color;
   uv = texCoord;
   distance = orthographicHeight > 0.0 ? 0.0 : z;
-  landscape = position + sceneOffset;
+  landscape = position;
 }`;
 const fragmentSource = `
 precision mediump float;
@@ -96,6 +96,7 @@ uniform vec2 pickOffset;
 uniform vec2 groundOrigin;
 uniform vec2 groundFocus;
 uniform float ownerHorizon;
+uniform bool groundSurface;
 varying vec3 pigment;
 varying float treeVisibility, treeMaterial;
 varying float distance;
@@ -132,6 +133,14 @@ void main() {
     if (threshold >= modelOpacity) discard;
   }
   vec3 color = mix(pigment * (0.974 + 0.052 * grain), vec3(0.70, 0.78, 0.73), fog * 0.97);
+  if (groundSurface) {
+    vec2 cell = floor(flecks.xz / 3.0);
+    vec3 p = fract(cell.xyx * vec3(0.1031, 0.1030, 0.0973));
+    p += dot(p, p.yzx + 3.33);
+    float dapple = fract((p.x + p.y) * p.z);
+    float light = dapple < 0.16 ? -0.09 : dapple > 0.88 ? 0.095 : 0.0;
+    color *= 1.0 + (light + (grain - 0.5) * 0.042) * (1.0 - fog);
+  }
   if (treeMaterial < -0.5) {
     bool bark = treeMaterial > -1.5;
     vec3 tile = floor(flecks / (bark ? vec3(1.0, 5.0, 1.0) : vec3(2.0)));
@@ -750,13 +759,13 @@ export function createCliffRenderer(canvas) {
   gl.enableVertexAttribArray(positions);
   gl.enableVertexAttribArray(colors);
   const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'orthographicHeight', 'modelOpacity', 'contactOpacity',
-    'groundOrigin', 'groundFocus', 'ownerHorizon', 'modelOffset', 'pickColor', 'pickOffset', 'windPhase', 'avatarCenter', 'animateTrees'].map(name =>
+    'groundSurface', 'groundOrigin', 'groundFocus', 'ownerHorizon', 'windOffset', 'pickColor', 'pickOffset', 'windPhase', 'avatarCenter', 'animateWind'].map(name =>
     [name, gl.getUniformLocation(program, name)]));
   gl.enable(gl.DEPTH_TEST);
   gl.uniform1f(uniforms.modelOpacity, 1);
   const worldBuffer = gl.createBuffer(), fadedBuffer = gl.createBuffer(), actorBuffer = gl.createBuffer(), shadowBuffer = gl.createBuffer();
   const groundBuffers = new Map();
-  let groundTiles = [], sceneOrigin;
+  let groundTiles = [], sceneOrigin, sceneEye, sceneFocus, grainOrigin;
   let windBuffer, hasWind = false;
 
   const treeShadowBuffer = gl.createBuffer();
@@ -794,12 +803,38 @@ export function createCliffRenderer(canvas) {
     gl.vertexAttribPointer(colors, 3, gl.FLOAT, false, 24, 12);
     gl.drawArrays(gl.TRIANGLES, 0, count);
   };
-  function drawGround() {
-    for (const { x, y, buffer, count } of groundTiles) {
-      gl.uniform2f(uniforms.modelOffset, x - sceneOrigin.x, y - sceneOrigin.y);
+  function drawGround(withPlants = false) {
+    if (!groundTiles.length) return;
+    // Subtract the tile origin before rounding to GPU floats. Both the camera
+    // and the pixel pattern then stay fixed across scene origin changes.
+    for (const { x, y, buffer, count, plantCount } of groundTiles) {
+      const dx = x - sceneOrigin.x, dy = y - sceneOrigin.y;
+      const fx = sceneFocus[0] - dx, fy = sceneFocus[1] - dy;
+      // Skip entire tiles outside the fragment shader's horizon.
+      if (Math.hypot(Math.max(0, -fx, fx - OWNER_GROUND_TILE_SIZE),
+        Math.max(0, -fy, fy - OWNER_GROUND_TILE_SIZE)) > 906) continue;
+      gl.uniform3f(uniforms.eye, sceneEye[0] - dx, sceneEye[1], sceneEye[2] - dy);
+      gl.uniform2f(uniforms.groundFocus, fx, fy);
+      gl.uniform2f(uniforms.groundOrigin, x * 0.625 % 256, y * 0.625 % 256);
+      gl.uniform1i(uniforms.groundSurface, 1);
       draw(buffer, count);
+      gl.uniform1i(uniforms.groundSurface, 0);
+      // The pick pass only needs solid ground. Plants share the tile upload.
+      if (withPlants && plantCount) {
+        const offset = count * 24;
+        gl.uniform2f(uniforms.windOffset, dx, dy);
+        gl.enableVertexAttribArray(flexAttribute);
+        gl.vertexAttribPointer(positions, 3, gl.FLOAT, false, 28, offset);
+        gl.vertexAttribPointer(colors, 3, gl.FLOAT, false, 28, offset + 12);
+        gl.vertexAttribPointer(flexAttribute, 1, gl.FLOAT, false, 28, offset + 24);
+        gl.drawArrays(gl.TRIANGLES, 0, plantCount);
+        gl.disableVertexAttribArray(flexAttribute);
+      }
     }
-    gl.uniform2f(uniforms.modelOffset, 0, 0);
+    gl.uniform3fv(uniforms.eye, sceneEye);
+    gl.uniform2fv(uniforms.groundFocus, sceneFocus);
+    gl.uniform2fv(uniforms.groundOrigin, grainOrigin);
+    gl.uniform2f(uniforms.windOffset, 0, 0);
   }
   function enableWind() {
     if (!hasWind) return;
@@ -849,18 +884,20 @@ export function createCliffRenderer(canvas) {
     build(edge, seed, trees, rocks, worldSeed, pieces = [], structure = { posts: [], coverings: [] }, spatial) {
       const scene = scenery(edge, seed, trees, rocks, worldSeed, pieces, structure, spatial);
       const origin = (spatial?.landscape || spatial?.owner) && edge.cliff.origin;
-      const grainOrigin = spatial?.owner
+      grainOrigin = spatial?.owner
         ? [(origin.x * 0.625) % 256, (origin.y * 0.625) % 256] : [origin?.x ?? 0, origin?.y ?? 0];
       gl.uniform2f(uniforms.groundOrigin, ...grainOrigin);
       sceneOrigin = edge.cliff.origin;
       const activeTiles = new Set();
       groundTiles = (spatial?.groundTiles ?? []).map(tile => {
-        const key = `${tile.x}:${tile.y}`;
+        const context = ownerGroundContext(tile, spatial.owner);
+        const key = `${worldSeed}:${tile.x}:${tile.y}:${context.key}`;
         activeTiles.add(key);
         if (!groundBuffers.has(key)) {
           const buffer = gl.createBuffer();
-          const count = upload(buffer, buildOwnerOrbitGroundTile(tile, worldSeed, spatial.reliefHeight), gl.STATIC_DRAW);
-          groundBuffers.set(key, { ...tile, buffer, count });
+          const { vertices, count, plantCount } = buildOwnerOrbitGroundTile(tile, worldSeed, spatial.reliefHeight, context);
+          upload(buffer, vertices, gl.STATIC_DRAW);
+          groundBuffers.set(key, { ...tile, buffer, count, plantCount });
         }
         return groundBuffers.get(key);
       });
@@ -932,8 +969,13 @@ export function createCliffRenderer(canvas) {
       gl.uniform1f(uniforms.orthographicHeight, camera.orthographicHeight ?? 0);
       for (const key of ['eye', 'forward', 'right', 'up']) gl.uniform3fv(uniforms[key], camera[key]);
       gl.uniform1f(uniforms.ownerHorizon, groundTiles.length ? 1 : 0);
-      gl.uniform2f(uniforms.groundFocus, player.worldX - edge.cliff.origin.x, player.worldY - edge.cliff.origin.y);
-      drawGround();
+      sceneEye = camera.eye;
+      sceneFocus = [player.worldX - edge.cliff.origin.x, player.worldY - edge.cliff.origin.y];
+      if (hasWind || groundTiles.length) {
+        gl.uniform1i(uniforms.animateWind, !pose.reducedMotion);
+        if (!pose.reducedMotion) gl.uniform3fv(uniforms.windPhase, windPhase(edge.cliff.origin, window.performance.now() / 1000));
+      }
+      drawGround(true);
       if (treeShadowCount) {
         gl.bindBuffer(gl.ARRAY_BUFFER, treeShadowBuffer);
         drawShadow(treeShadowCount, 0.85);
@@ -941,8 +983,6 @@ export function createCliffRenderer(canvas) {
       if (hasWind) {
         gl.uniform3f(uniforms.avatarCenter, player.worldX - edge.cliff.origin.x,
           (travel.avatarElevation ?? rockyCliffHeight(edge.cliff, player)) + 26, player.worldY - edge.cliff.origin.y);
-        gl.uniform1i(uniforms.animateTrees, !pose.reducedMotion);
-        if (!pose.reducedMotion) gl.uniform3fv(uniforms.windPhase, windPhase(edge.cliff.origin, window.performance.now() / 1000));
         enableWind();
       }
       draw(worldBuffer, surfaces);
