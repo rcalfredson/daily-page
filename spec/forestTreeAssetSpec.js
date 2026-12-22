@@ -92,6 +92,16 @@ describe('v3 forest runtime tree assets', () => {
     }
   });
 
+  it('keeps deciduous crown forms and stature stable across spatial rebuilds', () => {
+    const crown = seed => generateForestTreeAssetV3(post, {
+      seed, phenotype: DECIDUOUS_PHENOTYPE, includeSpatial: true
+    }).spatial.crown;
+    const forms = [1, 17, 101].map(crown);
+    expect(forms.map(style => style.form)).toEqual(['spreading', 'willow', 'poplar']);
+    expect(crown(17)).toEqual(forms[1]);
+    expect(new Set(forms.map(style => style.stature)).size).toBe(3);
+  });
+
   it('can send the same specimen as a spatial asset without changing the sprite', () => {
     for (const phenotype of FOREST_PHENOTYPES) {
       const generation = generateForestTreeV3(post, { seed: 202, phenotype });
