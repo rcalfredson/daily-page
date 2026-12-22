@@ -34,15 +34,18 @@ attribute vec2 texCoord;
 attribute vec3 windFlex;
 uniform vec3 eye, forward, right, up;
 uniform float aspect, framing, orthographicHeight;
-uniform vec3 windPhase;
+uniform vec3 windPhase, avatarCenter;
+uniform bool animateTrees;
 uniform vec2 modelOffset;
 varying vec3 pigment;
+varying float treeVisibility;
 varying float distance;
 varying vec3 landscape;
 varying vec2 uv;
 void main() {
   vec3 bent = position;
-  if (windFlex.x > 0.0 || windFlex.y > 0.0) {
+  bool writingTree = windFlex.x > 0.0 || windFlex.y > 0.0;
+  if (animateTrees && writingTree) {
     float cycle = fract(windPhase.x - dot(position.xz, vec2(${GUST_WAVE.join(', ')})));
     float pulse = smoothstep(0.08, 0.23, cycle) * (1.0 - smoothstep(0.25, 0.66, cycle));
     float strength = 0.77 + 0.23 * sin(windPhase.y - dot(position.xz, vec2(${GUST_ENVELOPE.join(', ')})));
@@ -63,6 +66,21 @@ void main() {
     gl_Position = vec4(dot(relative, right) * 2.0 / (aspect * orthographicHeight),
       dot(relative, up) * 2.0 / orthographicHeight + framing, (z - 6.0) / 897.0 - 1.0, 1.0);
   }
+  // Clear the sightline through foreground foliage around the player's silhouette.
+  treeVisibility = 1.0;
+  if (writingTree) {
+    vec3 delta = bent - avatarCenter;
+    float ahead = -dot(delta, forward);
+    // In perspective the avatar may be off axis when the camera is tilted.
+    if (orthographicHeight == 0.0) {
+      vec3 sight = avatarCenter - eye;
+      float avatarDepth = max(1.0, dot(sight, forward));
+      delta = (delta * avatarDepth + sight * ahead) / max(1.0, z);
+    }
+    vec2 offset = vec2(dot(delta, right), dot(delta, up));
+    float radius = length(offset / vec2(19.0, 34.0));
+    treeVisibility -= 0.96 * smoothstep(0.0, 20.0, ahead) * (1.0 - smoothstep(0.6, 1.12, radius));
+  }
   pigment = color;
   uv = texCoord;
   distance = orthographicHeight > 0.0 ? 0.0 : z;
@@ -72,10 +90,12 @@ const fragmentSource = `
 precision mediump float;
 uniform float modelOpacity, contactOpacity;
 uniform vec4 pickColor;
+uniform vec2 pickOffset;
 uniform vec2 groundOrigin;
 uniform vec2 groundFocus;
 uniform float ownerHorizon;
 varying vec3 pigment;
+varying float treeVisibility;
 varying float distance;
 varying vec3 landscape;
 varying vec2 uv;
@@ -84,6 +104,10 @@ void main() {
   if (ownerHorizon > 0.0) {
     visibility = 1.0 - smoothstep(550.0, 900.0, length(landscape.xz - groundFocus));
     if (visibility <= 0.0) discard;
+  }
+  if (treeVisibility < 1.0) {
+    float threshold = fract(dot(floor(gl_FragCoord.xy + pickOffset), vec2(0.75488, 0.56984)));
+    if (threshold >= treeVisibility) discard;
   }
   if (pickColor.a > 0.0) {
     gl_FragColor = pickColor;
@@ -168,13 +192,27 @@ const LEAF_VERTEX_LEVERS = LEAF_FACETS.flat().map(corner => LEAF_LEVER[corner]);
 
 function paintSpatialWritingTree(model, base, tree, distant) {
   const { branches, foliage, rootFlare, bark, palette } = tree.spatial;
-  const size = tree.scale;
+  const { form, stature = 1.5, spread: crownSpread = 1, warmth = 0 } = tree.spatial.crown ?? {};
+  const conifer = form === 'conifer', willow = form === 'willow', poplar = form === 'poplar';
+  const size = tree.scale * stature;
+  const vertical = size * (conifer || poplar ? 1.17 : willow ? 0.91 : 1);
+  const breadth = size * (poplar ? 0.54 : willow ? 1.16 : crownSpread);
+  const sample = index => ((index + 1) * 0.61803398875) % 1;
+  const top = branches.reduce((max, branch) => Math.max(max, branch[2]), 1);
   const wood = hexColor(bark), colors = palette.map(hexColor);
-  const position = (x, y, z) => add(base, [x * size, y * size, z * size]);
+  const position = (x, y, z) => add(base, [x * breadth, y * vertical, z * breadth]);
+  const tints = colors.map(([r, g, b]) => [r * (1 + warmth), g, b * (1 - warmth)]);
+  // Blend the lower branches into a fluted trunk.
+  for (let i = 0; i < 5; i++) {
+    const angle = i * Math.PI * 0.4 + crownSpread;
+    const reach = branches[0][4] * (1.1 + sample(i) * 0.65);
+    model.timber(position(Math.cos(angle) * reach, 0, Math.sin(angle) * reach),
+      position(0, 8 + sample(i) * 6, 0), size * 0.82, wood, size * 1.65);
+  }
   const radius = value => value * size * Math.SQRT1_2;
   const [flareHeight, flareWidth] = rootFlare;
   const rootRadius = branches[0][4];
-  model.timber(base, position(0, flareHeight, 0), radius(rootRadius + flareWidth), wood, radius(rootRadius));
+  model.timber(base, position(0, flareHeight, 0), radius(rootRadius + flareWidth * 0.62), wood, radius(rootRadius));
 
   for (const [parent, x, y, z, width] of branches) {
     if (parent < 0 || distant && width < 0.7) continue;
@@ -184,26 +222,62 @@ function paintSpatialWritingTree(model, base, tree, distant) {
   const leavesStart = model.vertices.length / 6;
   const leafMotion = [];
   const step = distant ? 3 : 1;
-  const spread = distant ? 1.32 : 1;
-  for (let i = 0; i < foliage.length; i += step) {
-    const [x, y, z, rx, ry, angle, shade] = foliage[i];
-    const c = Math.cos(angle), s = Math.sin(angle);
-    // Fold each leaf around its midrib and vary its orientation through the crown.
-    const yaw = Math.atan2(x, Math.abs(z) + 14) * 0.7 + Math.sin(angle * 3) * 0.4;
+  const spread = (distant ? 1.32 : 1) * (conifer ? 2.45 : poplar ? 1.28 : 1.55);
+  function spray(i, x, y, z, rx, ry, angle, shade) {
+    // Tilt clusters in three dimensions so the canopy closes from above as well as in profile.
+    const yaw = i * 2.399963 + angle;
     const side = Math.cos(yaw), depth = Math.sin(yaw);
+    const tilt = Math.sin(i * 1.73) * 1.15;
+    const rise = Math.cos(tilt), slope = Math.sin(tilt);
+    const c = Math.cos(angle), s = Math.sin(angle);
     const leaf = (u, v, rib = 0) => {
-      const horizontal = (u * c - v * s) * spread;
-      return position(x + horizontal * side - rib * depth, y + (u * s + v * c) * spread,
-        z + horizontal * depth + rib * side);
+      const across = (u * c - v * s) * spread;
+      const along = (u * s + v * c) * spread;
+      const forward = along * slope + rib * rise;
+      return position(x + across * side - forward * depth, y + along * rise - rib * slope,
+        z + across * depth + forward * side);
     };
-    const points = [leaf(0, ry), leaf(0, 0, rx * 0.8), leaf(rx, 0), leaf(0, -ry), leaf(-rx, 0)];
-    const lit = colors[shade], shaded = colors[Math.max(3, shade)];
+    const points = [leaf(0, ry), leaf(0, 0, rx), leaf(rx, 0), leaf(0, -ry), leaf(-rx, 0)];
+    const light = y / top - (x + z) / 165 + Math.sin(x * 0.24 + z * 0.13) * 0.12;
+    const tone = Math.max(0, Math.min(4, Math.round(shade * 0.48 + 3.1 - light * 3.35)));
+    const lit = tints[tone], shaded = tints[Math.min(4, tone + 1)];
     for (const [facet, [a, b, c]] of LEAF_FACETS.entries()) {
       model.triangle(points[a], points[b], points[c], facet === 1 || facet === 2 ? shaded : lit, false);
     }
     leafMotion.push({ reach: Math.min(1.5, ry * size * 0.42), phase: (i * 2.399963 + yaw) % (2 * Math.PI) });
   }
-  return { leavesStart, leafMotion };
+  for (let i = 0; i < foliage.length; i += step) {
+    spray(i, ...foliage[i]);
+    // Fill the interior from the same branch tips. Conifers carry wider, tiered fans.
+    if (i % 2 && !conifer) continue;
+    const [x, y, z, rx, ry, angle, shade] = foliage[i];
+    const inset = 0.32 + 0.45 * sample(i);
+    const lift = conifer ? -5 : 5;
+    spray(i + 0.5, x * inset, y + lift, z * inset, rx * 1.65, ry * 1.3, -angle, shade);
+    if (conifer) spray(i + 0.25, -z, y - 3, x, rx * 1.6, ry, angle, shade);
+  }
+  if (willow) {
+    // Cascades hang from the outer sprays, sharing their flex and wind phase.
+    for (let i = 0; i < foliage.length; i += distant ? 12 : 4) {
+      const [x, y, z] = foliage[i];
+      if (Math.hypot(x, z) < 24) continue;
+      const length = Math.min(y - 15, 14 + sample(i) * 33);
+      const phase = i * 2.399963;
+      const strand = t => position(x + Math.sin(phase + t * 3) * t * 2, y - t * length, z + t * 3);
+      for (let k = 0; k < 5; k++) {
+        const t = (k + 0.5) / 5;
+        const center = strand(t);
+        const offset = scale([Math.cos(phase), 0, Math.sin(phase)], size * (2.6 - t));
+        const points = [strand(k / 5), add(center, [0, 0, size]), add(center, offset),
+          strand((k + 1) / 5), subtract(center, offset)];
+        for (const [a, b, c] of LEAF_FACETS) {
+          model.triangle(points[a], points[b], points[c], tints[a < 2 ? 2 : 3], false);
+        }
+        leafMotion.push({ reach: t * 1.5, phase });
+      }
+    }
+  }
+  return { leavesStart, leafMotion, height: top * vertical };
 }
 
 function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, spatial) {
@@ -211,6 +285,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
   const owner = spatial?.owner;
   const targets = [];
   const windRanges = [];
+  const treeShadows = [];
   function target(kind, id, paint) {
     const first = model.vertices.length / 6;
     paint();
@@ -426,8 +501,8 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
     const paint = () => {
       if (p.spatial) {
         const start = model.vertices.length / 6;
-        const { leavesStart, leafMotion } = paintSpatialWritingTree(model, local, p, !owner && distance > 540);
-        const height = p.spatial.branches.reduce((top, branch) => Math.max(top, branch[2]), 1) * p.scale;
+        const { leavesStart, leafMotion, height } = paintSpatialWritingTree(model, local, p, !owner && distance > 540);
+        treeShadows.push(...contactVertices(local, cliff, Math.min(4, height / 55)));
         windRanges.push({ start, leavesStart, leafMotion, end: model.vertices.length / 6, base: local[1], height });
       } else {
         const variation = spatial?.landscape || owner
@@ -551,7 +626,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
         part.width / 2, part.height, part.depth / 2, color);
     }
   }
-  return { solid: model.vertices, faded: faded.vertices, targets, windRanges };
+  return { solid: model.vertices, faded: faded.vertices, targets, windRanges, treeShadows };
 }
 
 function treeWindFlex(solid, ranges) {
@@ -625,13 +700,13 @@ export function orthographicRay(canvas, camera, dockHeight, x, y) {
 
 // Small enough to read as contact under the boots. Sample a grid so it lies
 // on the climb and ledge instead of floating at the avatar's origin height.
-function contactVertices(base, cliff) {
+function contactVertices(base, cliff, radius = 1) {
   const steps = 6;
   const away = unit([-SUN[0], 0, -SUN[2]]);
   const crosswise = [-away[2], 0, away[0]];
   const point = (column, row) => {
     const u = column / steps, v = row / steps;
-    const [x, , z] = add(base, add(scale(crosswise, (u - 0.5) * 25), scale(away, (v - 0.5) * 19 + 2.6)));
+    const [x, , z] = add(base, add(scale(crosswise, (u - 0.5) * 25 * radius), scale(away, ((v - 0.5) * 19 + 2.6) * radius)));
     const y = rockyCliffHeight(cliff, { worldX: cliff.origin.x + x, worldY: cliff.origin.y + z }) + 1.38;
     return [x, y, z, u, v];
   };
@@ -665,19 +740,24 @@ export function createCliffRenderer(canvas) {
   gl.enableVertexAttribArray(positions);
   gl.enableVertexAttribArray(colors);
   const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'orthographicHeight', 'modelOpacity', 'contactOpacity',
-    'groundOrigin', 'groundFocus', 'ownerHorizon', 'modelOffset', 'pickColor', 'windPhase'].map(name =>
+    'groundOrigin', 'groundFocus', 'ownerHorizon', 'modelOffset', 'pickColor', 'pickOffset', 'windPhase', 'avatarCenter', 'animateTrees'].map(name =>
     [name, gl.getUniformLocation(program, name)]));
   gl.enable(gl.DEPTH_TEST);
   gl.uniform1f(uniforms.modelOpacity, 1);
   const worldBuffer = gl.createBuffer(), fadedBuffer = gl.createBuffer(), actorBuffer = gl.createBuffer(), shadowBuffer = gl.createBuffer();
   const groundBuffers = new Map();
   let groundTiles = [], sceneOrigin;
-  let windBuffer, hasWind = false, windActive = false;
+  let windBuffer, hasWind = false;
 
+  const treeShadowBuffer = gl.createBuffer();
+  let treeShadowCount = 0;
   function drawContact(base, cliff, opacity) {
     const vertices = contactVertices(base, cliff);
     gl.bindBuffer(gl.ARRAY_BUFFER, shadowBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.DYNAMIC_DRAW);
+    drawShadow(vertices.length / 5, opacity);
+  }
+  function drawShadow(count, opacity) {
     gl.vertexAttribPointer(positions, 3, gl.FLOAT, false, 20, 0);
     gl.vertexAttribPointer(textureCoordinates, 2, gl.FLOAT, false, 20, 12);
     gl.disableVertexAttribArray(colors);
@@ -686,7 +766,7 @@ export function createCliffRenderer(canvas) {
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
     gl.uniform1f(uniforms.contactOpacity, 0.46 * opacity);
-    gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 5);
+    gl.drawArrays(gl.TRIANGLES, 0, count);
     gl.uniform1f(uniforms.contactOpacity, 0);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
@@ -712,13 +792,13 @@ export function createCliffRenderer(canvas) {
     gl.uniform2f(uniforms.modelOffset, 0, 0);
   }
   function enableWind() {
-    if (!windActive) return;
+    if (!hasWind) return;
     gl.bindBuffer(gl.ARRAY_BUFFER, windBuffer);
     gl.vertexAttribPointer(flexAttribute, 3, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(flexAttribute);
   }
   function disableWind() {
-    if (windActive) gl.disableVertexAttribArray(flexAttribute);
+    if (hasWind) gl.disableVertexAttribArray(flexAttribute);
   }
   function drawPanelPreview({ faces, color }, origin) {
     const vertices = [];
@@ -782,6 +862,9 @@ export function createCliffRenderer(canvas) {
       surfaces = upload(worldBuffer, scene.solid, gl.STATIC_DRAW);
       fadedSurfaces = upload(fadedBuffer, scene.faded, gl.STATIC_DRAW);
       targets = scene.targets;
+      treeShadowCount = scene.treeShadows.length / 5;
+      gl.bindBuffer(gl.ARRAY_BUFFER, treeShadowBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(scene.treeShadows), gl.STATIC_DRAW);
       hasWind = scene.windRanges.length > 0;
       if (hasWind) {
         windBuffer ??= gl.createBuffer();
@@ -799,7 +882,9 @@ export function createCliffRenderer(canvas) {
         return null;
       }
       // Render only the tapped pixel, using the same projection and opaque geometry.
-      gl.viewport(-Math.floor(x * width), Math.floor(y * height) - height + 1, width, height);
+      const pixelX = Math.floor(x * width), pixelY = height - 1 - Math.floor(y * height);
+      gl.viewport(-pixelX, -pixelY, width, height);
+      gl.uniform2f(uniforms.pickOffset, pixelX, pixelY);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.DITHER);
       gl.uniform4f(uniforms.pickColor, 0, 0, 0, 1);
@@ -820,6 +905,7 @@ export function createCliffRenderer(canvas) {
       gl.enable(gl.DITHER);
       gl.uniform4f(uniforms.pickColor, 0, 0, 0, 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.uniform2f(uniforms.pickOffset, 0, 0);
       gl.viewport(0, 0, width, height);
       const target = targets[pixel[0] + (pixel[1] << 8) + (pixel[2] << 16) - 1];
       return target ? { kind: target.kind, id: target.id } : null;
@@ -838,9 +924,15 @@ export function createCliffRenderer(canvas) {
       gl.uniform1f(uniforms.ownerHorizon, groundTiles.length ? 1 : 0);
       gl.uniform2f(uniforms.groundFocus, player.worldX - edge.cliff.origin.x, player.worldY - edge.cliff.origin.y);
       drawGround();
-      windActive = hasWind && !pose.reducedMotion;
-      if (windActive) {
-        gl.uniform3fv(uniforms.windPhase, windPhase(edge.cliff.origin, window.performance.now() / 1000));
+      if (treeShadowCount) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, treeShadowBuffer);
+        drawShadow(treeShadowCount, 0.85);
+      }
+      if (hasWind) {
+        gl.uniform3f(uniforms.avatarCenter, player.worldX - edge.cliff.origin.x,
+          (travel.avatarElevation ?? rockyCliffHeight(edge.cliff, player)) + 26, player.worldY - edge.cliff.origin.y);
+        gl.uniform1i(uniforms.animateTrees, !pose.reducedMotion);
+        if (!pose.reducedMotion) gl.uniform3fv(uniforms.windPhase, windPhase(edge.cliff.origin, window.performance.now() / 1000));
         enableWind();
       }
       draw(worldBuffer, surfaces);

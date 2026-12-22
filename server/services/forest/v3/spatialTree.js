@@ -1,5 +1,21 @@
+import { createRandom, hashSeed } from './random.js';
+import { DECIDUOUS_PHENOTYPE_ID, HIGHLAND_CONIFER_PHENOTYPE_ID } from './phenotype.js';
+
+function crownStyle(phenotype, seed) {
+  const random = createRandom(hashSeed(`crown:${seed}`));
+  const stature = 1.24 + random() * 0.82;
+  const shape = random();
+  let form = 'spreading';
+  if (phenotype.id === HIGHLAND_CONIFER_PHENOTYPE_ID) form = 'conifer';
+  if (phenotype.id === DECIDUOUS_PHENOTYPE_ID) {
+    if (shape < 0.28) form = 'willow';
+    if (shape > 0.74) form = 'poplar';
+  }
+  return { form, stature, spread: 0.8 + random() * 0.24, warmth: (random() - 0.5) * 0.34 };
+}
+
 // Use the raster camera's horizontal axes so its familiar front reads from the south.
-export function buildSpatialTree({ phenotype, nodes, wood, foliage }) {
+export function buildSpatialTree({ phenotype, seed, nodes, wood, foliage }) {
   const { groundY, cameraYaw, crown, perspectiveStrength } = phenotype;
   const cosine = Math.cos(cameraYaw);
   const sine = Math.sin(cameraYaw);
@@ -31,6 +47,7 @@ export function buildSpatialTree({ phenotype, nodes, wood, foliage }) {
   });
   return {
     version: 1,
+    crown: crownStyle(phenotype, seed),
     bark: wood.palette.mid,
     palette: [highlight, light, mid, dark, deep],
     rootFlare: [phenotype.rootFlareHeight, phenotype.rootFlareStrength],
