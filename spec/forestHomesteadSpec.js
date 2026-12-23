@@ -14,7 +14,7 @@ import { availableOrchardDyes, orchardCairnBlocks, orchardPlotApproach, orchardR
   orchardStarterTreeId, orchardTreeForm, orchardVariety, plantedOrchardTreeForm } from '../public/js/forest-orchard.js';
 import { planForestOrchard } from '../server/services/forestOrchardPlanner.js';
 import { planWalledOrchard, provisionerFits } from '../server/services/forestOrchardOutingPlanner.js';
-import { homesteadPlacementAllowed, homesteadTerrainProtections } from '../server/services/forestHomesteadStore.js';
+import { readForestHomesteadStore, homesteadPlacementAllowed, homesteadTerrainProtections } from '../server/services/forestHomesteadStore.js';
 import { outingBlocks, preservingHearth, provisionerSite, QUINCE_FIRST_GROWTH_MS, quincePickingDay, walledOrchardSite,
   worldPoint } from '../public/js/forest-orchard-outing.js';
 import { itemCount, QUINCE_JAM, quickStepMultiplier, TANSY_OFFER, WOVEN_TRIM } from '../public/js/forest-village-goods.js';
@@ -60,6 +60,112 @@ function harness(overrides = {}) {
 }
 const mutate = (h, input) => h.service.mutate({ ownerUserId: OWNER, command: input });
 const establish = h => mutate(h, command('establish', 0));
+
+describe('independent owner construction', () => {
+  function fresh() {
+    const current = world();
+    const empty = { find: () => ({ sort: () => ({ limit: () => query([]) }) }) };
+    const geography = buildForestHomesteadGeography({ TreeModel: empty, MarkerModel: empty,
+      amberClearingEnabled: () => true,
+      readGarden: async () => ({ plants: [{ plantId: 'garden', worldX: 5200, worldY: 5100 }] }) });
+    const WorldModel = {
+      findOne: () => query(current),
+      updateOne: jasmine.createSpy('update').and.callFake(async (filter, { $set, $unset }) => {
+        expect(filter.ownerUserId).toBe(OWNER);
+        expect(filter.forestId).toBe(FOREST);
+        expect(filter.schemaVersion).toBe(1);
+        expect(filter['construction.revision']).toEqual(current.construction?.revision ?? { $exists: false });
+        Object.assign(current, copy($set));
+        if ($unset?.construction) delete current.construction;
+        return { matchedCount: 1 };
+      })
+    };
+    return { ...harness({ ...geography, independentEnabled: id => id === OWNER, guidedStart: true, WorldModel }), current };
+  }
+  const read = h => buildForestHomesteadService(h.options).read({ ownerUserId: OWNER });
+  const upright = (revision, x, y) => command('spatial-edit', revision, { edit: {
+    action: 'establish', id: crypto.randomUUID(), point: { x, y, z: 0 }, height: 48
+  } });
+  it('projects one allocation, builds in distant places and protects both without publishing a home', async () => {
+    const h = fresh();
+    const initial = await read(h);
+    expect(initial.established).toBeFalse();
+    expect(initial.holdings).toEqual({ timber: 96, cloth: 24 });
+    expect(h.current.construction).toBeUndefined();
+    const first = upright(0, 5000, 5000);
+    await mutate(h, first);
+    expect((await mutate(h, first)).operation.replayed).toBeTrue();
+    await expectAsync(mutate(h, upright(0, -9200, 5000))).toBeRejectedWithError('CONSTRUCTION_CONFLICT');
+    await mutate(h, upright(1, -9200, 5000));
+    const bench = command('piece-place', 2, { kind: 'bench', point: { x: -9100, y: 5000 }, rotation: 0 });
+    await mutate(h, bench);
+    const saved = await read(h);
+    expect(saved.holdings.timber).toBe(86);
+    expect(saved.spatial.members.length).toBe(2);
+    expect(saved.receipts).toBeUndefined();
+    expect(saved.established).toBeFalse();
+    expect(h.record()).toBeNull();
+    expect(h.current.schemaVersion).toBe(1);
+    expect(h.current.construction.layout).toBeUndefined();
+    const stored = await readForestHomesteadStore({ ownerUserId: OWNER, world: h.current });
+    const protections = homesteadTerrainProtections(stored);
+    for (const x of [5000, -9200, -9100]) {
+      for (const writer of ['writing', 'garden', 'marker']) {
+        expect(homesteadPlacementAllowed(stored, { writer, worldX: x, worldY: 5000 })).toBeFalse();
+      }
+      expect(protections.some(p => p.x === x && p.y === 5000)).toBeTrue();
+    }
+    await mutate(h, command('piece-pack', 3, { pieceId: bench.operationId }));
+    await mutate(h, command('spatial-edit', 4, { edit: { action: 'pack', id: first.edit.id } }));
+    expect((await read(h)).holdings.timber).toBe(94);
+  });
+  it('enforces the development gate, placement constraints, revision fence and material accounting', async () => {
+    const h = fresh();
+    for (const [x, y] of [[0, 0], [5200, 5100]]) {
+      await expectAsync(mutate(h, upright(0, x, y))).toBeRejectedWithError('HOME_STRUCTURE_BLOCKED');
+    }
+    await expectAsync(mutate(h, command('supplies', 0))).toBeRejectedWithError('HOME_NOT_ESTABLISHED');
+    await expectAsync(mutate(h, { ...upright(0, 600, 900), forestId: crypto.randomUUID() }))
+      .toBeRejectedWithError('HOME_FOREST_CHANGED');
+    expect(h.current.construction).toBeUndefined();
+    await mutate(h, upright(0, 600, 900));
+    const bench = command('piece-place', 1, { kind: 'bench', point: { x: 600, y: 900 }, rotation: 0 });
+    await expectAsync(mutate(h, bench)).toBeRejectedWithError('HOME_PIECE_BLOCKED');
+    const disabled = buildForestHomesteadService({ ...h.options, independentEnabled: () => false });
+    await expectAsync(disabled.mutate({ ownerUserId: OWNER, command: bench })).toBeRejectedWithError('HOME_DISABLED');
+    h.options.WorldModel.updateOne.and.resolveTo({ matchedCount: 0 });
+    await expectAsync(mutate(h, upright(1, 5000, 5000))).toBeRejectedWithError('HOME_CONFLICT');
+    h.current.construction.holdings.timber++;
+    await expectAsync(read(h)).toBeRejectedWithError('HOME_UNAVAILABLE');
+  });
+  it('keeps the projected allocation usable when the clearing is the first save', async () => {
+    const h = fresh();
+    const plan = await h.options.planSite({ ownerUserId: OWNER, world: h.current });
+    const establishFirst = command('establish', 0, { site: plan.parking });
+    const home = await mutate(h, establishFirst);
+    expect(home.starterSuppliesClaimed).toBeTrue();
+    expect((await read(h)).holdings).toEqual({ timber: 96, cloth: 24 });
+    await mutate(h, upright(1, 5000, 5000));
+    expect((await mutate(h, establishFirst)).operation.replayed).toBeTrue();
+    await expectAsync(mutate(h, command('supplies', 2))).toBeRejectedWithError('HOME_SUPPLIES_UNAVAILABLE');
+    expect((await read(h)).holdings).toEqual({ timber: 94, cloth: 24 });
+  });
+  it('keeps the same pieces, revision history and budget if the optional clearing is accepted later', async () => {
+    const h = fresh();
+    const first = upright(0, 400, 0);
+    const saved = await mutate(h, first);
+    const plan = await h.options.planSite({ ownerUserId: OWNER, world: h.current });
+    expect(plan.home).not.toEqual({ x: 400, y: 0 });
+    const home = await mutate(h, command('establish', 1, { site: plan.parking }));
+    expect(home.established).toBeTrue();
+    expect(home.starterSuppliesClaimed).toBeTrue();
+    expect(home.spatial).toEqual(saved.spatial);
+    expect(h.current.construction).toBeUndefined();
+    expect((await read(h)).holdings).toEqual(saved.holdings);
+    expect((await mutate(h, first)).operation.replayed).toBeTrue();
+    await expectAsync(mutate(h, command('supplies', 2))).toBeRejectedWithError('HOME_SUPPLIES_UNAVAILABLE');
+  });
+});
 
 describe('transactional homestead authority', () => {
   it('requires explicit enablement and integrated planning/placement before publishing anything', async () => {

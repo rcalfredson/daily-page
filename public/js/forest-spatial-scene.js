@@ -313,7 +313,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     const from = player(), record = read(), solids = obstacles();
     const key = JSON.stringify([record.revision, edit]);
     if (draftEdit?.key !== key || draftEdit.solids !== solids) {
-      const result = editSpatialBuild(record, edit, groundAt, solids);
+      const result = editSpatialBuild(record, edit, groundAt, solids, { preview: true });
       draftEdit = { key, solids, result, space: result.problem ? null : spatialBuildSpace(result, groundAt, solids) };
     }
     const next = draftEdit.result;

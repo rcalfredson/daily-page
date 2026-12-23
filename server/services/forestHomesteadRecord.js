@@ -171,30 +171,13 @@ export function validateHomestead(record, scope) {
     || counterJars > 0 && record.village?.version !== 2
     || hasVillage && !validVillage(record, counterJars)
     || hasStructures && !validStructures(record.structures)
-    || Object.hasOwn(record, 'spatial') && !validSpatialBuild(record.spatial)
-    || hasPieces && (!Array.isArray(record.pieces) || record.pieces.length > FOREST_BUILDING_LIMIT
-      || [...record.pieces].some(piece => !exact(piece, ['id', 'kind', 'point', 'rotation', 'timber',
-        ...(piece && Object.hasOwn(piece, 'item') ? ['item'] : [])])
-        || typeof piece.id !== 'string' || !HOMESTEAD_UUID.test(piece.id)
-        || typeof piece.kind !== 'string' || !Object.hasOwn(FOREST_BUILDING_PIECES, piece.kind)
-        || !forestBuildingPositionValid(piece.point, piece.rotation)
-        || Object.hasOwn(piece, 'item') && (typeof piece.item !== 'string' || FOREST_BUILDING_PIECES[piece.kind].accepts !== piece.item)
-        || !Number.isSafeInteger(piece.timber) || piece.timber < 1)
-      || new Set(record.pieces.map(piece => piece.id)).size !== record.pieces.length)
+    || !validConstructionState(record)
     || built && Object.hasOwn(ORCHARD_DYE_PALETTES, record.cartDesign.cloth) && !availableOrchardDyes(record).includes(record.cartDesign.cloth)
     || !materials(record.holdings) || !materials(record.cartCommitment)
     || !Object.keys(HOMESTEAD_MATERIAL_CAPACITY).every(k =>
       (built || record.cartCommitment[k] === 0)
       && record.holdings[k] + record.cartCommitment[k] + (k === 'timber' ? forestBuildingTimber(record.pieces) + structureTimber(record.structures) + spatialBuildTimber(record.spatial) : 0)
-        === (onboarding && !record.starterSuppliesClaimed ? 0 : HOMESTEAD_MATERIAL_CAPACITY[k]))
-    || !Number.isSafeInteger(record.revision) || record.revision < 1
-    || !Array.isArray(record.receipts) || !record.receipts.length || record.receipts.length > HOMESTEAD_RECEIPT_LIMIT
-    || record.receipts.length > record.revision
-    || new Set(record.receipts.map(r => r?.operationId)).size !== record.receipts.length
-    || record.receipts.some((r, i) => !exact(r, ['operationId', 'digest', 'revision'])
-      || !HOMESTEAD_UUID.test(r.operationId) || !/^[A-Za-z0-9_-]{43}$/.test(r.digest)
-      || r.revision !== record.revision - record.receipts.length + i + 1)
-    || !(record.changedAt instanceof Date) || !Number.isFinite(record.changedAt.getTime())) {
+        === (onboarding && !record.starterSuppliesClaimed ? 0 : HOMESTEAD_MATERIAL_CAPACITY[k]))) {
     throw new ForestHomesteadError('HOME_UNAVAILABLE');
   }
   return record;
@@ -205,4 +188,37 @@ export function validateHomestead(record, scope) {
 export function homesteadCartCost(design) {
   if (!validateConstructionDesign('cart', design)) throw new ForestHomesteadError('HOME_INVALID_INPUT');
   return constructionCartCost(design);
+}
+
+function validConstructionState(record) {
+  const hasPieces = Object.hasOwn(record, 'pieces');
+  return !(Object.hasOwn(record, 'spatial') && !validSpatialBuild(record.spatial)
+    || hasPieces && (!Array.isArray(record.pieces) || record.pieces.length > FOREST_BUILDING_LIMIT
+      || [...record.pieces].some(piece => !exact(piece, ['id', 'kind', 'point', 'rotation', 'timber',
+        ...(piece && Object.hasOwn(piece, 'item') ? ['item'] : [])])
+        || typeof piece.id !== 'string' || !HOMESTEAD_UUID.test(piece.id)
+        || typeof piece.kind !== 'string' || !Object.hasOwn(FOREST_BUILDING_PIECES, piece.kind)
+        || !forestBuildingPositionValid(piece.point, piece.rotation)
+        || Object.hasOwn(piece, 'item') && (typeof piece.item !== 'string' || FOREST_BUILDING_PIECES[piece.kind].accepts !== piece.item)
+        || !Number.isSafeInteger(piece.timber) || piece.timber < 1)
+      || new Set(record.pieces.map(piece => piece.id)).size !== record.pieces.length)
+    || !Number.isSafeInteger(record.revision) || record.revision < 1
+    || !Array.isArray(record.receipts) || !record.receipts.length || record.receipts.length > HOMESTEAD_RECEIPT_LIMIT
+    || record.receipts.length > record.revision
+    || new Set(record.receipts.map(r => r?.operationId)).size !== record.receipts.length
+    || record.receipts.some((r, i) => !exact(r, ['operationId', 'digest', 'revision'])
+      || !HOMESTEAD_UUID.test(r.operationId) || !/^[A-Za-z0-9_-]{43}$/.test(r.digest)
+      || r.revision !== record.revision - record.receipts.length + i + 1)
+    || !(record.changedAt instanceof Date) || !Number.isFinite(record.changedAt.getTime()));
+}
+
+export function validateWorldConstruction(record) {
+  if (record === undefined) return null;
+  if (!exact(record, ['version', 'holdings', 'pieces', 'spatial', 'revision', 'receipts', 'changedAt'])
+    || record.version !== 1 || !validConstructionState(record)
+    || record.pieces.some(piece => Object.hasOwn(piece, 'item'))
+    || !materials(record.holdings) || record.holdings.cloth !== HOMESTEAD_MATERIAL_CAPACITY.cloth
+    || record.holdings.timber + forestBuildingTimber(record.pieces) + spatialBuildTimber(record.spatial)
+      !== HOMESTEAD_MATERIAL_CAPACITY.timber) throw new ForestHomesteadError('HOME_UNAVAILABLE');
+  return record;
 }

@@ -98,7 +98,7 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
   }
   async function planSite(args) {
     const landscape = await geography(args, { minX: -3600, maxX: 3600, minY: -3600, maxY: 3600 });
-    const plan = planHomeCartSite(landscape);
+    const plan = planHomeCartSite(args.world.construction ? withBuildingPieces(landscape, args.world.construction) : landscape);
     if (plan.status !== 'ready') throw new ForestHomesteadError('HOME_SITE_UNAVAILABLE');
     return plan;
   }
@@ -129,7 +129,7 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
     const fence = piece.kind === 'fence';
     const radius = fence ? 144 : FOREST_BUILDING_PIECES[piece.kind].radius;
     if (!forestBuildingSiteAllowed(record, piece)) return false;
-    const stone = amberClearingEnabled(args.ownerUserId)
+    const stone = record.layout && amberClearingEnabled(args.ownerUserId)
       && amberClearingStoneFootprint(amberClearingStone(record.layout.route));
     const footprint = forestBuildingFootprint(piece);
     if (stone && footprint.some(disc => discIntersectsRectangle(disc, stone))) return false;
@@ -284,6 +284,7 @@ export function buildForestHomesteadGeography({ TreeModel = ForestWritingTree, M
     }
   }
   function fixedHomesteadClear(next, enabled) {
+    if (!next.layout) return () => true;
     const house = constructionHomeFootprint(next.layout.home, next.homeDesign);
     const stone = enabled ? amberClearingStoneFootprint(amberClearingStone(next.layout.route)) : null;
     const orchardRoadLayout = next.orchard ? orchardRoad(next.layout, next.orchard.site) : null;

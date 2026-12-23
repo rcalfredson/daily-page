@@ -1,8 +1,7 @@
-import { createForestSpatialScene } from './forest-spatial-scene.js';
-import { emptySpatialBuild, spatialBuildTimber, spatialFootprintClear } from './forest-spatial-construction.js';
-import { GROUND_SUPPORT } from './forest-space.js';
+import { createConstructionTools, materialDisplay, installSaveNotice } from './forest-construction-extension.js';
+import { spatialFootprintClear } from './forest-spatial-construction.js';
 import { createForestStructureScene } from './forest-structure-scene.js';
-import { STRUCTURE_MAX_SPAN, structureClear, structureTimber } from './forest-structure.js';
+import { STRUCTURE_MAX_SPAN, structureClear } from './forest-structure.js';
 import { homeLayoutFromPlan, homePlacementAllowed, forestStructureSiteAllowed } from '/js/forest-home-reservations.js';
 import { createHomesteadClient } from '/js/forest-homestead-client.js';
 import { createOwnerForestUuid } from '/js/owner-forest-scene.js';
@@ -23,8 +22,7 @@ import { rockyCliffOverlaps, rockyCliffWalkAllowed } from '/js/forest-rocky-clif
 import { rockyEdgePlacementAllowed } from '/js/forest-rocky-edge.js';
 import { createRockyEdgeScene } from '/js/forest-rocky-edge-scene.js';
 import { createForestOrchardScene } from '/js/forest-orchard-scene.js';
-import { createForestBuildingScene } from '/js/forest-building-scene.js';
-import { forestBuildingClear, forestBuildingTimber, forestFencesClear } from '/js/forest-building-pieces.js';
+import { forestBuildingClear, forestFencesClear } from '/js/forest-building-pieces.js';
 import { CART_WORKSHOP_RADIUS, hasWovenTrim, itemCount, quickStepMultiplier, WOVEN_TRIM } from '/js/forest-village-goods.js';
 import { createConstructionEditor } from '/js/forest-construction-editor.js';
 import { DEFAULT_HOME_DESIGN, TANSY_CART_FRAME, studyCartDesign, constructionHomeFootprint,
@@ -76,9 +74,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     const recoverButton = document.createElement('button'); recoverButton.type = 'button';
     recoverButton.dataset.studyRecover = ''; recoverButton.textContent = 'Recover cart at home';
     more.append(recoverButton);
-    const saveNotice = document.createElement('div'); saveNotice.className = 'owner-forest__status forest-homestead-save';
-    saveNotice.innerHTML = '<span role="status" aria-live="polite" data-save-status></span><button type="button" data-save-retry hidden>Retry save</button>';
-    viewport.querySelector('.owner-forest__status-stack').append(saveNotice);
+    installSaveNotice(viewport);
   }
   let mounted = false, reversing = false, precision = false, visited = false, completed = false;
   let homeDesign = { ...(study.saved?.homeDesign || DEFAULT_HOME_DESIGN) }, previewHome = null, previewCart = null;
@@ -103,20 +99,7 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
   const fitTrim = document.createElement('button');
   fitTrim.type = 'button'; fitTrim.hidden = true; fitTrim.dataset.studyTrim = '';
   if (integrated && api.amberClearingEnabled) workshop.append(fitTrim);
-  const materials = viewport.querySelector('[data-homestead-materials]');
-  function updateMaterials(record) {
-    if (!materials) return;
-    for (const material of ['timber', 'cloth']) {
-      materials.querySelector(`[data-available-${material}]`).textContent = record.holdings[material];
-      materials.querySelector(`[data-cart-${material}]`).textContent = record.cartCommitment[material];
-    }
-    const pieceTimber = materials.querySelector('[data-piece-timber]');
-    if (pieceTimber) {
-      pieceTimber.textContent = forestBuildingTimber(record.pieces) + structureTimber(record.structures) + spatialBuildTimber(record.spatial);
-      materials.querySelectorAll('[data-building-material]').forEach(cell => { cell.hidden = false; });
-    }
-    materials.hidden = false;
-  }
+  const updateMaterials = materialDisplay(viewport);
   let appliedRevision = study.saved?.revision;
   let movingFenceObstacles = [];
   const saves = durable ? createHomesteadClient({ initial: study.saved, onChange(state) {
@@ -412,72 +395,15 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
         return { saved, message: saves.snapshot().message };
       }
     }) : null;
-  const emptySpace = emptySpatialBuild(0);
-  let spatialRecord, spatialSource;
-  function readSpatial() {
-    if (spatialSource !== previousSaved) {
-      spatialSource = previousSaved;
-      spatialRecord = { ...(previousSaved.spatial ?? emptySpace), timber: previousSaved.holdings.timber,
-        revision: previousSaved.revision };
-    }
-    return spatialRecord;
-  }
-  const useSpatial = p => Boolean(spatial && (spatial.isOpen() || p.support && p.support !== GROUND_SUPPORT
-    || previousSaved.spatial?.joints.some(joint => Math.hypot(p.worldX - joint.x, p.worldY - joint.y) <= 275)
-    || previousSaved.spatial?.benches.some(bench => Math.hypot(p.worldX - bench.x, p.worldY - bench.y) <= 65)));
-  const spatial = integrated && saves && (spatialEnabled || previousSaved.spatial)
-    ? createForestSpatialScene(api, {
-      read: readSpatial,
-      readProjection: spatialEnabled && api.orbitProjection,
-      openButton: document.createElement('button'),
-      canEdit: () => spatialEnabled && !needsSupplies() && !mounted && !cliffView?.active(),
-      recover: () => ({ x: 0, y: 0, z: 0, support: GROUND_SUPPORT }),
-      ground(x, y) {
-        const p = { worldX: x, worldY: y, radius: 8 };
-        const { terrain, placements } = animalScene || api.state();
-        const sample = terrain.sample(p);
-        const placeable = sample.placeable && api.regionLoaded(p) && !api.occupied(p) && api.travelerClear(p)
-          && forestStructureSiteAllowed(previousSaved, p, rockyEdge?.geometry())
-          && structureClear(previousSaved.structures, p)
-          && !discIntersectsRectangle(p, house()) && (!stoneFootprint || !discIntersectsRectangle(p, stoneFootprint))
-          && !orchard?.blocks(p) && !rockyEdge?.blocks(p) && !cliffSolid(p)
-          && placements.every(tree => Math.hypot(x - tree.worldX, y - tree.worldY) > tree.collisionRadius + 24);
-        if (!sample.walkable) return { z: 0, placeable: false, reserved: true, walkable: false };
-        return { z: terrain.elevation(p) || terrain.reliefHeight(p), placeable, reserved: !placeable };
-      },
-      groundStep: (from, to) => api.state().terrain.canMove(from, to) && api.travelerClear(to) && canWalk(from, to),
-      async submit(command) {
-        const state = saves.snapshot();
-        if (state.status === 'reload') { window.location.reload(); return { saved: false }; }
-        const { action, id, point, start, height, ends, attachments, corners, from, grounded, rotation, support } = command;
-        const edit = Object.fromEntries(Object.entries({ action, id, point, start, height, ends, attachments, corners, from, grounded, rotation, support })
-          .filter(([, value]) => value !== undefined));
-        const saved = state.pending?.action === 'spatial-edit' ? await saves.retry() : state.status === 'stale'
-          ? (await saves.refresh(), false) : await saves.save('spatial-edit', { edit });
-        const now = saves.snapshot();
-        if (now.pending?.action === 'spatial-edit') throw new Error('Spatial save unconfirmed');
-        return { saved, message: now.message };
-      }
-    }) : null;
-  const building = integrated && saves && viewport.querySelector('[data-build-open]')
-    ? createForestBuildingScene({ api, dock: bar, read: () => previousSaved, blocked: saveBlocked, say,
-      canPlace: () => canBuild() && !api.state().busy && !shelter?.isOpen() && !spatial?.isOpen()
-        && (!api.state().player.support || api.state().player.support === GROUND_SUPPORT),
-      openSpatial: spatialEnabled ? () => spatial.open() : null,
-      canOpenSpatial: () => canBuild() && !api.state().busy && !shelter?.isOpen() && !spatial?.isOpen(),
-      spatialBench: spatialEnabled ? {
-        available: () => {
-          const { support } = api.state().player;
-          return support && support !== GROUND_SUPPORT && canBuild() && !needsSupplies();
-        },
-        place: () => spatial.placeBench()
-      } : null,
-      openShelter: structureEnabled ? () => shelter.open() : null,
-      canSit: () => canUseBench() && !api.state().busy && !spatial?.isOpen()
-        && (!api.state().player.support || api.state().player.support === GROUND_SUPPORT), canRemainSeated: canUseBench,
-      canReach: (from, to) => api.state().terrain.canMove(from, to) && api.travelerClear(to) && canWalk(from, to),
-      canEditFence: saves.canQueueFenceEdit, moveFence: saves.queueFenceMove, packFence: saves.queueFencePack,
-      save: (action, extra) => saves.save(action, extra) }) : null;
+  const { spatial, building, useSpatial } = createConstructionTools(api, {
+    viewport, bar, saves, integrated, spatialEnabled, structureEnabled, shelter, canWalk, canBuild, canUseBench,
+    saveBlocked, say, read: () => previousSaved, scene: () => animalScene || api.state(),
+    canEdit: () => !needsSupplies() && !mounted && !cliffView?.active(),
+    siteAllowed: p => forestStructureSiteAllowed(previousSaved, p, rockyEdge?.geometry())
+      && structureClear(previousSaved.structures, p)
+      && !discIntersectsRectangle(p, house()) && (!stoneFootprint || !discIntersectsRectangle(p, stoneFootprint))
+      && !orchard?.blocks(p) && !rockyEdge?.blocks(p) && !cliffSolid(p)
+  });
   const canFitTrim = () => canActOnFoot() && !placing() && !api.state().busy
     && !saveBlocked() && hasCart() && nearHome() && cartHome();
   fitTrim.addEventListener('click', async () => {
