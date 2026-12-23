@@ -12,6 +12,7 @@ import { ForestOwnerTreeInspectionError } from '../../server/services/forestOwne
 // --remote-debugging-port 9224, then run this script with Node 24.
 // Set FOREST_TREE_REVIEW=true with FOREST_RETURN_SCREENSHOT_DIR for Plan and Orbit grove captures.
 // Set FOREST_BRIDGE_REVIEW=true with FOREST_TERRAIN_GENERATION=4 and FOREST_RETURN_SCREENSHOT_DIR for both bridge approaches at three angles.
+// Set FOREST_PRESENTATION=true to check embedded and expanded forest rotation.
 // Set FOREST_TOUCH_ORBIT=true for two-thumb walking, camera drag and pinch.
 // Set FOREST_TANSY_BROWSER=true to walk through the owner 3D traveler encounter.
 // Set FOREST_SPATIAL_OWNER_BROWSER=true with FOREST_TERRAIN_GENERATION=4 for construction and elevated traversal.
@@ -455,6 +456,58 @@ try {
   const orbitVisible = `document.querySelector('.forest-cliff-viewport')?.hidden === false`;
 
   const planVisible = `${orbitVisible} && document.querySelector('.forest-view-mode').textContent === 'Plan'`;
+  if (process.env.FOREST_PRESENTATION === 'true') {
+    const toggle = () => evaluate("document.querySelector('[data-forest-expand]').click()");
+    const checkFit = async (width, height, expanded) => {
+      await send('browsingContext.setViewport', { context, viewport: { width, height }, devicePixelRatio: 1 });
+      await waitFor(`(() => {
+        const viewport = document.querySelector('[data-owner-forest-viewport]');
+        const rect = viewport.getBoundingClientRect();
+        const header = document.querySelector('.site-header').getBoundingClientRect();
+        const canvas = viewport.querySelector('.forest-cliff-viewport');
+        const inside = selector => {
+          const r = viewport.querySelector(selector).getBoundingClientRect();
+          return r.width && r.left >= 0 && r.top >= header.bottom && r.right <= innerWidth && r.bottom <= innerHeight;
+        };
+        return rect.top >= header.bottom && rect.bottom <= innerHeight && canvas.width === canvas.clientWidth
+          && canvas.height === canvas.clientHeight && inside('.forest-view-trigger') && inside('[data-forest-expand]')
+          && inside('[data-owner-forest-more]') && (header.height === 0) === ${expanded}
+          && (${expanded} ? rect.width === innerWidth && rect.height === innerHeight
+            : rect.height >= innerHeight - header.height - 20);
+      })()`);
+      await capture(`forest-${expanded ? 'expanded' : 'page'}-${width}`);
+    };
+    await enterOrbit('', 402, 'terrain-orbit-home');
+    await waitFor(orbitVisible);
+    await checkFit(402, 874, false);
+    await checkFit(667, 320, false);
+    await evaluate("document.querySelector('.forest-view-trigger').click()");
+    assert.ok(await evaluate(`(() => { const panel = document.querySelector(".forest-view-options");
+      return panel.scrollHeight <= panel.clientHeight && panel.scrollWidth <= panel.clientWidth; })()`));
+    await capture('forest-short-camera');
+    await evaluate("document.querySelector('.forest-view-trigger').click()");
+    await checkFit(874, 402, false);
+    await toggle();
+    await checkFit(874, 402, true);
+    await evaluate(`document.querySelector('[data-owner-forest-more]').click();
+      document.querySelector('.forest-navigation-picker summary').click();
+      document.querySelector('[data-owner-forest-reset]').scrollIntoView({ block: 'nearest' })`);
+    await capture('forest-expanded-navigation');
+    await evaluate("document.querySelector('[data-owner-forest-more]').click()");
+    await checkFit(402, 874, true);
+    await navigate(`${base}/en/forest?fixture=terrain-orbit-home`);
+    await waitFor(planVisible);
+    await checkFit(1280, 820, true);
+    assert.ok(await evaluate("!!document.querySelector('.forest-navigation-picker [data-owner-forest-reset]')"));
+    await toggle();
+    await checkFit(402, 874, false);
+    assert.ok(await evaluate("!!document.querySelector('.owner-forest__actions [data-owner-forest-reset]')"));
+    await toggle();
+    await send('input.performActions', { context, actions: [{ type: 'key', id: 'keyboard',
+      actions: [{ type: 'keyDown', value: '\uE00C' }, { type: 'keyUp', value: '\uE00C' }] }] });
+    await waitFor(`!document.querySelector('[data-owner-forest-stage]').hasAttribute('data-immersive')`);
+    console.log('PASS forest fits portrait and landscape, restores expanded view and exits to the page');
+  }
   if (process.env.FOREST_TOUCH_ORBIT === 'true') {
     await enterOrbit('', 390, 'terrain-orbit-home');
     await waitFor(`${orbitVisible} && document.querySelector('.forest-view-mode').textContent === '3D'`);
@@ -682,6 +735,8 @@ try {
         ...keys.map(value => ({ type: 'keyUp', value }))
       ] }] });
     const touch = async (selector, dx = 0, dy = 0) => {
+      // Let Firefox present changed dialogue controls before sending the next tap.
+      if (!dx && !dy) await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))', true);
       const { x, y } = JSON.parse(await evaluate(`(() => {
         const rect = document.querySelector('${selector}').getBoundingClientRect();
         return JSON.stringify({ x: Math.round(rect.left + rect.width * ${dx || dy ? 0.25 : 0.5}), y: Math.round(rect.top + rect.height / 2) });

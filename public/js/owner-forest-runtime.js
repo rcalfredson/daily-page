@@ -1,3 +1,4 @@
+import { installForestPresentation } from './owner-forest-presentation.js';
 import { createOrbitTouch } from './owner-forest-touch.js';
 import { createForestNavigation } from './forest-navigation.js';
 import { createOwnerForestGarden } from './owner-forest-garden.js';
@@ -2002,6 +2003,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     updatePlacementPreview();
     viewport.focus();
   });
+  installForestPresentation(viewport, reset, clearPointer, resize);
   window.addEventListener('resize', resize);
   window.addEventListener('blur', clearPointer);
   window.addEventListener('pagehide', () => flushPosition());
