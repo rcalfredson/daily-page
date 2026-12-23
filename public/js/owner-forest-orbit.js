@@ -18,7 +18,12 @@ export function createOwnerForestOrbit(api, canvas, { available, plan, readConte
       };
       previousRecord = record;
     }
-    return spatialView?.() ?? { geometry, paint, record: { revision: record?.revision ?? 0, benches: record?.spatial?.benches ?? [] } };
+    if (spatialView) {
+      const view = spatialView();
+      if (!paint) return view;
+      return { ...view, paint(ctx, screen) { paint(ctx, screen); view.paint?.(ctx, screen); } };
+    }
+    return { geometry, paint, record: { revision: record?.revision ?? 0, benches: record?.spatial?.benches ?? [] } };
   }
 
   return createForestSpatialView(api, canvas, null, read, undefined, {

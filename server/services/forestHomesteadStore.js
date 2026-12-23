@@ -2,7 +2,7 @@ import { spatialGeometry } from '../../public/js/forest-spatial-construction.js'
 import { coveringCorners } from '../../public/js/forest-structure.js';
 import { rockyCliffTerrainProtections, rockyEdgeGeometry } from '../../public/js/forest-rocky-edge.js';
 import ForestHomestead from '../db/models/ForestHomestead.js';
-import { validateHomestead, ForestHomesteadError } from './forestHomesteadRecord.js';
+import { validateWorldConstruction, validateHomestead, ForestHomesteadError } from './forestHomesteadRecord.js';
 import { homesteadPlacementAllowed } from '../../public/js/forest-home-reservations.js';
 import { FOREST_BUILDING_PIECES } from '../../public/js/forest-building-pieces.js';
 import { orchardPaths, orchardTrees, orchardRoad } from '../../public/js/forest-orchard.js';
@@ -10,7 +10,10 @@ import { outingReservations, provisionerSite, villageReservations,
   walledOrchardSite } from '../../public/js/forest-orchard-outing.js';
 
 export async function readForestHomesteadStore({ ownerUserId, world, session = null, HomeModel = ForestHomestead }) {
-  if (world.schemaVersion === 1) return null;
+  if (world.schemaVersion === 1) {
+    if (world.construction && world.ownerUserId !== ownerUserId) throw new ForestHomesteadError('HOME_UNAVAILABLE');
+    return validateWorldConstruction(world.construction);
+  }
   if (world.schemaVersion !== 2) throw new ForestHomesteadError('HOME_MIGRATION_REQUIRED');
   const scope = { ownerUserId, forestId: world.forestId };
   let query = HomeModel.findOne(scope);
@@ -32,14 +35,17 @@ export async function inspectForestHomesteadReservation({ ownerUserId, world, se
 export function homesteadTerrainProtections(home) {
   if (!home) return [];
   const points = [], { layout } = home;
-  const add = (x, y, radius = 120) => points.push({ id: `home:${home.layoutId}:${points.length}`, x, y, radius });
-  for (let x = -160; x <= 160; x += 80) for (let y = -180; y <= 180; y += 90) add(layout.home.x + x, layout.home.y + y);
-  const orchard = home.orchard ? orchardPaths(layout, home.orchard.site) : [];
-  for (const path of [layout.approach, layout.route, ...orchard]) for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1], b = path[i], n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 120);
-    for (let j = 0; j <= n; j++) add(Math.round(a.x + (b.x - a.x) * j / n), Math.round(a.y + (b.y - a.y) * j / n));
+  const prefix = layout ? `home:${home.layoutId}` : 'construction';
+  const add = (x, y, radius = 120) => points.push({ id: `${prefix}:${points.length}`, x, y, radius });
+  if (layout) {
+    for (let x = -160; x <= 160; x += 80) for (let y = -180; y <= 180; y += 90) add(layout.home.x + x, layout.home.y + y);
+    const orchard = home.orchard ? orchardPaths(layout, home.orchard.site) : [];
+    for (const path of [layout.approach, layout.route, ...orchard]) for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i], n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 120);
+      for (let j = 0; j <= n; j++) add(Math.round(a.x + (b.x - a.x) * j / n), Math.round(a.y + (b.y - a.y) * j / n));
+    }
+    for (const { point } of orchardTrees(home.orchard)) add(point.x, point.y);
   }
-  for (const { point } of orchardTrees(home.orchard)) add(point.x, point.y);
   for (const piece of home.pieces || []) {
     points.push({ id: `piece:${piece.id}`, ...piece.point, radius: FOREST_BUILDING_PIECES[piece.kind].radius + 12 });
   }
@@ -77,6 +83,7 @@ export function homesteadTerrainProtections(home) {
     for (const { x, y } of home.spatial.benches) protect(x, y, 36);
     for (const { x, y, radius } of discs.values()) add(x, y, radius);
   }
+  if (!layout) return points;
   add(Math.round(home.parking.worldX), Math.round(home.parking.worldY));
   if (home.orchard) {
     const { cairn } = orchardRoad(layout, home.orchard.site);

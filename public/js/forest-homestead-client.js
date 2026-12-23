@@ -63,7 +63,8 @@ export function createHomesteadClient({ initial, request = (...args) => globalTh
         credentials: 'same-origin', cache: 'no-store', ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) });
       const result = await response.json();
       if (!response.ok) throw Object.assign(new Error(result.code), { status: response.status, problem: result.problem });
-      if ((method === 'POST' || initial.established) && !result.established
+      if ((initial.established || body?.action === 'establish') && !result.established
+        || method === 'POST' && !result.established && (!result.holdings || !result.spatial || result.ownerUserId !== initial.ownerUserId)
         || result.forestId !== initial.forestId || !Number.isSafeInteger(result.revision)) throw new Error('Invalid saved state');
       return result;
     } finally { clearTimeout(timer); }

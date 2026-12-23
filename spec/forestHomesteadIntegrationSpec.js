@@ -65,6 +65,22 @@ describe('saved construction client recovery', () => {
   const initial = { established: true, ownerUserId: 'owner', forestId: 'forest', revision: 1, terrainToken: null };
   const response = (value, status = 200) => ({ ok: status === 200, status, json: async () => value });
   function storage() { const values = new Map(); return { getItem: k => values.get(k), setItem: (k, v) => values.set(k, v), removeItem: k => values.delete(k) }; }
+  it('retries the first spatial write across reload without accepting another owner’s response', async () => {
+    const session = storage();
+    const fresh = { ...initial, established: false, revision: 0, holdings: { timber: 96, cloth: 24 },
+      spatial: { version: 1, joints: [], members: [], surfaces: [], benches: [] } };
+    const saved = { ...fresh, revision: 1, holdings: { timber: 94, cloth: 24 } };
+    const request = jasmine.createSpy('request').and.resolveTo(response({ ...saved, ownerUserId: 'different' }));
+    const client = createHomesteadClient({ initial: fresh, request, storage: session, uuid: () => 'first' });
+    expect(await client.save('spatial-edit', { edit: { action: 'establish' } })).toBeFalse();
+    const reopened = createHomesteadClient({ initial: saved, request, storage: session });
+    expect(reopened.snapshot().pending.expectedRevision).toBe(0);
+    request.and.resolveTo(response(saved));
+    expect(await reopened.retry()).toBeTrue();
+    expect(request.calls.mostRecent().args[1].body).toEqual(request.calls.first().args[1].body);
+    expect(reopened.snapshot().record.established).toBeFalse();
+    expect(reopened.snapshot().pending).toBeNull();
+  });
   it('keeps exact intent across reload and refuses a dependent command until its outcome is known', async () => {
     const session = storage(), request = jasmine.createSpy('request').and.rejectWith(new Error('connection lost'));
     const client = createHomesteadClient({ initial, storage: session, request, uuid: () => 'operation' });

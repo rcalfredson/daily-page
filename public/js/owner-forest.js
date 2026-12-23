@@ -17,10 +17,10 @@ else {
     start.hidden = true;
     return createExtension(api, { saved: record, plan, extent: 999_980_000 }, { integrated: true, justEstablished });
   }
-  function offerClearing(record, createExtension, createTraveler) {
-    let site = null, api, finding = false, dismissed = false;
+  function offerClearing(record, createExtension, createTraveler, createConstruction) {
+    let site = null, api, finding = false, dismissed = Boolean(createConstruction);
     let notice = '';
-    const client = createHomesteadClient({ initial: record });
+    let client;
     const compact = window.matchMedia('(max-width: 600px)');
     const statusStack = start.parentElement;
     const more = document.querySelector('[data-owner-forest-more]');
@@ -31,7 +31,7 @@ else {
     resume.hidden = true;
     const homeMenu = morePanel.querySelector('[data-forest-home-menu]');
     homeMenu.hidden = false;
-    homeMenu.dataset.unsettled = 'true';
+    if (!createConstruction) homeMenu.dataset.unsettled = 'true';
     homeMenu.append(resume);
     const nearby = () => {
       if (!site) return false;
@@ -78,9 +78,12 @@ else {
       api.navigation.register('suggested-clearing', () => site
         ? [{ id: 'home', label: 'Suggested clearing', worldX: site.x, worldY: site.y, nearbyRadius: 85 }]
         : []);
+      const construction = createConstruction?.(api, record);
+      client = construction?.saves ?? createHomesteadClient({ initial: record });
       return {
-        update,
-        orbitContent: () => ({ paint(ctx, screen) {
+        ...construction,
+        update(time) { construction?.update(time); update(); },
+        orbitContent: () => ({ ...construction?.orbitContent(), paint(ctx, screen) {
           if (!site || !api.regionLoaded({ worldX: site.x, worldY: site.y })) return;
           const { terrain } = api.state();
           ctx.save();
@@ -141,6 +144,7 @@ else {
         const current = client.snapshot();
         if (current.status === 'reload') { update(); return; }
         if (current.record.established) {
+          if (createConstruction) return; // The save listener reloads the established scene.
           site = null;
           resume.remove();
           compact.removeEventListener('change', layoutClearingOffer);
@@ -200,10 +204,13 @@ else {
       if (record.established) {
         startOwnerForest({ unifiedNavigation: true, createTraveler: createForestTraveler, createOrbit,
           createExtension: api => install(api, record, createHomesteadExtension) });
+      } else if (record.holdings) {
+        const { createConstructionExtension } = await import('./forest-construction-extension.js');
+        offerClearing(record, createHomesteadExtension, createForestTraveler, createConstructionExtension);
       } else offerClearing(record, createHomesteadExtension, createForestTraveler);
     } catch {
       // Do not let an unread saved house/cart disappear while walking through its footprint.
-      copy.textContent = 'Your clearing could not be loaded. Try again to enter the forest.';
+      copy.textContent = 'Your forest could not be loaded. Try again to enter the forest.';
       action.hidden = false; action.disabled = false; action.textContent = 'Try again'; action.onclick = open;
     }
   }

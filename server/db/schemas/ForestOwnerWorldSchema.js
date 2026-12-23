@@ -199,6 +199,8 @@ const forestOwnerWorldSchema = new Schema({
     validate: safeInteger(1)
   },
   terrain: { type: terrainSchema, default: undefined },
+  // Optional, bounded owner construction ledger. No clearing or home identifiers.
+  construction: { type: Schema.Types.Mixed, default: undefined },
   tansyIntroduced: { type: Boolean, default: undefined },
   tansyFrameAccepted: { type: Boolean, default: undefined },
   tansyAmberClearingClue: { type: Boolean, default: undefined },

@@ -10,6 +10,19 @@ describe('forest spatial construction', () => {
     return next;
   };
 
+  it('previews local work with a distant unloaded site while authoritative edits recheck all terrain', () => {
+    const ground = () => ({ placeable: true, z: 0 });
+    const local = x => x > 1000 ? { placeable: false, reserved: true, walkable: false } : ground();
+    const post = { action: 'establish', id: 'far', point: { x: 8000, y: 0, z: 0 }, height: 48 };
+    const far = editSpatialBuild(emptySpatialBuild(), post, ground);
+    const build = editSpatialBuild(far, { action: 'bench', id: 'seat', support: GROUND_SUPPORT,
+      point: { x: 8100, y: 0, z: 0 }, rotation: 1 }, ground);
+    const near = { ...post, id: 'near', point: { x: 200, y: 0, z: 0 } };
+    expect(editSpatialBuild(build, near, local, [], { preview: true })).toEqual(editSpatialBuild(build, near, ground));
+    expect(editSpatialBuild(build, near, local).problem).toContain('stable ground');
+    expect(editSpatialBuild(build, { ...post, id: 'new' }, local, [], { preview: true }).problem).toContain('stable ground');
+  });
+
   it('places a long nearby timber while keeping high framing out of reach from the ground', () => {
     const start = { x: 0, y: 0, z: 98 }, end = { x: 180, y: 0, z: 98 };
     expect(timberWithinReach(start, end, stance(15, 60, 24))).toBeTrue();

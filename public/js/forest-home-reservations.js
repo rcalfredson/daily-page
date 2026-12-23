@@ -78,13 +78,14 @@ export function homeTerrainBounds(layout) {
 export function homesteadPlacementAllowed(home, { worldX, worldY, radius = 17, writer = 'marker' }, edge,
   { checkPieces = true, checkStructures = true } = {}) {
   if (!home) return true;
+  const footprint = { worldX, worldY, radius };
+  if (checkStructures && (!structureClear(home.structures, footprint) || !spatialFootprintClear(home.spatial, footprint))
+    || checkPieces && !forestBuildingClear(home.pieces, footprint)) return false;
+  if (!home.layout) return true;
   const { layout, parking, orchard, rockyEdge, village } = home;
   const point = { x: worldX, y: worldY };
   // This apron covers the entire compound cart and every supported dismount path.
   return Math.hypot(worldX - parking.worldX, worldY - parking.worldY) > 110 + radius
-    && (!checkStructures || structureClear(home.structures, { worldX, worldY, radius })
-      && spatialFootprintClear(home.spatial, { worldX, worldY, radius }))
-    && (!checkPieces || forestBuildingClear(home.pieces, { worldX, worldY, radius }))
     && homePlacementAllowed(layout, { ...point, radius, writer })
     && (!orchard || orchardPlacementAllowed(layout, orchard, point, radius))
     && (!orchard?.outing || outingPlacementAllowed(layout, orchard, point, radius))

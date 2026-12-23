@@ -43,7 +43,12 @@ describe('owner forest authored prediction wiring', () => {
     expect(script).toContain("pending.phase = 'failed'");
     expect(script).toContain('syncRetry.addEventListener');
     expect(script).toContain('syncRevert.addEventListener');
-    expect(script).not.toContain('localStorage');
+    // Walking and elevated support resume locally. Marker mutations stay in memory.
+    const withoutPositionStorage = script
+      .replace('window.localStorage.getItem(positionKey)', '')
+      .replace('window.localStorage.setItem(positionKey, JSON.stringify(positionToSave))', '')
+      .replace('window.localStorage.removeItem(positionKey)', '');
+    expect(withoutPositionStorage).not.toContain('localStorage');
     expect(script).not.toContain('sessionStorage');
   });
 });

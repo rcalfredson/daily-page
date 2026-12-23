@@ -24,7 +24,7 @@ import { FOREST_BUILDING_LIMIT, FOREST_BUILDING_PIECES, forestBuildingPositionVa
   forestBuildingTimber } from '../../public/js/forest-building-pieces.js';
 import { POST_HEIGHTS, STRUCTURE_MAX_SPAN, editStructure, structureTimber, validStructureFooting }
   from '../../public/js/forest-structure.js';
-import { validateHomestead, HOMESTEAD_RECEIPT_LIMIT, HOMESTEAD_MATERIAL_CAPACITY,
+import { validateWorldConstruction, validateHomestead, HOMESTEAD_RECEIPT_LIMIT, HOMESTEAD_MATERIAL_CAPACITY,
   HOMESTEAD_UUID, validHomesteadParking, validOrchardPoint, validOrchardTreeId, orchardWithTreeRecords,
   ForestHomesteadError, homesteadCartCost,
   hasHomesteadCart, canDriveHomesteadCart } from './forestHomesteadRecord.js';
@@ -139,7 +139,7 @@ function packFenceRun(next, pieceIds) {
   next.holdings = replaceConstructionCommitment({ holdings: next.holdings,
     previousCommitment: { timber: forestBuildingTimber(packed) }, nextCost: {},
     capacity: HOMESTEAD_MATERIAL_CAPACITY,
-    otherCommitments: { ...next.cartCommitment, timber: next.cartCommitment.timber + forestBuildingTimber(remaining) + structureTimber(next.structures) + spatialBuildTimber(next.spatial) } }).holdings;
+    otherCommitments: { ...next.cartCommitment, timber: (next.cartCommitment?.timber ?? 0) + forestBuildingTimber(remaining) + structureTimber(next.structures) + spatialBuildTimber(next.spatial) } }).holdings;
   next.pieces = remaining;
 }
 
@@ -159,7 +159,7 @@ async function changeBuildingPiece(next, command, placementAllowed) {
   const piece = placing ? { id: command.operationId, kind: command.kind,
     timber: FOREST_BUILDING_PIECES[command.kind].timber } : { ...old };
   if (placing || packing) {
-    const otherTimber = next.cartCommitment.timber + forestBuildingTimber(next.pieces) + structureTimber(next.structures) + spatialBuildTimber(next.spatial) - (old?.timber ?? 0);
+    const otherTimber = (next.cartCommitment?.timber ?? 0) + forestBuildingTimber(next.pieces) + structureTimber(next.structures) + spatialBuildTimber(next.spatial) - (old?.timber ?? 0);
     next.holdings = replaceConstructionCommitment({ holdings: next.holdings,
       previousCommitment: old ? { timber: old.timber } : {}, nextCost: packing ? {} : { timber: piece.timber },
       capacity: HOMESTEAD_MATERIAL_CAPACITY, otherCommitments: { ...next.cartCommitment, timber: otherTimber } }).holdings;
@@ -177,7 +177,7 @@ async function changeBuildingPiece(next, command, placementAllowed) {
 
 export function buildForestHomesteadService({ HomeModel = ForestHomestead, WorldModel = ForestOwnerWorld,
   DeletionModel = AccountDeletionRequest, transactionRunner = transact, acquireFence = acquireForestLedgerFence,
-  enabled = () => false, guidedStart = false, planSite = unsupported, validatePlacement = unsupported,
+  independentEnabled = () => false, enabled = () => false, guidedStart = false, planSite = unsupported, validatePlacement = unsupported,
   orchardEnabled = () => false, planOrchard = unsupported, planOuting = unsupported, validateOrchardPlanting = unsupported,
   villageAvailable = unsupported, planEdge = unsupported, validatePiecePlacement = unsupported, validateFenceRun = unsupported, readStructureLand = unsupported, readSpatialGround = unsupported,
   clock = () => new Date(), generateId = () => crypto.randomUUID() } = {}) {
@@ -194,6 +194,19 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
     // Reads project legacy trees. The next successful mutation stores the normalized orchard.
     return record?.orchard ? { ...record, orchard: orchardWithTreeRecords(record.orchard) } : record;
   }
+  async function loadState(scope, world, session) {
+    if (world.schemaVersion === 2) {
+      const home = await load(scope, session);
+      if (!home || world.construction !== undefined) fail('HOME_UNAVAILABLE');
+      return home;
+    }
+    const construction = validateWorldConstruction(world.construction);
+    if (construction) return construction;
+    if (!independentEnabled(scope.ownerUserId)) return load(scope, session);
+    // Project the development allocation without writing anything until the first edit.
+    return { version: 1, revision: 0, receipts: [], holdings: { ...HOMESTEAD_MATERIAL_CAPACITY },
+      pieces: [], spatial: { version: 1, joints: [], members: [], surfaces: [], benches: [] } };
+  }
   function view(record, world, receipt = null, replayed = false) {
     const context = { forestId: world.forestId, terrainToken: forestTerrainDescriptor(world)?.token || null,
       ...(world.tansyFrameAccepted === true ? { tansyFrameOwned: true } : {}) };
@@ -201,14 +214,13 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
     const { _id, receipts, ...visible } = record;
     void _id; void receipts;
     if (visible.village) visible.village = villageGoodsView(visible.village);
-    return { version: 1, established: true, ...globalThis.structuredClone(visible), ...context,
+    return { version: 1, established: Boolean(record.layout), ...globalThis.structuredClone(visible), ...context,
       operation: receipt ? { operationId: receipt.operationId, revision: receipt.revision, replayed } : null };
   }
   async function read({ ownerUserId }) {
     return transactionRunner(async session => {
       const world = await authority(ownerUserId, session);
-      const record = await load({ ownerUserId, forestId: world.forestId }, session);
-      if (world.schemaVersion === 2 && !record) fail('HOME_UNAVAILABLE');
+      const record = await loadState({ ownerUserId, forestId: world.forestId }, world, session);
       return view(record, world);
     });
   }
@@ -226,8 +238,13 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
       const world = await authority(ownerUserId, session);
       const scope = { ownerUserId, forestId: world.forestId };
       if (command.forestId !== world.forestId) fail('HOME_FOREST_CHANGED');
-      const previous = await load(scope, session);
-      if (world.schemaVersion === 2 && !previous) fail('HOME_UNAVAILABLE');
+      const previous = await loadState(scope, world, session);
+      if (!previous?.layout && command.action !== 'establish') {
+        if (!previous) fail('HOME_NOT_ESTABLISHED');
+        if (!independentEnabled(ownerUserId)) fail('HOME_DISABLED');
+        if (command.action !== 'spatial-edit' && (!Object.hasOwn(pieceFields, command.action)
+          || command.action === 'piece-transfer-item')) fail('HOME_NOT_ESTABLISHED');
+      }
       const receipt = previous?.receipts.find(r => r.operationId === command.operationId);
       if (receipt) {
         if (receipt.digest !== digest) fail('HOME_OPERATION_CONFLICT');
@@ -241,7 +258,7 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
       if (!(time instanceof Date) || !Number.isFinite(time.getTime())) fail('HOME_UNAVAILABLE');
       let next;
       if (command.action === 'establish') {
-        if (previous) fail('HOME_ALREADY_ESTABLISHED');
+        if (previous?.layout) fail('HOME_ALREADY_ESTABLISHED');
         if (guidedStart && !command.site) fail('HOME_SITE_CHANGED');
         const layout = homeLayoutFromPlan(await planSite({ ...scope, world, session }));
         if (command.site && (command.site.x !== layout.parking.x || command.site.y !== layout.parking.y)) fail('HOME_SITE_CHANGED');
@@ -256,6 +273,14 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
           parking: { worldX: layout.parking.x, worldY: layout.parking.y,
             heading: Math.atan2(layout.route[1].y - layout.route[0].y, layout.route[1].x - layout.route[0].x) },
           holdings: budget.holdings, cartCommitment: budget.commitment };
+        // The independent allocation exists even before the first construction save.
+        if (previous) {
+          const { holdings, pieces, spatial } = previous;
+          Object.assign(next, { pieces, spatial, holdings: replaceConstructionCommitment({ holdings,
+            previousCommitment: {}, nextCost: budget.commitment, capacity: HOMESTEAD_MATERIAL_CAPACITY,
+            otherCommitments: { timber: forestBuildingTimber(pieces) + spatialBuildTimber(spatial) } }).holdings });
+          if (guidedStart) next.starterSuppliesClaimed = true;
+        }
       } else {
         if (!previous) fail('HOME_NOT_ESTABLISHED');
         next = globalThis.structuredClone(previous); delete next._id;
@@ -277,7 +302,7 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
           const pieces = command.panels.map(panel => ({ id: generateId(), kind: 'fence', timber, ...panel }));
           const budget = replaceConstructionCommitment({ holdings: next.holdings, previousCommitment: {},
             nextCost: { timber: pieces.length * timber }, capacity: HOMESTEAD_MATERIAL_CAPACITY,
-            otherCommitments: { ...next.cartCommitment, timber: next.cartCommitment.timber + forestBuildingTimber(next.pieces) + structureTimber(next.structures) + spatialBuildTimber(next.spatial) } });
+            otherCommitments: { ...next.cartCommitment, timber: (next.cartCommitment?.timber ?? 0) + forestBuildingTimber(next.pieces) + structureTimber(next.structures) + spatialBuildTimber(next.spatial) } });
           if (!await validateFenceRun({ ...scope, world, record: previous, pieces, session })) fail('HOME_PIECE_BLOCKED');
           next.holdings = budget.holdings;
           next.pieces.push(...pieces);
@@ -442,14 +467,24 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
       const committed = { operationId: command.operationId, digest, revision };
       next.revision = revision; next.changedAt = new Date(time);
       next.receipts = [...(previous?.receipts || []), committed].slice(-HOMESTEAD_RECEIPT_LIMIT);
+      if (!next.layout) {
+        validateWorldConstruction(next);
+        const result = await WorldModel.updateOne({ ...scope, worldRole: 'primary', status: 'active', schemaVersion: 1,
+          'construction.revision': previous.revision || { $exists: false } },
+        { $set: { construction: next } }, { session, runValidators: true });
+        if (result.matchedCount !== 1) fail('HOME_CONFLICT');
+        return view(next, world, committed);
+      }
       validateHomestead(next, scope);
       // Removing a fence or counter can only open space. A jar transfer leaves the footprint as it was.
       const opensSpace = command.action === 'structure-pack' || command.action === 'fence-pack-run' || (command.action === 'piece-pack'
         && previous?.pieces?.some(piece => piece.id === command.pieceId && ['fence', 'counter'].includes(piece.kind)));
       if (!opensSpace && command.action !== 'piece-transfer-item' && await validatePlacement({ ...scope, world, previous,
         next: globalThis.structuredClone(next), session }) !== true) fail('HOME_PLACEMENT_COLLISION');
-      if (!previous) {
-        const upgraded = await WorldModel.updateOne({ ...scope, schemaVersion: 1 }, { $set: { schemaVersion: 2 } }, { session });
+      if (!previous?.layout) {
+        const upgraded = await WorldModel.updateOne({ ...scope, schemaVersion: 1,
+          'construction.revision': world.construction?.revision ?? { $exists: false } },
+        { $set: { schemaVersion: 2 }, $unset: { construction: 1 } }, { session });
         if (upgraded.matchedCount !== 1) fail('HOME_CONFLICT');
         await HomeModel.create([next], { session });
       }

@@ -89,11 +89,15 @@ function timberIntersects(a, b) {
   return false;
 }
 
-export function spatialBuildProblem(build, ground, obstacles = []) {
+export function spatialBuildProblem(build, ground, obstacles = [], preview = null) {
+  // The client only has local terrain. Keep the entire support graph and all
+  // intersections, but sample ground only for geometry touched by this preview.
+  // Authoritative edits always sample the complete build.
+  const changed = p => !preview || p.id === preview.id || p.id.startsWith(preview.id + '/');
   const { joints, members, panels, faces } = spatialGeometry(build);
   const points = build.joints;
   if (points.some((p, i) => points.slice(i + 1).some(other => spaceDistance(p, other) < 4))) return 'Reuse the joint already there.';
-  if (points.some(p => p.grounded && (!ground(p.x, p.y)?.placeable || Math.abs(ground(p.x, p.y).z - p.z) > 0.01))) {
+  if (points.some(p => p.grounded && changed(p) && (!ground(p.x, p.y)?.placeable || Math.abs(ground(p.x, p.y).z - p.z) > 0.01))) {
     return 'A footing needs stable ground.';
   }
   const support = new Map(points.filter(p => p.grounded).map(p => [p.id, 0]));
@@ -105,6 +109,8 @@ export function spatialBuildProblem(build, ground, obstacles = []) {
     if (length < SPATIAL_MIN_MEMBER_LENGTH || length > SPATIAL_MAX_SPAN) return 'Keep each timber between 12 and 190 units long.';
     if (members.slice(i + 1).some(other => ends.every(id => other.ends.includes(id)))) return 'There is already a timber between those joints.';
     if (members.slice(i + 1).some(other => timberIntersects(member, other))) return 'The timbers intersect away from a shared joint.';
+    if (panels.some(panel => cutsPanel(from, to, panel))) return 'A timber cuts through a surface.';
+    if (!changed(member) && !changed(from) && !changed(to)) continue;
     const count = Math.ceil(length / 4);
     for (let j = 0; j <= count; j++) {
       const t = j / count;
@@ -113,7 +119,6 @@ export function spatialBuildProblem(build, ground, obstacles = []) {
       if (land?.reserved || land?.z > z + 1 || obstacles.some(o => z >= o.z - 3 && z <= o.z + o.height + 3
         && Math.hypot(o.x - x, o.y - y) < o.radius + 3)) return 'The timber hits the ground or an obstruction.';
     }
-    if (panels.some(panel => cutsPanel(from, to, panel))) return 'A timber cuts through a surface.';
   }
   if (panels.length !== build.surfaces.length) return 'Trace a flat panel in order around its edge.';
   for (const [index, panel] of panels.entries()) {
@@ -124,7 +129,9 @@ export function spatialBuildProblem(build, ground, obstacles = []) {
     })) return 'Keep each panel edge between 12 and 190 units long.';
     if (panels.slice(index + 1).some(other => panelsIntersect(panel, other))) return 'These surfaces would intersect.';
   }
-  for (const { corners } of faces) {
+  for (const face of faces) {
+    const { corners } = face;
+    if (!changed(face) && !corners.some(changed)) continue;
     for (const [i, a] of corners.entries()) {
       const b = corners[(i + 1) % 3], c = corners[(i + 2) % 3];
       const count = Math.ceil(Math.max(spaceDistance(a, b), spaceDistance(a, c)) / 6);
@@ -154,6 +161,7 @@ export function spatialBuildProblem(build, ground, obstacles = []) {
   if (points.some(p => (support.get(p.id) ?? Infinity) > 260)) return 'Add a grounded support nearer to this part.';
   const space = spatialBuildSpace(build, ground, obstacles);
   for (const bench of build.benches) {
+    if (bench.support === GROUND_SUPPORT && !changed(bench) && space.bodyClear(spatialBenchBody(bench), bench.id)) continue;
     const pose = space.place(spatialBenchBody(bench), bench.id);
     if (!pose || pose.z !== bench.z) return 'Move or pack the bench before changing its support.';
   }
@@ -225,7 +233,7 @@ export function validSpatialBuild(build) {
   return true;
 }
 
-export function editSpatialBuild(build, command, ground, obstacles = []) {
+export function editSpatialBuild(build, command, ground, obstacles = [], { preview = false } = {}) {
   const fail = problem => ({ problem });
   if (!command || typeof command.id !== 'string') return fail('Choose an edit.');
   const { action, id } = command;
@@ -344,7 +352,7 @@ export function editSpatialBuild(build, command, ground, obstacles = []) {
   next.timber += action === 'pack' ? existing.cost : -cost;
   if (next.timber < 0) return fail('You need more timber.');
   if (next.members.length + next.surfaces.length + next.benches.length > 96) return fail('Pack a piece to make room.');
-  const problem = spatialBuildProblem(next, ground, obstacles);
+  const problem = spatialBuildProblem(next, ground, obstacles, preview ? command : null);
   return problem ? fail(problem) : { ...next, revision: build.revision + 1 };
 }
 

@@ -8,7 +8,7 @@ import { assertForestTerrainPlacementReady } from './forestOwnerTerrain.js';
 
 export function buildForestHomesteadApplication({ enabled = forestHomesteadDevelopmentEnabled, clock, spatialEnabled = forestSpatialDevelopmentEnabled,
   geography = buildForestHomesteadGeography({ amberClearingEnabled: enabled }),
-  service = buildForestHomesteadService({ ...geography, enabled: () => true, guidedStart: true, orchardEnabled: enabled, clock }),
+  service = buildForestHomesteadService({ ...geography, independentEnabled: spatialEnabled, enabled: () => true, guidedStart: true, orchardEnabled: enabled, clock }),
   WorldModel = ForestOwnerWorld } = {}) {
   async function decorate(ownerUserId, record) {
     if (!record.established) return { ...record, ownerUserId };
