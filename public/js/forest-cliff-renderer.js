@@ -396,6 +396,19 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
       for (const { points, fill, role } of bridge.surfaces) {
         if (role === 'shadow') continue;
         const color = hexColor(fill);
+        if (role === 'abutment') {
+          // The shared bridge model places both landings flush with the bank.
+          // Give the stones a shallow lip so their tops never compete with the
+          // ground for depth. Keep the walkable profile and 2D model unchanged.
+          const base = points.map(p => locate(p, p.z));
+          const top = points.map(p => locate(p, p.z + 0.75));
+          model.quad(...top, color, false);
+          for (let i = 0; i < top.length; i++) {
+            const next = (i + 1) % top.length;
+            model.quad(base[i], base[next], top[next], top[i], scale(color, 0.7), false);
+          }
+          continue;
+        }
         const [a, ...rest] = points.map(p => locate(p, p.z));
         for (let i = 1; i < rest.length; i++) model.triangle(a, rest[i - 1], rest[i], color);
       }

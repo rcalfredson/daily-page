@@ -11,6 +11,7 @@ import { ForestOwnerTreeInspectionError } from '../../server/services/forestOwne
 // Start Firefox with --headless --no-remote --profile /tmp/forest-return-firefox
 // --remote-debugging-port 9224, then run this script with Node 24.
 // Set FOREST_TREE_REVIEW=true with FOREST_RETURN_SCREENSHOT_DIR for Plan and Orbit grove captures.
+// Set FOREST_BRIDGE_REVIEW=true with FOREST_TERRAIN_GENERATION=4 and FOREST_RETURN_SCREENSHOT_DIR for both bridge approaches at three angles.
 // Set FOREST_TANSY_BROWSER=true to walk through the owner 3D traveler encounter.
 // Set FOREST_SPATIAL_OWNER_BROWSER=true with FOREST_TERRAIN_GENERATION=4 for construction and elevated traversal.
 /* global WebSocket */
@@ -166,7 +167,7 @@ app.get('/forest', (req, res, next) => {
     });
     // Camera-only fixtures use the real production template, movement, terrain and region API.
     // Their temporary spawn is never persisted and adds no production navigation endpoint.
-    if (terrainGeneration === 4 && scenario.startsWith('terrain-camera-')) {
+    if (terrainGeneration === 4 && (scenario.startsWith('terrain-camera-') || scenario === 'terrain-orbit-bridge')) {
       const scene = queryTerrainProof({ seed: terrainSeed, generationVersion: 4,
         bounds: { minX: 0, maxX: 0, minY: 0, maxY: 0 }, records: terrainProtections });
       const f = scene.features.find(f => f.stream);
@@ -453,6 +454,22 @@ try {
   const orbitVisible = `document.querySelector('.forest-cliff-viewport')?.hidden === false`;
 
   const planVisible = `${orbitVisible} && document.querySelector('.forest-view-mode').textContent === 'Plan'`;
+  if (process.env.FOREST_BRIDGE_REVIEW === 'true') {
+    assert.equal(terrainGeneration, 4);
+    for (const width of [1280, 390]) {
+      const review = async mode => {
+        await waitFor(`${orbitVisible} && document.querySelector('.forest-view-mode').textContent === '${mode}'`);
+        for (let turn = 0; turn < 3; turn++) {
+          if (turn) await evaluate(`document.querySelector('button[aria-label="Rotate right"]').click()`);
+          await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))', true);
+          await capture(`bridge-${mode}-${width}-${turn}`);
+        }
+      };
+      await enterOrbit('', width, 'terrain-orbit-bridge', () => review('Plan'));
+      await review('3D');
+      await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
+    }
+  }
   if (process.env.FOREST_SPATIAL_OWNER_BROWSER === 'true') {
     const position = `JSON.parse(localStorage.getItem('forest-position:${terrainSeed}'))`;
     const click = selector => evaluate(`document.querySelector('${selector}').click()`);
