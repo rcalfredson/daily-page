@@ -682,3 +682,114 @@
   padding-bottom: 0;
   border-bottom: 0;
 }
+
+/* Size the owner game against the visible browser area, including on rotation. */
+[data-owner-forest-stage] {
+  --forest-available: calc(100dvh - var(--forest-header-height, 60px) - 16px);
+  scroll-margin-top: var(--forest-header-height, 60px);
+}
+[data-owner-forest-stage] > .owner-forest__viewport {
+  scroll-margin-top: var(--forest-header-height, 60px);
+  box-sizing: border-box;
+  height: min(760px, 68vh, var(--forest-available));
+}
+.owner-forest__expand {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #728365;
+  border-radius: 9px;
+  background: #2f4837;
+  color: #f8efd9;
+  box-shadow: 0 2px 8px #17271f55;
+}
+.owner-forest__expand:hover { background: #3d5943; }
+[data-owner-forest-stage]:not([data-immersive]) .owner-forest__expand path:last-child,
+[data-immersive] .owner-forest__expand path:first-child,
+.owner-forest__viewport:is([data-inspecting='true'], [data-hud-garden-open='true'], :has(dialog[open])) > .owner-forest__expand {
+  display: none;
+}
+[data-owner-forest-stage] .forest-spatial-view {
+  right: 64px;
+  max-width: calc(100% - 76px);
+}
+[data-owner-forest-stage] .forest-view-options {
+  box-sizing: border-box;
+  max-height: calc(var(--forest-available) - 78px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+@media (max-width: 600px) {
+  .owner-forest__expand { top: 8px; right: 8px; }
+  [data-owner-forest-stage] .forest-spatial-view { right: 60px; }
+  [data-owner-forest-stage] .owner-forest__status-stack { top: 60px; }
+}
+
+/* Give the game the first screen on phones. The page links follow it. */
+@media (max-width: 700px), (max-height: 540px) {
+  body:has([data-owner-forest-stage]) .site-header { margin-bottom: 8px; }
+  .with-margins:has([data-owner-forest-stage]) { width: 100%; padding-inline: 8px; }
+  .owner-forest:has([data-owner-forest-stage]) { display: flex; flex-direction: column; padding-top: 0; }
+  .owner-forest:has([data-owner-forest-stage]) .owner-forest__header { order: 1; margin: 1rem 0.5rem; }
+  [data-owner-forest-stage] > .owner-forest__viewport { height: var(--forest-available); }
+}
+
+html:has([data-owner-forest-stage][data-immersive]),
+body:has([data-owner-forest-stage][data-immersive]) { overflow: hidden; overscroll-behavior: none; }
+body:has([data-owner-forest-stage][data-immersive]) :is(.site-header, .owner-forest__header, .footer) { display: none; }
+[data-owner-forest-stage][data-immersive] {
+  --forest-available: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  position: fixed;
+  z-index: var(--z-popover);
+  inset: 0;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: #16261c;
+}
+[data-owner-forest-stage][data-immersive] > .owner-forest__viewport {
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  outline-offset: -3px;
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  [data-owner-forest-stage] .owner-forest__dock {
+    bottom: 8px;
+    max-height: calc(100% - 70px);
+    overflow-y: auto;
+  }
+  [data-owner-forest-stage] .owner-forest__more {
+    max-height: min(42dvh, calc(var(--forest-available) - 130px));
+  }
+  [data-owner-forest-stage] .owner-forest__viewport:not([data-more-open='true'])
+    .owner-forest__garden-near:not([hidden]):has([data-garden-confirm][hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  [data-owner-forest-stage] .owner-forest__garden-near > p { margin: 0; max-width: 15rem; }
+  [data-owner-forest-stage] .owner-forest__garden-near .owner-forest__garden-actions { flex-shrink: 0; }
+  [data-owner-forest-stage] .owner-forest__status-stack { top: 60px; }
+}
+@media (min-width: 480px) and (max-height: 380px) and (orientation: landscape) {
+  [data-owner-forest-stage] .forest-view-options:not([hidden]) {
+    display: grid;
+    width: min(23rem, 100%);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  [data-owner-forest-stage] .forest-view-options :is(p, .forest-view-switch:has(~ [data-view-row='tilt'][hidden])) {
+    grid-column: 1 / -1;
+  }
+  [data-owner-forest-stage] .forest-view-setting { margin: 0; }
+}
