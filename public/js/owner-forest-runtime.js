@@ -1,3 +1,4 @@
+import { createOrbitTouch } from './owner-forest-touch.js';
 import { createForestNavigation } from './forest-navigation.js';
 import { createOwnerForestGarden } from './owner-forest-garden.js';
 import { createOwnerForestTerrainScene } from './owner-forest-terrain-scene.js';
@@ -422,7 +423,24 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     };
   }
 
+  const touchOrbitAllowed = () => orbit?.touchOrbit() && !extension?.orbitBuilding?.()
+    && !traveler?.open() && !inspectedTreeId && !inspectedMarkerId;
+  const orbitTouch = createOrbitTouch({
+    drag: (dx, dy) => orbit.drag(dx, dy),
+    zoom: ratio => orbit.pinch(ratio),
+    stick(finger) {
+      joystick.hidden = !finger;
+      if (!finger) return;
+      const bounds = viewport.getBoundingClientRect();
+      joystick.style.left = `${finger.startX - bounds.left}px`;
+      joystick.style.top = `${finger.startY - bounds.top}px`;
+      const offset = ownerForestJoystickOffset(finger.x - finger.startX, finger.y - finger.startY);
+      joystickStick.style.transform = `translate(${offset.x}px, ${offset.y}px)`;
+    }
+  });
+
   function clearPointer() {
+    orbitTouch.clear();
     pointer.id = null;
     pointer.type = null;
     pointer.aiming = false;
@@ -1650,10 +1668,10 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     traveler?.update(time, elapsed);
     const cameraMoved = extension?.advancePerspective?.(elapsed, reducedMotion.matches);
     const keyboardDirection = normalizedMovement(keys);
-    const pointerDirection = pointer.id === null || pointer.aiming || pointer.orbiting ? { x: 0, y: 0 } : touchMovement(
-      pointer.x - pointer.originX,
-      pointer.y - pointer.originY
-    );
+    if (orbitTouch.active() && !touchOrbitAllowed()) orbitTouch.clear();
+    const pointerDirection = pointer.id === null || pointer.aiming || pointer.orbiting
+      ? orbitTouch.direction()
+      : touchMovement(pointer.x - pointer.originX, pointer.y - pointer.originY);
     const inputDirection = ownerForestMovementDirection({
       inspectionOpen: arrivalPending() || Boolean(inspectedTreeId || inspectedMarkerId || traveler?.open()),
       keyboardDirection,
@@ -1761,6 +1779,14 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       || inspectedMarkerId
       || (!walkControl && event.target !== canvas && event.target !== viewport)) return;
     viewport.focus({ preventScroll: true });
+    if (event.pointerType === 'touch' && touchOrbitAllowed()) {
+      if (orbitTouch.start(event, viewport.getBoundingClientRect())) {
+        viewport.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      }
+      return;
+    }
+    if (orbitTouch.active()) return;
     pointer.id = event.pointerId;
     pointer.type = event.pointerType;
     const canOrbit = orbit?.active() || extension?.perspectiveMouseDrag
@@ -1783,11 +1809,24 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     event.preventDefault();
   });
   viewport.addEventListener('pointermove', (event) => {
+    if (orbitTouch.has(event.pointerId)) {
+      if (touchOrbitAllowed()) orbitTouch.move(event);
+      else orbitTouch.clear();
+      event.preventDefault();
+      return;
+    }
     if (pointer.id !== event.pointerId) return;
     updatePointer(event);
     event.preventDefault();
   });
   const stopPointer = (event) => {
+    if (orbitTouch.has(event.pointerId)) {
+      event.preventDefault();
+      if (!touchOrbitAllowed()) return orbitTouch.clear();
+      orbitTouch.move(event);
+      if (orbitTouch.end(event.pointerId)) sceneTap(event);
+      return;
+    }
     if (pointer.id !== event.pointerId) return;
     updatePointer(event);
     const wasTap = forestTouchGestureIntent(pointer.maximumDistance) === 'tap';
@@ -1802,8 +1841,11 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     }
     if (wasTap && event.button === 2 && event.pointerType === 'mouse' && extension?.sceneRightClick?.(event)) return;
     if (walkedWithControl || orbiting && event.button !== 0) return;
-    if (wasTap && extension?.plantingClick?.(event)) return;
-    if (wasTap && !placement.active && !extension?.plantingActive?.() && !extension?.perspectiveActive?.()) {
+    if (wasTap) sceneTap(event);
+  };
+  function sceneTap(event) {
+    if (extension?.plantingClick?.(event)) return;
+    if (!placement.active && !extension?.plantingActive?.() && !extension?.perspectiveActive?.()) {
       const interactionRadius = bootstrap.spawn.interactionRadius;
       let selectedMarker, selected;
       if (orbit?.active()) {
@@ -1840,12 +1882,14 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
         requestRender();
       }
     }
-  };
+  }
   viewport.addEventListener('pointerup', stopPointer);
   viewport.addEventListener('lostpointercapture', event => {
+    orbitTouch.end(event.pointerId);
     if (pointer.id === event.pointerId) clearPointer();
   });
   viewport.addEventListener('pointercancel', (event) => {
+    orbitTouch.end(event.pointerId);
     if (pointer.id !== event.pointerId) return;
     clearPointer();
     event.preventDefault();

@@ -12,6 +12,7 @@ import { ForestOwnerTreeInspectionError } from '../../server/services/forestOwne
 // --remote-debugging-port 9224, then run this script with Node 24.
 // Set FOREST_TREE_REVIEW=true with FOREST_RETURN_SCREENSHOT_DIR for Plan and Orbit grove captures.
 // Set FOREST_BRIDGE_REVIEW=true with FOREST_TERRAIN_GENERATION=4 and FOREST_RETURN_SCREENSHOT_DIR for both bridge approaches at three angles.
+// Set FOREST_TOUCH_ORBIT=true for two-thumb walking, camera drag and pinch.
 // Set FOREST_TANSY_BROWSER=true to walk through the owner 3D traveler encounter.
 // Set FOREST_SPATIAL_OWNER_BROWSER=true with FOREST_TERRAIN_GENERATION=4 for construction and elevated traversal.
 /* global WebSocket */
@@ -454,6 +455,56 @@ try {
   const orbitVisible = `document.querySelector('.forest-cliff-viewport')?.hidden === false`;
 
   const planVisible = `${orbitVisible} && document.querySelector('.forest-view-mode').textContent === 'Plan'`;
+  if (process.env.FOREST_TOUCH_ORBIT === 'true') {
+    await enterOrbit('', 390, 'terrain-orbit-home');
+    await waitFor(`${orbitVisible} && document.querySelector('.forest-view-mode').textContent === '3D'`);
+    const camera = async () => JSON.parse(await evaluate(`(() => {
+      const gl = document.querySelector('.forest-cliff-viewport').getContext('webgl');
+      const program = gl.getParameter(gl.CURRENT_PROGRAM);
+      const vector = key => Array.from(gl.getUniform(program, gl.getUniformLocation(program, key)));
+      return JSON.stringify({ eye: vector('eye'), forward: vector('forward') });
+    })()`));
+    const [cx, cy] = JSON.parse(await evaluate(`(() => {
+      const r = document.querySelector('[data-owner-forest-canvas]').getBoundingClientRect();
+      return JSON.stringify([Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]);
+    })()`));
+    const gesture = (...paths) => send('input.performActions', { context, actions: paths.map(([x, y, dx, dy], i) => ({
+      type: 'pointer', id: 'thumb' + i, parameters: { pointerType: 'touch' }, actions: [
+        { type: 'pointerMove', x: cx + x, y: cy + y },
+        // Firefox can coalesce simultaneous touch starts into one pointer event.
+        ...Array.from({ length: paths.length }, (_, j) => i === j ? { type: 'pointerDown', button: 0 } : { type: 'pause', duration: 40 }),
+        ...Array.from({ length: 6 }, (_, step) => paths.map((_, j) => i === j ? {
+          type: 'pointerMove', x: cx + x + Math.round(dx * (step + 1) / 6),
+          y: cy + y + Math.round(dy * (step + 1) / 6)
+        } : { type: 'pause', duration: 24 })).flat(),
+        { type: 'pause', duration: 350 },
+        ...Array.from({ length: paths.length }, (_, j) => i === j ? { type: 'pointerUp', button: 0 } : { type: 'pause', duration: 40 })
+      ]
+    })) });
+    const saved = () => evaluate(`localStorage.getItem('forest-position:${terrainSeed}')`);
+    const before = await saved();
+    const initial = await camera();
+    await gesture([90, 0, -115, 36]);
+    const turned = await camera();
+    assert.notEqual(turned.forward[0], initial.forward[0]);
+    assert.notEqual(turned.forward[1], initial.forward[1]);
+    await gesture([80, -45, 0, -35], [80, 45, 0, 35]);
+    const zoomed = await camera();
+    assert.deepEqual(zoomed.forward, turned.forward);
+    assert.ok(zoomed.eye[1] < turned.eye[1], 'Spreading fingers pulls the camera closer');
+    await gesture([-85, 0, 25, 0], [85, 0, -25, 0]);
+    const wider = await camera();
+    assert.deepEqual(wider.forward, turned.forward);
+    assert.ok(wider.eye[1] > zoomed.eye[1], 'Pinching across the midpoint zooms out');
+    assert.equal(await saved(), before, 'Camera gestures leave the player in place');
+    await gesture([-90, 0, 0, -60], [80, 0, 54, 0]);
+    const walked = await camera();
+    assert.notEqual(walked.forward[0], zoomed.forward[0]);
+    await new Promise(resolve => setTimeout(resolve, 1100));
+    assert.notEqual(await saved(), before, 'The movement thumb walks while the camera turns');
+    await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
+    console.log('PASS 3D touch rotation, tilt, pinch and two-thumb walking');
+  }
   if (process.env.FOREST_BRIDGE_REVIEW === 'true') {
     assert.equal(terrainGeneration, 4);
     for (const width of [1280, 390]) {
@@ -633,7 +684,7 @@ try {
     const touch = async (selector, dx = 0, dy = 0) => {
       const { x, y } = JSON.parse(await evaluate(`(() => {
         const rect = document.querySelector('${selector}').getBoundingClientRect();
-        return JSON.stringify({ x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) });
+        return JSON.stringify({ x: Math.round(rect.left + rect.width * ${dx || dy ? 0.25 : 0.5}), y: Math.round(rect.top + rect.height / 2) });
       })()`));
       await send('input.performActions', { context, actions: [{ type: 'pointer', id: 'touch',
         parameters: { pointerType: 'touch' }, actions: [
