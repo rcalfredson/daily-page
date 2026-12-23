@@ -1,3 +1,4 @@
+import { createForestOwnerWorld, generateForestWorldSeed } from './forestOwnerWorldCreation.js';
 import { readForestHomesteadStore, homesteadPlacementAllowed } from './forestHomesteadStore.js';
 import { supportedForestOwnerWorld } from '../db/schemas/ForestOwnerWorldSchema.js';
 import { inspectForestGardenReservation } from './forestGardenStore.js';
@@ -110,10 +111,6 @@ function uuid() {
   return crypto.randomUUID();
 }
 
-function worldSeed() {
-  return crypto.randomBytes(32).toString('base64url');
-}
-
 async function runInTransaction(work) {
   const session = await mongoose.startSession();
   try {
@@ -205,6 +202,7 @@ async function loadOrCreateWorld({
   ownerUserId,
   session,
   ForestOwnerWorldModel,
+  createWorld,
   generateUuid,
   generateWorldSeed,
 }) {
@@ -213,19 +211,8 @@ async function loadOrCreateWorld({
     worldRole: 'primary',
   }).session(session).lean();
   if (!world) {
-    [world] = await ForestOwnerWorldModel.create([{
-      forestId: generateUuid(),
-      ownerUserId,
-      worldRole: 'primary',
-      status: 'active',
-      worldSeed: generateWorldSeed(),
-      placementPolicyVersion: FOREST_OWNER_GROVE_PLACEMENT_VERSION,
-      nextCandidateSlot: 0,
-      placementRevision: 1,
-      environmentPolicyVersion: FOREST_OWNER_ENVIRONMENT_POLICY_VERSION,
-      environmentSchemaVersion: FOREST_OWNER_ENVIRONMENT_SCHEMA_VERSION,
-      worldGenerationVersion: FOREST_OWNER_WORLD_GENERATION_VERSION,
-    }], { session });
+    world = await createWorld({ ownerUserId, session, WorldModel: ForestOwnerWorldModel,
+      generateUuid, generateWorldSeed });
   }
   return validateWorld(world);
 }
@@ -395,8 +382,9 @@ export function buildForestWritingTreeCreationService({
   readNeighborhood = readForestOwnerPlacementNeighborhood,
   allocatePlacements = allocateForestOwnerGrovePlacements,
   projectTree = projectPostToForestTree,
+  createWorld = createForestOwnerWorld,
   generateUuid = uuid,
-  generateWorldSeed = worldSeed,
+  generateWorldSeed = generateForestWorldSeed,
   readGroupEvidence = null,
   maximumCandidateChecks = FOREST_WRITING_TREE_DEFAULT_CANDIDATE_CHECKS,
 } = {}) {
@@ -422,6 +410,7 @@ export function buildForestWritingTreeCreationService({
     readNeighborhood,
     allocatePlacements,
     projectTree,
+    createWorld,
     generateUuid,
     generateWorldSeed,
     resolveGroupEvidence,
@@ -466,6 +455,7 @@ export function buildForestWritingTreeCreationService({
           ownerUserId: owner,
           session,
           ForestOwnerWorldModel: db.ForestOwnerWorld,
+          createWorld,
           generateUuid,
           generateWorldSeed,
         });

@@ -41,6 +41,24 @@ async function planted(h) {
   return mutate(h, command('plant', 1, { plantId: PLANT, worldX: -721, worldY: -1 }));
 }
 describe('live lanternbell garden authority', () => {
+  it('accepts a null token only on creation and requires the issued token for later collection', async () => {
+    const activationId = '33333333-3333-4333-8333-333333333333';
+    const active = world({ terrain: { schemaVersion: 1, generationVersion: 6, activationId,
+      state: 'active', phase: 'ready', revision: 1, cursor: null } });
+    for (const action of ['establish', 'acquire']) {
+      let saved = null;
+      const createWorld = jasmine.createSpy('world').and.callFake(async () => { saved = active; return saved; });
+      const h = harness({ WorldModel: { findOne: () => query(saved) }, createWorld });
+      const result = await mutate(h, command(action, 0));
+      expect(result.acquired).toBe(action === 'acquire');
+      await expectAsync(mutate(h, command('acquire', 0))).toBeRejectedWithError('GARDEN_TERRAIN_CHANGED');
+      if (action === 'establish') {
+        expect((await mutate(h, command('acquire', 0, { terrainToken: activationId + ':1' }))).cuttings).toBe(1);
+      }
+      expect(createWorld).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it('enters a new forest empty-handed and grants a cutting only after explicit collection', async () => {
     let savedWorld = null;
     const WorldModel = { findOne: () => query(savedWorld), create: jasmine.createSpy('world.create').and.callFake(async () => {

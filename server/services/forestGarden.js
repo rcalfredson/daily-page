@@ -1,3 +1,4 @@
+import { createForestOwnerWorld } from './forestOwnerWorldCreation.js';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import ForestGarden from '../db/models/ForestGarden.js';
@@ -71,7 +72,7 @@ export function applyGardenCommand(garden, command, now) {
 export function buildForestGardenService({ GardenModel = ForestGarden, WorldModel = ForestOwnerWorld,
   DeletionModel = AccountDeletionRequest, transactionRunner = transact,
   acquireFence = acquireForestLedgerFence, clock = () => new Date(),
-  inspectPlacement = inspectForestAuthoredPlacement,
+  createWorld = createForestOwnerWorld, inspectPlacement = inspectForestAuthoredPlacement,
   readGarden = options => readForestGardenStore({ ...options, GardenModel }) } = {}) {
   function owner(value) {
     if (typeof value !== 'string' || !/^[a-f0-9]{24}$/.test(value)) fail('GARDEN_INVALID_INPUT');
@@ -81,15 +82,10 @@ export function buildForestGardenService({ GardenModel = ForestGarden, WorldMode
     if (await DeletionModel.exists({ ownerUserId, status: { $in: ['processing', 'completed'] } })
       .session(session).lean()) fail('GARDEN_UNAVAILABLE');
     let world = await WorldModel.findOne({ ownerUserId, worldRole: 'primary' }).session(session).lean();
-    if (!world && establish) {
-      const [created] = await WorldModel.create([{ ownerUserId, forestId: crypto.randomUUID(),
-        worldSeed: crypto.randomBytes(32).toString('base64url'), placementPolicyVersion: 1,
-        environmentPolicyVersion: 1, environmentSchemaVersion: 1, worldGenerationVersion: 1,
-        nextCandidateSlot: 0, placementRevision: 1 }], { session });
-      world = created.toObject ? created.toObject() : created;
-    }
+    const creating = !world && establish;
+    if (creating) world = await createWorld({ ownerUserId, session, WorldModel });
     validateForestAuthoredOwnerWorld(world, ownerUserId);
-    return world;
+    return { world, creating };
   }
   function now() {
     const value = clock();
@@ -111,7 +107,7 @@ export function buildForestGardenService({ GardenModel = ForestGarden, WorldMode
         || !['cellX', 'cellY'].every(f => Number.isSafeInteger(c[f]) && Math.abs(c[f]) <= 1388890))
       || new Set(cells.map(c => `${c.cellX}:${c.cellY}`)).size !== cells.length)) fail('GARDEN_INVALID_INPUT');
     return transactionRunner(async session => {
-      const world = await authority(ownerUserId, session);
+      const { world } = await authority(ownerUserId, session);
       const garden = await readGarden({ ownerUserId, forestId: world.forestId, session });
       return view(garden, now(), cells);
     });
@@ -122,9 +118,11 @@ export function buildForestGardenService({ GardenModel = ForestGarden, WorldMode
     const digest = crypto.createHash('sha256').update(JSON.stringify(canonical)).digest('base64url');
     return transactionRunner(async session => {
       await acquireFence({ ownerUserId, session });
-      const world = await authority(ownerUserId, session, ['establish', 'acquire'].includes(canonical.action));
+      const { world, creating } = await authority(ownerUserId, session, ['establish', 'acquire'].includes(canonical.action));
       assertForestTerrainPlacementReady(world);
-      if ((forestTerrainDescriptor(world)?.token || null) !== canonical.terrainToken) fail('GARDEN_TERRAIN_CHANGED');
+      // The first request predates the token minted in this transaction.
+      const expectedToken = creating ? null : forestTerrainDescriptor(world)?.token ?? null;
+      if (expectedToken !== canonical.terrainToken) fail('GARDEN_TERRAIN_CHANGED');
       const scope = { ownerUserId, forestId: world.forestId };
       const garden = await readGarden({ ...scope, session });
       const time = now();

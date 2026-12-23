@@ -129,6 +129,7 @@ function groupEvidence(block) {
 
 function harness({
   existingTree = null,
+  createWorld, inspectTerrain,
   world = ownerWorld(),
   foundingBlock = founder(),
   transactionRunner = work => work('transaction-session'),
@@ -196,6 +197,7 @@ function harness({
   });
   const service = buildForestWritingTreeCreationService({
     inspectGarden,
+    createWorld, inspectTerrain,
     readHomestead,
     models,
     transactionRunner,
@@ -377,6 +379,22 @@ describe('forest writing-tree transactional creation', () => {
     expect(test.models.ForestOwnerWorld.findOne).not.toHaveBeenCalled();
     expect(test.readGroupEvidence).not.toHaveBeenCalled();
     expect(test.models.ForestWritingTree.create).not.toHaveBeenCalled();
+  });
+
+  it('checks the first writing tree against the new terrain before accepting a slot', async () => {
+    const world = ownerWorld({ terrain: { schemaVersion: 1, generationVersion: 6,
+      activationId: '55555555-5555-4555-8555-555555555555', revision: 1,
+      state: 'active', phase: 'ready', cursor: null } });
+    const createWorld = jasmine.createSpy('createWorld').and.resolveTo(world);
+    const inspectTerrain = jasmine.createSpy('terrain').and.returnValues(false, true);
+    const test = harness({ world: null, createWorld, inspectTerrain });
+    const result = await test.service({ ownerUserId: OWNER_USER_ID, translationGroupId: GROUP_ID });
+    expect(result.tree.placement.slot).toBe(1);
+    expect(createWorld).toHaveBeenCalledOnceWith(jasmine.objectContaining({
+      ownerUserId: OWNER_USER_ID, session: 'transaction-session', WorldModel: test.models.ForestOwnerWorld
+    }));
+    expect(inspectTerrain).toHaveBeenCalledTimes(2);
+    expect(inspectTerrain.calls.first().args[0].world).toBe(world);
   });
 
   it('creates the primary world once but no tree when the founder disappeared', async () => {

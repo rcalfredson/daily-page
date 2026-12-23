@@ -1,9 +1,11 @@
 # Live forest terrain: development walkthrough
 
-The current branch supports generation-3 streams/ponds and generation-4 regional rivers/lakes,
-generated timber bridges, and boulders on the private `/forest` route. Existing worlds keep their
-established surface until explicit per-owner activation or upgrade. This walkthrough uses
-`daily-page-test`; no production activation command is provided.
+For new spatial development accounts, use the [fresh forest playtest guide](forest-test-account.md).
+Those worlds start with generation 6 and need no activation command.
+
+This walkthrough covers existing development worlds on `daily-page-test` and the older
+generation-3 streams and ponds and generation-4 regional rivers and lakes. Existing worlds
+keep their established surface until explicit per-owner activation or upgrade.
 
 The [first live river/lake slice](../forest/live-river-lake-slice.md) documents the current
 generation-4 review fixture, explicit `--generation=4` activation, safe `--upgrade` workflow,
