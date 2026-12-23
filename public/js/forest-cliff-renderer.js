@@ -34,7 +34,7 @@ attribute vec3 color;
 attribute vec2 texCoord;
 attribute vec3 windFlex;
 uniform vec3 eye, forward, right, up;
-uniform float aspect, framing, orthographicHeight;
+uniform float aspect, framing, orthographicHeight, planFar;
 uniform vec3 windPhase, avatarCenter;
 uniform bool animateWind;
 uniform vec2 windOffset;
@@ -65,7 +65,7 @@ void main() {
     z * 1.009 - 10.04, z);
   if (orthographicHeight > 0.0) {
     gl_Position = vec4(dot(relative, right) * 2.0 / (aspect * orthographicHeight),
-      dot(relative, up) * 2.0 / orthographicHeight + framing, (z - 6.0) / 897.0 - 1.0, 1.0);
+      dot(relative, up) * 2.0 / orthographicHeight + framing, (z - 6.0) * 2.0 / (planFar - 6.0) - 1.0, 1.0);
   }
   // Clear the sightline through foreground foliage around the player's silhouette.
   treeMaterial = min(0.0, windFlex.y);
@@ -707,7 +707,7 @@ export function projectCliffPoint(canvas, camera, dockHeight, point) {
   const { aspect, framing } = cliffFraming(canvas, dockHeight);
   const relative = subtract(point, camera.eye);
   const depth = dot(relative, camera.forward);
-  if (depth < 6 || depth > (camera.orthographicHeight ? 1800 : 1100)) return null;
+  if (depth < 6 || depth > (camera.orthographicHeight ? camera.planFar ?? 1800 : 1100)) return null;
   if (camera.orthographicHeight) {
     return { x: 0.5 + dot(relative, camera.right) / (aspect * camera.orthographicHeight),
       y: 0.5 - dot(relative, camera.up) / camera.orthographicHeight - framing / 2, depth };
@@ -771,7 +771,7 @@ export function createCliffRenderer(canvas) {
   const flexAttribute = gl.getAttribLocation(program, 'windFlex');
   gl.enableVertexAttribArray(positions);
   gl.enableVertexAttribArray(colors);
-  const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'orthographicHeight', 'modelOpacity', 'contactOpacity',
+  const uniforms = Object.fromEntries(['eye', 'forward', 'right', 'up', 'aspect', 'framing', 'orthographicHeight', 'planFar', 'modelOpacity', 'contactOpacity',
     'groundSurface', 'groundOrigin', 'groundFocus', 'ownerHorizon', 'windOffset', 'pickColor', 'pickOffset', 'windPhase', 'avatarCenter', 'animateWind'].map(name =>
     [name, gl.getUniformLocation(program, name)]));
   gl.enable(gl.DEPTH_TEST);
@@ -979,6 +979,7 @@ export function createCliffRenderer(canvas) {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(uniforms.aspect, aspect);
       gl.uniform1f(uniforms.framing, framing);
+      gl.uniform1f(uniforms.planFar, camera.planFar ?? 1800);
       gl.uniform1f(uniforms.orthographicHeight, camera.orthographicHeight ?? 0);
       for (const key of ['eye', 'forward', 'right', 'up']) gl.uniform3fv(uniforms[key], camera[key]);
       gl.uniform1f(uniforms.ownerHorizon, groundTiles.length ? 1 : 0);
