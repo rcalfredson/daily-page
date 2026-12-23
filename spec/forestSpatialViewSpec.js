@@ -1,8 +1,30 @@
-import { alignSpatialFooting, forestSpatialOrbit, spatialFrameAim, spatialFrameGuides, spatialGroundHit, spatialPieceAt, spatialPlanView, spatialPlaneHit, spatialPostGuides, spatialRectangleAim, spatialRectangleCorners, spatialTargetAt, spatialUprightAim } from '../public/js/forest-spatial-view.js';
+import { alignSpatialFooting, forestSpatialOrbit, ownerPlanView, spatialFrameAim, spatialFrameGuides, spatialGroundHit, spatialPieceAt, spatialPlanView, spatialPlaneHit, spatialPostGuides, spatialRectangleAim, spatialRectangleCorners, spatialTargetAt, spatialUprightAim } from '../public/js/forest-spatial-view.js';
 import { orthographicRay, projectCliffPoint, rayFromCliffPoint } from '../public/js/forest-cliff-renderer.js';
 import { spatialStudyGround } from '../public/js/forest-spatial-study-ground.js';
 
 describe('forest spatial view', () => {
+  it('keeps foreground crowns and distant ground inside the plan depth range', () => {
+    const previousWindow = globalThis.window;
+    globalThis.window = { devicePixelRatio: 2 };
+    try {
+      for (const [clientHeight, zoom] of [[734, 1], [1440, 2]]) {
+        const canvas = { clientWidth: 1280, clientHeight };
+        const { camera, dockHeight } = ownerPlanView(canvas, { x: 0, y: 0, z: 40 }, () => ({ z: 0 }), 0, zoom);
+        for (const [y, elevation] of [[0.99, 230], [0.01, 0]]) {
+          const { origin, direction } = orthographicRay(canvas, camera, dockHeight, 0.65, y);
+          const t = (elevation - origin[1]) / direction[1];
+          const point = origin.map((v, i) => v + t * direction[i]);
+          const screen = projectCliffPoint(canvas, camera, dockHeight, point);
+          expect(screen?.x).toBeCloseTo(0.65, 5);
+          expect(screen?.y).toBeCloseTo(y, 5);
+        }
+      }
+    } finally {
+      if (previousWindow === undefined) delete globalThis.window;
+      else globalThis.window = previousWindow;
+    }
+  });
+
   it('resolves the same ground aim through both projections after orbiting and moving', () => {
     const point = { x: 42, y: -36, z: 24 };
     const plan = spatialPlanView({ x: -300, y: -200, width: 800, height: 600 }, { width: 700, height: 520 });

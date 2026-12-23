@@ -23,8 +23,13 @@ export function ownerPlanView(canvas, focus, ground, yaw = PLAN_YAW, zoom = 1) {
   // Keep framing stable as nearby actions and construction controls appear.
   const narrow = clamp((480 - canvas.clientWidth) / 200, 0, 1);
   const scale = clamp((0.7 + narrow * 0.08) * zoom, 0.45, 1.25);
-  const camera = forestSpatialOrbit(focus, ground, yaw, PLAN_ELEVATION, 570);
-  camera.orthographicHeight = canvas.clientHeight * scale;
+  const height = canvas.clientHeight * scale;
+  // Ground depth changes by cot(elevation) per vertical unit on screen.
+  // Leave room for crowns above the foreground and the dock's framing shift.
+  const halfDepth = 600 + height / (2 * Math.tan(PLAN_ELEVATION));
+  const camera = forestSpatialOrbit(focus, ground, yaw, PLAN_ELEVATION, halfDepth);
+  camera.orthographicHeight = height;
+  camera.planFar = 2 * halfDepth;
   return { camera, dockHeight: Math.min(canvas.clientHeight * 0.2, 72 + narrow * 40) };
 }
 
@@ -413,7 +418,7 @@ function perspectiveView(canvas, camera, dockHeight, origin, faces, focus, ancho
     ray(p) {
       if (camera.orthographicHeight) {
         const { origin, direction } = orthographicRay(canvas, camera, dockHeight, p.x / bounds.width, p.y / bounds.height);
-        return { origin: world(origin), direction: { x: direction[0], y: direction[2], z: direction[1] }, limit: 1800 };
+        return { origin: world(origin), direction: { x: direction[0], y: direction[2], z: direction[1] }, limit: camera.planFar ?? 1800 };
       }
       const direction = rayFromCliffPoint(canvas, camera, dockHeight, p.x / bounds.width, p.y / bounds.height);
       return { origin: eye, direction: { x: direction[0], y: direction[2], z: direction[1] }, limit: 650 };
