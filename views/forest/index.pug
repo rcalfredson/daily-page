@@ -142,7 +142,12 @@ block content
                 button.owner-forest__place-marker(type='button' data-owner-forest-place-marker disabled)= t('forestScene.markers.place')
               details(name='forest-more-actions' data-forest-help-menu)
                 summary Help & forest info
-                p.owner-forest__touch-help Touch and drag to walk. Tap a nearby plant, tree or marker to interact.
+                p.owner-forest__touch-help
+                  if spatialEnabled
+                    | In 3D, drag on the left to walk and on the right to look around. Pinch to zoom. In Plan, drag anywhere to walk.
+                  else
+                    | Touch and drag to walk.
+                  |  Tap a nearby plant, tree or marker to interact.
                 p#owner-forest-help.owner-forest__help= t('forestScene.help')
                 p(data-owner-forest-info)
           if bootstrap.traveler

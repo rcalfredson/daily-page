@@ -605,6 +605,10 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
     contains: element => controls.contains(element),
     active: () => ownerScene ? showingOwnerScene() : active,
     canDrag: () => !unavailableRenderer,
+    touchOrbit: () => active && showingOwnerScene(),
+    pinch(ratio) {
+      if (active && showingOwnerScene()) adjust(0, 0, distance / ratio - distance);
+    },
     drag(dx, dy, event) {
       if (active || !ownerScene) return adjust(-dx * 0.008, dy * 0.007);
       if (!painted?.pivot) return;
