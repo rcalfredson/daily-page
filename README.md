@@ -146,9 +146,10 @@ npm run test-account -- list
 npm run test-account -- delete <account-id>
 ```
 
-The label is optional. Sign in locally with the printed username and password. For a fresh
-homestead, put the printed account ID in `FOREST_HOMESTEAD_DEV_OWNER_IDS` when starting the local
-app. The list command shows disposable accounts and their IDs.
+The label is optional. Sign in locally with the printed username and password. The list
+command shows disposable accounts and their IDs. For Activity Forest, follow the
+[fresh forest playtest guide](docs/testing/forest-test-account.md) to start with regional
+terrain and construction, optionally add three writing trees, and clean up afterward.
 
 Delete permanently removes that disposable account and its writing, revokes its sessions, and
 runs the usual forest and profile cleanup. The command only operates on accounts it created in
