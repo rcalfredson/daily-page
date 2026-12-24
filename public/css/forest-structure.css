@@ -390,56 +390,14 @@
   inset: 8px 0 5px;
 }
 
-.forest-spatial-modes,
 .forest-spatial-controls {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
 
-.forest-spatial-modes button {
-  flex: 1 0 auto;
-}
-
-.forest-spatial-tools [data-space-tools] {
-  border-radius: 50%;
-  min-width: 2.75rem;
-}
-
-.forest-spatial-tools button[aria-pressed="true"] {
-  border-color: #efd18a;
-  background: #654b2b;
-}
-
-.forest-spatial-edit {
-  margin-top: 0.4rem;
-}
-
-.forest-spatial-edit label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.forest-spatial-edit select {
-  min-width: 0;
-  min-height: 44px;
-  max-width: 100%;
-  color: inherit;
-  background: #514032;
-}
-
 .forest-spatial-controls + .forest-spatial-controls {
   margin-top: 4px;
-}
-
-.forest-spatial-tools [data-space-walk] {
-  touch-action: none;
-}
-
-.forest-spatial-tools .forest-spatial-modes[hidden] {
-  display: none;
 }
 
 @media (min-width: 850px) {
@@ -460,9 +418,6 @@
   pointer-events: none;
 }
 
-.structure-study-page .forest-spatial-tools [data-space-walk] {
-  display: none;
-}
 
 .owner-forest__viewport:has(> .forest-spatial-view) {
   --forest-paper: #f1e7cd;
@@ -607,98 +562,9 @@
   box-shadow: inset 0 0 0 2px #fff3d440, 0 3px 0 #504c34, 0 8px 20px #19251a55;
 }
 
-.forest-build-notebook .structure-header {
-  margin: -0.7rem -0.7rem 0.65rem;
-  padding: 0.1rem 0.55rem;
-  border-radius: 10px 10px 0 0;
-  border-bottom: 2px solid #ad9866;
-  background: var(--forest-binding);
-  color: #f8efd9;
-  flex-wrap: nowrap;
-}
-
-.forest-build-notebook .structure-header > strong {
-  padding: 0 0.25rem;
-  font-family: Georgia, serif;
-  font-size: 1.15rem;
-}
-
-.forest-build-notebook .structure-stock {
-  color: var(--forest-brass);
-  white-space: nowrap;
-}
-
-.forest-build-notebook .structure-header button {
-  min-width: 44px;
-  border-color: transparent;
-  background: transparent;
-  color: inherit;
-}
-
-.forest-build-notebook .structure-header button:hover { background: var(--forest-binding-light); }
-
-.forest-build-notebook .forest-spatial-modes {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.forest-build-notebook .forest-spatial-modes button {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 0.35rem 0.1rem;
-  font-size: 0.78rem;
-  line-height: 1.15;
-}
-
-.forest-build-notebook .structure-icon[data-icon="panel"]::before {
-  inset: 2px 3px;
-  border: 2px solid #795935;
-  border-radius: 1px;
-  background: repeating-linear-gradient(#c5a16b 0 3px, #aa8452 3px 4px);
-}
-
-.forest-build-notebook .structure-icon[data-icon="move"]::after { background: #506b4c; }
-
-.forest-build-notebook .structure-icon[data-icon="bench"]::before {
-  inset: 2px 3px 0;
-  background: linear-gradient(#ad8050 0 38%, #64482e 38% 62%, #815e3b 62%);
-  clip-path: polygon(10% 0, 90% 0, 90% 38%, 100% 38%, 100% 65%, 88% 65%, 88% 100%, 75% 100%, 75% 65%, 25% 65%, 25% 100%, 12% 100%, 12% 65%, 0 65%, 0 38%, 10% 38%);
-}
-
-.forest-build-notebook :is(.forest-spatial-modes, .forest-spatial-edit) button {
-  background: #e9dcbc;
-  border-color: #c2b38d;
-  color: var(--forest-ink);
-}
-
-.forest-build-notebook :is(.forest-spatial-modes, .forest-spatial-edit) button:hover:not(:disabled) { background: #decea7; }
-
-.forest-build-notebook .forest-spatial-edit :is([aria-pressed="true"], [data-space-confirm]:not(:disabled)) {
-  background: var(--forest-binding);
-  border-color: #496247;
-  color: #f8efd9;
-}
-
-.forest-build-notebook .forest-spatial-edit [data-space-confirm]:hover:not(:disabled) { background: var(--forest-binding-light); }
-.forest-build-notebook [data-space-status] {
-  margin: 0.55rem 0 0;
-  padding-top: 0.45rem;
-  border-top: 1px solid #c9ba94;
-  font-size: 0.88rem;
-  line-height: 1.4;
-}
-.forest-build-notebook [data-space-status]:empty { display: none; }
-
 .forest-spatial-orbit > .owner-forest__canvas { cursor: grab; }
 .forest-spatial-orbit > .owner-forest__canvas:active { cursor: grabbing; }
 
-@media (any-pointer: coarse) {
-  .structure-study-page .forest-spatial-tools [data-space-walk] { display: inline-block; }
-}
 
 .owner-forest__viewport:is([data-inspecting='true'], [data-hud-garden-open='true']) > .forest-spatial-view { display: none; }
 
@@ -707,83 +573,46 @@
   [data-owner-forest-orbit]:has(> .forest-spatial-view:not([hidden])) > .owner-forest__status-stack {
     top: 60px;
   }
-  .forest-build-notebook .forest-spatial-modes button { min-height: 54px; }
 }
 
-.forest-spatial-tools [data-space-aim][hidden],
-.forest-spatial-tools [data-space-endpoint][hidden] {
-  display: none;
+.play-build .play-pieces:not([hidden]), .play-build .play-actions {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-
-.forest-spatial-tools [data-space-endpoint]:not([hidden]) { margin-bottom: 4px; }
-
-.forest-build-notebook .forest-spatial-modes [data-space-tool="lift"] {
-  grid-column: 1 / -1;
+.play-build .play-actions {
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  margin-top: 5px;
+}
+.play-build button {
   min-height: 44px;
-  font-size: 0.9rem;
-}
-
-.forest-spatial-tools[data-lifting] .structure-header {
-  margin-bottom: 4px;
-  padding-inline: 2px;
-  gap: 2px;
-}
-
-.forest-spatial-tools[data-lifting] [data-space-title] {
-  font-size: 1rem;
-}
-
-.forest-spatial-tools[data-lifting] .structure-stock {
-  font-size: 0.8rem;
-}
-
-.forest-spatial-tools[data-lifting] .forest-spatial-edit {
-  margin-top: 0;
-}
-
-.forest-spatial-tools[data-lifting] .forest-spatial-controls {
-  flex-wrap: nowrap;
-  margin-top: 0;
-}
-
-.forest-spatial-tools[data-lifting] .forest-spatial-edit button {
-  flex: 1 1 auto;
-  padding-inline: 4px;
-  font-size: 0.86rem;
   min-width: 44px;
+  padding: 4px;
+  background: #eddfbe;
+  color: #303e31;
+  border: 1px solid #bdab85;
+  border-radius: 7px;
 }
-
-.forest-spatial-tools[data-lifting] [data-space-status] {
-  margin-top: 4px;
-  padding-top: 4px;
-  font-size: 0.82rem;
-}
-
-[data-lifting] [data-space-walk] { display: none; }
-[data-lifting] .forest-spatial-controls button { white-space: nowrap; }
-
-@media (orientation: landscape) and (max-height: 540px) {
-  [data-owner-forest-dock][data-spatial-open]:has([data-lifting]) {
-    width: min(19rem, 46%);
-    left: 8px;
-    right: auto;
-    transform: none;
-    max-height: calc(100% - 16px);
-    overflow-y: auto;
-  }
-}
-
-[data-lifting] [data-shape] svg {
-  width: 1.15rem;
-  height: 1.15rem;
-  vertical-align: middle;
+.play-build svg {
+  display: block;
+  margin: auto;
+  width: 32px;
   stroke: currentColor;
-  stroke-width: 2;
-  fill: none;
+  stroke-width: 1.7;
   stroke-linejoin: round;
+  fill: #c589483d;
 }
-
-@media (max-width: 359px), (max-height: 540px) and (max-width: 680px) {
-  [data-lifting] [data-shape] svg { display: none; }
-  [data-lifting] .structure-stock::before { display: none; }
+.play-build button:is([aria-pressed="true"], [data-space-done]) {
+  background: #304936;
+  color: #fff2d2;
+}
+.play-build [data-space-status] { font-size: 0.78rem; text-align: center; line-height: 1.2; }
+.play-build :is([data-undo], [data-redo]) { font-size: 1.45rem; }
+@media (max-height: 540px) {
+  .play-build.structure-study { padding: 4px; }
+  .play-build .play-pieces svg { display: none; }
+}
+.play-build .play-actions:has([data-bench-action]:not([hidden])) {
+  grid-template-columns: auto 1fr auto;
 }

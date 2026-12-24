@@ -73,7 +73,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
             <small>${item.timber} timber</small>
           </button>`).join('')}
         ${openShelter ? '<button type="button" class="forest-build-tile" data-build-shelter aria-controls="structure-workbench"><span class="structure-icon" data-icon="covering" aria-hidden="true"></span><strong>Shelter</strong><small>Posts &amp; coverings</small></button>' : ''}
-        ${openSpatial ? '<button type="button" class="forest-build-tile" data-build-space><span class="structure-icon" data-icon="post" aria-hidden="true"></span><strong>Build space</strong><small>Timbers &amp; panels</small></button>' : ''}
+        ${openSpatial ? '<button type="button" class="forest-build-tile" data-build-space><span class="structure-icon" data-icon="post" aria-hidden="true"></span><strong>Build space</strong><small>Play · temporary</small></button>' : ''}
       </div>
       <p data-piece-palette-status role="status" hidden></p>
     </section>
@@ -318,6 +318,14 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     stand();
     openShelter();
   });
+  const quickBuild = openSpatial && document.createElement('button');
+  if (quickBuild) {
+    quickBuild.type = 'button';
+    quickBuild.dataset.playOpen = '';
+    quickBuild.textContent = 'Build';
+    viewport.querySelector('.owner-forest__hud-actions').prepend(quickBuild);
+    quickBuild.onclick = () => spatial.click();
+  }
   spatial?.addEventListener('click', () => {
     showPalette(false);
     stand();
@@ -471,9 +479,10 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
     }
     move.hidden = pack.hidden = !canPlace() || Boolean(seated);
     move.disabled = pack.disabled = editBlocked(nearby);
+    if (quickBuild) quickBuild.hidden = Boolean(draft) || !canOpenSpatial() || !palette.hidden;
     if (palette.hidden) return;
     if (shelter) shelter.disabled = !canPlace() || record.starterSuppliesClaimed === false;
-    if (spatial) spatial.disabled = !canOpenSpatial() || record.starterSuppliesClaimed === false;
+    if (spatial) spatial.disabled = !canOpenSpatial();
     const hint = record.starterSuppliesClaimed === false ? 'Unpack starter supplies at home to build.'
       : spatialBench?.available() ? '' : !canPlace() ? 'Build on foot in the top-down view.'
       : pieces.length >= FOREST_BUILDING_LIMIT ? 'Pack up a piece to make room for another.'

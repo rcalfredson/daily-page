@@ -3,59 +3,32 @@
 On a local development server, enable `FOREST_SPATIAL_DEV=true` and include the
 owner in `FOREST_HOMESTEAD_DEV_OWNER_IDS`. The production environment and
 production database exclusions still apply. Enter an established forest at
-`/forest` and open **Menu → Home & building → Build → Build space → Timber**.
-Build is also available in the Satchel. The home clearing remains optional for
-the earlier cart and orchard systems.
+`/forest` and tap **Build** beside Satchel. The same experiment is
+available through **Menu → Home & building → Build → Build space**.
 
-See the [home clearing dependency audit](home-clearing-audit.md) for the remaining
-site dependencies and follow-up design decisions.
+## Two ways to build
 
-## Build by touch experiment
+- **Floor** starts with one tile. Tap a + on an edge to extend that floor.
+  Pick **Wall** or **Ramp** and tap a + to attach it to the highlighted tile.
+- **Tower** starts with an open storey. Tap ↑ to stack another. Try a single
+  storey and a ramp down to the grass, then choose **Done** and walk up.
 
-Set `FOREST_TIMBER_PROTOTYPE=true` alongside the spatial flag and owner
-allowlist above. Restart the development server and open **Build space →
-Build by touch**. The original Timber tool stays available.
+To remove a temporary wall, hold the panel until the ring fills, then release.
+Drag away to cancel. Undo restores that wall and keeps later construction.
 
-- **Beam** — Tap grass for a post. Pull the top to change height or pull
-  the foot sideways to lean it. Drag from a joint to grass or another joint
-  to join them. Tap a free end for a dashed continuation where available.
-- **Ramp** — Drag from a high joint to flat ground. Move the lower ring to
-  try another approach. A high joint and a destination can also be tapped
-  separately. Use **View** to inspect from another angle.
-- **Build** or a tap on the double ring confirms the preview. Cancel drops
-  the draft. After placing a ramp, choose **Done** to walk up it.
+Tap any floor to work there. The camera turns around the selected floor.
+Drag to turn and pinch or scroll to zoom. Undo and redo operate on whole
+taps, including the ramp landing. Done returns the camera to the player.
+Reopen Build to continue. Reloading discards the experiment.
 
-For a tripod, lean the first post, then drag two more beams from its peak
-to different spots on the ground. Leave room to approach the ramp.
-The prototype builds a 48-unit-wide path with a square landing, one or two
-panels down the slope and ordinary timber supports. The server checks the
-whole edit together, including a walk up and down the center. The pieces
-remain editable after turning the flag off. Packing is per piece.
-There is no automatic grading of uneven ground or automatic switchback.
+The first tap sets grid height and orientation is fixed to the world axes.
+Try flat open grass. The prototype allows overlap with scenery and does
+not check whether the entire route is walkable. It costs no materials and
+never writes the temporary pieces or their support IDs to a save.
+Earlier construction remains visible and walkable. The old editing UI and
+gesture prototype are archived at `fbd7058`.
 
-Add `FOREST_TIMBER_PROTOTYPE=true` to the owner walkthrough below to test
-the tripod and ramp with a mouse and emulated touch.
-
-## Tracing a roof
-
-In Build space → Span, click or tap inside a frame for automatic fill. When
-another opening gets in the way, choose **Trace joints** before picking any
-corners. Select the roof joints in order around the edge. An interior click
-can no longer fill a different opening while tracing. Choose **Fill frames**
-before the first pick to switch back.
-
-If the outline twists, a double ring marks the first corner that leaves the
-plane defined by the earlier picks. Select it again to remove it from the
-trace. Nothing is spent until a valid panel is placed. For a deliberately
-twisted quadrilateral, try two triangles at 3 timber each. Each must pass
-the normal checks. Start over or a successful placement restores automatic
-fill. Walk closer or change the view if the joint itself is out of reach
-or hidden.
-
-The Firefox fixture shows the same raised fourth corner in
-[desktop Orbit](span-orbit.webp) and [mobile Plan](span-plan.webp).
-
-## Save boundary
+## Save boundary for existing structures and furnishings
 
 The authenticated `/api/v1/forest/homestead` adapter still coordinates commands.
 For an owner without a home, a read returns `established: false` and projects
@@ -100,6 +73,6 @@ node scripts/dev/checkForestWritingReturn.js
 ```
 
 The walkthrough uses isolated in-memory models and the owner page. Desktop
-starts empty. Mobile starts with a distant post so a new local timber tests
-unloaded terrain. The fixture adds a ramp, deck and bench through the command
+starts empty. Mobile starts with a distant saved post. Both test stacking, undo,
+redo, ramp placement and camera control without changing the save. The fixture adds a ramp, deck and bench through the command
 service, then checks traversal, seating and recovery after reload.

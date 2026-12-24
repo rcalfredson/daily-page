@@ -44,7 +44,7 @@ export function createConstructionTools(api, { viewport, bar, saves, integrated,
     }
     return spatialRecord;
   }
-  const useSpatial = p => Boolean(spatial && (spatial.isOpen() || p.support && p.support !== GROUND_SUPPORT
+  const useSpatial = p => Boolean(spatial && (spatial.isOpen() || spatial.hasPlayBuild() || p.support && p.support !== GROUND_SUPPORT
     || read().spatial?.joints.some(joint => Math.hypot(p.worldX - joint.x, p.worldY - joint.y) <= 275)
     || read().spatial?.benches.some(bench => Math.hypot(p.worldX - bench.x, p.worldY - bench.y) <= 65)));
   const spatial = integrated && saves && (spatialEnabled || read().spatial)
@@ -52,7 +52,7 @@ export function createConstructionTools(api, { viewport, bar, saves, integrated,
       read: readSpatial,
       readProjection: spatialEnabled && api.orbitProjection,
       openButton: document.createElement('button'),
-      canEdit: () => spatialEnabled && canEdit(),
+      canEdit: () => spatialEnabled && canEdit(), canPlay: () => spatialEnabled && canBuild(),
       recover: () => ({ x: 0, y: 0, z: 0, support: GROUND_SUPPORT }),
       ground(x, y) {
         const p = { worldX: x, worldY: y, radius: 8 };
@@ -87,7 +87,7 @@ export function createConstructionTools(api, { viewport, bar, saves, integrated,
       spatialBench: spatialEnabled ? {
         available: () => {
           const { support } = api.state().player;
-          return support && support !== GROUND_SUPPORT && canBuild() && canEdit();
+          return support && support !== GROUND_SUPPORT && !support.startsWith('play/') && canBuild() && canEdit();
         },
         place: () => spatial.placeBench()
       } : null,

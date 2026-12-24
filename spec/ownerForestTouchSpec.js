@@ -21,12 +21,28 @@ describe('owner forest 3D touch gestures', () => {
     expect(drag).not.toHaveBeenCalled();
   });
 
+  it('turns from either half while building and never places on a drag or pinch', () => {
+    for (const x of [100, 250]) {
+      touch.start(point(1, x), bounds, true);
+      touch.move(point(1, x + 40));
+      expect(drag).toHaveBeenCalledWith(40, 0, point(1, x + 40));
+      expect(touch.end(1)).toBeFalse();
+    }
+    touch.start(point(1, 100), bounds, true);
+    touch.start(point(2, 250), bounds, true);
+    touch.move(point(2, 325));
+    expect(zoom).toHaveBeenCalledWith(1.5);
+    expect(touch.end(1)).toBeFalse();
+    expect(touch.end(2)).toBeFalse();
+    expect(touch.direction()).toEqual({ x: 0, y: 0 });
+  });
+
   it('keeps each thumb on its original control across the split and after the other lifts', () => {
     touch.start(point(1, 120), bounds);
     touch.move(point(1, 225));
     touch.start(point(2, 280), bounds);
     touch.move(point(2, 170, 110));
-    expect(drag).toHaveBeenCalledWith(-110, 10);
+    expect(drag).toHaveBeenCalledWith(-110, 10, point(2, 170, 110));
     expect(touch.end(2)).toBeFalse();
     expect(touch.direction()).toEqual({ x: 1, y: 0 });
     touch.move(point(1, 120));
@@ -41,7 +57,7 @@ describe('owner forest 3D touch gestures', () => {
     touch.move(point(2, 140, 45));
     touch.move(point(1, 305));
     expect(touch.direction().y).toBe(-1);
-    expect(drag).toHaveBeenCalledWith(45, 0);
+    expect(drag).toHaveBeenCalledWith(45, 0, point(1, 305));
     touch.clear();
     expect(touch.direction().y).toBe(0);
     expect(stick).toHaveBeenCalledWith(null);

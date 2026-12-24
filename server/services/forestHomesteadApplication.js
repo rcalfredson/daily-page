@@ -1,13 +1,12 @@
 import ForestOwnerWorld from '../db/models/ForestOwnerWorld.js';
 import { buildForestHomesteadService } from './forestHomestead.js';
 import { buildForestHomesteadGeography } from './forestHomesteadGeography.js';
-import { forestHomesteadDevelopmentEnabled, forestSpatialDevelopmentEnabled, forestTimberPrototypeEnabled, homesteadDevelopmentEnvironment } from './forestHomesteadAvailability.js';
+import { forestHomesteadDevelopmentEnabled, forestSpatialDevelopmentEnabled, homesteadDevelopmentEnvironment } from './forestHomesteadAvailability.js';
 import { canDriveHomesteadCart, ForestHomesteadError } from './forestHomesteadRecord.js';
 import { forestTerrainDescriptor } from './forestOwnerTerrainRegion.js';
 import { assertForestTerrainPlacementReady } from './forestOwnerTerrain.js';
 
 export function buildForestHomesteadApplication({ enabled = forestHomesteadDevelopmentEnabled, clock, spatialEnabled = forestSpatialDevelopmentEnabled,
-  timberPrototype = forestTimberPrototypeEnabled,
   geography = buildForestHomesteadGeography({ amberClearingEnabled: enabled }),
   service = buildForestHomesteadService({ ...geography, independentEnabled: spatialEnabled, enabled: () => true, guidedStart: true, orchardEnabled: enabled, clock }),
   WorldModel = ForestOwnerWorld } = {}) {
@@ -51,8 +50,7 @@ export function buildForestHomesteadApplication({ enabled = forestHomesteadDevel
       return { site: plan.parking, forestId: record.forestId, terrainToken: record.terrainToken };
     },
     async mutate({ ownerUserId, command }) {
-      if (command?.action === 'spatial-edit' && (!spatialEnabled(ownerUserId)
-        || ['incline', 'ramp'].includes(command.edit?.action) && !timberPrototype(ownerUserId))) throw new ForestHomesteadError('HOME_DISABLED');
+      if (command?.action === 'spatial-edit' && !spatialEnabled(ownerUserId)) throw new ForestHomesteadError('HOME_DISABLED');
       if (typeof command?.action === 'string' && command.action.startsWith('structure-') && !enabled(ownerUserId)) {
         throw new ForestHomesteadError('HOME_DISABLED');
       }

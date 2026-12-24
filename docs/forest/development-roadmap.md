@@ -1,8 +1,9 @@
 # Activity Forest development roadmap
 
-**Next decision** — Playtest [Span tracing](independent-construction.md#tracing-a-roof)
-on overlapping roof and floor frames. Then discuss an angled Timber preview that
-makes direction and height readable from one camera angle.
+**Next decision** — Compare [individual tiles and whole storeys](independent-construction.md#two-ways-to-build)
+in the owner forest. Can a new player build a tower, attach a ramp and walk
+up it without help on a phone? Check how often they lose sight of the build
+or add a piece while trying to move the camera.
 See the [owner construction playtest](construction-audit/README.md) for the baseline.
 The [audit brief](construction-experience-audit.md) retains the repeatable baseline.
 

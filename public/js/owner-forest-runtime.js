@@ -347,7 +347,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
   }
 
   function rememberPosition(time) {
-    if (!positionKey || arrivalPending() || extension?.hidePlayer?.()) return;
+    if (!positionKey || player.support?.startsWith('play/') || arrivalPending() || extension?.hidePlayer?.()) return;
     positionToSave = { worldX: player.worldX, worldY: player.worldY, terrainToken,
       ...(player.support ? { support: player.support, worldZ: player.worldZ } : {}) };
     if (time >= nextPositionWrite) flushPosition(time);
@@ -424,10 +424,10 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
     };
   }
 
-  const touchOrbitAllowed = () => orbit?.touchOrbit() && !extension?.orbitBuilding?.()
+  const touchOrbitAllowed = () => (orbit?.touchOrbit() || orbit?.active() && extension?.orbitBuilding?.())
     && !traveler?.open() && !inspectedTreeId && !inspectedMarkerId;
   const orbitTouch = createOrbitTouch({
-    drag: (dx, dy) => orbit.drag(dx, dy),
+    drag: (dx, dy, event) => orbit.drag(dx, dy, event),
     zoom: ratio => orbit.pinch(ratio),
     stick(finger) {
       joystick.hidden = !finger;
@@ -1781,7 +1781,7 @@ export function startOwnerForest({ createExtension = () => null, createTraveler,
       || (!walkControl && event.target !== canvas && event.target !== viewport)) return;
     viewport.focus({ preventScroll: true });
     if (event.pointerType === 'touch' && touchOrbitAllowed()) {
-      if (orbitTouch.start(event, viewport.getBoundingClientRect())) {
+      if (orbitTouch.start(event, viewport.getBoundingClientRect(), extension?.orbitBuilding?.())) {
         viewport.setPointerCapture(event.pointerId);
         event.preventDefault();
       }

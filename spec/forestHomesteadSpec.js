@@ -86,32 +86,6 @@ describe('independent owner construction', () => {
   const upright = (revision, x, y) => command('spatial-edit', revision, { edit: {
     action: 'establish', id: crypto.randomUUID(), point: { x, y, z: 0 }, height: 48
   } });
-  it('persists a first slope as one ordinary timber and replays its receipt without charging twice', async () => {
-    const h = fresh();
-    const edit = { action: 'incline', id: crypto.randomUUID(), start: { x: 5000, y: 5000, z: 0 },
-      point: { x: 5072, y: 5000, z: 36 } };
-    const first = command('spatial-edit', 0, { edit });
-    await mutate(h, first);
-    expect((await mutate(h, first)).operation.replayed).toBeTrue();
-    const saved = await read(h);
-    expect(saved.holdings.timber).toBe(94);
-    expect(saved.revision).toBe(1);
-    expect(saved.spatial.joints[1]).toEqual({ ...edit.point, id: edit.id + '/end', grounded: false });
-    await mutate(h, command('spatial-edit', 1, { edit: { action: 'pack', id: edit.id } }));
-    expect((await read(h)).holdings.timber).toBe(96);
-  });
-  it('publishes a full ramp once and replays its receipt without a second charge', async () => {
-    const h = fresh(), post = upright(0, 5000, 5000);
-    await mutate(h, post);
-    const ramp = command('spatial-edit', 1, { edit: { action: 'ramp', id: crypto.randomUUID(),
-      from: post.edit.id + '/top', point: { x: 5000, y: 5300, z: 0 } } });
-    await mutate(h, ramp);
-    expect((await mutate(h, ramp)).operation.replayed).toBeTrue();
-    const saved = await read(h);
-    expect(saved.revision).toBe(2);
-    expect(saved.holdings.timber).toBe(65);
-    expect(saved.spatial.surfaces.length).toBe(3);
-  });
   it('projects one allocation, builds in distant places and protects both without publishing a home', async () => {
     const h = fresh();
     const initial = await read(h);

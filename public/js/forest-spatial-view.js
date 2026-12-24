@@ -1,7 +1,6 @@
 import { createCliffRenderer, orthographicRay, projectCliffPoint, rayFromCliffPoint } from './forest-cliff-renderer.js';
 import { forestBuildingFacing } from './forest-building-pieces.js';
 import { SPATIAL_TERRAIN_STEP } from './forest-spatial-study-ground.js';
-import { SPATIAL_MAX_SPAN, SPATIAL_MIN_MEMBER_LENGTH } from './forest-spatial-construction.js';
 import { ownerOrbitGroundWindow } from './owner-forest-orbit-ground.js';
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -104,259 +103,6 @@ export function spatialPlanView(view, bounds) {
   };
 }
 
-export function alignSpatialFooting(point, start, ground, footings = [], neighbors = []) {
-  const tolerance = 10;
-  const axes = neighbors.length ? neighbors.flatMap(neighbor => {
-    const x = start.x - neighbor.x, y = start.y - neighbor.y;
-    return [{ x, y, alignment: 'straight' }, { x: -y, y: x, alignment: 'corner' }];
-  }) : [{ x: 1, y: 0, alignment: 'world' }, { x: 0, y: 1, alignment: 'world' }];
-  const dx = point.x - start.x, dy = point.y - start.y;
-  let best = { point, alignment: null }, bestDistance = Infinity;
-  for (const axis of axes) {
-    const length = Math.hypot(axis.x, axis.y);
-    if (!length) continue;
-    const x = axis.x / length, y = axis.y / length;
-    const along = dx * x + dy * y;
-    const distance = Math.abs(dx * y - dy * x);
-    if (Math.abs(along) < SPATIAL_MIN_MEMBER_LENGTH || axis.alignment === 'straight' && along < 0
-      || distance > tolerance || distance >= bestDistance) continue;
-    const at = offset => {
-      const px = start.x + x * offset, py = start.y + y * offset;
-      const sample = ground(px, py);
-      return sample?.placeable ? { x: px, y: py, z: sample.z } : null;
-    };
-    let target = at(along);
-    let closest = tolerance;
-    // Match an earlier corner's position along this direction to square off the footprint.
-    for (const footing of footings) {
-      const offset = (footing.x - start.x) * x + (footing.y - start.y) * y;
-      const difference = Math.abs(offset - along);
-      if (difference >= closest || Math.abs(offset) < SPATIAL_MIN_MEMBER_LENGTH || offset * along <= 0) continue;
-      const corner = at(offset);
-      if (!corner) continue;
-      closest = difference;
-      target = corner;
-    }
-    if (!target) continue;
-    best = { point: target, alignment: axis.alignment };
-    bestDistance = distance;
-  }
-  return best;
-}
-
-function memberLinks(members) {
-  const links = new Map();
-  for (const { id, from, to } of members) {
-    for (const [joint, other] of [[from, to], [to, from]]) {
-      if (!links.has(joint.id)) links.set(joint.id, []);
-      links.get(joint.id).push({ id, point: other });
-    }
-  }
-  return links;
-}
-
-export function spatialPostGuides(start, members) {
-  const links = memberLinks(members);
-  const neighbors = joint => links.get(joint.id) ?? [];
-  const vertical = (a, b) => a.x === b.x && a.y === b.y;
-  const guides = new Map();
-  // Follow the wall down, across its base, then up the other post.
-  const queue = [start];
-  const visited = new Set([start.id]);
-  for (const base of queue) {
-    const onAxis = vertical(start, base);
-    for (const { point } of neighbors(base)) {
-      if (visited.has(point.id)) continue;
-      if (vertical(base, point)) {
-        if (onAxis ? point.z >= base.z : point.z <= base.z) continue;
-        const rise = point.z - start.z;
-        if (!onAxis && rise >= SPATIAL_MIN_MEMBER_LENGTH && rise <= SPATIAL_MAX_SPAN) {
-          const distance = Math.hypot(point.x - start.x, point.y - start.y);
-          if (distance < (guides.get(point.z)?.distance ?? Infinity)) {
-            guides.set(point.z, { point: { x: start.x, y: start.y, z: point.z }, opposite: point, distance });
-          }
-        }
-      } else {
-        if (base.z !== point.z && !(base.grounded && point.grounded)) continue;
-        const area = (base.x - start.x) * (point.y - start.y) - (base.y - start.y) * (point.x - start.x);
-        if (Math.abs(area) > 1e-6) continue;
-      }
-      visited.add(point.id);
-      queue.push(point);
-    }
-  }
-  return [...guides.values()];
-}
-
-function groundRuns(members) {
-  const links = memberLinks(members.filter(({ from, to }) => from.grounded && to.grounded));
-  const direction = (a, b) => {
-    const x = b.x - a.x, y = b.y - a.y;
-    const length = Math.hypot(x, y);
-    return { x: x / length, y: y / length };
-  };
-  const dotXY = (a, b) => a.x * b.x + a.y * b.y;
-  function followRun(from, next) {
-    const heading = direction(from, next);
-    let end = next;
-    for (let i = 0; i < members.length; i++) {
-      const onward = links.get(end.id)?.find(({ point }) => dotXY(heading, direction(end, point)) > 1 - 1e-9);
-      if (!onward) break;
-      end = onward.point;
-    }
-    return end;
-  }
-
-  return { links, followRun, direction, dotXY };
-}
-
-// Lift only foundation runs directly beneath this joint. A beam can start
-// partway along a run even when there is no post under its new joint.
-export function spatialFrameGuides(start, members) {
-  if (start.grounded) return [];
-  const all = memberLinks(members);
-  const connected = new Set([start.id]);
-  for (const id of connected) {
-    for (const { point } of all.get(id) ?? []) connected.add(point.id);
-  }
-  const { followRun, direction, dotXY } = groundRuns(members);
-  const guides = [];
-  for (const { from, to } of members) {
-    if (!from.grounded || !to.grounded || !connected.has(from.id) || start.z <= Math.max(from.z, to.z)) continue;
-    const axis = direction(from, to);
-    const offset = subtract(start, from);
-    if (Math.abs(offset.x * axis.y - offset.y * axis.x) > 0.001
-      || dotXY(offset, axis) < -0.001 || dotXY(subtract(start, to), axis) > 0.001) continue;
-    for (const end of [from, to]) {
-      if (Math.hypot(end.x - start.x, end.y - start.y) < 0.001) continue;
-      const heading = direction(start, end);
-      const occupied = all.get(start.id)?.some(({ point }) => point.z === start.z
-        && dotXY(heading, direction(start, point)) > 1 - 1e-9);
-      if (occupied) continue;
-      const base = followRun(start, end);
-      const length = Math.hypot(base.x - start.x, base.y - start.y);
-      if (length < SPATIAL_MIN_MEMBER_LENGTH) continue;
-      const point = length <= SPATIAL_MAX_SPAN ? { x: base.x, y: base.y, z: start.z }
-        : { x: start.x + heading.x * SPATIAL_MAX_SPAN, y: start.y + heading.y * SPATIAL_MAX_SPAN, z: start.z };
-      guides.push(point);
-    }
-  }
-  return guides;
-}
-
-export function spatialRectangleCorners(start, members, ground, incoming) {
-  const { links, followRun, direction, dotXY } = groundRuns(members);
-  const adjacent = links.get(start.id) ?? [];
-  const corners = [];
-  for (const { id, point } of adjacent) {
-    if (incoming && id !== incoming) continue;
-    const bend = followRun(start, point);
-    const reverse = direction(start, bend);
-    for (const { point: next } of links.get(bend.id) ?? []) {
-      if (Math.abs(dotXY(reverse, direction(bend, next))) > 1e-6) continue;
-      const opposite = followRun(bend, next);
-      const x = start.x + (opposite.x - bend.x), y = start.y + (opposite.y - bend.y);
-      const length = Math.hypot(x - start.x, y - start.y);
-      if (length < SPATIAL_MIN_MEMBER_LENGTH || length > SPATIAL_MAX_SPAN
-        || adjacent.some(({ point: other }) => Math.hypot(other.x - x, other.y - y) < 0.01)) continue;
-      const sample = ground(x, y);
-      if (sample?.placeable) corners.push({ point: { x, y, z: sample.z }, opposite });
-    }
-  }
-  return corners;
-}
-
-export function spatialRectangleAim(screen, cursor, target, corners) {
-  let closest = null, bestDistance = Infinity;
-  for (const corner of corners) {
-    const p = screen.project(corner.point);
-    if (!p || screen.occluded(corner.point)) continue;
-    const groundDistance = Math.hypot(target.x - corner.point.x, target.y - corner.point.y);
-    const screenDistance = Math.hypot(cursor.x - p.x, cursor.y - p.y);
-    if (groundDistance > 26 || screenDistance > 30 && groundDistance > 10) continue;
-    if (groundDistance < bestDistance) { closest = corner; bestDistance = groundDistance; }
-  }
-  return closest;
-}
-
-export function spatialUprightAim(screen, cursor, start, height, guides = []) {
-  let match = null, nearest = 16;
-  for (const { point } of guides) {
-    const p = screen.project(point);
-    if (!p || screen.occluded(point)) continue;
-    const distance = Math.hypot(cursor.x - p.x, cursor.y - p.y);
-    if (distance < nearest) { match = point; nearest = distance; }
-  }
-  if (match) return match;
-  const atHeight = rise => ({ x: start.x, y: start.y, z: start.z + rise });
-  const defaultEnd = atHeight(height);
-  const marker = screen.project(defaultEnd);
-  if (!guides.length && marker && Math.hypot(marker.x - cursor.x, marker.y - cursor.y) <= 8) return defaultEnd;
-
-  let low = SPATIAL_MIN_MEMBER_LENGTH, high = SPATIAL_MAX_SPAN;
-  let bottom = screen.project(atHeight(low)), top = screen.project(atHeight(high));
-  if (!bottom && !top) return null;
-  // Keep the visible part of the axis if one end falls past a clipping plane.
-  if (!bottom || !top) {
-    let visible = bottom ? low : high, clipped = bottom ? high : low;
-    for (let i = 0; i < 12; i++) {
-      const middle = (visible + clipped) / 2;
-      if (screen.project(atHeight(middle))) visible = middle;
-      else clipped = middle;
-    }
-    if (bottom) { high = visible; top = screen.project(atHeight(high)); }
-    else { low = visible; bottom = screen.project(atHeight(low)); }
-  }
-
-  const dx = top.x - bottom.x, dy = top.y - bottom.y;
-  const distanceSquared = dx * dx + dy * dy;
-  if (distanceSquared < 1) return null;
-  const along = clamp(((cursor.x - bottom.x) * dx + (cursor.y - bottom.y) * dy) / distanceSquared, 0, 1);
-  if (Math.hypot(cursor.x - bottom.x - dx * along, cursor.y - bottom.y - dy * along) > 14) return null;
-  // A screen-space fraction corresponds to a different fraction in depth.
-  const fraction = screen.perspective ? along * bottom.depth / ((1 - along) * top.depth + along * bottom.depth) : along;
-  return atHeight(Math.round(low + fraction * (high - low)));
-}
-
-export function spatialTargetAt(screen, cursor, candidates, radius) {
-  return spatialTargetsAt(screen, cursor, candidates, radius)[0];
-}
-
-export function spatialTargetsAt(screen, cursor, candidates, radius) {
-  return candidates.flatMap(choice => {
-    const p = screen.project(choice.point);
-    if (!p) return [];
-    const distance = Math.hypot(cursor.x - p.x, cursor.y - p.y);
-    return distance <= radius && !screen.occluded(choice.point) ? [{ ...choice, distance, depth: p.depth }] : [];
-  }).sort((a, b) => a.distance - b.distance || a.depth - b.depth || a.id.localeCompare(b.id));
-}
-
-function projectedSegmentAim(screen, cursor, from, to) {
-  const a = screen.project(from), b = screen.project(to);
-  if (!a || !b) return null;
-  const dx = b.x - a.x, dy = b.y - a.y;
-  const along = clamp(((cursor.x - a.x) * dx + (cursor.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
-  const fraction = screen.perspective ? along * a.depth / ((1 - along) * b.depth + along * a.depth) : along;
-  return pointOnRay({ origin: from, direction: subtract(to, from) }, fraction);
-}
-
-export function spatialFrameAim(screen, cursor, start, guides) {
-  let best = null, nearest = 12;
-  for (const end of guides) {
-    const tip = screen.project(end);
-    if (!tip) continue;
-    const nearTip = Math.hypot(cursor.x - tip.x, cursor.y - tip.y) <= 10;
-    const point = nearTip ? end : projectedSegmentAim(screen, cursor, start, end);
-    if (!point || Math.hypot(point.x - start.x, point.y - start.y) < SPATIAL_MIN_MEMBER_LENGTH
-      || screen.occluded(point)) continue;
-    const p = screen.project(point);
-    if (!p) continue;
-    const distance = Math.hypot(cursor.x - p.x, cursor.y - p.y);
-    if (distance < nearest) { best = point; nearest = distance; }
-  }
-  return best;
-}
-
 export function spatialOpeningAt(screen, cursor, openings) {
   const ray = screen.ray(cursor);
   let closest = null, depth = Infinity;
@@ -368,30 +114,6 @@ export function spatialOpeningAt(screen, cursor, openings) {
     }
   }
   return closest;
-}
-
-export function spatialPieceAt(screen, cursor, choices) {
-  return spatialPiecesAt(screen, cursor, choices)[0];
-}
-
-export function spatialPiecesAt(screen, cursor, choices) {
-  const ray = screen.ray(cursor);
-  const hits = [];
-  for (const choice of choices) {
-    let point = choice.point;
-    if (choice.surface) {
-      point = screen.surfaceHit(ray, [choice.surface]);
-    } else if (choice.member) {
-      const { from, to } = choice.member;
-      point = projectedSegmentAim(screen, cursor, from, to) ?? point;
-    }
-    if (!point || screen.occluded(point)) continue;
-    const projected = screen.project(point);
-    if (!projected) continue;
-    const distance = Math.hypot(cursor.x - projected.x, cursor.y - projected.y);
-    if (distance <= (choice.member ? 12 : 19)) hits.push({ ...choice, hitPoint: point, distance, depth: projected.depth });
-  }
-  return hits.sort((a, b) => a.depth - b.depth || a.distance - b.distance);
 }
 
 export function forestSpatialOrbit(focus, ground, yaw, inclination, distance) {
@@ -621,6 +343,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
     touchOrbit: () => active && showingOwnerScene(),
     pinch(ratio) {
       if (active && showingOwnerScene()) adjust(0, 0, distance / ratio - distance);
+      else if (ownerPlan() && showingOwnerScene()) adjust(0, 0, -Math.log(ratio) * 170);
     },
     drag(dx, dy, event) {
       if (active || !ownerScene) return adjust(-dx * 0.008, dy * 0.007);
@@ -687,7 +410,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
         perspective.hidden = overlay.hidden = true;
         return false;
       }
-      const { geometry, record, anchor, seated, paint, panelPreview } = read();
+      const { geometry, record, anchor, buildFocus, frameRamp, seated, paint, panelPreview } = read();
       const position = seated ? { worldX: seated.x, worldY: seated.y, worldZ: seated.z } : player;
       const extent = landscape ? 1440 : 720;
       const groundWindow = ownerScene && ownerOrbitGroundWindow(position);
@@ -704,17 +427,24 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
       const focus = { x: position.worldX, y: position.worldY,
         z: (avatarElevation ?? ground?.(position.worldX, position.worldY)?.z ?? 0)
           + (owner ? OWNER_FOREST_ORBIT_FOCUS_HEIGHT : 24) };
+      // Orbit around the selected floor so even a long ramp leaves the next
+      // handles in reach on a narrow screen. Done returns to the player.
+      if (buildFocus) Object.assign(focus, buildFocus);
       if (dialogueHeight) {
         focus.x = (focus.x + traveler.tansy.worldX) / 2;
         focus.y = (focus.y + traveler.tansy.worldY) / 2;
         focus.z = (avatarElevation + cameraGround(traveler.tansy.worldX, traveler.tansy.worldY).z) / 2 + 26;
       }
-      const cameraDistance = dialogueHeight ? Math.max(distance, OWNER_FOREST_ORBIT_DISTANCE) : distance;
+      // Fit the ramp and both landings across a portrait viewport. Preserve
+      // the player's zoom preference when leaving the ramp.
+      const aspect = canvas.clientWidth / canvas.clientHeight;
+      const fit = frameRamp ? Math.max(1, 1.2 / aspect) : 1;
+      const cameraDistance = dialogueHeight ? Math.max(distance, OWNER_FOREST_ORBIT_DISTANCE) : distance * fit;
       let camera, planDockHeight;
       if (active) {
         camera = forestSpatialOrbit(focus, cameraGround, yaw, inclination, cameraDistance);
       } else if (ownerScene) {
-        ({ camera, dockHeight: planDockHeight } = ownerPlanView(canvas, focus, cameraGround, planYaw, planZoom));
+        ({ camera, dockHeight: planDockHeight } = ownerPlanView(canvas, focus, cameraGround, planYaw, frameRamp ? planZoom * Math.max(1, 490 / canvas.clientWidth) : planZoom));
       } else {
         camera = forestSpatialOrbit(focus, cameraGround, planYaw, 0.85, 570);
         camera.orthographicHeight = canvas.clientHeight * 0.9;

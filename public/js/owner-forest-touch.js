@@ -9,10 +9,10 @@ export function createOrbitTouch({ drag, zoom, stick }) {
   const span = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const dragged = distance => forestTouchGestureIntent(distance) === 'drag';
 
-  function start(event, bounds) {
+  function start(event, bounds, lookOnly = false) {
     if (fingers.size >= 2 || pair === 'released') return false;
     const { clientX: x, clientY: y } = event;
-    const finger = { x, y, startX: x, startY: y, walking: x <= bounds.left + bounds.width / 2 };
+    const finger = { x, y, startX: x, startY: y, walking: !lookOnly && x <= bounds.left + bounds.width / 2 };
     const [first] = fingers.values();
     if (first) {
       first.multi = finger.multi = true;
@@ -63,7 +63,7 @@ export function createOrbitTouch({ drag, zoom, stick }) {
     if (!finger.dragging && !dragged(Math.hypot(dx, dy))) return;
     finger.dragging = true;
     if (finger.walking) stick(finger);
-    else drag(finger.x - previousX, finger.y - previousY);
+    else drag(finger.x - previousX, finger.y - previousY, event);
   }
 
   function end(id) {
