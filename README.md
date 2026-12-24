@@ -150,6 +150,8 @@ The label is optional. Sign in locally with the printed username and password. T
 command shows disposable accounts and their IDs. For Activity Forest, follow the
 [fresh forest playtest guide](docs/testing/forest-test-account.md) to start with regional
 terrain and construction, optionally add three writing trees, and clean up afterward.
+For current priorities and branch handoffs, see the
+[Activity Forest development roadmap](docs/forest/development-roadmap.md).
 
 Delete permanently removes that disposable account and its writing, revokes its sessions, and
 runs the usual forest and profile cleanup. The command only operates on accounts it created in

@@ -4,7 +4,7 @@
 
 This document describes the long-term game design direction for the Activity Forest after the first inhabitable-clearing milestones. It is intentionally broader than the near-term implementation roadmap.
 
-The near-term roadmap should continue to test one small, legible interaction at a time. This document exists so those experiments can point toward a coherent larger world rather than accumulating as unrelated features.
+The [near-term roadmap](development-roadmap.md) should continue to test one small, legible interaction at a time. This document exists so those experiments can point toward a coherent larger world rather than accumulating as unrelated features.
 
 The Activity Forest should become more than generative art or an explorable profile. It should support open-ended construction, curation, discovery, social connection, and emergent play while remaining unmistakably connected to writing.
 
