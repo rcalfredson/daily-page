@@ -1,6 +1,7 @@
+import { rampLayout } from './forest-ramp.js';
 import { intersectsCovering } from './forest-structure.js';
 import { FOREST_BUILDING_PIECES } from './forest-building-pieces.js';
-import { createForestSpace, GROUND_SUPPORT, spaceDistance } from './forest-space.js';
+import { createForestSpace, GROUND_SUPPORT, SPACE_BODY_HEIGHT, spaceDistance } from './forest-space.js';
 import { spatialPanel, cutsPanel, panelsIntersect } from './forest-spatial-panels.js';
 
 export const SPATIAL_REACH = 175;
@@ -93,7 +94,7 @@ export function spatialBuildProblem(build, ground, obstacles = [], preview = nul
   // The client only has local terrain. Keep the entire support graph and all
   // intersections, but sample ground only for geometry touched by this preview.
   // Authoritative edits always sample the complete build.
-  const changed = p => !preview || p.id === preview.id || p.id.startsWith(preview.id + '/');
+  const changed = p => !preview || preview.created?.has(p.id) || p.id === preview.id || p.id.startsWith(preview.id + '/');
   const { joints, members, panels, faces } = spatialGeometry(build);
   const points = build.joints;
   if (points.some((p, i) => points.slice(i + 1).some(other => spaceDistance(p, other) < 4))) return 'Reuse the joint already there.';
@@ -174,8 +175,8 @@ const pieceId = value => typeof value === 'string' && /^[a-f0-9-]{36}$/.test(val
 const jointId = value => typeof value === 'string' && /^[a-f0-9-]{36}\/(base|top|end)$/.test(value);
 const worldsupport = value => value === GROUND_SUPPORT || pieceId(value);
 const editFields = {
-  establish: ['point', 'height'], lay: ['start', 'point'], connect: ['ends'], extend: ['point', 'from', 'grounded'],
-  join: ['attachments'],
+  establish: ['point', 'height'], lay: ['start', 'point'], incline: ['start', 'point'], connect: ['ends'], extend: ['point', 'from', 'grounded'],
+  ramp: ['from', 'point'], join: ['attachments'],
   span: ['corners'], move: ['point'], bench: ['point', 'rotation', 'support'],
   'move-bench': ['point', 'rotation', 'support'], pack: []
 };
@@ -191,10 +192,12 @@ export function canonicalSpatialEdit(input) {
   const fields = Object.hasOwn(editFields, input?.action) && editFields[input.action];
   if (!fields || !exact(input, ['action', 'id', ...fields])
     || !(input.action === 'move' ? jointId(input.id) : pieceId(input.id))
+    || input.action === 'ramp' && !/[a-f0-9]{4}$/.test(input.id)
     || fields.includes('point') && (!exact(input.point, ['x', 'y', 'z']) || !validEditPoint(input.point, input.action))
     || fields.includes('start') && (!exact(input.start, ['x', 'y', 'z']) || !validEditPoint(input.start, input.action))
     || fields.includes('height') && (!Number.isInteger(input.height) || input.height < 24 || input.height > 84)
-    || fields.includes('grounded') && (typeof input.grounded !== 'boolean' || !jointId(input.from))
+    || fields.includes('grounded') && typeof input.grounded !== 'boolean'
+    || fields.includes('from') && !jointId(input.from)
     || fields.includes('ends') && (!distinct(input.ends, 2) || !input.ends.every(jointId))
     || fields.includes('attachments') && !validAttachments(input.attachments, pieceId)
     || fields.includes('corners') && (!validBoundary(input.corners) || !input.corners.every(jointId))
@@ -233,6 +236,58 @@ export function validSpatialBuild(build) {
   return true;
 }
 
+// Generate ordinary editable pieces together. Intermediate cantilevers can
+// exceed the support limit, so validate the complete structure in one edit.
+function addRamp(next, origin, command, ground, obstacles, preview) {
+  const { id, point } = command;
+  if (!origin || origin.grounded || !validEditPoint(point, 'ramp')) return { problem: 'Pick a high joint.' };
+  const layout = rampLayout(origin, point, SPATIAL_MAX_SPAN);
+  if (layout.problem) return layout;
+  const { rails, panels, feet, approach } = layout;
+  for (const foot of feet) {
+    const land = ground(foot.x, foot.y);
+    if (!land?.placeable || Math.abs(land.z - foot.z) > 0.01) return { problem: 'Find flat ground for both corners.' };
+  }
+  const created = new Set();
+  const ids = new Map([[origin, origin.id]]);
+  const used = new Set([...next.joints, ...next.members, ...next.surfaces, ...next.benches].map(p => p.id));
+  let serial = 0;
+  function piece() {
+    // Stable IDs for retries, including the original command ID as the first rail.
+    const n = serial++;
+    const key = id === 'preview' ? id + '/' + n : id.slice(0, -4)
+      + ((parseInt(id.slice(-4), 16) + n) % 65536).toString(16).padStart(4, '0');
+    created.add(key);
+    return key;
+  }
+  for (const [a, b] of rails) {
+    const key = piece(), joint = key + '/end';
+    ids.set(b, joint);
+    created.add(joint);
+    next.joints.push({ ...b, id: joint, grounded: feet.includes(b) });
+    next.members.push({ id: key, ends: [ids.get(a), joint], cost: MEMBER_COST });
+  }
+  for (const corners of panels) next.surfaces.push({ id: piece(), corners: corners.map(p => ids.get(p)), cost: SURFACE_COST });
+  if ([...created].some(key => used.has(key))) return { problem: 'This ramp overlaps a saved piece.' };
+  if (next.joints.length > 192 || next.members.length + next.surfaces.length + next.benches.length > 96) {
+    return { problem: 'Pack a piece to make room.' };
+  }
+  const cost = rails.length * MEMBER_COST + panels.length * SURFACE_COST;
+  if (next.timber < cost) return { problem: 'This ramp needs ' + cost + ' timber.' };
+  const problem = spatialBuildProblem(next, ground, obstacles, preview ? { created } : null);
+  if (problem) return { problem };
+  const space = spatialBuildSpace(next, ground, obstacles);
+  const z = space.elevation(GROUND_SUPPORT, approach.x, approach.y);
+  const walker = { ...approach, z, radius: 12, support: GROUND_SUPPORT };
+  const top = z !== null && space.bodyClear({ ...walker, height: SPACE_BODY_HEIGHT })
+    && space.traverse(walker, origin.x, origin.y);
+  const bottom = top && space.traverse(top, approach.x, approach.y);
+  if (top?.support !== next.surfaces.at(-panels.length).id || bottom?.support !== GROUND_SUPPORT) {
+    return { problem: 'Path blocked. Try another direction.' };
+  }
+  return { ...next, timber: next.timber - cost, revision: next.revision + 1 };
+}
+
 export function editSpatialBuild(build, command, ground, obstacles = [], { preview = false } = {}) {
   const fail = problem => ({ problem });
   if (!command || typeof command.id !== 'string') return fail('Choose an edit.');
@@ -248,17 +303,22 @@ export function editSpatialBuild(build, command, ground, obstacles = [], { previ
     return sample?.placeable && Math.abs(sample.z - p.z) <= 0.501 ? { ...p, z: sample.z } : null;
   }
   if (action !== 'pack' && action !== 'move' && action !== 'move-bench' && existing) return fail('That piece already exists.');
-  if (action === 'establish' || action === 'lay') {
-    const laysOnGround = action === 'lay';
-    const start = laysOnGround ? command.start : point;
-    if (!validEditPoint(start, action) || (laysOnGround ? !validEditPoint(point, action)
-      : !Number.isInteger(command.height) || command.height < 24 || command.height > 84)) {
-      return fail(laysOnGround ? 'Choose two points on the ground.' : 'Choose a footing and post height.');
+  if (action === 'ramp') return addRamp(next, joints.get(command.from), command, ground, obstacles, preview);
+  if (action === 'establish' || action === 'lay' || action === 'incline') {
+    const post = action === 'establish';
+    const start = post ? point : command.start;
+    if (!validEditPoint(start, action) || !validEditPoint(point, action)
+      || post && (!Number.isInteger(command.height) || command.height < 24 || command.height > 84)) {
+      return fail(post ? 'Choose a footing and post height.' : 'Choose two timber ends.');
     }
     const base = footing(start);
-    const end = laysOnGround ? footing(point) : base && { ...base, z: Math.round(base.z + command.height) };
+    const end = post ? base && { ...base, z: Math.round(base.z + command.height) }
+      : action === 'lay' ? footing(point) : point;
     if (!base || !end) return fail('A footing needs stable ground.');
-    const first = node(base, '/base', true), second = node(end, laysOnGround ? '/end' : '/top', laysOnGround);
+    if (action === 'incline' && (start.x === end.x && start.y === end.y || end.z <= (ground(end.x, end.y)?.z ?? 0))) {
+      return fail('Lift the far end above the ground or lay a ground timber.');
+    }
+    const first = node(base, '/base', true), second = node(end, post ? '/top' : '/end', action === 'lay');
     next.joints.push(first, second);
     next.members.push({ id, ends: [first.id, second.id], cost: MEMBER_COST });
   } else if (action === 'connect' || action === 'extend') {
@@ -347,7 +407,7 @@ export function editSpatialBuild(build, command, ground, obstacles = [], { previ
     const used = new Set([...next.members.flatMap(p => p.ends), ...next.surfaces.flatMap(p => p.corners)]);
     next.joints = next.joints.filter(p => used.has(p.id));
   } else return fail('Choose an edit.');
-  const cost = ({ establish: MEMBER_COST, lay: MEMBER_COST, connect: MEMBER_COST, extend: MEMBER_COST, join: MEMBER_COST,
+  const cost = ({ establish: MEMBER_COST, lay: MEMBER_COST, incline: MEMBER_COST, connect: MEMBER_COST, extend: MEMBER_COST, join: MEMBER_COST,
     span: SURFACE_COST, bench: BENCH_COST })[action] ?? 0;
   next.timber += action === 'pack' ? existing.cost : -cost;
   if (next.timber < 0) return fail('You need more timber.');

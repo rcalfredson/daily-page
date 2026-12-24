@@ -716,3 +716,74 @@
 }
 
 .forest-spatial-tools [data-space-endpoint]:not([hidden]) { margin-bottom: 4px; }
+
+.forest-build-notebook .forest-spatial-modes [data-space-tool="lift"] {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+
+.forest-spatial-tools[data-lifting] .structure-header {
+  margin-bottom: 4px;
+  padding-inline: 2px;
+  gap: 2px;
+}
+
+.forest-spatial-tools[data-lifting] [data-space-title] {
+  font-size: 1rem;
+}
+
+.forest-spatial-tools[data-lifting] .structure-stock {
+  font-size: 0.8rem;
+}
+
+.forest-spatial-tools[data-lifting] .forest-spatial-edit {
+  margin-top: 0;
+}
+
+.forest-spatial-tools[data-lifting] .forest-spatial-controls {
+  flex-wrap: nowrap;
+  margin-top: 0;
+}
+
+.forest-spatial-tools[data-lifting] .forest-spatial-edit button {
+  flex: 1 1 auto;
+  padding-inline: 4px;
+  font-size: 0.86rem;
+  min-width: 44px;
+}
+
+.forest-spatial-tools[data-lifting] [data-space-status] {
+  margin-top: 4px;
+  padding-top: 4px;
+  font-size: 0.82rem;
+}
+
+[data-lifting] [data-space-walk] { display: none; }
+[data-lifting] .forest-spatial-controls button { white-space: nowrap; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  [data-owner-forest-dock][data-spatial-open]:has([data-lifting]) {
+    width: min(19rem, 46%);
+    left: 8px;
+    right: auto;
+    transform: none;
+    max-height: calc(100% - 16px);
+    overflow-y: auto;
+  }
+}
+
+[data-lifting] [data-shape] svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  vertical-align: middle;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 359px), (max-height: 540px) and (max-width: 680px) {
+  [data-lifting] [data-shape] svg { display: none; }
+  [data-lifting] .structure-stock::before { display: none; }
+}

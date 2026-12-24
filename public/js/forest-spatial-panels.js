@@ -21,6 +21,19 @@ export function frameWithinReach({ corners }, player, reach) {
   });
 }
 
+// Diagnose a rejected trace in selection order. Split edges can put several
+// collinear joints before the first bend that defines a plane.
+export function offPlaneCorner(corners) {
+  const origin = corners[0];
+  let normal;
+  for (let i = 2; i < corners.length; i++) {
+    const offset = delta(corners[i], origin);
+    if (!normal) normal = unit(cross(delta(corners[1], origin), offset));
+    else if (Math.abs(dot(normal, offset)) > tolerance) return i;
+  }
+  return -1;
+}
+
 // Keep the ordered boundary as the editable object. Only rendering, picking
 // and collision need the triangles, which can change when a joint moves.
 export function spatialPanel(id, corners) {

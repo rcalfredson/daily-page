@@ -1,4 +1,4 @@
-import { forestHomesteadDevelopmentEnabled, forestSpatialDevelopmentEnabled, homesteadDevelopmentEnvironment } from '../server/services/forestHomesteadAvailability.js';
+import { forestHomesteadDevelopmentEnabled, forestSpatialDevelopmentEnabled, forestTimberPrototypeEnabled, homesteadDevelopmentEnvironment } from '../server/services/forestHomesteadAvailability.js';
 import { buildForestHomesteadApplication } from '../server/services/forestHomesteadApplication.js';
 import { buildForestHomesteadGeography } from '../server/services/forestHomesteadGeography.js';
 import { amberClearingStone, amberClearingStoneFootprint } from '../public/js/forest-amber-clearing.js';
@@ -26,6 +26,21 @@ describe('main forest homestead integration', () => {
     const WorldModel = { findOne: () => ({ lean: async () => world }) };
     return { service, geography, world, record, arrival, WorldModel };
   }
+  it('limits experimental first slopes to explicitly enabled development owners', async () => {
+    const env = { FOREST_HOMESTEAD_DEV_OWNER_IDS: OWNER, FOREST_SPATIAL_DEV: 'true', FOREST_TIMBER_PROTOTYPE: 'true' };
+    expect(forestTimberPrototypeEnabled(OWNER, env)).toBeTrue();
+    for (const change of [{ FOREST_TIMBER_PROTOTYPE: undefined }, { FOREST_SPATIAL_DEV: 'false' },
+      { FOREST_HOMESTEAD_DEV_OWNER_IDS: '' }, { NODE_ENV: 'production' }, { USE_PRODUCTION_DB: 'on' }]) {
+      expect(forestTimberPrototypeEnabled(OWNER, { ...env, ...change })).toBeFalse();
+    }
+    const h = setup(false);
+    const app = buildForestHomesteadApplication({ ...h, enabled: () => true, spatialEnabled: () => true, timberPrototype: () => false });
+    for (const action of ['incline', 'ramp']) {
+      await expectAsync(app.mutate({ ownerUserId: OWNER, command: { action: 'spatial-edit', edit: { action } } }))
+        .toBeRejectedWithError('HOME_DISABLED');
+    }
+    expect(h.service.mutate).not.toHaveBeenCalled();
+  });
   it('requires an explicit local spatial opt-in alongside the homestead allowlist', async () => {
     const environment = { FOREST_HOMESTEAD_DEV_OWNER_IDS: OWNER };
     expect(forestSpatialDevelopmentEnabled(OWNER, environment)).toBeFalse();

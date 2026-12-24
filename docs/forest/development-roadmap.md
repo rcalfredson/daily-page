@@ -1,7 +1,10 @@
 # Activity Forest development roadmap
 
-**Next decision** — Which part of building most gets in a new player's way? Start with the
-[construction experience audit](construction-experience-audit.md) on the owner `/forest` page.
+**Next decision** — Playtest [Span tracing](independent-construction.md#tracing-a-roof)
+on overlapping roof and floor frames. Then discuss an angled Timber preview that
+makes direction and height readable from one camera angle.
+See the [owner construction playtest](construction-audit/README.md) for the baseline.
+The [audit brief](construction-experience-audit.md) retains the repeatable baseline.
 
 This is the shared planning document for the next several branches. The snapshot below
 reflects `master` at `997a67d` on 2026-12-23. Treat the next month as a planning horizon.

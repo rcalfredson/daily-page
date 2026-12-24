@@ -1,4 +1,4 @@
-import { spatialPanel, spatialOpenings, panelsIntersect, cutsPanel, frameWithinReach } from '../public/js/forest-spatial-panels.js';
+import { spatialPanel, spatialOpenings, panelsIntersect, cutsPanel, frameWithinReach, offPlaneCorner } from '../public/js/forest-spatial-panels.js';
 import { spatialOpeningAt, spatialPlanView } from '../public/js/forest-spatial-view.js';
 import { editSpatialBuild, emptySpatialBuild, spatialBuildSpace, spatialGeometry, spatialFootprintClear } from '../public/js/forest-spatial-construction.js';
 
@@ -13,6 +13,23 @@ describe('spatial panels', () => {
     members: boundary(wall).map(({ from, to }, i) => ({ id: String(i), ends: [from.id, to.id], cost: 2 }))
   };
   const span = { action: 'span', id: 'wall', corners: wall.map(p => p.id) };
+
+  it('locates the first off-plane corner in the audited ramp and roof without changing acceptance', () => {
+    for (const [low, high, y] of [[24, 0, -34], [72, 96, 102]]) {
+      const corners = [point(-113, 29, low), point(-48, 30, low), point(-48, y, high), point(-113, y, high)];
+      expect(spatialPanel('twisted', corners)).toBeNull();
+      expect(offPlaneCorner(corners)).toBe(3);
+      corners[1] = point(-48, 29, low);
+      expect(spatialPanel('slope', corners)).not.toBeNull();
+      expect(offPlaneCorner(corners)).toBe(-1);
+    }
+  });
+
+  it('skips split edges and does not blame a corner for a planar crossing', () => {
+    expect(offPlaneCorner(wall)).toBe(-1);
+    expect(offPlaneCorner([...wall, point(0, 1, 24)])).toBe(wall.length);
+    expect(offPlaneCorner([wall[0], wall[4], wall[2], wall[6]])).toBe(-1);
+  });
 
   it('measures reach to the frame in 3D even when every joint is out of reach', () => {
     const panel = spatialPanel('wall', wall);

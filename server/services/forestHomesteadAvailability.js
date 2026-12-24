@@ -13,3 +13,6 @@ export function forestHomesteadDevelopmentEnabled(ownerUserId, environment = pro
 export function forestSpatialDevelopmentEnabled(ownerUserId, environment = process.env) {
   return environment.FOREST_SPATIAL_DEV === 'true' && forestHomesteadDevelopmentEnabled(ownerUserId, environment);
 }
+export function forestTimberPrototypeEnabled(ownerUserId, environment = process.env) {
+  return environment.FOREST_TIMBER_PROTOTYPE === 'true' && forestSpatialDevelopmentEnabled(ownerUserId, environment);
+}

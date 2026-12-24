@@ -10,6 +10,51 @@ the earlier cart and orchard systems.
 See the [home clearing dependency audit](home-clearing-audit.md) for the remaining
 site dependencies and follow-up design decisions.
 
+## Build by touch experiment
+
+Set `FOREST_TIMBER_PROTOTYPE=true` alongside the spatial flag and owner
+allowlist above. Restart the development server and open **Build space →
+Build by touch**. The original Timber tool stays available.
+
+- **Beam** — Tap grass for a post. Pull the top to change height or pull
+  the foot sideways to lean it. Drag from a joint to grass or another joint
+  to join them. Tap a free end for a dashed continuation where available.
+- **Ramp** — Drag from a high joint to flat ground. Move the lower ring to
+  try another approach. A high joint and a destination can also be tapped
+  separately. Use **View** to inspect from another angle.
+- **Build** or a tap on the double ring confirms the preview. Cancel drops
+  the draft. After placing a ramp, choose **Done** to walk up it.
+
+For a tripod, lean the first post, then drag two more beams from its peak
+to different spots on the ground. Leave room to approach the ramp.
+The prototype builds a 48-unit-wide path with a square landing, one or two
+panels down the slope and ordinary timber supports. The server checks the
+whole edit together, including a walk up and down the center. The pieces
+remain editable after turning the flag off. Packing is per piece.
+There is no automatic grading of uneven ground or automatic switchback.
+
+Add `FOREST_TIMBER_PROTOTYPE=true` to the owner walkthrough below to test
+the tripod and ramp with a mouse and emulated touch.
+
+## Tracing a roof
+
+In Build space → Span, click or tap inside a frame for automatic fill. When
+another opening gets in the way, choose **Trace joints** before picking any
+corners. Select the roof joints in order around the edge. An interior click
+can no longer fill a different opening while tracing. Choose **Fill frames**
+before the first pick to switch back.
+
+If the outline twists, a double ring marks the first corner that leaves the
+plane defined by the earlier picks. Select it again to remove it from the
+trace. Nothing is spent until a valid panel is placed. For a deliberately
+twisted quadrilateral, try two triangles at 3 timber each. Each must pass
+the normal checks. Start over or a successful placement restores automatic
+fill. Walk closer or change the view if the joint itself is out of reach
+or hidden.
+
+The Firefox fixture shows the same raised fourth corner in
+[desktop Orbit](span-orbit.webp) and [mobile Plan](span-plan.webp).
+
 ## Save boundary
 
 The authenticated `/api/v1/forest/homestead` adapter still coordinates commands.

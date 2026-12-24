@@ -1,18 +1,19 @@
 import { createOwnerForestUuid } from './owner-forest-scene.js';
+import { createTimberPrototype } from './forest-timber-prototype.js';
 import { forestBenchParts, forestBuildingFacing } from './forest-building-pieces.js';
 import { paintForestHumanoid } from './forest-humanoid.js';
 import { feetInSpace, GROUND_SUPPORT, SPACE_BODY_HEIGHT, spaceDistance } from './forest-space.js';
 import { alignSpatialFooting, createForestSpatialView, spatialPlanView, spatialOpeningAt, spatialFrameAim, spatialFrameGuides, spatialGroundHit, spatialRectangleAim, spatialRectangleCorners, spatialPlaneHit, spatialPostGuides, spatialTargetAt, spatialUprightAim, spatialPieceAt } from './forest-spatial-view.js';
-import { frameWithinReach, spatialOpenings, spatialPanel } from './forest-spatial-panels.js';
+import { frameWithinReach, offPlaneCorner, spatialOpenings, spatialPanel } from './forest-spatial-panels.js';
 import { editSpatialBuild, playerCanKeepSupport, spatialBuildSpace, spatialGeometry, timberWithinReach, SPATIAL_MIN_MEMBER_LENGTH, SPATIAL_REACH } from './forest-spatial-construction.js';
 
 const modes = { timber: 'Timber', span: 'Span', move: 'Move joint', pack: 'Pack', bench: 'Bench' };
 const toolIcons = { timber: 'post', span: 'panel', move: 'move', pack: 'pack', bench: 'bench' };
 const instructions = {
-  span: 'Click or tap inside a framed opening to cover it. For a custom panel, select joints in order.', move: 'Pick a joint in the scene or press J to cycle through joints.',
+  span: 'Pick inside a frame to fill it. For overlapping shapes, choose Trace joints.', move: 'Pick a joint in the scene or press J to cycle through joints.',
   pack: 'Click or tap a piece to pack it. With the keyboard, press J to select, then Enter.', bench: 'Aim a Timber bench on your current level.'
 };
-const labels = { timber: 'Place timber', span: 'Place panel',
+const labels = { timber: 'Place timber', lift: 'Build', span: 'Place panel',
   move: 'Save move', pack: 'Pack piece', bench: 'Place bench' };
 const project = (p, view) => [p.x - view.x, p.y - view.y - p.z];
 const center = points => ({
@@ -30,6 +31,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
   const dock = document.querySelector('[data-owner-forest-dock]');
   const canvas = document.querySelector('[data-owner-forest-canvas]');
   const viewport = canvas.closest('[data-owner-forest-viewport]');
+  const prototype = viewport.dataset.timberPrototype === 'true';
   const tools = document.createElement('section');
   const notebook = orbit || Boolean(readProjection);
   tools.className = `structure-study forest-spatial-tools${notebook ? ' forest-build-notebook' : ''}`;
@@ -44,6 +46,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     <div id="forest-spatial-modes" class="forest-spatial-modes" role="group" aria-label="Building tools">
       ${Object.entries(modes).map(([name, label]) => `<button type="button" data-space-tool="${name}" aria-pressed="false">${notebook
         ? `<span class="structure-icon" data-icon="${toolIcons[name]}" aria-hidden="true"></span>` : ''}${label}</button>`).join('')}
+      ${prototype ? '<button type="button" data-space-tool="lift">Build by touch · Beams &amp; ramps (experimental)</button>' : ''}
       ${notebook ? '' : '<button type="button" data-space-supports aria-label="Show ground supports" aria-pressed="false">Supports</button>'}
     </div>
     <div class="forest-spatial-edit" hidden>
@@ -65,6 +68,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
         </div>
       </div>
       <div class="forest-spatial-controls">
+        <button type="button" data-space-trace hidden>Trace joints</button>
         <button type="button" data-space-confirm aria-keyshortcuts="Enter"></button>
         <button type="button" data-space-clear>New start</button>
         <button type="button" data-space-walk aria-label="Walk. Drag or use the arrow keys.">Walk</button>
@@ -73,6 +77,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     <p role="status" data-space-status></p>`;
   const control = selector => tools.querySelector(selector);
   const confirm = control('[data-space-confirm]');
+  const trace = control('[data-space-trace]');
   const status = control('[data-space-status]');
   const walk = control('[data-space-walk]');
   const opener = openButton ?? document.createElement('button');
@@ -95,9 +100,15 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
   let hoveredTarget = null;
   let draftEdit = null, lastGround = null;
   let anchor = null, snapped = null, endpointLevel = null, alignment = null;
+  const lift = prototype && createTimberPrototype({
+    tools, canvas, screen: sceneView, geometry: () => geometry, player: () => player(), ground: groundAt,
+    active: () => mode === 'lift' && !tools.hidden && !saving && !pending && !api.state().busy,
+    refresh() { message = ''; update(); api.requestRender(); },
+    line: previewLine, ring: previewPoint, place: () => void save()
+  });
   function readView() {
     model();
-    return { geometry, record: read(), anchor: timberStart(), seated: seated?.bench, paint: paintTargets,
+    return { geometry, record: read(), anchor: mode === 'lift' ? lift.origin() : timberStart(), seated: seated?.bench, paint: paintTargets,
       panelPreview: !tools.hidden && mode === 'span' ? spanPreview() : null };
   }
   const view = orbit ? createForestSpatialView(api, canvas, groundAt, readView, landscape) : null;
@@ -122,6 +133,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
   const zFromGround = ({ x, y }) => groundAt(x, y)?.z ?? 0;
   const aiming = () => mode === 'timber' || mode === 'bench' || mode === 'move' && selection.length === 1;
   let openingGeometry, openings, selectedOpening = null;
+  let tracing = false;
   function availableOpenings() {
     if (openingGeometry !== geometry) {
       openingGeometry = geometry;
@@ -131,6 +143,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     return openings;
   }
   function chooseOpening(panel) {
+    tracing = false;
     selectedOpening = panel;
     selection = panel.corners.map(point => point.id);
     hoveredTarget = null;
@@ -154,7 +167,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
   }
   function pickable() {
     model();
-    if (!mode || aiming() && mode !== 'timber' && mode !== 'move') return [];
+    if (!mode || mode === 'lift' || aiming() && mode !== 'timber' && mode !== 'move') return [];
     const from = player();
     const offered = mode === 'pack' ? packTargets()
       : [...geometry.joints.values()].map(point => ({ id: point.id, point, name: jointLabel(point) }));
@@ -165,6 +178,8 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
 
   function setMode(next, forBench = null) {
     if (saving || pending) return;
+    if (lift) lift.clear();
+    tracing = false;
     mode = next; selection = []; selectedOpening = null; target = null; message = ''; grounded = false; hoveredTarget = null;
     memberAim = null;
     movingBench = forBench; draftEdit = null;
@@ -269,6 +284,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     return space.traverse(from, point.x, point.y, movingBench?.id)?.support ?? from.support;
   }
   function command() {
+    if (mode === 'lift') return lift.command();
     const p = position(), from = player();
     if (mode !== 'timber' && p && spaceDistance(p, from) > SPATIAL_REACH) return { problem: 'Walk closer to the preview.' };
     if (mode === 'span' && selectedOpening) {
@@ -313,7 +329,17 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     const from = player(), record = read(), solids = obstacles();
     const key = JSON.stringify([record.revision, edit]);
     if (draftEdit?.key !== key || draftEdit.solids !== solids) {
-      const result = editSpatialBuild(record, edit, groundAt, solids, { preview: true });
+      let result = editSpatialBuild(record, edit, groundAt, solids, { preview: true });
+      if (result.problem && edit.action === 'span' && edit.corners.length >= 4) {
+        const corners = edit.corners.map(id => geometry.joints.get(id));
+        if (corners.every(Boolean) && !spatialPanel('preview', corners)) {
+          const index = offPlaneCorner(corners);
+          if (index >= 0) result = {
+            offPlane: corners[index],
+            problem: `Corner ${index + 1} is off the plane. Select the double ring again to remove it, or trace triangles.`
+          };
+        }
+      }
       draftEdit = { key, solids, result, space: result.problem ? null : spatialBuildSpace(result, groundAt, solids) };
     }
     const next = draftEdit.result;
@@ -350,7 +376,8 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     }
     if (!tools.hidden) {
       const record = read();
-      control('[data-space-title]').textContent = modes[mode] ?? 'Build';
+      control('[data-space-title]').textContent = mode === 'lift' ? 'Build by touch' : modes[mode] ?? 'Build';
+      if (lift) lift.update(mode === 'lift', saving || Boolean(pending));
       control('[data-space-tools]').hidden = !mode;
       control('[data-space-supports]')?.setAttribute('aria-pressed', String(showSupports));
       control('#forest-spatial-modes').hidden = Boolean(mode);
@@ -359,18 +386,22 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
       control('.forest-spatial-edit').hidden = !mode && !pending;
       control('[data-space-aim]').hidden = mode === 'timber' || !aiming();
       const p = position(), plan = preview();
-      confirm.hidden = !pending && (mode === 'timber' && !anchor || (mode === 'pack' || mode === 'move' || mode === 'span') && !selection.length);
+      trace.hidden = mode !== 'span' || selection.length > 0;
+      trace.textContent = tracing ? 'Fill frames' : 'Trace joints';
+      confirm.hidden = !pending && (mode === 'lift' && !lift.pinned() || mode === 'timber' && !anchor
+        || (mode === 'pack' || mode === 'move' || mode === 'span') && !selection.length);
       confirm.disabled = saving || !pending && !plan?.edit;
       const selectionCost = mode === 'pack' ? packTargets().find(p => p.id === selection[0])?.cost : null;
       const confirmation = movingBench ? 'Move bench' : labels[mode] ?? 'Confirm';
       confirm.textContent = pending && !saving ? 'Retry save'
-        : selectionCost ? `Pack · +${selectionCost} timber` : confirmation;
+        : mode === 'lift' && plan?.next ? 'Build · ' + (record.timber - plan.next.timber)
+          : selectionCost ? `Pack · +${selectionCost} timber` : confirmation;
       for (const button of tools.querySelectorAll('[data-space-tool]')) {
         button.disabled = saving || Boolean(pending);
         button.setAttribute('aria-pressed', String(button.dataset.spaceTool === mode));
       }
-      control('[data-space-clear]').hidden = mode === 'timber' ? !anchor : !selection.length;
-      control('[data-space-clear]').textContent = mode === 'timber' ? 'New start' : 'Start over';
+      control('[data-space-clear]').hidden = mode === 'lift' ? !lift.origin() : mode === 'timber' ? !anchor : !selection.length;
+      control('[data-space-clear]').textContent = mode === 'lift' ? 'Cancel' : mode === 'timber' ? 'New start' : 'Start over';
       control('[data-space-tools]').disabled = control('[data-space-clear]').disabled = control('[data-space-done]').disabled = saving || Boolean(pending);
       const start = timberStart();
       const heightReset = control('[data-space-level]');
@@ -417,13 +448,14 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
           : `Tap to aim, then choose ${confirmation}.`;
         return `Choose ${confirmation} or press Enter.`;
       };
-      const note = saving ? 'Saving…' : message || plan?.problem || [
+      const note = saving ? 'Saving…' : message || plan?.problem || (mode === 'lift' ? lift.hint() : [
         mode === 'timber' ? !anchor ? memberAim ? 'Click or tap to start at this point on the timber.'
           : 'Pick a start on the ground or on a timber. Press J to cycle through timber ends, then Enter to choose.'
           : !anchor.id && !anchor.member && !grounded && !snapped && !memberAim ? 'Place an upright or choose On ground to lay the timber.'
             : directionHint || 'Aim at an end or choose a new point.'
           : mode === 'span' ? selectedOpening ? 'Framed opening selected.'
-            : selection.length ? 'Keep tracing the edge or select a joint again to remove it.' : instructions.span
+            : selection.length ? 'Keep tracing the edge or select a joint again to remove it.'
+              : tracing ? 'Select joints in order around the edge. Automatic fill is off.' : instructions.span
             : mode === 'move' && selection.length ? 'Aim the new position, or press J to choose another joint.'
           : instructions[mode] || (aimPointer === 'mouse' ? 'Right-click a timber or panel to pack it.' : ''),
         confirmHint(),
@@ -431,7 +463,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
         !snapped && alignment && aimPointer === 'mouse' ? 'Hold Shift to aim off-axis.' : '',
         p && aiming() && mode !== 'timber' ? `Height ${p.z}.` : '',
         cost > 0 ? `${cost} timber.` : ''
-      ].filter(Boolean).join(' ');
+      ].filter(Boolean).join(' '));
       if (statusKey !== note) { status.textContent = note; statusKey = note; }
     }
     nearby = tools.hidden && !api.state().busy ? read().benches.find(benchApproach) : null;
@@ -473,6 +505,10 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
           if (selection.some(id => !geometry.joints.has(id))) { selection = []; selectedOpening = null; }
           hoveredTarget = null;
           message = 'Packed.';
+        } else if (mode === 'lift') {
+          model();
+          lift.placed(edit);
+          message = edit.action === 'ramp' ? 'Ramp built. Choose Done to walk up.' : 'Timber placed. Drag from a joint or tap grass.';
         } else if (mode === 'timber') {
           model();
           const id = edit.action === 'join' ? edit.attachments[1].joint ?? `${edit.id}/end`
@@ -485,6 +521,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
           else { anchor = null; snapped = null; target = null; }
           message = 'Timber placed. Continue from the highlighted end or choose New start.';
         } else if (mode === 'span') {
+          tracing = false;
           selection = []; selectedOpening = null; hoveredTarget = null;
           message = 'Panel placed. Pick another opening or trace its edge.';
         } else if (mode === 'pack') {
@@ -624,6 +661,11 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     if (!button) return;
     const data = button.dataset;
     if (data.spaceTool) setMode(data.spaceTool);
+    if ('spaceTrace' in data) {
+      tracing = !tracing;
+      hoveredTarget = null;
+      message = '';
+    }
     if ('spaceTools' in data) {
       setMode('');
       control('[data-space-tool]').focus({ preventScroll: true });
@@ -632,7 +674,10 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
       showSupports = !showSupports;
       message = showSupports ? 'Ground supports are outlined.' : '';
     }
-    if ('spaceClear' in data) setMode(mode);
+    if ('spaceClear' in data) {
+      if (mode === 'lift') { lift.reset(); message = ''; }
+      else setMode(mode);
+    }
     if ('spaceDone' in data) open(false);
     if ('spaceConfirm' in data) void save();
     if ('spaceHeight' in data) nudge(0, 0, Number(data.spaceHeight));
@@ -657,7 +702,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
   canvas.addEventListener('pointermove', event => {
     if (!tools.hidden && event.pointerType === 'mouse' && !event.buttons) {
       lastMouseAim = { clientX: event.clientX, clientY: event.clientY, pointerType: 'mouse' };
-      if (mode === 'span' && !selection.length) {
+      if (mode === 'span' && !selection.length && !tracing) {
         const screen = sceneView();
         hoveredTarget = screen && spatialOpeningAt(screen, screen.pointer(event), availableOpenings());
         api.requestRender();
@@ -758,6 +803,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     paintSupports(ctx, screen);
     const p = position(), plan = preview();
     const ink = plan?.problem ? '#ffab95' : '#ffdb83';
+    if (mode === 'lift') return lift.paint(ctx, screen, ink);
     if (mode === 'timber') {
       const start = timberStart();
       if (start) {
@@ -850,6 +896,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
       const index = selection.indexOf(id);
       if (index >= 0 || !screen.occluded(point)) previewPoint(ctx, screen, point, ink, index >= 0 || id === hoveredTarget ? 10 : 5);
     }
+    if (plan?.offPlane) previewPoint(ctx, screen, plan.offPlane, '#fff3bd', 16);
   }
 
   update();
@@ -873,7 +920,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     },
     sceneRightClick(event) {
       if (tools.hidden) return false;
-      if (saving || pending || api.state().busy || !canEdit()) return true;
+      if (mode === 'lift' || saving || pending || api.state().busy || !canEdit()) return true;
       model();
       const screen = sceneView();
       const piece = spatialPieceAt(screen, screen.pointer(event), packTargets().filter(target => target.member || target.surface));
@@ -912,13 +959,14 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     plantingActive: () => Boolean(mode),
     placementControlsContain: element => element.matches('button') && (tools.contains(element) || view?.contains(element)),
     placementWalkControl: element => walk.contains(element),
-    placementTouchAim: event => !tools.hidden && aim(event),
+    placementTouchAim: event => !tools.hidden && (mode === 'lift' || aim(event)),
     placementTouchTap() {
       if (!tools.hidden && mode === 'timber' && !anchor && !saving && !pending) confirmTimberStart();
     },
     plantingClick(event) {
       if (tools.hidden || !mode) return false;
       if (event.button !== 0 || saving || pending || api.state().busy) return true;
+      if (mode === 'lift') return true;
       if (aiming()) {
         if (aim(event) && (mode === 'bench' || mode === 'timber') && event.pointerType === 'mouse') void save();
         return true;
@@ -926,7 +974,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
       const screen = sceneView();
       if (!screen) return true;
       const cursor = screen.pointer(event);
-      if (mode === 'span' && (!selection.length || selectedOpening)) {
+      if (mode === 'span' && !tracing && (!selection.length || selectedOpening)) {
         const panel = spatialOpeningAt(screen, cursor, availableOpenings());
         if (panel && !spatialTargetAt(screen, cursor, choices, 9)) {
           chooseOpening(panel);
@@ -938,6 +986,10 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
       if (hit) {
         choose(hit.id);
         if (mode === 'pack') void save();
+      } else if (mode === 'span' && !selection.length) {
+        message = tracing ? 'Select a marked joint. Walk closer if a corner is missing.'
+          : 'No frame found here. Choose Trace joints to select the corners.';
+        update();
       }
       return true;
     },

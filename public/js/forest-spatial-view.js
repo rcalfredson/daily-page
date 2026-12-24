@@ -319,12 +319,16 @@ export function spatialUprightAim(screen, cursor, start, height, guides = []) {
 }
 
 export function spatialTargetAt(screen, cursor, candidates, radius) {
+  return spatialTargetsAt(screen, cursor, candidates, radius)[0];
+}
+
+export function spatialTargetsAt(screen, cursor, candidates, radius) {
   return candidates.flatMap(choice => {
     const p = screen.project(choice.point);
     if (!p) return [];
     const distance = Math.hypot(cursor.x - p.x, cursor.y - p.y);
     return distance <= radius && !screen.occluded(choice.point) ? [{ ...choice, distance, depth: p.depth }] : [];
-  }).sort((a, b) => a.distance - b.distance || a.depth - b.depth || a.id.localeCompare(b.id))[0];
+  }).sort((a, b) => a.distance - b.distance || a.depth - b.depth || a.id.localeCompare(b.id));
 }
 
 function projectedSegmentAim(screen, cursor, from, to) {
@@ -367,6 +371,10 @@ export function spatialOpeningAt(screen, cursor, openings) {
 }
 
 export function spatialPieceAt(screen, cursor, choices) {
+  return spatialPiecesAt(screen, cursor, choices)[0];
+}
+
+export function spatialPiecesAt(screen, cursor, choices) {
   const ray = screen.ray(cursor);
   const hits = [];
   for (const choice of choices) {
@@ -383,7 +391,7 @@ export function spatialPieceAt(screen, cursor, choices) {
     const distance = Math.hypot(cursor.x - projected.x, cursor.y - projected.y);
     if (distance <= (choice.member ? 12 : 19)) hits.push({ ...choice, hitPoint: point, distance, depth: projected.depth });
   }
-  return hits.sort((a, b) => a.depth - b.depth || a.distance - b.distance)[0];
+  return hits.sort((a, b) => a.depth - b.depth || a.distance - b.distance);
 }
 
 export function forestSpatialOrbit(focus, ground, yaw, inclination, distance) {

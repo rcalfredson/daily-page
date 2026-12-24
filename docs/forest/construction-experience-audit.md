@@ -1,5 +1,8 @@
 # Construction experience audit
 
+The [December 24 playtest report](construction-audit/README.md) records the first
+pass, screenshots, coverage gaps and proposed first increment for discussion.
+
 **First deliverable** — A ranked assessment of building on the normal owner `/forest`
 page and a proposal for one independently testable improvement. Discuss the evidence
 with Robert before undertaking a substantial redesign. This brief leaves the choice
