@@ -17,12 +17,11 @@ export const OWNER_FOREST_ORBIT_FOCUS_HEIGHT = 40;
 const PLAN_YAW = Math.PI / 4;
 const PLAN_ELEVATION = 40 * Math.PI / 180;
 
-// Share the frame with the avatar for nearby work. Keep distant handles
-// within a short offset of screen centre even on portrait displays.
+// Allow at most a small look ahead. Walking never switches camera anchors.
 export function buildCameraFocus(player, site) {
-  const delta = subtract(player, site);
+  const delta = subtract(site, player);
   const weight = Math.min(0.5, 32 / (Math.hypot(delta.x, delta.y, delta.z) || 1));
-  return pointOnRay({ origin: site, direction: delta }, weight);
+  return pointOnRay({ origin: player, direction: delta }, weight);
 }
 
 export function ownerPlanView(canvas, focus, ground, yaw = PLAN_YAW, zoom = 1) {
@@ -253,7 +252,6 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
   let renderer, active = false, yaw = Math.PI / 2, inclination = 0.45;
   let distance = ownerScene ? OWNER_FOREST_ORBIT_DISTANCE : 140;
   let planYaw = ownerScene ? PLAN_YAW : Math.PI / 3, planZoom = 1, unavailableRenderer = false;
-  let workFrame;
   let sceneryKey, painted = null, lastOwnerPlan = false;
   const showingOwnerScene = () => Boolean(!unavailableRenderer && ownerAvailable() && (active || ownerPlan()));
 
@@ -433,7 +431,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
         perspective.hidden = overlay.hidden = true;
         return false;
       }
-      const { geometry, record, anchor, buildFocus, frameRamp, following, seated, paint, panelPreview } = read();
+      const { geometry, record, anchor, buildFocus, frameRamp, seated, paint, panelPreview } = read();
       const position = seated ? { worldX: seated.x, worldY: seated.y, worldZ: seated.z } : player;
       const extent = landscape ? 1440 : 720;
       const groundWindow = ownerScene && ownerOrbitGroundWindow(position);
@@ -450,22 +448,8 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
       const focus = { x: position.worldX, y: position.worldY,
         z: (avatarElevation ?? ground?.(position.worldX, position.worldY)?.z ?? 0)
           + (owner ? OWNER_FOREST_ORBIT_FOCUS_HEIGHT : 24) };
-      // Orbit around the selected floor so even a long ramp leaves the next
-      // handles in reach on a narrow screen. Done returns to the player.
-      let rampFit = frameRamp ? 1 : 0;
-      if (buildFocus) {
-        Object.assign(focus, frameRamp ? buildFocus : buildCameraFocus(focus, buildFocus));
-        workFrame = { focus: { ...focus }, rampFit };
-      } else if (following && workFrame && !reducedMotion) {
-        const now = window.performance.now();
-        workFrame.start ??= now;
-        const t = Math.min(1, (now - workFrame.start) / 240);
-        const remaining = (1 - t) ** 2;
-        Object.assign(focus, pointOnRay({ origin: focus, direction: subtract(workFrame.focus, focus) }, remaining));
-        rampFit = workFrame.rampFit * remaining;
-        if (t < 1) api.requestRender();
-        else workFrame = null;
-      } else workFrame = null;
+      if (buildFocus) Object.assign(focus, buildCameraFocus(focus, buildFocus));
+      const rampFit = frameRamp ? 1 : 0;
       if (dialogueHeight) {
         focus.x = (focus.x + traveler.tansy.worldX) / 2;
         focus.y = (focus.y + traveler.tansy.worldY) / 2;

@@ -6,7 +6,7 @@ import { paintForestHumanoid } from './forest-humanoid.js';
 import { feetInSpace, GROUND_SUPPORT, SPACE_BODY_HEIGHT, spaceDistance } from './forest-space.js';
 import { createForestSpatialView, spatialPlanView, spatialGroundHit, spatialOpeningAt } from './forest-spatial-view.js';
 import { spatialBuildSpace, spatialGeometry } from './forest-spatial-construction.js';
-import { BAY, PLAY_LIMIT, approachCorners, clearPlayOverlap, createPlayBuild, entryId, landingBelow, playLayout, playPanelCorners, playPanelId, playRecord, playTargets, rampChoices, rampGapHint, sameTile, square } from './forest-play-build.js';
+import { BAY, PLAY_LIMIT, REACH_HINT, removalInReach, targetInReach, approachCorners, clearPlayOverlap, createPlayBuild, entryId, landingBelow, playLayout, playPanelCorners, playPanelId, playRecord, playTargets, rampChoices, rampGapHint, sameTile, square } from './forest-play-build.js';
 import { forestTouchGestureIntent } from './forest-scene-math.js';
 
 const REMOVE_DELAY_MS = 200;
@@ -184,7 +184,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
 
   // Saved focus belongs to the layout. Only an explicit tap should move the
   // camera or reveal handles when starting a new building session.
-  let selectedRamp = null, siteSelected = false, following = false, preview = null;
+  let siteSelected = false, preview = null;
   let tool = 'tile', seated, nearby, lastGround, benchEdit, pending, saving;
   let lastUpdate = -Infinity, lastSave = board.revision;
   let source, revision, solids, record, geometry, space;
@@ -202,14 +202,10 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
   }
   function readView() {
     model();
-    const focus = !tools.hidden && !benchEdit && !following && siteSelected && board.focus;
-    if (preview) {
-      const pivot = center(preview.map(step => step.next));
-      return { geometry, record, buildFocus: preview.some(step => step.parts[0].bays > 2) ? pivot : center([focus, pivot, pivot, pivot]), frameRamp: true, paint: paintTargets };
-    }
-    const ramp = focus && selectedRamp && sameTile(selectedRamp.landing, focus) && selectedRamp;
-    return { geometry, record, following, buildFocus: ramp ? center(ramp.slope) : focus, frameRamp: Boolean(ramp),
-      panelPreview: siteSelected && board.focus && !tools.hidden && !benchEdit ? floorHighlight(board.focus) : null,
+    const focus = !tools.hidden && !benchEdit && siteSelected && board.focus;
+    return { geometry, record, buildFocus: preview ? center(preview.map(step => step.next)) : focus,
+      frameRamp: Boolean(preview),
+      panelPreview: focus && !preview ? floorHighlight(focus) : null,
       seated: seated?.bench, paint: paintTargets };
   }
   const view = orbit ? createForestSpatialView(api, canvas, groundAt, readView, landscape) : null;
@@ -253,8 +249,8 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     benchActions.querySelector('[data-space-pack-bench]').hidden = Boolean(seated) || !canEdit();
   }
 
+  let clearNoteOnWalk = false;
   function refresh(note, undoing = false) {
-    selectedRamp = null;
     preview = null;
     cancelHold();
     if (space && revision !== board.revision) {
@@ -277,6 +273,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
         api.setPlayer(worldPosition(safe));
       }
     }
+    if (undoing && siteSelected && board.focus && spaceDistance(player(), board.focus) > 3 * BAY) siteSelected = false;
     if (autosave && board.revision !== lastSave) {
       lastSave = board.revision;
       void autosave.save(playLayout(board));
@@ -299,6 +296,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     const benchHint = benchEdit?.pack ? 'Pack this saved bench?' : 'Tap a saved floor · ' + ['East', 'South', 'West', 'North'][benchEdit?.rotation ?? 1];
     const movement = navigator.maxTouchPoints ? 'Left drag walks · Right drag turns' : 'Drag to turn';
     const spacing = !benchEdit && siteSelected && tool === 'slope' && rampGapHint(board);
+    clearNoteOnWalk = Boolean(note);
     control('[data-play-hint]').textContent = note || spacing || (benchEdit ? benchHint : hint + ' · ' + (board.parts.length ? 'Hold to remove' : movement));
     update();
     api.requestRender();
@@ -313,7 +311,6 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
       api.closeMore();
       if (player().support === GROUND_SUPPORT) lastGround = player();
     }
-    following = false;
     tools.hidden = !value;
     dock.toggleAttribute('data-structure-open', value);
     dock.toggleAttribute('data-spatial-open', value);
@@ -384,7 +381,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     const screen = sceneView(), cursor = screen.pointer(event);
     const part = partAt(screen, cursor);
     if (!part) return;
-    hold = { part, id: event.pointerId, x: event.clientX, y: event.clientY, start: window.performance.now() };
+    hold = { part, blocked: !removalInReach(player(), part), id: event.pointerId, x: event.clientX, y: event.clientY, start: window.performance.now() };
     api.requestRender();
   });
   viewport.addEventListener('pointermove', event => {
@@ -397,6 +394,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
   window.addEventListener('blur', cancelHold);
 
   function paintHold(ctx, screen) {
+    if (hold.blocked) return;
     const feedback = playRemovalFeedback(hold.part, screen, window.performance.now() - hold.start);
     if (!feedback || feedback.progress < 1) api.requestRender();
     if (!feedback) return;
@@ -433,7 +431,10 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
 
   function handles(screen) {
     if (!siteSelected) return [];
-    return playTargets(board, tool).map(step => ({ step, at: screen.project(step.pos) })).filter(h => h.at);
+    const from = player();
+    return playTargets(board, tool).map(step => ({
+      step, at: screen.project(step.pos), blocked: !targetInReach(from, step)
+    })).filter(h => h.at);
   }
   function landingHandles(screen) {
     const bounds = canvas.getBoundingClientRect();
@@ -458,16 +459,16 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = 'bold 22px sans-serif';
-    for (const { step, at } of handles(screen)) {
+    for (const { step, at, blocked } of handles(screen)) {
       ctx.beginPath();
       ctx.arc(at.x, at.y, 15, 0, Math.PI * 2);
-      ctx.fillStyle = step.up ? '#ffdb83' : '#224b3d';
-      ctx.strokeStyle = step.up ? '#224b3d' : '#ffedb9';
+      ctx.fillStyle = blocked ? '#474e4d' : step.up ? '#ffdb83' : '#224b3d';
+      ctx.strokeStyle = blocked ? '#d1d4ce' : step.up ? '#224b3d' : '#ffedb9';
       ctx.lineWidth = 2;
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = ctx.strokeStyle;
-      ctx.fillText(step.up ? '↑' : '+', at.x, at.y);
+      ctx.fillText(blocked ? '…' : step.up ? '↑' : '+', at.x, at.y);
     }
     if (hold) paintHold(ctx, screen);
     ctx.restore();
@@ -497,24 +498,27 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     if (hold?.id === event.pointerId && window.performance.now() - hold.start >= REMOVE_HOLD_MS) {
       if (partAt(screen, cursor) === hold.part) {
         const part = hold.part;
-        play.remove(part);
+        const message = play.remove(part, player());
+        if (!message && sameTile(part.landing, board.focus)) siteSelected = false;
         const name = part.floor ? 'Floor' : part.slope ? 'Ramp' : 'Wall';
-        refresh(name + ' removed · Undo to restore');
+        refresh(message || name + ' removed · Undo to restore');
       }
       cancelHold();
       return true;
     }
     cancelHold();
     const distance = h => Math.hypot(h.at.x - cursor.x, h.at.y - cursor.y);
-    let tappedRamp;
     const nearest = handles(screen).sort((a, b) => distance(a) - distance(b))[0];
     const wall = partAt(screen, cursor)?.walls;
     let note;
     if (nearest && distance(nearest) <= (wall ? 15 : 22)) {
+      if (nearest.blocked) {
+        refresh(REACH_HINT);
+        return true;
+      }
       if (nearest.step.ramps) {
-        const { choices, message } = rampChoices(nearest.step, ground);
+        const { choices, message } = rampChoices(nearest.step, ground, player());
         if (choices && (choices.length === 2 || choices[0].next.z < board.focus.z)) {
-          following = false;
           preview = choices;
           control('[data-play-hint]').textContent = choices.length === 2
             ? 'Tap ↑ or ↓ · Tap away to cancel' : 'Down only · Tap ↓ or tap away to cancel';
@@ -534,7 +538,6 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
       const floor = hit && board.floors.find(f => Math.abs(f.x - hit.x) <= BAY / 2 && Math.abs(f.y - hit.y) <= BAY / 2 && Math.abs(f.z - hit.z) < 1);
       const entry = hit && !floor && !ramp && board.parts.find(part => part.entries &&
         part.entries.some((drop, i) => drop && onPanel('play/' + entryId(part.floor, i))));
-      tappedRamp = ramp;
       if (ramp) board.focus = board.floors.find(f => sameTile(f, ramp.landing)) ?? board.focus;
       else if (floor || entry) board.focus = floor || entry.floor;
       else {
@@ -547,15 +550,13 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
           refresh('Move closer to start here, or extend a floor.');
           return true;
         }
-        note = play.seed(point, tool);
+        note = play.seed(point, tool, player());
       }
     }
     if (!note) {
       siteSelected = Boolean(board.focus);
-      following = false;
     }
     refresh(note);
-    selectedRamp = tappedRamp;
     return true;
   }
   function line(ctx, a, b, color, width, view) {
@@ -627,12 +628,12 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
       };
       const result = step(x, y) ?? step(x, from.y) ?? step(from.x, y) ?? from;
       if (!tools.hidden && !benchEdit && (result.x !== from.x || result.y !== from.y)) {
-        following = true;
         cancelHold();
-        // Only retire stale handles while walking. Tapping can still extend any visible site.
-        const away = siteSelected && board.focus && spaceDistance(result, board.focus) > 3 * BAY;
+        // Keep the working edge selected while the builder catches up.
+        const away = siteSelected && board.focus && spaceDistance(result, board.focus) > 3 * BAY
+          && spaceDistance(result, board.focus) > spaceDistance(from, board.focus);
         if (away) siteSelected = false;
-        if (preview || away) refresh();
+        if (preview || away || clearNoteOnWalk) refresh();
       }
       if (result.support === GROUND_SUPPORT) lastGround = result;
       return { ...p, ...worldPosition(result) };

@@ -1,11 +1,68 @@
 import { playRemovalFeedback, rampHandles } from '../public/js/forest-spatial-scene.js';
-import { BAY, STOREY, clearPlayOverlap, createPlayBuild, landingBelow, playLayout, validPlayLayout, playRecord, playTargets } from '../public/js/forest-play-build.js';
+import { BAY, STOREY, REACH_HINT, targetInReach, withinBuildReach, removalInReach, rampChoices, clearPlayOverlap, createPlayBuild, landingBelow, playLayout, validPlayLayout, playRecord, playTargets } from '../public/js/forest-play-build.js';
 import { emptySpatialBuild, spatialBuildSpace, spatialGeometry } from '../public/js/forest-spatial-construction.js';
 
 describe('forest play building', () => {
   const origin = { x: 0, y: 0, z: 0 };
   const saved = emptySpatialBuild(0);
   const descending = (board, index) => playTargets(board, 'slope')[index].ramps.find(r => r.next.z < board.focus.z);
+  it('measures reach from eye height to the nearest point of the attachment edge', () => {
+    const play = createPlayBuild(), { board } = play;
+    play.seed(origin, 'tile', origin);
+    const east = tool => playTargets(board, tool).find(t => t.pos.x > board.focus.x);
+    expect(targetInReach(origin, east('tile'))).toBeTrue();
+    play.add(east('tile'));
+    const closer = { x: 5, y: 39, z: 0 };
+    for (const tool of ['tile', 'wall', 'slope']) {
+      expect(targetInReach(origin, east(tool))).toBeFalse();
+      expect(targetInReach(closer, east(tool))).toBeTrue();
+      expect(targetInReach({ ...closer, y: 60 }, east(tool))).toBeFalse();
+    }
+    expect(withinBuildReach(origin, { ...origin, z: 152 })).toBeTrue();
+    expect(withinBuildReach(origin, { ...origin, z: -89 })).toBeFalse();
+    expect(play.seed({ x: 3 * BAY, y: 0, z: 0 }, 'tile', origin)).toBe(REACH_HINT);
+    play.add(east('tile'));
+    const last = board.parts.at(-1), revision = board.revision;
+    expect(play.remove(last, origin)).toContain('closer');
+    expect(board.revision).toBe(revision);
+    play.remove(last, closer);
+    expect(board.parts).not.toContain(last);
+    play.undo();
+    expect(board.parts).toContain(last);
+    play.redo();
+    expect(board.parts).not.toContain(last);
+  });
+
+  it('stacks from the supporting floor until the base of the next tower is too high', () => {
+    const play = createPlayBuild();
+    play.seed(origin, 'tile');
+    for (let level = 0; level <= 4; level++) {
+      const up = playTargets(play.board, 'room').find(t => t.up);
+      expect(targetInReach(origin, up)).toBe(level < 4);
+      if (level < 4) play.add(up);
+    }
+    expect(removalInReach(origin, play.board.parts.at(-1))).toBeFalse();
+  });
+
+  it('allows a full long ramp from a nearby edge, then requires walking to continue', () => {
+    const play = createPlayBuild(), { board } = play;
+    play.seed(origin, 'tile');
+    play.seed({ x: 5 * BAY, y: 0, z: 126 }, 'tile');
+    board.focus = board.floors[0];
+    const edge = playTargets(board, 'slope')[0];
+    const ground = jasmine.createSpy('ground').and.returnValue({ z: -200 });
+    expect(rampChoices(edge, ground, { ...origin, x: -BAY }).message).toBe(REACH_HINT);
+    expect(ground).not.toHaveBeenCalled();
+    const { choices } = rampChoices(edge, ground, origin);
+    expect(choices.map(c => c.next.x)).toEqual([5 * BAY, 3 * BAY]);
+    play.add(choices[0]);
+    expect(removalInReach(origin, choices[0].parts[0])).toBeTrue();
+    expect(removalInReach({ ...origin, z: -200 }, choices[0].parts[0])).toBeFalse();
+    const next = playTargets(board, 'slope')[0];
+    expect(targetInReach(origin, next)).toBeFalse();
+    expect(targetInReach(board.focus, next)).toBeTrue();
+  });
+
   it('round trips a tower, wall and ramp, including removal of its base and ramp after reload', () => {
     const play = createPlayBuild(), { board } = play;
     play.seed({ x: -500, y: 20, z: 0.12345 }, 'room');

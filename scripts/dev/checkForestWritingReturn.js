@@ -612,13 +612,15 @@ try {
         const dock = Math.min(rect.height * 0.65, rect.width < 700 ? 144 : 96);
         const player = { x: 0, y: 0, z: OWNER_FOREST_ORBIT_FOCUS_HEIGHT };
         const site = ${JSON.stringify(selectedFloor)};
-        const focus = !site ? player : site.preview || site.ramp ? site : buildCameraFocus(player, site);
+        const focus = !site ? player : buildCameraFocus(player, site);
         const ground = () => ({ z: 0 });
         const plan = document.querySelector('.forest-view-mode').textContent === 'Plan'
           ? ownerPlanView(canvas, focus, ground) : null;
-        const fit = focus.preview || focus.ramp ? Math.min(1.15, Math.max(1, 1.2 * canvas.clientHeight / canvas.clientWidth)) : 1;
+        const fit = site?.preview ? Math.min(1.15, Math.max(1, 1.2 * canvas.clientHeight / canvas.clientWidth)) : 1;
         const camera = plan?.camera ?? forestSpatialOrbit(focus, ground, Math.PI / 2, 0.45, OWNER_FOREST_ORBIT_DISTANCE * fit);
         const p = projectCliffPoint(canvas, camera, plan?.dockHeight ?? dock, ${JSON.stringify(point)});
+        // Ramp choice arrows stay inside the canvas when a landing is offscreen.
+        if (site?.preview) p.x = Math.max(26 / rect.width, Math.min(1 - 26 / rect.width, p.x));
         return JSON.stringify({ x: Math.round(rect.left + p.x * rect.width), y: Math.round(rect.top + p.y * rect.height) });
       })()`, true));
       return { x, y };
@@ -733,7 +735,7 @@ try {
         await painted();
         await tapWorld([28, 48, -32], pointerType);
         await waitFor(status + ".includes('Tap away')");
-        selectedFloor = { x: -112, y: -32, z: 48.25, preview: true };
+        selectedFloor = { x: -172, y: -32, z: 48.25, preview: true };
         await painted();
         assert.equal(await evaluate(count), 2);
       };
@@ -741,7 +743,7 @@ try {
       const beforePreview = playBuild.revision;
       await previewRamp();
       await capture(`owner-ramp-choices-${width}`);
-      await tapWorld([-112, 48, -32], pointerType);
+      await tapWorld([0, 48, -32], pointerType);
       await waitFor('!' + status + ".includes('Tap away')");
       assert.equal(playBuild.revision, beforePreview);
       await previewRamp();
@@ -802,8 +804,8 @@ try {
       await tapWorld([x - 90, z + 33, y], pointerType);
       await painted();
       assert.notDeepEqual(await readCamera(), playerCamera, 'Selecting a ramp frames the work site');
-      selectedFloor = { x: x - 120, y, z: z + 24, ramp: true };
-      await tapWorld([selectedFloor.x, selectedFloor.z, y], pointerType, null, 750);
+      selectedFloor = { x: x - 240, y, z };
+      await tapWorld([x - 90, z + 33, y], pointerType, null, 750);
       await waitFor(status + ".includes('Ramp removed') && " + saved);
       assert.equal(await evaluate(count), 3, 'Removing a ramp keeps its landing');
       assert.ok(!playBuild.layout.pieces.some(([kind]) => kind === 'ramp'));

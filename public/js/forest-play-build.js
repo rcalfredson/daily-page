@@ -4,6 +4,37 @@ import { GROUND_SUPPORT, SPACE_BODY_HEIGHT, spaceDistance } from './forest-space
 // The first tap fixes a local grid. History contains whole gestures.
 export const BAY = 80, STOREY = 48, RISE = STOREY / 8;
 const LIP = 0.25;
+export const REACH_HINT = 'Move closer to continue building.';
+const reach = 1.5 * BAY;
+const eye = player => ({ x: player.x, y: player.y, z: player.z + SPACE_BODY_HEIGHT - 4 });
+export const withinBuildReach = (player, point) => spaceDistance(eye(player), point) <= reach;
+
+// Each play piece is a rectangle, including inclined ramps. Project onto
+// its two perpendicular sides, clamping to the actual edges of the piece.
+function reachesFace(player, [origin, across, , along]) {
+  const from = eye(player);
+  const nearest = { ...origin };
+  for (const end of [across, along]) {
+    const x = end.x - origin.x, y = end.y - origin.y, z = end.z - origin.z;
+    const dot = (from.x - origin.x) * x + (from.y - origin.y) * y + (from.z - origin.z) * z;
+    const t = Math.max(0, Math.min(1, dot / (x * x + y * y + z * z)));
+    nearest.x += t * x;
+    nearest.y += t * y;
+    nearest.z += t * z;
+  }
+  return spaceDistance(from, nearest) <= reach;
+}
+
+export function targetInReach(player, step) {
+  if (step.up) return reachesFace(player, square(step.pos));
+  const { x, y, z } = step.pos;
+  // The handle marks the midpoint. Either end of the shared edge counts.
+  const source = step.ramps ? step.ramps[0].parts[0].source : step.next;
+  const clamp = (v, middle) => Math.max(middle - half, Math.min(middle + half, v));
+  return withinBuildReach(player, { x: source.x === x ? clamp(player.x, x) : x,
+    y: source.y === y ? clamp(player.y, y) : y, z });
+}
+
 const half = BAY / 2;
 const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const key = p => [p.x, p.y, p.z].join(',');
@@ -158,6 +189,10 @@ export const entryId = (floor, direction) => 'entry/' + key(floor) + '/' + direc
 export const playPanelId = part => 'play/' + (part.floor ? key(part.floor) : part.edge);
 export const playPanelCorners = part => part.floor ? square(part.floor) : part.slope ?? part.walls[0];
 
+export function removalInReach(player, part) {
+  return reachesFace(player, playPanelCorners(part));
+}
+
 // Store grid coordinates, never caller-supplied meshes, IDs or collision data.
 export const PLAY_LIMIT = 1500;
 const LEVEL_LIMIT = PLAY_LIMIT * (STOREY / RISE);
@@ -268,7 +303,9 @@ function footingDrops(z, site) {
 
 // Resolve terrain only on tap. A snapped join can extend farther than
 // the alternative, so share samples only for identical footprints.
-export function rampChoices({ ramps, option }, ground) {
+export function rampChoices(target, ground, player) {
+  if (player && !targetInReach(player, target)) return { message: REACH_HINT };
+  const { ramps, option } = target;
   if (ramps.length === 2 && ramps[0].parts[0].bays !== ramps[1].parts[0].bays) {
     const results = ramps.map(step => checkRun([step], step === ramps[1] && option, ground));
     const choices = results.flatMap(result => result.choices ?? []);
@@ -281,7 +318,7 @@ function checkRun(ramps, option, ground) {
   const { source, direction, landing, bays } = ramps[0].parts[0];
   const [dx, dy] = directions[direction];
   const site = footprintAt(landing, ground);
-  const waiting = 'Wait for the ramp area to load.';
+  const waiting = 'Ramp area not loaded. Move closer and retry.';
   if (!site) return { message: waiting };
   // Use the deepest whole increment that clears the entire run and landing.
   let lowest = site.high - LIP;
@@ -341,7 +378,7 @@ export function createPlayBuild(layout, ground) {
     for (const part of step.parts ?? []) {
       if (!part.floor || part.posts || part.footings) continue;
       const site = ground && footprintAt(part.floor, ground);
-      if (ground && !site) return 'Wait for this patch of land to load.';
+      if (ground && !site) return 'Land not loaded. Move closer and retry.';
       if (site && site.high > part.floor.z + LIP) return 'The hillside rises here. Try a higher floor.';
       const nearLand = site ? part.floor.z - site.high <= RISE + LIP : part.floor.z === board.base.z;
       if (ramp && ramp.landing.z >= ramp.source.z) continue;
@@ -356,19 +393,23 @@ export function createPlayBuild(layout, ground) {
     future.length = 0;
     apply({ ...step, previous: board.focus, base: board.base });
   }
-  function seed(p, tool) {
+  function seed(p, tool, player) {
     const base = board.base;
     const floor = base ? shift(base, Math.round((p.x - base.x) / BAY) * BAY, Math.round((p.y - base.y) / BAY) * BAY)
       : { x: Math.round(p.x), y: Math.round(p.y), z: 0 };
     const site = ground ? footprintAt(floor, ground) : { high: p.z, canStart: true, corners: Array(4).fill(p.z) };
-    if (!site) return 'Wait for this patch of land to load.';
+    if (!site) return 'Land not loaded. Move closer and retry.';
     if (!site.canStart) return 'Start on land, then extend over water.';
     const height = Math.round(site.high * 256) / 256 + LIP;
     floor.z = base ? base.z + Math.ceil((height - base.z) / RISE) * RISE : height;
+    if (player && !reachesFace(player, square(floor))) return REACH_HINT;
     const existing = board.floors.find(f => overlaps(f, floor));
     if (existing) { board.focus = existing; return; }
     const ramp = board.parts.find(part => part.cells?.some(cell => overlaps(cell, floor)));
-    if (ramp) { board.focus = board.floors.find(f => key(f) === key(ramp.landing)) ?? board.focus; return; }
+    if (ramp) {
+      board.focus = board.floors.find(f => sameTile(f, ramp.landing)) ?? board.focus;
+      return;
+    }
     const footings = footingDrops(floor.z, site);
     const parts = [{ floor, footings }];
     if (ground && footings.some(Boolean)) parts[0].entries = fitEntries(floor, ground);
@@ -380,7 +421,8 @@ export function createPlayBuild(layout, ground) {
   }
   return {
     board, add, seed,
-    remove(part) {
+    remove(part, player) {
+      if (player && !removalInReach(player, part)) return 'Move closer to remove this piece.';
       const index = board.parts.indexOf(part);
       if (index < 0) return;
       add({ removed: part, index, next: board.focus });

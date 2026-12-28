@@ -15,10 +15,10 @@ describe('forest spatial view', () => {
     expect(read(0).heading).toBe(270);
   });
 
-  it('shares the frame with nearby work and keeps distant extensions in view', () => {
+  it('keeps the camera near the avatar even when selecting a distant landing', () => {
     const player = { x: 0, y: 0, z: 40 };
     expect(buildCameraFocus(player, { x: 40, y: 0, z: 48 })).toEqual({ x: 20, y: 0, z: 44 });
-    expect(buildCameraFocus(player, { x: 800, y: 0, z: 40 })).toEqual({ x: 768, y: 0, z: 40 });
+    expect(buildCameraFocus(player, { x: 800, y: 0, z: 40 })).toEqual({ x: 32, y: 0, z: 40 });
     expect(buildCameraFocus(player, player)).toEqual(player);
   });
 

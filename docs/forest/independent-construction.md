@@ -39,9 +39,7 @@ or landing also removes that connection.
 
 Try descending from a cliff in a switchback. The spatial building prototype
 allows walking on gentle valley ground reached by a ramp. The rim and steep
-faces remain closed to ordinary ground travel. Start a new valley floor
-within two bays of the player. Extending from an existing floor still works
-farther away. Generated valley pines that overlap panels disappear until
+faces remain closed to ordinary ground travel. Start a new valley floor on nearby walkable land. Generated valley pines that overlap panels disappear until
 the panels are removed. This leaves writing trees and planted trees alone.
 
 To remove a wall, floor or ramp, hold it until the ring fills and release.
@@ -54,12 +52,18 @@ WASD or the arrow keys and drag with the mouse to turn. On touchscreens,
 drag on the left to walk and on the right to turn. Pinch or scroll to zoom.
 Tap on either side to build.
 
-Tap land to start or tap a floor to work there. Nearby floors share the
-frame with the player, even when the floor is a ramp landing. Selecting a
-slope or previewing a ramp can increase camera distance by up to 15%.
-Walking cancels a preview and brings the camera back to the player.
-Walking more than three bays away clears the selection. You can still tap
-any visible floor to select it again and keep extending it from a distance.
+Tap land to start or tap a floor to work there. The camera follows the
+player with up to 32 units of movement toward the selection. Only ramp
+previews can temporarily increase camera distance (up to 15%). Walking
+cancels a preview. You can approach a new landing with Build still open.
+
+Reach is 120 units (1½ panel widths) from approximate eye level, including
+vertical distance. Floors, walls and ramps require a reachable point on the
+attachment edge. A tower stacks from the supporting floor. A new site needs
+part of the snapped foundation within reach. Long ramps can finish beyond
+reach, so walk up to the landing before extending it. A gray … marks an
+out-of-reach action. Hold to remove a piece if any part of its face is
+within reach.
 Undo and redo operate on whole taps, including the ramp landing.
 Done puts away the tools.
 Reopen Build and tap a site to continue. Undo and redo history lasts until reload.
