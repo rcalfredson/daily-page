@@ -6,7 +6,7 @@ import { paintForestHumanoid } from './forest-humanoid.js';
 import { feetInSpace, GROUND_SUPPORT, SPACE_BODY_HEIGHT, spaceDistance } from './forest-space.js';
 import { createForestSpatialView, spatialPlanView, spatialGroundHit, spatialOpeningAt } from './forest-spatial-view.js';
 import { spatialBuildSpace, spatialGeometry } from './forest-spatial-construction.js';
-import { BAY, PLAY_LIMIT, REACH_HINT, removalInReach, targetInReach, approachCorners, clearPlayOverlap, createPlayBuild, entryId, landingBelow, playLayout, playPanelCorners, playPanelId, playRecord, playTargets, rampFloorTargets, rampChoices, rampGapHint, sameTile, square } from './forest-play-build.js';
+import { playGrid } from './forest-play-build.js';
 import { forestTouchGestureIntent } from './forest-scene-math.js';
 
 const REMOVE_DELAY_MS = 200;
@@ -41,9 +41,9 @@ const center = points => ({
   y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
   z: points.reduce((sum, p) => sum + p.z, 0) / points.length
 });
-export function playRemovalFeedback(part, screen, elapsed) {
+export function playRemovalFeedback(part, screen, elapsed, grid = playGrid()) {
   if (elapsed < REMOVE_DELAY_MS) return null;
-  const points = playPanelCorners(part);
+  const points = grid.playPanelCorners(part);
   const progress = Math.min(1, (elapsed - REMOVE_DELAY_MS) / (REMOVE_HOLD_MS - REMOVE_DELAY_MS));
   const corners = points.map(p => screen.project(p)), at = screen.project(center(points));
   if (!at || !corners.every(Boolean)) return null;
@@ -60,12 +60,12 @@ export function playRemovalFeedback(part, screen, elapsed) {
 
 // Use the same projected landing polygons for painting and picking. Keep
 // the arrows apart when looking almost straight down the ramp.
-export function rampHandles(choices, screen, width, height) {
+export function rampHandles(choices, screen, width, height, grid = playGrid()) {
   const handles = choices.map(step => {
     const ramp = step.parts[0], up = step.next.z > ramp.source.z;
     const projectPoints = points => points.map(p => screen.project(p));
     return { step, up, at: screen.project(step.next), slope: projectPoints(ramp.slope),
-      floor: projectPoints(square(step.next)), approach: ramp.approach && projectPoints(approachCorners(ramp)) };
+      floor: projectPoints(grid.square(step.next)), approach: ramp.approach && projectPoints(grid.approachCorners(ramp)) };
   });
   const [up, down] = handles;
   const clamp = (v, max) => Math.max(26, Math.min(max - 26, v));
@@ -151,6 +151,8 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     warning.hidden = !error;
     warning.textContent = error ? message : '';
   });
+  const grid = playGrid(autosave?.layout);
+  const { BAY, PLAY_LIMIT, REACH_HINT, removalInReach, targetInReach, clearPlayOverlap, createPlayBuild, entryId, landingBelow, playLayout, playPanelId, playRecord, playTargets, rampFloorTargets, rampChoices, rampGapHint, sameTile, square } = grid;
   const play = createPlayBuild(autosave?.layout, ground);
   const { board } = play;
   const groundStep = (from, to) => checkGroundStep(from, to, board.floors);
@@ -281,7 +283,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
         api.setPlayer(worldPosition(safe));
       }
     }
-    if (undoing && siteSelected && board.focus && spaceDistance(player(), board.focus) > 3 * BAY) siteSelected = false;
+    if (undoing && siteSelected && board.focus && spaceDistance(player(), board.focus) > 240) siteSelected = false;
     if (autosave && board.revision !== lastSave) {
       lastSave = board.revision;
       void autosave.save(playLayout(board));
@@ -403,7 +405,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
 
   function paintHold(ctx, screen) {
     if (hold.blocked) return;
-    const feedback = playRemovalFeedback(hold.part, screen, window.performance.now() - hold.start);
+    const feedback = playRemovalFeedback(hold.part, screen, window.performance.now() - hold.start, grid);
     if (!feedback || feedback.progress < 1) api.requestRender();
     if (!feedback) return;
     const { progress, corners, radius, at: { x, y } } = feedback;
@@ -447,7 +449,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
   function landingHandles(screen) {
     const bounds = canvas.getBoundingClientRect();
     const bottom = tools.getBoundingClientRect().top - bounds.top;
-    return rampHandles(preview, screen, bounds.width, Math.min(bounds.height, Math.max(110, bottom)));
+    return rampHandles(preview, screen, bounds.width, Math.min(bounds.height, Math.max(110, bottom)), grid);
   }
   function paintTargets(ctx, screen, plan) {
     if (tools.hidden || benchEdit || !board.parts.length) return;
@@ -559,7 +561,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
           refresh('Tap grass or a floor.');
           return true;
         }
-        if (ground(point.x, point.y)?.valley && spaceDistance(player(), point) > BAY * 2) {
+        if (ground(point.x, point.y)?.valley && spaceDistance(player(), point) > 160) {
           refresh('Move closer to start here, or extend a floor.');
           return true;
         }
@@ -645,7 +647,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
         retainedFocus = null;
         // Keep the working edge selected while the builder catches up.
         const focus = siteSelected && (repairRamp() ? center(selectedRamp.slope) : board.focus);
-        const away = focus && spaceDistance(result, focus) > 3 * BAY
+        const away = focus && spaceDistance(result, focus) > 240
           && spaceDistance(result, focus) > spaceDistance(from, focus);
         if (away) siteSelected = false;
         if (preview || away || clearNoteOnWalk) refresh();

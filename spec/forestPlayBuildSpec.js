@@ -1,11 +1,43 @@
 import { playRemovalFeedback, rampHandles } from '../public/js/forest-spatial-scene.js';
-import { BAY, deckBankSample, STOREY, REACH_HINT, targetInReach, withinBuildReach, removalInReach, rampFloorTargets, rampChoices, clearPlayOverlap, createPlayBuild, landingBelow, playLayout, validPlayLayout, playRecord, playTargets } from '../public/js/forest-play-build.js';
+import { playGrid, BAY, deckBankSample, STOREY, REACH_HINT, targetInReach, withinBuildReach, removalInReach, rampFloorTargets, rampChoices, clearPlayOverlap, createPlayBuild, landingBelow, playLayout, validPlayLayout, playRecord, playTargets } from '../public/js/forest-play-build.js';
 import { emptySpatialBuild, spatialBuildSpace, spatialGeometry } from '../public/js/forest-spatial-construction.js';
 
 describe('forest play building', () => {
   const origin = { x: 0, y: 0, z: 0 };
   const saved = emptySpatialBuild(0);
   const descending = (board, index) => playTargets(board, 'slope')[index].ramps.find(r => r.next.z < board.focus.z);
+  it('keeps compact panels on their own grid across saves, traversal and removal', () => {
+    const empty = { version: 3, origin: null, pieces: [], focus: -1 };
+    const grid = playGrid(empty);
+    expect(grid.BAY).toBe(40);
+    expect(BAY).toBe(80);
+    const play = grid.createPlayBuild(empty);
+    play.seed(origin, 'tile');
+    const east = () => grid.playTargets(play.board, 'tile')[0];
+    for (let i = 1; i <= 3; i++) {
+      expect(grid.targetInReach(origin, east())).toBeTrue();
+      play.add(east());
+      expect(play.board.focus.x).toBe(i * 40);
+    }
+    expect(grid.targetInReach(origin, east())).toBeFalse();
+    const start = play.board.focus;
+    play.add(grid.playTargets(play.board, 'slope')[0].ramps[0]);
+    const layout = grid.playLayout(play.board);
+    expect(layout.version).toBe(3);
+    expect(validPlayLayout(layout)).toBeTrue();
+    const restored = grid.createPlayBuild(layout);
+    const { board } = restored;
+    expect(board.focus).toEqual({ x: 320, y: 0, z: 48.25 });
+    const build = grid.playRecord(saved, board);
+    const space = spatialBuildSpace(build, () => ({ walkable: false, z: 0 }));
+    const from = { ...start, support: build.surfaces[3].id, radius: 12 };
+    const top = space.traverse(from, 320, 0);
+    expect(top?.z).toBe(board.focus.z);
+    if (top) expect(space.traverse(top, start.x, 0)).toEqual(from);
+    for (const part of [...board.parts]) restored.remove(part);
+    expect(grid.playLayout(board)).toEqual(empty);
+  });
+
   it('rebuilds missing floors at either level end of a saved ramp', () => {
     for (const direction of [0, 1, 2, 3]) {
       const play = createPlayBuild();

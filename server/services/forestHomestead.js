@@ -259,6 +259,7 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
           return { revision: last.revision, operationId };
         }
         const revision = checkConstructionRevision(last?.revision ?? 0, command.expectedRevision);
+        if ((last?.layout.version === 3) !== (layout.version === 3)) fail('HOME_INVALID_INPUT');
         const result = await WorldModel.updateOne({ ...scope, worldRole: 'primary', status: 'active',
           schemaVersion: world.schemaVersion, 'playBuild.revision': last?.revision ?? { $exists: false } },
         { $set: { playBuild: { revision, operationId, digest, layout } } }, { session, runValidators: true });

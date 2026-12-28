@@ -57,7 +57,11 @@ player with up to 32 units of movement toward the selection. Only ramp
 previews can temporarily increase camera distance (up to 15%). Walking
 cancels a preview. You can approach a new landing with Build still open.
 
-Reach is 120 units (1½ panel widths) from approximate eye level, including
+The half-size trial uses layout version 3 with 40-unit panels and a separate
+browser position. Versions 1 and 2 retain 80-unit panels. Each world uses one
+grid. Both grids retain 48-unit storeys and 6-unit height increments.
+
+Reach is 120 units (three trial panels or 1½ original panels) from approximate eye level, including
 vertical distance. Floors, walls and ramps require a reachable point on the
 attachment edge. A tower stacks from the supporting floor. A new site needs
 part of the snapped foundation within reach. Long ramps can finish beyond

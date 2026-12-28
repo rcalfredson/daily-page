@@ -87,6 +87,18 @@ describe('independent owner construction', () => {
   const upright = (revision, x, y) => command('spatial-edit', revision, { edit: {
     action: 'establish', id: crypto.randomUUID(), point: { x, y, z: 0 }, height: 48
   } });
+  it('preserves the assigned panel grid when saving construction', async () => {
+    const h = fresh();
+    const empty = { version: 3, origin: null, pieces: [], focus: -1 };
+    await expectAsync(mutate(h, command('play-save', 0, { layout: empty }))).toBeRejectedWithError('HOME_INVALID_INPUT');
+    h.current.playBuild = { revision: 1, layout: empty };
+    const layout = { ...empty, origin: [0, 0, 0.25], focus: 0, pieces: [['floor', 0, 0, 0, 0]] };
+    await mutate(h, command('play-save', 1, { layout }));
+    expect((await read(h)).playBuild.layout).toEqual(layout);
+    await expectAsync(mutate(h, command('play-save', 2, { layout: { ...layout, version: 2 } })))
+      .toBeRejectedWithError('HOME_INVALID_INPUT');
+  });
+
   it('saves a private play layout across home establishment without spending timber or changing the home revision', async () => {
     const h = fresh();
     const layout = { version: 1, origin: [400, 0, 0.25], focus: 0, pieces: [['floor', 0, 0, 0, 0]] };

@@ -33,6 +33,7 @@
     "audit:home-discovery": "node scripts/audits/homeDiscovery.js",
     "audit:reading-trails": "node scripts/audits/readingTrailCandidates.js",
     "forest:placement-preview": "node scripts/dev/renderForestOwnerGrovePlacementPreview.js",
+    "forest:compact-grid": "node scripts/dev/activateForestCompactGrid.js",
     "forest:terrain-fixture": "node scripts/dev/forestOwnerTerrainFixture.js",
     "forest:terrain-activate": "node scripts/dev/activateForestOwnerTerrain.js",
     "forest:terrain-activate-production": "node scripts/forest/activateProductionTerrain.js",

@@ -73,7 +73,7 @@ else {
         else more.focus({ preventScroll: true });
       }
     }
-    const forest = startOwnerForest({ unifiedNavigation: true, createTraveler, createOrbit, createExtension(extensionApi) {
+    const forest = startOwnerForest({ positionNamespace: record.playBuild?.layout.version === 3 ? 'grid40' : undefined, unifiedNavigation: true, createTraveler, createOrbit, createExtension(extensionApi) {
       api = extensionApi;
       api.navigation.register('suggested-clearing', () => site
         ? [{ id: 'home', label: 'Suggested clearing', worldX: site.x, worldY: site.y, nearbyRadius: 85 }]
@@ -202,7 +202,7 @@ else {
         document.querySelector('[data-forest-traveler-dialog]') ? import('./forest-traveler.js') : {}
       ]);
       if (record.established) {
-        startOwnerForest({ unifiedNavigation: true, createTraveler: createForestTraveler, createOrbit,
+        startOwnerForest({ positionNamespace: record.playBuild?.layout.version === 3 ? 'grid40' : undefined, unifiedNavigation: true, createTraveler: createForestTraveler, createOrbit,
           createExtension: api => install(api, record, createHomesteadExtension) });
       } else if (record.holdings) {
         const { createConstructionExtension } = await import('./forest-construction-extension.js');

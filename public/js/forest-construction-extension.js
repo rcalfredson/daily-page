@@ -1,4 +1,4 @@
-import { deckBankSample } from './forest-play-build.js';
+import { playGrid } from './forest-play-build.js';
 import { createForestSpatialScene } from './forest-spatial-scene.js';
 import { emptySpatialBuild, spatialBuildTimber, spatialFootprintClear } from './forest-spatial-construction.js';
 import { GROUND_SUPPORT } from './forest-space.js';
@@ -34,6 +34,7 @@ export function materialDisplay(viewport) {
 // The established-home extension supplies its additional obstacles and activity restrictions.
 export function createConstructionTools(api, { viewport, bar, saves, integrated, spatialEnabled,
   structureEnabled, shelter, canWalk, canBuild, canUseBench, saveBlocked, say, read, scene, canEdit, siteAllowed }) {
+  const { deckBankSample } = playGrid(read().playBuild?.layout);
   const emptySpace = emptySpatialBuild(0);
   let spatialRecord, spatialSource;
   function readSpatial() {

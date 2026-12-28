@@ -7,7 +7,8 @@ export function createPlaySave(initial, notify, {
   request = globalThis.fetch, storage, uuid = createOwnerForestUuid
 } = {}) {
   const { forestId, ownerUserId, terrainToken, playBuild } = initial;
-  const key = `forest-play:${ownerUserId}:${forestId}:${terrainToken}`;
+  const gridSuffix = playBuild?.layout?.version === 3 ? ':v3' : '';
+  const key = `forest-play:${ownerUserId}:${forestId}:${terrainToken}${gridSuffix}`;
   let revision = playBuild?.revision ?? 0;
   let pending, queued, busy = false, blocked = false, timer, delay = 1000;
   const command = layout => ({ action: 'play-save', forestId, terrainToken, expectedRevision: revision,
