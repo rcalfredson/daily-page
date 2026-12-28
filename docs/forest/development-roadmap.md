@@ -8,6 +8,11 @@ places flexible slopes and landings next, followed by stairs and split levels.
 See the [owner construction playtest](construction-audit/README.md) for the baseline.
 The [audit brief](construction-experience-audit.md) retains the repeatable baseline.
 
+**Navigation** — Revisit the player compass with crafting. Leave acquisition,
+materials and needle behavior open until then. For spatial development accounts,
+append `?navDebug=1` to the forest URL to show the camera heading, avatar X/Y
+and elevation Z. The gold tip beside View points north during this test.
+
 This is the shared planning document for the next several branches. The snapshot below
 reflects `master` at `997a67d` on 2026-12-23. Treat the next month as a planning horizon.
 The sequence expresses priorities and dependencies. Reassess it as playtest evidence comes in.

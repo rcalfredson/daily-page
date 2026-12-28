@@ -184,6 +184,14 @@ function perspectiveView(canvas, camera, dockHeight, origin, faces, focus, ancho
   return { scene, fade };
 }
 
+// World X increases east, world Y south. Use the actual camera direction
+// so Plan and 3D agree even when the work site is away from the avatar.
+export function navigationReading({ forward }, { worldX, worldY }, elevation) {
+  const heading = (Math.round(Math.atan2(forward[0], -forward[2]) * 180 / Math.PI) + 360) % 360;
+  const direction = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(heading / 45) % 8];
+  return { heading, text: `${direction} ${heading}°  Z ${Number(elevation.toFixed(2))}\nX ${Math.round(worldX)}  Y ${Math.round(worldY)}` };
+}
+
 export function createForestSpatialView(api, canvas, ground, read, landscape, { ownerScene, ownerAvailable, ownerPlan = () => false } = {}) {
   const viewport = canvas.closest('[data-owner-forest-viewport]');
   const perspective = document.createElement('canvas');
@@ -218,6 +226,8 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
       <div class="forest-view-setting" data-view-row="zoom"><span>Zoom</span></div>
     </section>`;
   viewport.append(controls);
+  const debug = ownerScene && viewport.querySelector('[data-nav-debug]');
+  const needle = debug && controls.querySelector('.forest-view-compass');
   const trigger = controls.querySelector('.forest-view-trigger');
   const modeLabel = controls.querySelector('.forest-view-mode');
   const options = controls.querySelector('.forest-view-options');
@@ -318,6 +328,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
     refresh();
   }
   function unavailable() {
+    if (debug) debug.hidden = true;
     unavailableRenderer = true;
     active = false;
     painted = null;
@@ -398,6 +409,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
         const available = ownerAvailable();
         controls.hidden = !available;
         const visible = showingOwnerScene();
+        if (debug && !visible) debug.hidden = true;
         viewport.classList.toggle('forest-spatial-orbit', visible);
         const plan = Boolean(ownerPlan());
         if (plan !== lastOwnerPlan) {
@@ -510,6 +522,14 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
         }
         context.setTransform(overlay.width / perspective.clientWidth, 0, 0, overlay.height / perspective.clientHeight, 0, 0);
         context.clearRect(0, 0, perspective.clientWidth, perspective.clientHeight);
+        if (debug) {
+          const { heading, text } = navigationReading(camera, position, avatarElevation ?? 0);
+          if (debug.textContent !== text) {
+            debug.textContent = text;
+            needle.style.setProperty('--debug-north', -heading + 'deg');
+          }
+          if (debug.hidden) debug.hidden = false;
+        }
         painted = scene;
         paint?.(context, scene);
         opening.hidden = true;

@@ -503,7 +503,7 @@
   inset: 2px 5px;
   background: linear-gradient(var(--forest-brass) 50%, #a9ba95 50%);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  transform: rotate(27deg);
+  transform: rotate(var(--debug-north, 27deg));
   content: '';
 }
 

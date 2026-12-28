@@ -1,9 +1,20 @@
-import { buildCameraFocus, forestSpatialOrbit, ownerPlanView, spatialGroundHit, spatialPlanView } from '../public/js/forest-spatial-view.js';
+import { buildCameraFocus, forestSpatialOrbit, navigationReading, ownerPlanView, spatialGroundHit, spatialPlanView } from '../public/js/forest-spatial-view.js';
 import { createBootLift, orthographicRay, panelBootLift, panelContactVertices, projectCliffPoint, rayFromCliffPoint } from '../public/js/forest-cliff-renderer.js';
 import { spatialPanel } from '../public/js/forest-spatial-panels.js';
 import { spatialStudyGround } from '../public/js/forest-spatial-study-ground.js';
 
 describe('forest spatial view', () => {
+  it('reads camera bearings clockwise from north and reports the avatar location', () => {
+    const player = { worldX: -445.1, worldY: -87.2 };
+    const read = yaw => navigationReading(forestSpatialOrbit({ x: 0, y: 0, z: 50 },
+      () => ({ z: 0 }), yaw, .45, 235), player, -47.75);
+    expect(read(Math.PI / 4)).toEqual({ heading: 315, text: 'NW 315°  Z -47.75\nX -445  Y -87' });
+    expect(read(Math.PI / 2).heading).toBe(0);
+    expect(read(Math.PI).heading).toBe(90);
+    expect(read(-Math.PI / 2).heading).toBe(180);
+    expect(read(0).heading).toBe(270);
+  });
+
   it('shares the frame with nearby work and keeps distant extensions in view', () => {
     const player = { x: 0, y: 0, z: 40 };
     expect(buildCameraFocus(player, { x: 40, y: 0, z: 48 })).toEqual({ x: 20, y: 0, z: 44 });

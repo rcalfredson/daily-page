@@ -21,6 +21,7 @@ export function buildForestRouteHandler({
     try {
       const locator = forestReturnLocator(req.query);
       const developmentEnabled = forestHomesteadDevelopmentEnabled(req.user.id);
+      const spatialEnabled = forestSpatialDevelopmentEnabled(req.user.id);
       const bootstrap = await readBootstrap({
         ownerUserId: req.user.id,
         ...(developmentEnabled ? { includeTraveler: true } : {}),
@@ -33,7 +34,8 @@ export function buildForestRouteHandler({
         homesteadEnabled: developmentEnabled
           || bootstrap.homesteadEstablished && homesteadDevelopmentEnvironment(),
         structureEnabled: developmentEnabled,
-        spatialEnabled: forestSpatialDevelopmentEnabled(req.user.id),
+        spatialEnabled,
+        navigationDebug: spatialEnabled && req.query?.navDebug === '1',
         forestStatus: bootstrap.status,
         bootstrap
       });

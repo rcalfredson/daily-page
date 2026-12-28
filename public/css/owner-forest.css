@@ -702,6 +702,21 @@
   box-sizing: border-box;
   height: min(760px, 68vh, var(--forest-available));
 }
+.owner-forest__nav-debug {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: #14291fed;
+  color: #fff4ce;
+  font: 12px/1.4 monospace;
+  white-space: pre;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 .owner-forest__expand {
   position: absolute;
   z-index: 3;

@@ -165,6 +165,28 @@ describe('forest owner scene bootstrap', () => {
 });
 
 describe('forest production route', () => {
+  it('restricts navigation diagnostics to opted-in spatial development accounts', async () => {
+    const original = process.env;
+    const handler = buildForestRouteHandler({ readBootstrap: async () => ({ status: 'ready' }) });
+    const enabled = async (id, query) => {
+      const res = response();
+      await handler({ user: { id }, query }, res);
+      return res.model.navigationDebug;
+    };
+    try {
+      process.env = { ...original, NODE_ENV: 'development', USE_PRODUCTION_DB: 'false',
+        FOREST_HOMESTEAD_DEV_OWNER_IDS: OWNER_USER_ID, FOREST_SPATIAL_DEV: 'true' };
+      const query = { navDebug: '1' };
+      expect(await enabled(OWNER_USER_ID, {})).toBeFalse();
+      expect(await enabled(OTHER_OWNER_USER_ID, query)).toBeFalse();
+      expect(await enabled(OWNER_USER_ID, query)).toBeTrue();
+      process.env.NODE_ENV = 'production';
+      expect(await enabled(OWNER_USER_ID, query)).toBeFalse();
+    } finally {
+      process.env = original;
+    }
+  });
+
   it('passes only a canonical return locator and current session language to bootstrap', async () => {
     const readBootstrap = jasmine.createSpy('readBootstrap').and.resolveTo({ status: 'ready' });
     const res = response();
