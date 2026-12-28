@@ -89,7 +89,10 @@
   touch-action: none;
 }
 .owner-forest__viewport:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-.owner-forest__viewport > canvas {
+/* A long press on the canvas can select text and SVGs in adjacent controls on iOS. */
+.owner-forest__viewport > canvas,
+.owner-forest__viewport :is(.owner-forest__expand, .forest-spatial-view, .play-build, .owner-forest__dock),
+.owner-forest__viewport :is(.owner-forest__expand, .forest-spatial-view, .play-build, .owner-forest__dock) * {
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;

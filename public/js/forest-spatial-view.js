@@ -334,7 +334,9 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
   const overScene = target => target === canvas || target === viewport;
   for (const type of ['contextmenu', 'selectstart']) viewport.addEventListener(type, event => {
     if (!unavailableRenderer && (!ownerScene || showingOwnerScene())
-      && overScene(event.target)) event.preventDefault();
+      && (overScene(event.target) || ownerScene && event.target.closest('.owner-forest__expand, .forest-spatial-view, .play-build, .owner-forest__dock'))) {
+      event.preventDefault();
+    }
   });
   viewport.addEventListener('wheel', event => {
     if (unavailableRenderer || !active && !ownerPlan()

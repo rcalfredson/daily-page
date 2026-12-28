@@ -703,10 +703,13 @@ try {
       assert.ok(await evaluate(`(() => {
         const canvas = document.querySelector('[data-owner-forest-canvas]');
         const options = { bubbles: true, cancelable: true, pointerType: 'touch' };
-        return getComputedStyle(canvas).userSelect === 'none'
-          && !canvas.dispatchEvent(new PointerEvent('contextmenu', options))
-          && !canvas.dispatchEvent(new Event('selectstart', options));
-      })()`), 'Long presses stay in the game canvas');
+        const targets = [canvas, ...['[data-forest-expand] svg', '.forest-view-mode', '[data-play-tool] svg',
+          '[data-undo]', '[data-redo]', '[data-play-hint]', '[data-space-done]', '[data-play-open]']
+          .map(selector => document.querySelector(selector))];
+        return targets.every(target => target && getComputedStyle(target).userSelect === 'none'
+          && !target.dispatchEvent(new PointerEvent('contextmenu', options))
+          && !target.dispatchEvent(new Event('selectstart', options)));
+      })()`), 'Long presses leave the canvas and game controls unselected');
       await tapWorld([68, 62, 8], pointerType, null, 750);
       await waitFor(status + ".includes('Wall removed')");
       assert.equal(await evaluate(count), 2);
