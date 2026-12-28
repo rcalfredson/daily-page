@@ -19,7 +19,7 @@ export function ownerOrbitGroundWindow({ worldX, worldY }) {
   return { origin, bounds: { x, y, width: size, height: size }, tiles };
 }
 
-export function ownerGroundContext(tile, { terrain, home }) {
+export function ownerGroundContext(tile, { terrain, home }, panels = []) {
   const water = meadowWater(tile, TILE_SIZE, terrain.streams);
   const areas = home ? [home] : [];
   for (const bridge of terrain.bridges) {
@@ -28,9 +28,17 @@ export function ownerGroundContext(tile, { terrain, home }) {
     const x = shadow.points.map(p => p.x), y = shadow.points.map(p => p.y);
     areas.push({ minX: Math.min(...x), maxX: Math.max(...x), minY: Math.min(...y), maxY: Math.max(...y) });
   }
+  // Include blade lean and wind at the edge. Only nearby tiles need a new
+  // buffer when a deck changes, including changes to its elevation.
+  for (const panel of panels) {
+    if (!panel.plane || !panel.id.startsWith('play/')) continue;
+    const xs = panel.corners.map(p => p.x), ys = panel.corners.map(p => p.y);
+    areas.push({ minX: Math.min(...xs) - 7, maxX: Math.max(...xs) + 7,
+      minY: Math.min(...ys) - 7, maxY: Math.max(...ys) + 7, panel });
+  }
   const clearings = areas.filter(a => a.maxX >= tile.x && a.minX <= tile.x + TILE_SIZE
     && a.maxY >= tile.y && a.minY <= tile.y + TILE_SIZE);
-  const bounds = clearings.map(a => [a.minX, a.minY, a.maxX, a.maxY].join(','));
+  const bounds = clearings.map(a => [a.minX, a.minY, a.maxX, a.maxY, ...(a.panel?.corners.map(p => p.z) ?? [])].join(','));
   return { water, clearings, key: [water.key, ...bounds].join('|') };
 }
 

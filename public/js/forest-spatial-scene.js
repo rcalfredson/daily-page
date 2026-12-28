@@ -11,6 +11,24 @@ import { forestTouchGestureIntent } from './forest-scene-math.js';
 
 const REMOVE_DELAY_MS = 200;
 const REMOVE_HOLD_MS = REMOVE_DELAY_MS + 450;
+// Draw the fill and inset border in the depth-tested scene. Only the
+// interactive handles belong above the avatar.
+function floorHighlight(floor) {
+  const outer = square(floor).map(({ x, y, z }) => ({
+    x: x - Math.sign(x - floor.x) * 4, y: y - Math.sign(y - floor.y) * 4, z
+  }));
+  const inner = outer.map(({ x, y, z }) => ({
+    x: x - Math.sign(x - floor.x) * 2, y: y - Math.sign(y - floor.y) * 2, z
+  }));
+  const quad = (a, b, c, d) => [{ corners: [a, b, c] }, { corners: [a, c, d] }];
+  const border = outer.flatMap((corner, i) => {
+    const j = (i + 1) % 4;
+    return quad(corner, outer[j], inner[j], inner[i]);
+  });
+  return [{ faces: quad(...inner), color: [1, .87, .47, .25] },
+    { faces: border, color: [1, .89, .54, 1] }];
+}
+
 const shapes = {
   tile: ['Floor', 'M2 12 15 6 30 12 17 19Z M2 12V16L17 23 30 16V12 M17 19V23'],
   room: ['Tower', 'M3 7 15 2 29 7 17 13Z M3 7V19L17 26 29 19V7 M17 13V26 M15 7V19L3 19 M15 19H29'],
@@ -191,6 +209,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     }
     const ramp = focus && selectedRamp && sameTile(selectedRamp.landing, focus) && selectedRamp;
     return { geometry, record, following, buildFocus: ramp ? center(ramp.slope) : focus, frameRamp: Boolean(ramp),
+      panelPreview: siteSelected && board.focus && !tools.hidden && !benchEdit ? floorHighlight(board.focus) : null,
       seated: seated?.bench, paint: paintTargets };
   }
   const view = orbit ? createForestSpatialView(api, canvas, groundAt, readView, landscape) : null;
@@ -421,11 +440,11 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     const bottom = tools.getBoundingClientRect().top - bounds.top;
     return rampHandles(preview, screen, bounds.width, Math.min(bounds.height, Math.max(110, bottom)));
   }
-  function paintTargets(ctx, screen) {
+  function paintTargets(ctx, screen, plan) {
     if (tools.hidden || benchEdit || !board.parts.length) return;
     if (preview) return paintRamps(ctx, landingHandles(screen));
     ctx.save();
-    const corners = siteSelected && board.focus ? square(board.focus).map(p => screen.project(p)) : null;
+    const corners = plan && siteSelected && board.focus ? square(board.focus).map(p => screen.project(p)) : null;
     if (corners?.every(Boolean)) {
       ctx.beginPath();
       for (const p of corners) ctx.lineTo(p.x, p.y);

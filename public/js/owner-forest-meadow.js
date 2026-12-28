@@ -99,10 +99,17 @@ export function meadowPlants(tile, seed, samples, side, step, water, clearings) 
       const u = .1 + .8 * roll(n + 2), v = .1 + .8 * roll(n + 3);
       const px = x + u * step, py = y + v * step;
       const bank = water.distance(px, py);
-      if (bank < 5 || clearings.some(area => px >= area.minX && px <= area.maxX && py >= area.minY && py <= area.maxY)) continue;
+      if (bank < 5) continue;
       const floor = u + v <= 1 ? point[1] * (1 - u - v) + east * u + south * v
         : opposite * (u + v - 1) + east * (1 - v) + south * (1 - u);
       const height = (4 + 8 * roll(n + 4)) * (bank < 28 ? 1.55 : .65 + wet * .6);
+      if (clearings.some(({ minX, maxX, minY, maxY, panel }) => {
+        if (px < minX || px > maxX || py < minY || py > maxY) return false;
+        if (!panel) return true;
+        const gap = panel.plane(px, py) - floor;
+        const margin = 3 + 7 * panel.slope;
+        return gap >= -margin && gap <= height + margin;
+      })) continue;
       const angle = roll(n + 5) * Math.PI * 2;
       const root = color.map(c => c * .45);
       const sun = [color[0] * .74 + .29, color[1] * .82 + .26, color[2] * .68 + .045];

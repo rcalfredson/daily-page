@@ -1,3 +1,5 @@
+import { spatialPanel } from '../public/js/forest-spatial-panels.js';
+import { square } from '../public/js/forest-play-build.js';
 import { buildOwnerOrbitGroundTile, ownerGroundContext, ownerOrbitGroundWindow } from '../public/js/owner-forest-orbit-ground.js';
 
 const empty = { terrain: { streams: [], bridges: [] } };
@@ -5,6 +7,22 @@ const build = (tile, seed, owner = empty) =>
   buildOwnerOrbitGroundTile(tile, seed, () => 0, ownerGroundContext(tile, owner));
 
 describe('world-anchored owner orbit ground', () => {
+  it('clears meadow plants only where a deck reaches them and restores them on removal', () => {
+    const tile = { x: 0, y: 0 };
+    const deck = z => spatialPanel('play/deck', square({ x: 240, y: 240, z }));
+    const context = panels => ownerGroundContext(tile, empty, panels);
+    const plants = panels => buildOwnerOrbitGroundTile(tile, 'owner-orbit', () => 0, context(panels)).plantCount;
+    const low = [deck(.25)], high = [deck(48)];
+    const before = plants([]);
+    expect(plants(low)).toBeLessThan(before);
+    expect(plants(low)).toBeGreaterThan(0);
+    expect(plants(high)).toBe(before);
+    expect(context(low).key).not.toBe(context(high).key);
+    expect(context(low).key).not.toBe(context([]).key);
+    expect(context([spatialPanel('play/remote', square({ x: 720, y: 240, z: 0 }))]).key).toBe(context([]).key);
+    expect(plants([])).toBe(before);
+  });
+
   it('reuses the overlapping tiles across a signed origin shift', () => {
     const west = ownerOrbitGroundWindow({ worldX: -1, worldY: 30 });
     const east = ownerOrbitGroundWindow({ worldX: 1, worldY: 30 });

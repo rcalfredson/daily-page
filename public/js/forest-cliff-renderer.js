@@ -952,7 +952,7 @@ export function createCliffRenderer(canvas) {
       sceneOrigin = edge.cliff.origin;
       const activeTiles = new Set();
       groundTiles = (spatial?.groundTiles ?? []).map(tile => {
-        const context = ownerGroundContext(tile, spatial.owner);
+        const context = ownerGroundContext(tile, spatial.owner, walkingPanels);
         const key = `${worldSeed}:${tile.x}:${tile.y}:${context.key}`;
         activeTiles.add(key);
         if (!groundBuffers.has(key)) {
@@ -1088,7 +1088,7 @@ export function createCliffRenderer(canvas) {
         draw(actorBuffer, upload(actorBuffer, avatar.vertices, gl.DYNAMIC_DRAW));
         gl.uniform1f(uniforms.modelOpacity, 1);
       }
-      if (travel.panelPreview) drawPanelPreview(travel.panelPreview, cliff.origin);
+      for (const layer of travel.panelPreview ?? []) drawPanelPreview(layer, cliff.origin);
       return true;
     }
   };
