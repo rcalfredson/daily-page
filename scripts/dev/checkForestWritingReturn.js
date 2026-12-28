@@ -803,10 +803,13 @@ try {
       const [x, y, z] = playBuild.layout.origin;
       await tapWorld([x - 90, z + 33, y], pointerType);
       await painted();
-      assert.notDeepEqual(await readCamera(), playerCamera, 'Selecting a ramp frames the work site');
+      const selectedCamera = await readCamera();
+      assert.notDeepEqual(selectedCamera, playerCamera, 'Selecting a ramp frames the work site');
       selectedFloor = { x: x - 240, y, z };
       await tapWorld([x - 90, z + 33, y], pointerType, null, 750);
       await waitFor(status + ".includes('Ramp removed') && " + saved);
+      await painted();
+      assert.deepEqual(await readCamera(), selectedCamera, 'Removing a ramp preserves stationary framing');
       assert.equal(await evaluate(count), 3, 'Removing a ramp keeps its landing');
       assert.ok(!playBuild.layout.pieces.some(([kind]) => kind === 'ramp'));
       selectedFloor = null;

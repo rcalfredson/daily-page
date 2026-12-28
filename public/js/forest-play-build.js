@@ -36,6 +36,17 @@ export function targetInReach(player, step) {
 }
 
 const half = BAY / 2;
+
+// A dry bank can fail the water clearance test while the back of the
+// walker's footprint is still on the deck. Never extend support into water.
+export function deckBankSample(sample, p, floors) {
+  if (sample.walkable || sample.surface !== 'bank') return sample;
+  const supported = floors.some(f => Math.abs(f.z) <= LIP && Math.hypot(
+    Math.max(0, Math.abs(f.x - p.worldX) - half),
+    Math.max(0, Math.abs(f.y - p.worldY) - half)
+  ) <= p.radius);
+  return supported ? { ...sample, walkable: true } : sample;
+}
 const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const key = p => [p.x, p.y, p.z].join(',');
 const shift = (p, x, y, z = 0) => ({ x: p.x + x, y: p.y + y, z: p.z + z });

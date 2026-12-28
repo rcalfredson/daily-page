@@ -401,7 +401,8 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
     }
   }
   if (owner) {
-    const water = p => locate(p, 0.25);
+    // Keep water above terrain (0) and below the lowest deck fill (0.25).
+    const water = p => locate(p, 0.125);
     for (const stream of owner.terrain.streams.filter(Boolean)) {
       for (const { points, outline } of stream.channels) {
         for (let i = 1; i < points.length; i++) {

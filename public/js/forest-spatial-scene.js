@@ -136,7 +136,7 @@ const worldPosition = p => ({ worldX: p.x, worldY: p.y, worldZ: p.z, support: p.
 const noObstacles = Object.freeze([]);
 const geometryDepth = (p, player) => (p.z > (player.worldZ ?? 0) + 5 ? 4000 : 0) + p.y + p.z;
 
-export function createForestSpatialScene(api, { read, playOwner, submit, ground, obstacles = () => noObstacles, openButton, canEdit = () => true, canPlay = canEdit, groundStep = () => true, recover = () => null, orbit = false, landscape, readProjection }) {
+export function createForestSpatialScene(api, { read, playOwner, submit, ground, obstacles = () => noObstacles, openButton, canEdit = () => true, canPlay = canEdit, groundStep: checkGroundStep = () => true, recover = () => null, orbit = false, landscape, readProjection }) {
   const dock = document.querySelector('[data-owner-forest-dock]');
   const canvas = document.querySelector('[data-owner-forest-canvas]');
   const viewport = canvas.closest('[data-owner-forest-viewport]');
@@ -153,6 +153,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
   });
   const play = createPlayBuild(autosave?.layout, ground);
   const { board } = play;
+  const groundStep = (from, to) => checkGroundStep(from, to, board.floors);
   const tools = document.createElement('section');
   tools.className = 'structure-study forest-build-notebook play-build';
   tools.dataset.floors = board.floors.length;
@@ -184,7 +185,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
 
   // Saved focus belongs to the layout. Only an explicit tap should move the
   // camera or reveal handles when starting a new building session.
-  let siteSelected = false, preview = null;
+  let siteSelected = false, preview = null, retainedFocus = null;
   let tool = 'tile', seated, nearby, lastGround, benchEdit, pending, saving;
   let lastUpdate = -Infinity, lastSave = board.revision;
   let source, revision, solids, record, geometry, space;
@@ -196,14 +197,14 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
       revision = board.revision;
       record = playRecord(saved, board);
       geometry = spatialGeometry(record);
-      space = spatialBuildSpace(record, ground, objects);
+      space = spatialBuildSpace(record, (x, y) => ground(x, y, board.floors), objects);
     }
     return space;
   }
   function readView() {
     model();
     const focus = !tools.hidden && !benchEdit && siteSelected && board.focus;
-    return { geometry, record, buildFocus: preview ? center(preview.map(step => step.next)) : focus,
+    return { geometry, record, buildFocus: preview ? center(preview.map(step => step.next)) : retainedFocus ?? focus,
       frameRamp: Boolean(preview),
       panelPreview: focus && !preview ? floorHighlight(focus) : null,
       seated: seated?.bench, paint: paintTargets };
@@ -251,6 +252,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
 
   let clearNoteOnWalk = false;
   function refresh(note, undoing = false) {
+    retainedFocus = null;
     preview = null;
     cancelHold();
     if (space && revision !== board.revision) {
@@ -498,10 +500,13 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     if (hold?.id === event.pointerId && window.performance.now() - hold.start >= REMOVE_HOLD_MS) {
       if (partAt(screen, cursor) === hold.part) {
         const part = hold.part;
-        const message = play.remove(part, player());
+        const before = player(), focus = readView().buildFocus;
+        const message = play.remove(part, before);
         if (!message && sameTile(part.landing, board.focus)) siteSelected = false;
         const name = part.floor ? 'Floor' : part.slope ? 'Ramp' : 'Wall';
         refresh(message || name + ' removed · Undo to restore');
+        // Selecting the next available piece after removal should not pan the camera.
+        if (spaceDistance(before, player()) === 0) retainedFocus = focus;
       }
       cancelHold();
       return true;
@@ -629,6 +634,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
       const result = step(x, y) ?? step(x, from.y) ?? step(from.x, y) ?? from;
       if (!tools.hidden && !benchEdit && (result.x !== from.x || result.y !== from.y)) {
         cancelHold();
+        retainedFocus = null;
         // Keep the working edge selected while the builder catches up.
         const away = siteSelected && board.focus && spaceDistance(result, board.focus) > 3 * BAY
           && spaceDistance(result, board.focus) > spaceDistance(from, board.focus);

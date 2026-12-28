@@ -1,11 +1,32 @@
 import { playRemovalFeedback, rampHandles } from '../public/js/forest-spatial-scene.js';
-import { BAY, STOREY, REACH_HINT, targetInReach, withinBuildReach, removalInReach, rampChoices, clearPlayOverlap, createPlayBuild, landingBelow, playLayout, validPlayLayout, playRecord, playTargets } from '../public/js/forest-play-build.js';
+import { BAY, deckBankSample, STOREY, REACH_HINT, targetInReach, withinBuildReach, removalInReach, rampChoices, clearPlayOverlap, createPlayBuild, landingBelow, playLayout, validPlayLayout, playRecord, playTargets } from '../public/js/forest-play-build.js';
 import { emptySpatialBuild, spatialBuildSpace, spatialGeometry } from '../public/js/forest-spatial-construction.js';
 
 describe('forest play building', () => {
   const origin = { x: 0, y: 0, z: 0 };
   const saved = emptySpatialBuild(0);
   const descending = (board, index) => playTargets(board, 'slope')[index].ramps.find(r => r.next.z < board.focus.z);
+  it('crosses a dry bank at a deck corner both ways without opening the water', () => {
+    const floor = { ...origin, z: 0.25 };
+    const record = playRecord(saved, { parts: [{ floor }] });
+    const bank = { surface: 'bank', walkable: false, z: 0 };
+    const water = { ...bank, surface: 'water' };
+    const edge = BAY / 2, radius = 12;
+    const point = { worldX: -edge - 1, worldY: edge, radius };
+    const space = spatialBuildSpace(record, (x, y) => {
+      const distance = -edge - x + 3;
+      const land = distance <= 0 ? water : { ...bank, walkable: distance > radius };
+      return deckBankSample(land, { worldX: x, worldY: y, radius }, [floor]);
+    });
+    const start = { x: -edge + 1, y: edge, radius, z: floor.z, support: record.surfaces[0].id };
+    const ashore = space.traverse(start, -edge - 20, edge);
+    expect(ashore.support).toBe('ground');
+    expect(space.traverse(ashore, start.x, start.y)).toEqual(start);
+    expect(space.traverse(start, -edge + 5, edge + 5)).toBeNull();
+    expect(deckBankSample(bank, point, [])).toBe(bank);
+    expect(deckBankSample(bank, point, [{ ...floor, z: STOREY }])).toBe(bank);
+    expect(deckBankSample(bank, { ...point, worldY: edge + 14 }, [floor])).toBe(bank);
+  });
   it('measures reach from eye height to the nearest point of the attachment edge', () => {
     const play = createPlayBuild(), { board } = play;
     play.seed(origin, 'tile', origin);

@@ -1,3 +1,4 @@
+import { deckBankSample } from './forest-play-build.js';
 import { createForestSpatialScene } from './forest-spatial-scene.js';
 import { emptySpatialBuild, spatialBuildTimber, spatialFootprintClear } from './forest-spatial-construction.js';
 import { GROUND_SUPPORT } from './forest-space.js';
@@ -58,10 +59,12 @@ export function createConstructionTools(api, { viewport, bar, saves, integrated,
       openButton: document.createElement('button'),
       canEdit: () => spatialEnabled && canEdit(), canPlay: () => spatialEnabled && canBuild(),
       recover: () => ({ x: 0, y: 0, z: 0, support: GROUND_SUPPORT }),
-      ground(x, y) {
+      ground(x, y, floors) {
         const p = { worldX: x, worldY: y, radius: 8 };
         const { terrain, placements } = scene();
-        const sample = buildSample(p);
+        const land = buildSample(p);
+        const sample = floors && land.surface === 'bank' && !land.walkable
+          ? deckBankSample(land, { ...p, radius: api.state().player.radius ?? 12 }, floors) : land;
         const loaded = sample.surface !== 'unloaded' && api.regionLoaded(p);
         const placeable = sample.placeable && loaded && !api.occupied(p) && api.travelerClear(p)
           && siteAllowed(p)
@@ -72,9 +75,17 @@ export function createConstructionTools(api, { viewport, bar, saves, integrated,
         }
         return { z: terrain.elevation(p) || terrain.reliefHeight(p), valley: sample.valley, loaded, placeable, reserved: !placeable };
       },
-      groundStep: (from, to) => api.travelerClear(to) && (buildSample(to).valley
-        ? canWalk(from, to, buildSample)
-        : api.state().terrain.canMove(from, to) && canWalk(from, to)),
+      groundStep(from, to, floors) {
+        if (!api.travelerClear(to)) return false;
+        const destination = buildSample(to);
+        if (destination.valley) return canWalk(from, to, buildSample);
+        // canMove also tests the starting point as bare terrain. At the
+        // shoreline the spatial walker already checked support on the deck.
+        if (floors.length && destination.surface === 'bank') {
+          return canWalk(from, to, p => deckBankSample(buildSample(p), p, floors));
+        }
+        return api.state().terrain.canMove(from, to) && canWalk(from, to);
+      },
       async submit(command) {
         const state = saves.snapshot();
         if (state.status === 'reload') { window.location.reload(); return { saved: false }; }
