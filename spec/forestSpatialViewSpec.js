@@ -1,8 +1,36 @@
-import { forestSpatialOrbit, ownerPlanView, spatialGroundHit, spatialPlanView } from '../public/js/forest-spatial-view.js';
-import { orthographicRay, projectCliffPoint, rayFromCliffPoint } from '../public/js/forest-cliff-renderer.js';
+import { buildCameraFocus, forestSpatialOrbit, ownerPlanView, spatialGroundHit, spatialPlanView } from '../public/js/forest-spatial-view.js';
+import { orthographicRay, panelContactVertices, projectCliffPoint, rayFromCliffPoint } from '../public/js/forest-cliff-renderer.js';
+import { spatialPanel } from '../public/js/forest-spatial-panels.js';
 import { spatialStudyGround } from '../public/js/forest-spatial-study-ground.js';
 
 describe('forest spatial view', () => {
+  it('shares the frame with nearby work and keeps distant extensions in view', () => {
+    const player = { x: 0, y: 0, z: 40 };
+    expect(buildCameraFocus(player, { x: 40, y: 0, z: 48 })).toEqual({ x: 20, y: 0, z: 44 });
+    expect(buildCameraFocus(player, { x: 800, y: 0, z: 40 })).toEqual({ x: 768, y: 0, z: 40 });
+    expect(buildCameraFocus(player, player)).toEqual(player);
+  });
+
+  it('keeps the boot shadow on a ramp and its landing across a seam above another floor', () => {
+    const origin = { x: 2400, y: -480 };
+    const point = (x, y, z) => ({ x: origin.x + x, y: origin.y + y, z });
+    const a = point(0, 0, -48), b = point(0, 80, -48);
+    const ramp = spatialPanel('ramp', [point(-160, 0, -96), a, b, point(-160, 80, -96)]);
+    const landing = spatialPanel('landing', [a, point(80, 0, -48), point(80, 80, -48), b]);
+    const below = spatialPanel('below', landing.corners.map(p => ({ ...p, z: -144 })));
+    const panels = [below, ramp, landing];
+    const boots = [-1, -48.3, 1];
+    const vertices = panelContactVertices(boots, origin, panels, 'ramp');
+    expect(vertices.length).toBe(4 * 3 * 5);
+    for (let i = 0; i < vertices.length; i += 5) {
+      const [x, h, y] = vertices.slice(i, i + 3);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(h).toBeCloseTo(-48 + Math.min(0, x) * 0.3 + 0.25);
+    }
+    expect(panelContactVertices(boots, origin, panels, 'landing')).toEqual(vertices);
+    expect(panelContactVertices(boots, origin, panels, 'ground')).toBeNull();
+  });
+
   it('keeps foreground crowns and distant ground inside the plan depth range', () => {
     const previousWindow = globalThis.window;
     globalThis.window = { devicePixelRatio: 2 };

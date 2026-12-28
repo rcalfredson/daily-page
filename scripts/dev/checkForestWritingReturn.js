@@ -87,7 +87,7 @@ const readTerrainFixture = async ({ bounds }) => queryTerrainProof({
   seed: terrainWorld().worldSeed, bounds, records: terrainProtections, generationVersion: terrainGeneration });
 // The spatial walkthrough uses the real command, accounting and geography services.
 // Only database operations are replaced by isolated, session-shaped fixtures.
-let construction;
+let construction, playBuild;
 const fixtureQuery = value => ({ session() { return this; }, lean: async () => globalThis.structuredClone(value) });
 const emptyRows = { find: () => ({ sort: () => ({ limit: () => fixtureQuery([]) }) }) };
 const eligible = id => id === OWNER;
@@ -98,10 +98,15 @@ const constructionApplication = buildForestHomesteadApplication({
     transactionRunner: work => work({}), acquireFence: async () => {},
     DeletionModel: { exists: () => fixtureQuery(null) }, HomeModel: { findOne: () => fixtureQuery(null) },
     WorldModel: {
-      findOne: () => fixtureQuery({ ...terrainWorld(), construction }),
+      findOne: () => fixtureQuery({ ...terrainWorld(), construction, playBuild }),
       async updateOne(filter, { $set }) {
         assert.equal(filter.ownerUserId, OWNER);
         assert.equal(filter.forestId, FOREST);
+        if ($set.playBuild) {
+          assert.equal($set.playBuild.revision, (playBuild?.revision ?? 0) + 1);
+          playBuild = globalThis.structuredClone($set.playBuild);
+          return { matchedCount: 1 };
+        }
         assert.equal($set.construction.revision, (construction?.revision ?? 0) + 1);
         construction = globalThis.structuredClone($set.construction);
         return { matchedCount: 1 };
@@ -600,16 +605,19 @@ try {
     let selectedFloor = null;
     const projectWorld = async point => {
       const { x, y } = JSON.parse(await evaluate(`(async () => {
-        const { forestSpatialOrbit, ownerPlanView, OWNER_FOREST_ORBIT_DISTANCE, OWNER_FOREST_ORBIT_FOCUS_HEIGHT } = await import('/js/forest-spatial-view.js');
+        const { buildCameraFocus, forestSpatialOrbit, ownerPlanView, OWNER_FOREST_ORBIT_DISTANCE, OWNER_FOREST_ORBIT_FOCUS_HEIGHT } = await import('/js/forest-spatial-view.js');
         const { projectCliffPoint } = await import('/js/forest-cliff-renderer.js');
         const canvas = document.querySelector('.forest-cliff-viewport');
         const rect = canvas.getBoundingClientRect();
         const dock = Math.min(rect.height * 0.65, rect.width < 700 ? 144 : 96);
-        const focus = ${JSON.stringify(selectedFloor)} ?? { x: 0, y: 0, z: OWNER_FOREST_ORBIT_FOCUS_HEIGHT };
+        const player = { x: 0, y: 0, z: OWNER_FOREST_ORBIT_FOCUS_HEIGHT };
+        const site = ${JSON.stringify(selectedFloor)};
+        const focus = !site ? player : site.preview || site.ramp ? site : buildCameraFocus(player, site);
         const ground = () => ({ z: 0 });
         const plan = document.querySelector('.forest-view-mode').textContent === 'Plan'
           ? ownerPlanView(canvas, focus, ground) : null;
-        const camera = plan?.camera ?? forestSpatialOrbit(focus, ground, Math.PI / 2, 0.45, OWNER_FOREST_ORBIT_DISTANCE);
+        const fit = focus.preview || focus.ramp ? Math.min(1.15, Math.max(1, 1.2 * canvas.clientHeight / canvas.clientWidth)) : 1;
+        const camera = plan?.camera ?? forestSpatialOrbit(focus, ground, Math.PI / 2, 0.45, OWNER_FOREST_ORBIT_DISTANCE * fit);
         const p = projectCliffPoint(canvas, camera, plan?.dockHeight ?? dock, ${JSON.stringify(point)});
         return JSON.stringify({ x: Math.round(rect.left + p.x * rect.width), y: Math.round(rect.top + p.y * rect.height) });
       })()`, true));
@@ -626,8 +634,20 @@ try {
           { type: 'pointerUp', button: 0 }
         ] }] });
     };
+    const dragCanvas = async (pointerType, fraction) => {
+      const [x, y] = JSON.parse(await evaluate(`(() => {
+        const r = document.querySelector('[data-owner-forest-canvas]').getBoundingClientRect();
+        return JSON.stringify([Math.round(r.left + r.width * ${fraction}), Math.round(r.top + r.height * 0.34)]);
+      })()`));
+      await send('input.performActions', { context, actions: [{ type: 'pointer', id: pointerType,
+        parameters: { pointerType }, actions: [
+          { type: 'pointerMove', x, y }, { type: 'pointerDown', button: 0 },
+          { type: 'pointerMove', x: x + 60, y, duration: 160 }, { type: 'pause', duration: 220 },
+          { type: 'pointerUp', button: 0 }
+        ] }] });
+    };
     for (const width of [1280, 390]) {
-      construction = undefined;
+      construction = playBuild = undefined;
       if (width === 390) {
         await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
         await addSpatialPiece('establish', { point: { x: 5000, y: 5000, z: 0 }, height: 48 });
@@ -676,26 +696,65 @@ try {
       await painted();
       await tapWorld([68, 48, 8], pointerType);
       const status = "document.querySelector('[data-space-status]').textContent";
-      await waitFor(status + ".includes('Hold wall')");
+      await waitFor(status + ".includes('Hold to remove')");
       await painted();
       await tapWorld([68, 62, 8], pointerType);
       await waitFor(status + ".includes('Hold this wall')");
+      assert.ok(await evaluate(`(() => {
+        const canvas = document.querySelector('[data-owner-forest-canvas]');
+        const options = { bubbles: true, cancelable: true, pointerType: 'touch' };
+        return getComputedStyle(canvas).userSelect === 'none'
+          && !canvas.dispatchEvent(new PointerEvent('contextmenu', options))
+          && !canvas.dispatchEvent(new Event('selectstart', options));
+      })()`), 'Long presses stay in the game canvas');
       await tapWorld([68, 62, 8], pointerType, null, 750);
       await waitFor(status + ".includes('Wall removed')");
       assert.equal(await evaluate(count), 2);
       await click('[data-undo]');
-      await waitFor(status + ".includes('Hold wall')");
+      const saved = "document.querySelector('[data-play-save]').textContent === 'Saved'";
+      await waitFor(saved);
+      assert.ok(playBuild.layout.pieces.some(([kind]) => kind === 'wall'));
       await click('[data-redo]');
-      await waitFor('!' + status + ".includes('Hold wall')");
+      await waitFor(saved);
+      assert.ok(!playBuild.layout.pieces.some(([kind]) => kind === 'wall'));
+      await painted();
+      await tapWorld([68, 48, -32], pointerType, null, 750);
+      await waitFor(count + ' === 1 && ' + saved);
+      assert.equal(playBuild.layout.pieces.length, 1);
+      await click('[data-undo]');
+      await waitFor(count + ' === 2');
       await click('[data-play-tool="slope"]');
       await painted();
-      await tapWorld([28, 48, -32], pointerType);
+      const previewRamp = async () => {
+        selectedFloor = { x: 68, y: -32, z: 48.25 };
+        await painted();
+        await tapWorld([28, 48, -32], pointerType);
+        await waitFor(status + ".includes('Tap away')");
+        selectedFloor = { x: -112, y: -32, z: 48.25, preview: true };
+        await painted();
+        assert.equal(await evaluate(count), 2);
+      };
+      await waitFor(saved);
+      const beforePreview = playBuild.revision;
+      await previewRamp();
+      await capture(`owner-ramp-choices-${width}`);
+      await tapWorld([-112, 48, -32], pointerType);
+      await waitFor('!' + status + ".includes('Tap away')");
+      assert.equal(playBuild.revision, beforePreview);
+      await previewRamp();
+      await tapWorld([-172, 96.25, -32], pointerType);
+      await waitFor(count + ' === 3 && ' + saved);
+      assert.ok(playBuild.layout.pieces.some(([kind, , , , , rise]) => kind === 'ramp' && rise === 1));
+      await click('[data-undo]');
+      await waitFor(count + ' === 2 && ' + saved);
+      await previewRamp();
+      await tapWorld([-172, 0.25, -32], pointerType);
       selectedFloor = null;
       await waitFor(count + ' === 3');
       await painted();
       await capture(`owner-spatial-target-${width}`);
       const cameraBeforeDrag = await readCamera();
-      await tapWorld([-54, 0, -32], pointerType, [42, 0, -54]);
+      await dragCanvas(pointerType, 0.65);
       await painted();
       assert.notDeepEqual((await readCamera()).forward, cameraBeforeDrag.forward);
       assert.equal(await evaluate(count), 3);
@@ -708,7 +767,7 @@ try {
       await painted();
       await capture(`owner-spatial-plan-${width}`);
       const planBeforeDrag = await readCamera();
-      await tapWorld([-54, 0, -32], pointerType, [42, 0, -54]);
+      await dragCanvas(pointerType, 0.65);
       await painted();
       assert.notDeepEqual((await readCamera()).forward, planBeforeDrag.forward);
       assert.equal(await evaluate(count), 3);
@@ -723,12 +782,51 @@ try {
       await waitFor(`${orbitVisible} && document.querySelector('.forest-view-mode').textContent === '3D'`);
       await click('[data-space-done]');
       await waitFor(`!(${toolsOpen}) && ${orbitVisible}`);
+      await waitFor(saved);
+      assert.equal(playBuild.layout.version, 2);
+      assert.ok(playBuild.layout.pieces.some(([kind, , , level]) => kind === 'tower' && level === 8));
+      assert.ok(playBuild.layout.pieces.some(([kind, , , , , rise]) => kind === 'ramp' && rise === -1));
+      await enterOrbit('', width, 'terrain-orbit-spatial', () => waitFor(planVisible));
+      await waitFor(orbitVisible);
+      assert.equal(await evaluate(count), 3, 'Saved floors return from the owner record');
+      await painted();
+      const playerCamera = await readCamera();
+      await click('[data-play-open]');
+      await waitFor(toolsOpen);
+      await painted();
+      assert.deepEqual(await readCamera(), playerCamera, 'Opening Build keeps the camera on the player');
+      const [x, y, z] = playBuild.layout.origin;
+      await tapWorld([x - 90, z + 33, y], pointerType);
+      await painted();
+      assert.notDeepEqual(await readCamera(), playerCamera, 'Selecting a ramp frames the work site');
+      selectedFloor = { x: x - 120, y, z: z + 24, ramp: true };
+      await tapWorld([selectedFloor.x, selectedFloor.z, y], pointerType, null, 750);
+      await waitFor(status + ".includes('Ramp removed') && " + saved);
+      assert.equal(await evaluate(count), 3, 'Removing a ramp keeps its landing');
+      assert.ok(!playBuild.layout.pieces.some(([kind]) => kind === 'ramp'));
+      selectedFloor = null;
+      const revision = playBuild.revision;
+      if (pointerType === 'touch') await dragCanvas(pointerType, 0.2);
+      else await walk(300);
+      await waitFor(`${position}?.worldX > 0 && ${toolsOpen}`);
+      await new Promise(resolve => setTimeout(resolve, 350));
+      const walkingCamera = await readCamera();
+      assert.ok(walkingCamera.eye[0] > playerCamera.eye[0]);
+      assert.deepEqual(walkingCamera.forward, playerCamera.forward);
+      assert.equal(playBuild.revision, revision);
+      await click('[data-space-done]');
+      await painted();
+      assert.deepEqual(await readCamera(), walkingCamera, 'Walking already returned the camera to the avatar');
+      await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
+      // Give the separate traversal fixture an unobstructed approach.
+      playBuild = undefined;
       await buildSpatialFixture();
       await enterOrbit('', width, 'terrain-orbit-spatial', () => waitFor(planVisible));
       await waitFor(orbitVisible);
       for (let step = 0; step < 18 && !await evaluate(`${position}?.worldZ >= 24`); step++) await walk(280);
       await waitFor(`${position}?.worldZ === 24 && ${position}.support !== 'ground'`)
         .catch(async error => { throw new Error(await evaluate(`JSON.stringify(${position})`), { cause: error }); });
+      await capture(`owner-spatial-standing-${width}`);
       const sit = '[data-space-sit]';
       await waitFor(`document.querySelector('${sit}')?.getClientRects().length > 0`);
       await click(sit);
@@ -738,7 +836,6 @@ try {
       await enterOrbit('', width, 'terrain-orbit-spatial', () => waitFor(planVisible));
       await waitFor(orbitVisible);
       assert.ok(construction.spatial.benches.length);
-      assert.equal(await evaluate(count), 0, 'Temporary floors disappear after reload');
       await waitFor(`document.querySelector('${sit}')?.getClientRects().length > 0`);
       const priorRevision = construction.revision;
       await click('[data-space-pack-bench]');
@@ -793,12 +890,12 @@ try {
     await waitFor(`document.querySelector('[data-build-shelter]')?.getClientRects().length > 0`);
     assert.equal(await evaluate("document.querySelector('[data-build-space]') === null"), true);
     console.log('PASS Shelter is available only when spatial construction is off');
-    console.log('PASS owner orbit inspects a generated writing tree, stacks temporary floors without saving, traverses a deck, sits and restores elevated position');
+    console.log('PASS owner orbit inspects a generated writing tree, saves and restores floors and ramps, traverses a deck, sits and restores elevated position');
     await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
   }
 
   if (process.env.FOREST_TANSY_BROWSER === 'true') {
-    construction = undefined;
+    construction = playBuild = undefined;
     const position = `JSON.parse(localStorage.getItem('forest-position:${terrainSeed}'))`;
     const travelerControl = name => `[data-forest-traveler-${name}]`;
     const travelerOpen = `document.querySelector('${travelerControl('dialog')}').open`;

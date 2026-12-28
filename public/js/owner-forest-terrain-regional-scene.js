@@ -62,6 +62,23 @@ export function createRegionalTerrainScene({ descriptor, fetchRegion }) {
     try { return sampleRegionalTerrain(scene(), { x: p.worldX, y: p.worldY }, p.radius ?? 11); }
     catch { return { walkable: false, placeable: false, surface: 'unloaded' }; }
   };
+  // Only the construction walker can arrive here by ramp. Retain the rim
+  // barrier for ordinary travel, planting, and all other terrain consumers.
+  function sampleBuildGround(p) {
+    const result = sample(p);
+    if (result.surface !== 'escarpment') return result;
+    const point = { x: p.worldX, y: p.worldY };
+    const z = ownerTerrainReliefHeight(point, relief);
+    if (z > -48) return result;
+    const r = p.radius ?? 11;
+    for (const [dx, dy] of [[r, 0], [-r, 0], [0, r], [0, -r]]) {
+      const h = ownerTerrainReliefHeight({ x: point.x + dx, y: point.y + dy }, relief);
+      if (Math.abs(h - z) > r * 0.65) return result;
+    }
+    // Recheck water and rocks without the blanket lowland exclusion.
+    const land = sampleRegionalTerrain({ ...scene(), relief: null }, point, r);
+    return { ...land, placeable: false, valley: true };
+  }
   async function ensure(p) {
     if (ready(p)) return;
     if (pending) { await pending; return ensure(p); }
@@ -168,7 +185,7 @@ export function createRegionalTerrainScene({ descriptor, fetchRegion }) {
       floorTrees: [...formations.values()].flatMap(cliff => cliff.lowland?.floorTrees ?? [])
     };
   }
-  return { ensure, ready, sample, paintGround, depthItems, paintDepth,
+  return { ensure, ready, sample, sampleBuildGround, paintGround, depthItems, paintDepth,
     orbitTerrain,
     reliefHeight: point => ownerTerrainReliefHeight({ x: point.worldX, y: point.worldY }, relief),
     reliefNear: (p, radius) => relief?.near({ x: p.worldX, y: p.worldY }, radius),

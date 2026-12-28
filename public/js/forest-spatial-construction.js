@@ -26,7 +26,11 @@ export const emptySpatialBuild = (timber = 120) => ({ joints: [], members: [], s
 
 export function spatialGeometry(build) {
   const joints = new Map(build.joints.map(point => [point.id, point]));
-  const panels = build.surfaces.map(surface => spatialPanel(surface.id, surface.corners.map(id => joints.get(id)))).filter(Boolean);
+  const panels = build.surfaces.map(surface => {
+    const panel = spatialPanel(surface.id, surface.corners.map(id => joints.get(id)));
+    if (panel && surface.stepHeight && surface.id.startsWith('play/')) panel.stepHeight = surface.stepHeight;
+    return panel;
+  }).filter(Boolean);
   return {
     joints, panels, faces: panels.flatMap(panel => panel.faces),
     members: build.members.map(member => ({ ...member, from: joints.get(member.ends[0]), to: joints.get(member.ends[1]) })),
@@ -53,7 +57,10 @@ export const spatialBuildTimber = build => build
 
 export const spatialBenchBody = bench => ({ ...bench, radius: FOREST_BUILDING_PIECES.bench.radius, height: 14 });
 export function spatialBuildSpace(build, ground, obstacles) {
-  return createForestSpace({ ...spatialGeometry(build), ground, objects: build.benches.map(spatialBenchBody), obstacles });
+  const geometry = spatialGeometry(build);
+  // The panel already collides. Its decorative trim would catch feet at a step or ramp seam.
+  const members = geometry.members.filter(m => !m.trim || !m.id.startsWith('play/'));
+  return createForestSpace({ ...geometry, members, ground, objects: build.benches.map(spatialBenchBody), obstacles });
 }
 
 const withinWorld = n => Number.isFinite(n) && Math.abs(n) < WORLD_LIMIT;

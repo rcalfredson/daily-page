@@ -73,7 +73,7 @@ export function createForestBuildingScene({ api, dock, read, canPlace, canSit, c
             <small>${item.timber} timber</small>
           </button>`).join('')}
         ${openShelter ? '<button type="button" class="forest-build-tile" data-build-shelter aria-controls="structure-workbench"><span class="structure-icon" data-icon="covering" aria-hidden="true"></span><strong>Shelter</strong><small>Posts &amp; coverings</small></button>' : ''}
-        ${openSpatial ? '<button type="button" class="forest-build-tile" data-build-space><span class="structure-icon" data-icon="post" aria-hidden="true"></span><strong>Build space</strong><small>Play · temporary</small></button>' : ''}
+        ${openSpatial ? '<button type="button" class="forest-build-tile" data-build-space><span class="structure-icon" data-icon="post" aria-hidden="true"></span><strong>Build space</strong><small>Play · autosave</small></button>' : ''}
       </div>
       <p data-piece-palette-status role="status" hidden></p>
     </section>

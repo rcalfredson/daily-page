@@ -1,41 +1,146 @@
-import { GROUND_SUPPORT, SPACE_BODY_HEIGHT } from './forest-space.js';
+import { GROUND_SUPPORT, SPACE_BODY_HEIGHT, spaceDistance } from './forest-space.js';
 
-// Temporary experiments share only the renderer and walker with saved builds.
+// Play builds share only the renderer and walker with saved builds.
 // The first tap fixes a local grid. History contains whole gestures.
-export const BAY = 80, STOREY = 48;
+export const BAY = 80, STOREY = 48, RISE = STOREY / 8;
+const LIP = 0.25;
 const half = BAY / 2;
 const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const key = p => [p.x, p.y, p.z].join(',');
 const shift = (p, x, y, z = 0) => ({ x: p.x + x, y: p.y + y, z: p.z + z });
 export const square = p => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => shift(p, x * half, y * half));
 const side = (p, x, y) => [-1, 1].map(s => shift(p, half * (x - s * y), half * (y + s * x)));
-const inRamp = (board, at) => board.parts.some(part => part.cells?.some(cell => key(cell) === key(at)));
+const overlaps = (a, b) => a.x === b.x && a.y === b.y && Math.abs(a.z - b.z) < STOREY;
+const inRamp = (board, at) => board.parts.some(part => part.cells?.some(cell => overlaps(cell, at)));
 const edgeKey = (a, b) => [key(a), key(b)].sort().join('|');
+
+function wallPart(source, direction) {
+  const [x, y] = directions[direction];
+  const [a, b] = side(source, x, y);
+  return { source, direction, edge: edgeKey(source, shift(source, x * BAY, y * BAY)),
+    walls: [[a, b, shift(b, 0, 0, STOREY), shift(a, 0, 0, STOREY)]] };
+}
+
+// Existing short and standard ramps retain their original grade limits.
+// Longer joins can rise up to 32 units per bay (40% grade).
+const maxRise = bays => bays * (bays <= 2 ? STOREY / 2 : 32);
+
+function rampPart(source, direction, rise, bays = 2) {
+  const [x, y] = directions[direction];
+  const dz = rise * STOREY;
+  const near = shift(source, x * BAY, y * BAY);
+  const far = shift(source, x * BAY * bays, y * BAY * bays, dz);
+  const landing = shift(far, x * BAY, y * BAY);
+  const [a, b] = side(source, x, y), [c, d] = side(landing, -x, -y);
+  const cells = [near, shift(near, 0, 0, dz)];
+  if (bays === 2) cells.push(far, shift(far, 0, 0, -dz));
+  if (bays > 2) {
+    // Reserve each bay's vertical interval, rounding out to the save grid.
+    cells.length = 0;
+    for (let i = 0; i < bays; i++) {
+      const a = dz * i / bays, b = dz * (i + 1) / bays;
+      for (const level of [Math.floor(Math.min(a, b) / RISE), Math.ceil(Math.max(a, b) / RISE)]) {
+        cells.push(shift(near, x * BAY * i, y * BAY * i, level * RISE));
+      }
+    }
+  }
+  return { source, direction, bays, edge: edgeKey(source, near), exit: edgeKey(landing, far), slope: [a, b, c, d], cells, landing };
+}
+
+// A level landing on a cross-slope can meet land at just one corner.
+// Fit a short, narrower walk-off at the middle of its exposed edge.
+const approachRun = 32;
+export function approachCorners(ramp) {
+  const [dx, dy] = directions[ramp.direction];
+  return [[0, -16], [0, 16], [approachRun, 16], [approachRun, -16]].map(([run, side]) =>
+    shift(ramp.landing, dx * (half + run) - dy * side, dy * (half + run) + dx * side, run ? -ramp.approach : 0));
+}
+
+function fitApproach(ramp, ground) {
+  const [dx, dy] = directions[ramp.direction];
+  const { x, y, z } = ramp.landing;
+  let drop = approachRun / 2, toe;
+  for (const run of [0, 8, 16, 24, approachRun]) {
+    for (const side of [-16, 0, 16]) {
+      const p = ground(x + dx * (half + run) - dy * side, y + dy * (half + run) + dx * side);
+      if (!Number.isFinite(p?.z) || p.loaded === false || p.walkable === false) return;
+      const gap = z - p.z;
+      if (gap <= 0 || (!run && !side && gap <= RISE + LIP)) return;
+      if (run) drop = Math.min(drop, gap * approachRun / run);
+      if (run === approachRun && !side) toe = gap;
+    }
+  }
+  // On rising ground one corner can be flush within the same tolerance as a floor.
+  drop = Math.max(LIP, Math.floor(drop / LIP) * LIP);
+  if (toe - drop <= RISE) ramp.approach = drop;
+}
+
+// Save the possible entrances once. An extension can occupy the first
+// choice later, so keep the alternatives for the other exposed edges.
+function fitEntries(floor, ground) {
+  const entries = directions.map((_, direction) => {
+    const entry = { landing: floor, direction };
+    fitApproach(entry, ground);
+    return (entry.approach ?? 0) / LIP;
+  });
+  return entries.some(Boolean) ? entries : undefined;
+}
+
+// Explain a near miss before the player runs out of space.
+export function rampGapHint({ focus, floors }) {
+  if (!focus) return null;
+  for (const floor of floors) {
+    const dx = Math.abs(floor.x - focus.x), dy = Math.abs(floor.y - focus.y);
+    const height = Math.abs(floor.z - focus.z);
+    if ((dx && dy) || !height || height > maxRise(4)) continue;
+    const gap = (dx + dy) / BAY - 1;
+    const needed = [1, 2, 3, 4].find(n => height <= maxRise(n));
+    if (gap >= 0 && gap < needed && (gap > 0 || height < STOREY)) return needed === 1
+      ? 'Leave 1 empty tile to join these floors'
+      : 'Leave ' + needed + ' empty tiles to join these floors';
+  }
+  return null;
+}
 
 export function playTargets(board, tool) {
   const p = board.focus;
   if (!p) return [];
   const targets = [];
-  const full = at => board.floors.some(f => key(f) === key(at));
-  const occupied = (a, b) => board.parts.some(part => part.edge === edgeKey(a, b));
-  for (const [x, y] of directions) {
+  const full = at => board.floors.some(f => overlaps(f, at));
+  const occupied = edge => board.parts.some(part => part.edge === edge || part.exit === edge);
+  for (const [direction, [x, y]] of directions.entries()) {
     const neighbor = shift(p, x * BAY, y * BAY);
     const pos = shift(p, x * half, y * half);
-    if (occupied(p, neighbor)) continue;
+    if (occupied(edgeKey(p, neighbor))) continue;
     if (tool === 'wall') {
-      const [a, b] = side(p, x, y);
-      targets.push({ pos, next: p, parts: [{ edge: edgeKey(p, neighbor), walls: [[a, b, shift(b, 0, 0, STOREY), shift(a, 0, 0, STOREY)]] }] });
+      targets.push({ pos, next: p, parts: [wallPart(p, direction)] });
     } else if (!full(neighbor) && !inRamp(board, neighbor)) {
       if (tool === 'slope') {
-        const dz = p.z > board.base.z + 1 ? -STOREY : STOREY;
-        // Spread the rise over two bays so feet can cross the lower seam.
-        const far = shift(neighbor, x * BAY, y * BAY, dz);
-        const end = shift(far, x * BAY, y * BAY);
-        const [a, b] = side(p, x, y), [c, d] = side(end, -x, -y);
-        const cells = [neighbor, shift(neighbor, 0, 0, dz), far, shift(far, 0, 0, -dz)];
-        if (cells.some(cell => full(cell) || inRamp(board, cell)) || inRamp(board, end) || occupied(end, far)) continue;
-        targets.push({ pos, next: end, parts: [{ edge: edgeKey(p, neighbor), slope: [a, b, c, d], cells, landing: end },
-          { edge: edgeKey(end, far) }, ...full(end) ? [] : [{ floor: end }]] });
+        // A floor one empty bay away leaves no room for a normal ramp.
+        // Otherwise keep the usual run and snap each direction independently.
+        const close = shift(p, x * 2 * BAY, y * 2 * BAY);
+        const bays = full(close) ? 1 : 2;
+        const option = (rise, run = bays) => {
+          const ramp = rampPart(p, direction, rise, run);
+          if (ramp.cells.some(cell => full(cell) || inRamp(board, cell)) || inRamp(board, ramp.landing) || occupied(ramp.exit)) return null;
+          const next = ramp.landing;
+          const existing = full(next);
+          if (existing && !board.floors.some(f => sameTile(f, next))) return null;
+          return { next, parts: existing ? [ramp] : [ramp, { floor: next }] };
+        };
+        const ramps = [1, -1].map(sign => {
+          for (let run = bays; run <= (bays === 1 ? 1 : 4); run++) {
+            const end = shift(p, x * (run + 1) * BAY, y * (run + 1) * BAY);
+            const floor = board.floors.find(f => f.x === end.x && f.y === end.y
+              && sign * (f.z - p.z) > (run > 2 ? STOREY : 0) && Math.abs(f.z - p.z) <= maxRise(run));
+            if (floor) {
+              const join = option((floor.z - p.z) / STOREY, run);
+              if (join || run === bays) return join;
+            }
+          }
+          return bays === 2 ? option(sign) : null;
+        }).filter(Boolean);
+        if (ramps.length) targets.push({ pos, ramps, option });
       } else {
         targets.push({ pos, next: neighbor, parts: [{ floor: neighbor }] });
       }
@@ -48,43 +153,237 @@ export function playTargets(board, tool) {
   return targets;
 }
 
-export function createPlayBuild() {
+export const sameTile = (a, b) => Boolean(a && b && key(a) === key(b));
+export const entryId = (floor, direction) => 'entry/' + key(floor) + '/' + direction;
+export const playPanelId = part => 'play/' + (part.floor ? key(part.floor) : part.edge);
+export const playPanelCorners = part => part.floor ? square(part.floor) : part.slope ?? part.walls[0];
+
+// Store grid coordinates, never caller-supplied meshes, IDs or collision data.
+export const PLAY_LIMIT = 1500;
+const LEVEL_LIMIT = PLAY_LIMIT * (STOREY / RISE);
+const rampKinds = [null, 'short-ramp', 'ramp', 'ramp-3', 'ramp-4'];
+export function playLayout(board) {
+  if (!board.parts.length) return { version: 2, origin: null, pieces: [], focus: -1 };
+  const base = board.base;
+  const pieces = board.parts.map(part => {
+    const p = part.floor ?? part.source;
+    const kind = part.posts ? 'tower' : part.floor ? 'floor' : part.slope ? rampKinds[part.bays] : 'wall';
+    const row = [kind, (p.x - base.x) / BAY, (p.y - base.y) / BAY, Math.round((p.z - base.z) / RISE), part.direction ?? 0];
+    if (part.footings) row.push(part.footings);
+    if (part.slope) row.push((part.landing.z - p.z) / STOREY);
+    if (part.entries) row.push(part.entries);
+    if (part.approach) row.push(part.approach / LIP);
+    return row;
+  });
+  return { version: 2, origin: [base.x, base.y, base.z], pieces, focus: board.floors.indexOf(board.focus) };
+}
+
+function decode(layout) {
+  if (!layout || ![1, 2].includes(layout.version) || Object.keys(layout).length !== 4 || !Array.isArray(layout.pieces)
+    || layout.pieces.length > PLAY_LIMIT || !Number.isSafeInteger(layout.focus)) return null;
+  const { origin, pieces, focus } = layout;
+  const legacy = layout.version === 1;
+  if (!pieces.length) return origin === null && focus === -1 ? { parts: [], base: null, floors: [], focus: null } : null;
+  if (!Array.isArray(origin) || origin.length !== 3 || !origin.every(Number.isFinite)
+    || !origin.slice(0, 2).every(Number.isSafeInteger) || Math.abs(origin[2]) > 10000) return null;
+  const base = { x: origin[0], y: origin[1], z: origin[2] };
+  const parts = [], floors = [], edges = new Set(), cells = new Set();
+  function reserve(points) {
+    // A shallow ramp occupies two nearby heights in the same bay. Check
+    // the entire piece against earlier pieces before reserving either height.
+    for (const p of points) {
+      for (let offset = -STOREY + RISE; offset < STOREY; offset += RISE) {
+        if (cells.has(key(shift(p, 0, 0, offset)))) return false;
+      }
+    }
+    for (const p of points) cells.add(key(p));
+    return true;
+  }
+  for (const item of pieces) {
+    if (!Array.isArray(item) || ![5, 6, 7].includes(item.length) || !item.slice(1, 5).every(Number.isSafeInteger)) return null;
+    const [kind, x, y, level, dir, extra, approach] = item;
+    if (item.length === 7 && kind !== 'floor' && (kind !== 'ramp' || !Number.isSafeInteger(approach) ||
+      approach < 1 || approach * LIP > approachRun / 2 || extra >= 0)) return null;
+    if (Math.max(Math.abs(x), Math.abs(y)) > 25000000 || !directions[dir]) return null;
+    if (legacy ? item.length !== 5 || level < 0 || level > PLAY_LIMIT : Math.abs(level) > LEVEL_LIMIT) return null;
+    const p = shift(base, x * BAY, y * BAY, level * (legacy ? STOREY : RISE));
+    if (Math.max(Math.abs(p.x), Math.abs(p.y)) > 1000000000) return null;
+    if (kind === 'floor' || kind === 'tower') {
+      if (dir || !reserve([p])) return null;
+      floors.push(p);
+      if (kind === 'tower') {
+        if (item.length !== 5 || (legacy && !level)) return null;
+        parts.push({ floor: p, posts: square(shift(p, 0, 0, -STOREY)) });
+      } else {
+        const footings = legacy && !level ? [0, 0, 0, 0] : extra;
+        if (footings !== undefined && (!Array.isArray(footings) || footings.length !== 4 ||
+          !footings.every(n => Number.isSafeInteger(n) && n >= 0 && n <= STOREY / LIP))) return null;
+        if (item.length === 7 && (!footings || !Array.isArray(approach) || approach.length !== 4 ||
+          !approach.every(n => Number.isSafeInteger(n) && n >= 0 && n * LIP <= approachRun / 2))) return null;
+        parts.push(footings ? { floor: p, footings, entries: approach } : { floor: p });
+      }
+    } else {
+      const bays = rampKinds.indexOf(kind);
+      if (kind !== 'wall' && (bays < 1 || bays !== 2 && (legacy || item.length !== 6))) return null;
+      const rise = legacy ? (level ? -1 : 1) : extra;
+      if (kind === 'wall' ? item.length !== 5 : !Number.isFinite(rise) || !rise ||
+        Math.abs(rise) * STOREY > maxRise(bays) || !Number.isInteger(rise * STOREY / RISE)) return null;
+      const part = kind === 'wall' ? wallPart(p, dir) : rampPart(p, dir, rise, bays);
+      if (approach) part.approach = approach * LIP;
+      if (edges.has(part.edge) || edges.has(part.exit)) return null;
+      edges.add(part.edge);
+      if (part.exit) edges.add(part.exit);
+      if (part.cells && !reserve(part.cells)) return null;
+      parts.push(part);
+    }
+  }
+  if (floors.length ? !floors[focus] : focus !== -1) return null;
+  return { parts, floors, base, focus: floors[focus] ?? null };
+}
+
+export const validPlayLayout = layout => Boolean(decode(layout));
+
+// Sample only on placement. A reload or undo must never refit an existing deck.
+function footprintAt(p, ground) {
+  const corners = [];
+  let high = -Infinity, canStart = false;
+  for (let y = -half; y <= half; y += half / 2) {
+    for (let x = -half; x <= half; x += half / 2) {
+      const sample = ground(p.x + x, p.y + y);
+      if (!Number.isFinite(sample?.z) || sample.loaded === false) return null;
+      if (!x && !y) canStart = sample.walkable !== false;
+      const z = sample.walkable === false && !sample.solid ? null : sample.z;
+      if (z !== null) high = Math.max(high, z);
+      if (Math.abs(x) === half && Math.abs(y) === half) corners.push(z);
+    }
+  }
+  // The last row runs left to right, while square() returns corners in winding order.
+  return { high, canStart, corners: [corners[0], corners[1], corners[3], corners[2]] };
+}
+
+// Quarter-unit drops in square() order. Leave water and deep spans open.
+function footingDrops(z, site) {
+  return site.corners.map(h => h === null || z - h <= 1 || z - h > STOREY ? 0 : Math.round((z - h) / LIP));
+}
+
+// Resolve terrain only on tap. A snapped join can extend farther than
+// the alternative, so share samples only for identical footprints.
+export function rampChoices({ ramps, option }, ground) {
+  if (ramps.length === 2 && ramps[0].parts[0].bays !== ramps[1].parts[0].bays) {
+    const results = ramps.map(step => checkRun([step], step === ramps[1] && option, ground));
+    const choices = results.flatMap(result => result.choices ?? []);
+    return choices.length ? { choices } : results[0];
+  }
+  return checkRun(ramps, option, ground);
+}
+
+function checkRun(ramps, option, ground) {
+  const { source, direction, landing, bays } = ramps[0].parts[0];
+  const [dx, dy] = directions[direction];
+  const site = footprintAt(landing, ground);
+  const waiting = 'Wait for the ramp area to load.';
+  if (!site) return { message: waiting };
+  // Use the deepest whole increment that clears the entire run and landing.
+  let lowest = site.high - LIP;
+  for (let along = 0; along <= bays * BAY; along += half / 2) {
+    for (let across = -half; across <= half; across += half / 2) {
+      const sample = ground(source.x + dx * (half + along) - dy * across,
+        source.y + dy * (half + along) + dx * across);
+      if (!Number.isFinite(sample?.z) || sample.loaded === false) return { message: waiting };
+      const fraction = along / (bays * BAY);
+      const delta = sample.z - LIP - source.z;
+      if (fraction) lowest = Math.max(lowest, source.z + delta / fraction);
+      else if (delta > 0) lowest = Infinity;
+    }
+  }
+  const choices = ramps.filter(({ next }) => next.z >= lowest);
+  const drop = Math.floor((source.z - lowest) / RISE) * RISE;
+  if (option && bays === 2 && drop > 0 && drop < STOREY && site.canStart && !choices.some(step => step.next.z < source.z)) {
+    const shorter = option(-drop / STOREY);
+    if (shorter) choices.push(shorter);
+  }
+  for (const step of choices) {
+    if (step.next.z < source.z && step.parts.length === 2 && step.next.z - site.high <= STOREY) {
+      fitApproach(step.parts[0], ground);
+    }
+  }
+  return choices.length ? { choices } : { message: 'The ground is too high here. Try another edge.' };
+}
+
+export function createPlayBuild(layout, ground) {
   const history = [], future = [];
   const board = { parts: [], floors: [], focus: null, base: null, revision: 0 };
+  if (layout) {
+    const restored = decode(layout);
+    if (!restored) throw new Error('Invalid forest play layout');
+    Object.assign(board, restored);
+  }
+  function sync(focus, base) {
+    board.floors = board.parts.flatMap(part => part.floor ? [part.floor] : []);
+    board.focus = board.floors.find(f => sameTile(f, focus)) ?? null;
+    // Stay close to a removed floor, even when the last edit was far away.
+    if (!board.focus && focus) {
+      board.focus = board.floors.reduce((best, f) =>
+        !best || spaceDistance(f, focus) < spaceDistance(best, focus) ? f : best, null);
+    }
+    board.base = board.parts.length ? base ?? board.floors[0] : null;
+    board.revision++;
+  }
   function apply(step) {
     history.push(step);
     if (step.removed) board.parts.splice(step.index, 1);
     else board.parts.push(...step.parts);
-    board.floors = board.parts.flatMap(part => part.floor ? [part.floor] : []);
-    board.focus = step.next;
-    board.base = board.floors[0];
-    board.revision++;
+    sync(step.next, step.base);
   }
   function add(step) {
+    const source = board.parts.find(part => sameTile(part.floor, board.focus));
+    const ramp = step.parts?.find(part => part.slope);
+    for (const part of step.parts ?? []) {
+      if (!part.floor || part.posts || part.footings) continue;
+      const site = ground && footprintAt(part.floor, ground);
+      if (ground && !site) return 'Wait for this patch of land to load.';
+      if (site && site.high > part.floor.z + LIP) return 'The hillside rises here. Try a higher floor.';
+      const nearLand = site ? part.floor.z - site.high <= RISE + LIP : part.floor.z === board.base.z;
+      if (ramp && ramp.landing.z >= ramp.source.z) continue;
+      // A floor extended from an elevated span can itself reach land.
+      if (site && !ramp?.approach && part.floor.z - site.high <= STOREY) {
+        part.entries = fitEntries(part.floor, ground);
+      }
+      if (nearLand || ramp?.approach || part.entries || (!ramp && source?.footings)) {
+        part.footings = site ? footingDrops(part.floor.z, site) : [0, 0, 0, 0];
+      }
+    }
     future.length = 0;
-    apply({ ...step, previous: board.focus });
+    apply({ ...step, previous: board.focus, base: board.base });
   }
   function seed(p, tool) {
     const base = board.base;
     const floor = base ? shift(base, Math.round((p.x - base.x) / BAY) * BAY, Math.round((p.y - base.y) / BAY) * BAY)
-      : { x: Math.round(p.x), y: Math.round(p.y), z: p.z + 0.25 };
-    const existing = board.floors.find(f => key(f) === key(floor));
+      : { x: Math.round(p.x), y: Math.round(p.y), z: 0 };
+    const site = ground ? footprintAt(floor, ground) : { high: p.z, canStart: true, corners: Array(4).fill(p.z) };
+    if (!site) return 'Wait for this patch of land to load.';
+    if (!site.canStart) return 'Start on land, then extend over water.';
+    const height = Math.round(site.high * 256) / 256 + LIP;
+    floor.z = base ? base.z + Math.ceil((height - base.z) / RISE) * RISE : height;
+    const existing = board.floors.find(f => overlaps(f, floor));
     if (existing) { board.focus = existing; return; }
-    const ramp = board.parts.find(part => part.cells?.some(cell => key(cell) === key(floor)));
-    if (ramp) { board.focus = ramp.landing; return; }
-    const parts = [{ floor }];
+    const ramp = board.parts.find(part => part.cells?.some(cell => overlaps(cell, floor)));
+    if (ramp) { board.focus = board.floors.find(f => key(f) === key(ramp.landing)) ?? board.focus; return; }
+    const footings = footingDrops(floor.z, site);
+    const parts = [{ floor, footings }];
+    if (ground && footings.some(Boolean)) parts[0].entries = fitEntries(floor, ground);
     const top = shift(floor, 0, 0, STOREY);
-    if (tool === 'room' && !inRamp(board, top) && !board.floors.some(f => key(f) === key(top))) {
+    if (tool === 'room' && !inRamp(board, top) && !board.floors.some(f => overlaps(f, top))) {
       parts.push({ floor: top, posts: square(floor) });
     }
-    add({ parts, next: parts.at(-1).floor });
+    return add({ parts, next: parts.at(-1).floor });
   }
   return {
     board, add, seed,
-    removeWall(wall) {
-      const index = board.parts.indexOf(wall);
-      if (index < 0 || !wall.walls) return;
-      add({ removed: wall, index, next: board.focus });
+    remove(part) {
+      const index = board.parts.indexOf(part);
+      if (index < 0) return;
+      add({ removed: part, index, next: board.focus });
     },
     canUndo: () => history.length > 0, canRedo: () => future.length > 0,
     undo() {
@@ -93,13 +392,20 @@ export function createPlayBuild() {
       future.push(step);
       if (step.removed) board.parts.splice(step.index, 0, step.removed);
       else board.parts.splice(-step.parts.length);
-      board.floors = board.parts.flatMap(part => part.floor ? [part.floor] : []);
-      board.focus = step.previous;
-      board.base = board.floors[0] ?? null;
-      board.revision++;
+      sync(step.previous, step.base);
     },
     redo() { if (future.length) apply(future.pop()); }
   };
+}
+
+// If a floor vanishes underfoot, try the highest clear landing below it.
+export function landingBelow(from, space, surfaces, groundAllowed) {
+  const supports = [GROUND_SUPPORT, ...surfaces.map(s => s.id)];
+  const candidates = supports.map(support => ({
+    ...from, support, z: space.elevation(support, from.x, from.y)
+  })).filter(p => p.z !== null && p.z <= from.z + 1).sort((a, b) => b.z - a.z);
+  return candidates.find(p => space.bodyClear({ ...p, height: SPACE_BODY_HEIGHT })
+    && (p.support !== GROUND_SUPPORT || groundAllowed(p)));
 }
 
 // An edit can put a wall or post through the player. Find the shortest
@@ -131,19 +437,50 @@ export function playRecord(saved, board) {
     joints.set(id, { ...p, id });
     return id;
   }
-  function line(a, b) {
+  function line(a, b, trim = false) {
     const id = 'play/' + edgeKey(a, b);
-    lines.set(id, { id, ends: [joint(a), joint(b)] });
+    if (!trim || !lines.has(id)) lines.set(id, { id, ends: [joint(a), joint(b)], trim });
   }
-  function cover(corners, id) {
-    surfaces.push({ id: 'play/' + id, corners: corners.map(joint) });
-    corners.forEach((p, i) => line(p, corners[(i + 1) % corners.length]));
+  function cover(corners, id, part, step = Boolean(part.footings)) {
+    surfaces.push({ id: 'play/' + id, corners: corners.map(joint), stepHeight: step ? RISE + LIP : 0 });
+    corners.forEach((p, i) => {
+      const next = corners[(i + 1) % corners.length];
+      // The walkable panel handles contact. Treating its border as a separate
+      // beam catches the walker at the outside corners of an uphill landing.
+      line(p, next, Boolean(part.floor || part.slope));
+    });
+  }
+  function exposed(landing, direction) {
+    const [dx, dy] = directions[direction];
+    const beyond = shift(landing, dx * BAY, dy * BAY);
+    const edge = edgeKey(landing, beyond);
+    return !board.floors.some(f => overlaps(f, beyond)) && !inRamp(board, beyond)
+      && !board.parts.some(other => other.edge === edge || other.exit === edge);
   }
   for (const part of board.parts) {
-    if (part.floor) cover(square(part.floor), key(part.floor));
+    if (part.floor) {
+      if (part.entries) {
+        const direction = [...directions.keys()].filter(i => part.entries[i])
+          .sort((a, b) => part.entries[a] - part.entries[b]).find(i => exposed(part.floor, i));
+        if (direction !== undefined) {
+          const entry = { landing: part.floor, direction, approach: part.entries[direction] * LIP };
+          cover(approachCorners(entry), entryId(part.floor, direction), part, true);
+        }
+      }
+      const corners = square(part.floor);
+      cover(corners, key(part.floor), part);
+      part.footings?.forEach((drop, i) => {
+        if (drop) line(corners[i], shift(corners[i], 0, 0, -drop * LIP), drop * LIP <= RISE + LIP);
+      });
+    }
     if (part.posts) for (const p of part.posts) line(p, shift(p, 0, 0, STOREY));
-    if (part.slope) cover(part.slope, part.edge);
-    if (part.walls) for (const wall of part.walls) cover(wall, part.edge);
+    if (part.slope) cover(part.slope, part.edge, part);
+    if (part.approach && board.floors.some(f => sameTile(f, part.landing))) {
+      if (exposed(part.landing, part.direction)) {
+        cover(approachCorners(part), 'approach/' + part.edge, part, true);
+      }
+    }
+    if (part.walls) for (const wall of part.walls) cover(wall, part.edge, part);
   }
   return { ...saved, revision: saved.revision + '/play/' + board.revision,
     joints: [...saved.joints, ...joints.values()], members: [...saved.members, ...lines.values()], surfaces: [...saved.surfaces, ...surfaces] };

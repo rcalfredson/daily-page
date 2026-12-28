@@ -73,8 +73,9 @@ describe('independent owner construction', () => {
       updateOne: jasmine.createSpy('update').and.callFake(async (filter, { $set, $unset }) => {
         expect(filter.ownerUserId).toBe(OWNER);
         expect(filter.forestId).toBe(FOREST);
-        expect(filter.schemaVersion).toBe(1);
-        expect(filter['construction.revision']).toEqual(current.construction?.revision ?? { $exists: false });
+        expect(filter.schemaVersion).toBe(current.schemaVersion);
+        if ($set.playBuild) expect(filter['playBuild.revision']).toEqual(current.playBuild?.revision ?? { $exists: false });
+        else expect(filter['construction.revision']).toEqual(current.construction?.revision ?? { $exists: false });
         Object.assign(current, copy($set));
         if ($unset?.construction) delete current.construction;
         return { matchedCount: 1 };
@@ -86,6 +87,46 @@ describe('independent owner construction', () => {
   const upright = (revision, x, y) => command('spatial-edit', revision, { edit: {
     action: 'establish', id: crypto.randomUUID(), point: { x, y, z: 0 }, height: 48
   } });
+  it('saves a private play layout across home establishment without spending timber or changing the home revision', async () => {
+    const h = fresh();
+    const layout = { version: 1, origin: [400, 0, 0.25], focus: 0, pieces: [['floor', 0, 0, 0, 0]] };
+    const first = command('play-save', 0, { layout });
+    const receipt = await mutate(h, first);
+    expect(receipt.revision).toBe(1);
+    expect(await mutate(h, first)).toEqual(receipt);
+    expect((await read(h)).playBuild.layout).toEqual(layout);
+    expect(h.current.construction).toBeUndefined();
+    await expectAsync(mutate(h, command('play-save', 0, { layout }))).toBeRejectedWithError('CONSTRUCTION_CONFLICT');
+    await expectAsync(mutate(h, { ...first, layout: { ...layout, pieces: [['bogus', 0, 0, 0, 0]] } }))
+      .toBeRejectedWithError('HOME_INVALID_INPUT');
+    await expectAsync(mutate(h, { ...first, layout: { ...layout, origin: [100, 0, 0.25] } }))
+      .toBeRejectedWithError('HOME_OPERATION_CONFLICT');
+    const plan = await h.options.planSite({ ownerUserId: OWNER, world: h.current });
+    const home = await mutate(h, command('establish', 0, { site: plan.parking }));
+    expect((await read(h)).playBuild.layout).toEqual(layout);
+    const empty = { version: 1, origin: null, pieces: [], focus: -1 };
+    await mutate(h, command('play-save', 1, { layout: empty }));
+    const now = await read(h);
+    expect(now.playBuild.layout).toEqual(empty);
+    expect(now.revision).toBe(home.revision);
+    expect(now.holdings).toEqual(home.holdings);
+    const disabled = buildForestHomesteadService({ ...h.options, independentEnabled: () => false });
+    await expectAsync(disabled.mutate({ ownerUserId: OWNER, command: command('play-save', 2, { layout }) }))
+      .toBeRejectedWithError('HOME_DISABLED');
+    expect((await disabled.read({ ownerUserId: OWNER })).playBuild).toBeUndefined();
+  });
+
+  it('accepts signed foundation levels and rejects invalid footing lengths before changing the owner save', async () => {
+    const h = fresh();
+    const layout = { version: 2, origin: [0, 0, 12.25], focus: 0, pieces: [
+      ['floor', 3, 0, -2, 0, [0, 8, 10, 0]], ['ramp', 3, 0, -2, 0, 1]
+    ] };
+    await mutate(h, command('play-save', 0, { layout }));
+    const bad = { ...layout, pieces: [['floor', 3, 0, -2, 0, [0, -1, 0, 0]]] };
+    await expectAsync(mutate(h, command('play-save', 1, { layout: bad }))).toBeRejectedWithError('HOME_INVALID_INPUT');
+    expect((await read(h)).playBuild.layout).toEqual(layout);
+  });
+
   it('projects one allocation, builds in distant places and protects both without publishing a home', async () => {
     const h = fresh();
     const initial = await read(h);

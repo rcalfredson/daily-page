@@ -210,13 +210,13 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     say(needsSupplies() ? 'This clearing is yours. Open Menu → Home & building to unpack your starter supplies.'
       : 'This clearing is yours.');
   }
-  function clearGround(p, from) {
+  function clearGround(p, from, sampleGround = api.state().terrain.sample) {
     if (!api.regionLoaded(p)) { unloaded = true; return false; }
     if (Math.abs(p.worldX) + p.radius > study.extent || Math.abs(p.worldY) + p.radius > study.extent) return false;
     if (discIntersectsRectangle(p, house()) || stoneFootprint && discIntersectsRectangle(p, stoneFootprint) || orchard?.blocks(p, from)
       || rockyEdge?.blocks(p, from) || api.occupied(p)) return false;
-    const { terrain, placements } = api.state();
-    const sample = terrain.sample(p);
+    const { placements } = api.state();
+    const sample = sampleGround(p);
     if (!sample.walkable) { if (sample.surface === 'unloaded') unloaded = true; return false; }
     return !placements.some(t => Math.hypot(p.worldX - t.worldX, p.worldY - t.worldY) <= p.radius + t.collisionRadius);
   }
@@ -358,14 +358,14 @@ export function createHomesteadExtension(api, study, { integrated = false, justE
     }) });
   const canUseBench = () => canActOnFoot() && !orchard?.plantingActive();
   const canBuild = () => canUseBench() && !cliffView?.active();
-  function canWalk(from, to) {
+  function canWalk(from, to, sampleGround) {
     const steps = Math.max(1, Math.ceil(Math.hypot(to.worldX - from.worldX, to.worldY - from.worldY) / 2));
     const cliff = rockyEdge?.geometry()?.cliff;
     let prior = from;
     for (let i = 1; i <= steps; i++) {
       const p = { ...to, worldX: from.worldX + (to.worldX - from.worldX) * i / steps,
         worldY: from.worldY + (to.worldY - from.worldY) * i / steps };
-      if (!rockyCliffWalkAllowed(cliff, prior, p) || !clearGround(p, from) || !fencesClear(p, prior) || shelter?.canWalk(prior, p) === false
+      if (!rockyCliffWalkAllowed(cliff, prior, p) || !clearGround(p, from, sampleGround) || !fencesClear(p, prior) || shelter?.canWalk(prior, p) === false
         || hasCart() && cartFootprint(cart, { animal: false }).some(c => Math.hypot(c.worldX - p.worldX,
         c.worldY - p.worldY) < c.radius + p.radius)) return false;
       prior = p;

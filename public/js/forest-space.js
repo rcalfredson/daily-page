@@ -118,13 +118,25 @@ export function createForestSpace({ ground, surfaces = [], barriers = [], member
       if (supportingPlane && [member.from, member.to].every(p => Math.abs(supportingPlane(p.x, p.y) - p.z) <= 1)) return false;
       return memberBlocksBody(member, body);
     })) return false;
-    if (surfaces.some(surface => Math.abs(surface.plane(x, y) - z) > 2 && footprint(x, y, radius).some(p => {
-      const h = surface.height(p.x, p.y);
-      const floor = body.support === GROUND_SUPPORT ? ground(p.x, p.y)?.z
-        : supports.get(body.support)?.plane(p.x, p.y);
-      return h !== null && h > z + 4 && h < z + height + 2
-        && (floor == null || Math.abs(h - floor) > 3);
-    }))) return false;
+    let samples;
+    if (surfaces.some(surface => {
+      const plane = surface.plane(x, y);
+      if (Math.abs(plane - z) <= 2) return false;
+      // Just beyond a sloped toe the heel can still overlap the incline.
+      // Compare the step to the actual edge, not a point uphill behind it.
+      if (surface.stepHeight && surface.slope && body.support === GROUND_SUPPORT) {
+        const toe = Math.min(...surface.corners.map(c => c.z));
+        if (plane <= toe && z >= toe - surface.stepHeight) return false;
+      }
+      samples ??= footprint(x, y, radius);
+      return samples.some(p => {
+        const h = surface.height(p.x, p.y);
+        // Only sample terrain where a panel actually overlaps the body.
+        if (h === null || h <= z + 4 || h >= z + height + 2) return false;
+        const floor = body.support === GROUND_SUPPORT ? ground(p.x, p.y)?.z : supportingPlane?.(p.x, p.y);
+        return floor == null || Math.abs(h - floor) > (surface.stepHeight || 3);
+      });
+    })) return false;
     return [...obstacles, ...objects].every(other => other.id === ignore
       || z >= other.z + other.height || z + height <= other.z
       || Math.hypot(x - other.x, y - other.y) >= radius + other.radius);
@@ -134,8 +146,10 @@ export function createForestSpace({ ground, surfaces = [], barriers = [], member
     const candidates = [];
     for (const id of new Set([from.support, GROUND_SUPPORT, ...supports.keys()])) {
       const z = elevation(id, x, y);
+      // Allow a single small lip only when changing onto or off a foundation.
+      const lip = id === from.support ? 0 : Math.max(supports.get(id)?.stepHeight || 0, supports.get(from.support)?.stepHeight || 0);
       if (z === null || (id !== GROUND_SUPPORT && supports.get(id).slope > 0.65)
-        || Math.abs(z - from.z) > distance * 0.65 + 0.4) continue;
+        || Math.abs(z - from.z) > Math.max(lip, distance * 0.65 + 0.4)) continue;
       candidates.push({ ...from, x, y, z, support: id });
     }
     // Step up a reachable incline at its toe rather than walking into its underside.

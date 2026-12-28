@@ -189,7 +189,7 @@ else {
     if (client.snapshot().pending) return record;
     copy.textContent = 'Preparing the rocky terrain…';
     await client.save('rocky-cliff');
-    return client.snapshot().record;
+    return { ...client.snapshot().record, playBuild: record.playBuild };
   }
   async function open() {
     action.disabled = true;

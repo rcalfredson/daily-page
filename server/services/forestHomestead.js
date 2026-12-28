@@ -1,3 +1,4 @@
+import { validPlayLayout } from '../../public/js/forest-play-build.js';
 import { canonicalSpatialEdit, editSpatialBuild, emptySpatialBuild, spatialBuildTimber } from '../../public/js/forest-spatial-construction.js';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
@@ -61,6 +62,10 @@ async function transact(work) {
 export function canonicalHomesteadCommand(input) {
   const fields = ['action', 'operationId', 'forestId', 'expectedRevision', 'terrainToken'];
   const spatial = input?.action === 'spatial-edit' ? canonicalSpatialEdit(input.edit) : null;
+  if (input?.action === 'play-save') {
+    if (!validPlayLayout(input.layout) || typeof input.operationId !== 'string' || typeof input.forestId !== 'string') fail('HOME_INVALID_INPUT');
+    fields.push('layout');
+  }
   if (spatial) fields.push('edit');
   if (['home', 'cart'].includes(input?.action)) fields.push('design');
   if (input?.action === 'park') fields.push('parking');
@@ -82,7 +87,7 @@ export function canonicalHomesteadCommand(input) {
   if (input?.action === 'establish' && Object.hasOwn(input, 'site')) fields.push('site');
   if (QUINCE_CALENDAR_ACTIONS.includes(input?.action) && Object.hasOwn(input, 'timeZone')) fields.push('timeZone');
   if (!input || typeof input !== 'object' || Array.isArray(input)
-    || !['establish', 'supplies', 'home', 'cart', 'park', 'recover', 'companion', 'orchard-outing', 'rocky-edge', 'rocky-cliff', ...ORCHARD_ACTIONS,
+    || !['play-save', 'establish', 'supplies', 'home', 'cart', 'park', 'recover', 'companion', 'orchard-outing', 'rocky-edge', 'rocky-cliff', ...ORCHARD_ACTIONS,
       ...VILLAGE_ACTIONS].includes(input.action) && !goodsAction && !pieceAction && !structureAction && !spatial
     || Object.keys(input).length !== fields.length || fields.some(f => !Object.hasOwn(input, f))
     || !HOMESTEAD_UUID.test(input.operationId) || !HOMESTEAD_UUID.test(input.forestId)
@@ -221,7 +226,12 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
     return transactionRunner(async session => {
       const world = await authority(ownerUserId, session);
       const record = await loadState({ ownerUserId, forestId: world.forestId }, world, session);
-      return view(record, world);
+      const result = view(record, world);
+      if (independentEnabled(ownerUserId) && world.playBuild) {
+        const { revision, operationId, layout } = world.playBuild;
+        result.playBuild = { revision, operationId, layout };
+      }
+      return result;
     });
   }
   async function mutate({ ownerUserId, command: input }) {
@@ -238,6 +248,23 @@ export function buildForestHomesteadService({ HomeModel = ForestHomestead, World
       const world = await authority(ownerUserId, session);
       const scope = { ownerUserId, forestId: world.forestId };
       if (command.forestId !== world.forestId) fail('HOME_FOREST_CHANGED');
+      if (command.action === 'play-save') {
+        if (!independentEnabled(ownerUserId)) fail('HOME_DISABLED');
+        assertForestTerrainPlacementReady(world);
+        if ((forestTerrainDescriptor(world)?.token || null) !== command.terrainToken) fail('HOME_TERRAIN_CHANGED');
+        const last = world.playBuild;
+        const { operationId, layout } = command;
+        if (last?.operationId === operationId) {
+          if (last.digest !== digest) fail('HOME_OPERATION_CONFLICT');
+          return { revision: last.revision, operationId };
+        }
+        const revision = checkConstructionRevision(last?.revision ?? 0, command.expectedRevision);
+        const result = await WorldModel.updateOne({ ...scope, worldRole: 'primary', status: 'active',
+          schemaVersion: world.schemaVersion, 'playBuild.revision': last?.revision ?? { $exists: false } },
+        { $set: { playBuild: { revision, operationId, digest, layout } } }, { session, runValidators: true });
+        if (result.matchedCount !== 1) fail('HOME_CONFLICT');
+        return { revision, operationId };
+      }
       const previous = await loadState(scope, world, session);
       if (!previous?.layout && command.action !== 'establish') {
         if (!previous) fail('HOME_NOT_ESTABLISHED');

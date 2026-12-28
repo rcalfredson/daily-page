@@ -21,20 +21,16 @@ describe('owner forest 3D touch gestures', () => {
     expect(drag).not.toHaveBeenCalled();
   });
 
-  it('turns from either half while building and never places on a drag or pinch', () => {
-    for (const x of [100, 250]) {
-      touch.start(point(1, x), bounds, true);
-      touch.move(point(1, x + 40));
-      expect(drag).toHaveBeenCalledWith(40, 0, point(1, x + 40));
-      expect(touch.end(1)).toBeFalse();
-    }
-    touch.start(point(1, 100), bounds, true);
-    touch.start(point(2, 250), bounds, true);
-    touch.move(point(2, 325));
-    expect(zoom).toHaveBeenCalledWith(1.5);
+  it('walks on the left and turns on the right without turning either drag into a build tap', () => {
+    touch.start(point(1, 100), bounds);
+    touch.move(point(1, 160));
+    expect(touch.direction().x).toBeGreaterThan(0);
+    expect(drag).not.toHaveBeenCalled();
     expect(touch.end(1)).toBeFalse();
+    touch.start(point(2, 250), bounds);
+    touch.move(point(2, 290));
+    expect(drag).toHaveBeenCalledWith(40, 0, point(2, 290));
     expect(touch.end(2)).toBeFalse();
-    expect(touch.direction()).toEqual({ x: 0, y: 0 });
   });
 
   it('keeps each thumb on its original control across the split and after the other lifts', () => {

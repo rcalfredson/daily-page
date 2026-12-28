@@ -13,20 +13,118 @@ available through **Menu → Home & building → Build → Build space**.
 - **Tower** starts with an open storey. Tap ↑ to stack another. Try a single
   storey and a ramp down to the grass, then choose **Done** and walk up.
 
-To remove a temporary wall, hold the panel until the ring fills, then release.
-Drag away to cancel. Undo restores that wall and keeps later construction.
+With **Ramp**, tap a + on the edge you want to leave. When both directions
+fit, tap the gold upper landing (↑) or the blue lower landing (↓). Drag to
+look around. Tap away or press Escape to cancel. If only Down fits, tap ↓ to confirm.
+If only Up fits, the edge tap builds it immediately. Undo removes the ramp and any landing it
+added in one go.
 
-Tap any floor to work there. The camera turns around the selected floor.
-Drag to turn and pinch or scroll to zoom. Undo and redo operate on whole
-taps, including the ramp landing. Done returns the camera to the player.
-Reopen Build to continue. Reloading discards the experiment.
+To join two platforms, line up their edges and leave two empty tiles
+between them. Tap **Ramp** and the facing + on either platform. The slope
+matches the other floor's height up to one storey away. For a difference
+of half a storey or less, a single empty tile also works. If the floors
+are more than a storey apart, leave three empty tiles for a rise up to
+two storeys, or four for up to 2⅝ storeys. Select the facing + before
+adding intermediate landings. The preview spans the gap in one piece.
+If a previous attempt left a landing in the gap, remove it as well as
+its ramp. Undoing the connection
+keeps both existing platforms.
 
-The first tap sets grid height and orientation is fixed to the world axes.
-Try flat open grass. The prototype allows overlap with scenery and does
-not check whether the entire route is walkable. It costs no materials and
-never writes the temporary pieces or their support IDs to a save.
-Earlier construction remains visible and walkable. The old editing UI and
-gesture prototype are archived at `fbd7058`.
+Free-standing ramps span two bays. A descent normally drops one storey. Near land, the
+tool tries a smaller drop in six-unit increments so the landing clears
+the hillside. Where a level landing leaves a gap at the center of its
+far edge, a short narrower slope can connect it to the ground. Walk down
+the middle. Extending that edge hides the short slope. Removing the ramp
+or landing also removes that connection.
+
+Try descending from a cliff in a switchback. The spatial building prototype
+allows walking on gentle valley ground reached by a ramp. The rim and steep
+faces remain closed to ordinary ground travel. Start a new valley floor
+within two bays of the player. Extending from an existing floor still works
+farther away. Generated valley pines that overlap panels disappear until
+the panels are removed. This leaves writing trees and planted trees alone.
+
+To remove a wall, floor or ramp, hold it until the ring fills and release.
+Drag away to cancel. Removing a ramp keeps its landing. Removing a tower
+floor takes its posts with it. Other floors and walls stay put, even if this
+leaves them floating. Undo restores the removed piece.
+
+Build opens at the player, even after reloading a distant project. Walk with
+WASD or the arrow keys and drag with the mouse to turn. On touchscreens,
+drag on the left to walk and on the right to turn. Pinch or scroll to zoom.
+Tap on either side to build.
+
+Tap land to start or tap a floor to work there. Nearby floors share the
+frame with the player, even when the floor is a ramp landing. Selecting a
+slope or previewing a ramp can increase camera distance by up to 15%.
+Walking cancels a preview and brings the camera back to the player.
+Walking more than three bays away clears the selection. You can still tap
+any visible floor to select it again and keep extending it from a distance.
+Undo and redo operate on whole taps, including the ramp landing.
+Done puts away the tools.
+Reopen Build and tap a site to continue. Undo and redo history lasts until reload.
+
+## Foundations on uneven ground
+
+Tap land to start a new site at the local height. Tap **+** to continue at
+the selected floor's height, even over water or a drop. Try building a pier
+one bay at a time. On a slope, start on the higher side and extend downhill.
+Short corner supports appear automatically and go away with the floor.
+Look for a short, narrow entrance at the middle of an open edge. A new
+foundation, floor extension or downhill landing can add one when the ground
+is too low for a step. The floor uses the shallowest available entrance.
+Building across it moves it to another suitable edge if one exists.
+To reach an older raised landing, extend a floor toward nearby high ground.
+If the hillside rises through an extension, start higher up or stack a storey.
+
+The first site anchors a shared horizontal grid aligned to the world axes.
+New foundations round up from the highest of 25 samples across the snapped
+tile to the next six-unit increment relative to the first site. Floors keep
+a quarter-unit lip. One storey is still 48 units. The walker can cross a
+single increment plus the lip at a foundation edge. A higher drop still
+needs an approach. Supports reach up to one storey. Water and deeper drops
+stay open. Existing world generation is unchanged.
+
+Sampling cannot rule out every protrusion. The prototype allows overlap with
+scenery and does not check whether the entire route is walkable. Earlier construction remains
+visible and walkable. The old editing UI and gesture prototype are archived
+at `fbd7058`. The in-memory play prototype is archived at `6fefa05`.
+
+## Automatic saves
+
+Each edit, including undo and redo, saves to the signed-in owner's forest.
+Wait for **Saved** before closing the tab. Returning to the same forest with
+spatial development enabled restores the layout. Older tabs running the
+in-memory prototype cannot autosave. The player position is browser-local.
+
+The owner-only `play-save` command uses the homestead endpoint and stores
+a versioned grid layout in `ForestOwnerWorld.playBuild`. The limit is 1,500
+pieces per forest. A tower floor counts as one piece along with its posts.
+Play builds spend no materials and have their own revision. They do not
+reserve ground for other activities. The layout survives accepting a clearing.
+
+A tab keeps one in-flight save and the latest queued layout in session storage
+when available. It retries unconfirmed writes and recovers on reload. If a
+different tab has already saved a newer revision, reload to use that version.
+Changes from separate tabs do not merge.
+
+### Grid layout versions
+
+Version 1 uses nonnegative storeys. It loads with the original geometry,
+including the old ramp direction and no added footings. The next edit writes
+version 2. Each row records kind, bay X, bay Y, signed six-unit level and
+direction. A foundation floor appends four corner drops in quarter units,
+in the order returned by `square()`. An optional second array stores the
+four entrance drops in quarter units in edge direction order. Zero means
+no entrance on that edge. A standard ramp appends its signed rise in storeys
+in eighths up to one storey. A descending ramp may append the drop of its
+short exit slope in quarter units. Existing whole-storey ramps keep their
+original geometry. A one-bay connection uses the `short-ramp` row kind with
+a signed rise of at most half a storey. Longer connections use `ramp-3`
+and `ramp-4` with the same signed eighths, capped at 32 units per bay.
+These connections reuse existing floors and have no exit slope.
+The service validates the grid layout and terrain token. It does not
+independently recompute terrain clearance or reserve these sites.
 
 ## Save boundary for existing structures and furnishings
 
@@ -74,5 +172,6 @@ node scripts/dev/checkForestWritingReturn.js
 
 The walkthrough uses isolated in-memory models and the owner page. Desktop
 starts empty. Mobile starts with a distant saved post. Both test stacking, undo,
-redo, ramp placement and camera control without changing the save. The fixture adds a ramp, deck and bench through the command
+redo, removal, autosave, reload and camera control. The fixture adds a ramp,
+deck and bench through the command
 service, then checks traversal, seating and recovery after reload.

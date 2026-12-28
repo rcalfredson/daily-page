@@ -295,6 +295,28 @@ function paintSpatialWritingTree(model, base, tree, distant) {
   return { leavesStart, leafMotion, height: top * vertical, barkEnd };
 }
 
+// Valley pines are generated scenery. Leave the terrain record intact so
+// removing a panel restores its trees. Writing and garden trees are separate.
+export function valleyTreeClearance(panels) {
+  const covers = panels.filter(p => p.id.startsWith('play/')).map(panel => {
+    const xs = panel.corners.map(p => p.x), ys = panel.corners.map(p => p.y);
+    const zs = panel.corners.map(p => p.z);
+    return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys),
+      low: Math.min(...zs), high: Math.max(...zs), plane: panel.plane, slope: panel.slope };
+  });
+  return tree => {
+    const radius = tree.height * 0.25 + 3;
+    const tip = tree.elevation + tree.height * 1.01 + 3;
+    return covers.some(c => {
+      if (tip < c.low || tree.elevation > c.high + 3) return false;
+      const x = Math.max(c.left, Math.min(c.right, tree.x));
+      const y = Math.max(c.top, Math.min(c.bottom, tree.y));
+      if (Math.hypot(x - tree.x, y - tree.y) > radius) return false;
+      return !c.plane || tip >= c.plane(x, y) - radius * c.slope;
+    });
+  };
+}
+
 function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, spatial) {
   const { cliff } = edge, model = mesh();
   const owner = spatial?.owner;
@@ -500,7 +522,9 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
     for (let i = 0; i < 3; i++) model.crown(add(p, [0, height * (0.30 + 0.18 * i), 0]),
       height * (0.25 - 0.045 * i), height * (0.43 - 0.04 * i), scale(hue, 0.88 + i * 0.10), 6);
   }
+  const covered = valleyTreeClearance(spatial?.panels ?? []);
   for (const p of owner?.terrain.floorTrees ?? cliff.lowland?.floorTrees ?? []) {
+    if (covered(p)) continue;
     const local = locate(p, p.elevation);
     if (!owner || Math.abs(local[0]) < horizon && Math.abs(local[2]) < horizon) {
       tree(local, p.height, scale([.27, .43, .32], .88 + noise(p.x, p.y) * .24));
@@ -730,15 +754,37 @@ export function orthographicRay(canvas, camera, dockHeight, x, y) {
     scale(camera.up, (0.5 - y - framing / 2) * height))), direction: camera.forward };
 }
 
+const away = unit([-SUN[0], 0, -SUN[2]]);
+const crosswise = [-away[2], 0, away[0]];
+const contactWidth = 25, contactLength = 19, contactOffset = 2.6;
+
+// Project the soft contact mask onto the actual walking triangles. Sharing
+// joints carries it across landings while the mesh clips it at open edges.
+export function panelContactVertices(base, origin, panels, support) {
+  const floor = panels.find(panel => panel.id === support && panel.plane);
+  if (!floor) return null;
+  const vertices = [];
+  for (const panel of panels) {
+    if (!panel.plane || !panel.corners.some(p => floor.corners.includes(p))) continue;
+    for (const face of panel.faces) for (const p of face.corners) {
+      const x = p.x - origin.x, z = p.y - origin.y;
+      const delta = [x - base[0], 0, z - base[2]];
+      const u = 0.5 + dot(delta, crosswise) / contactWidth;
+      const v = 0.5 + (dot(delta, away) - contactOffset) / contactLength;
+      vertices.push(x, p.z + 0.25, z, u, v);
+    }
+  }
+  return vertices;
+}
+
 // Small enough to read as contact under the boots. Sample a grid so it lies
 // on the climb and ledge instead of floating at the avatar's origin height.
 function contactVertices(base, cliff, radius = 1) {
   const steps = 6;
-  const away = unit([-SUN[0], 0, -SUN[2]]);
-  const crosswise = [-away[2], 0, away[0]];
   const point = (column, row) => {
     const u = column / steps, v = row / steps;
-    const [x, , z] = add(base, add(scale(crosswise, (u - 0.5) * 25 * radius), scale(away, ((v - 0.5) * 19 + 2.6) * radius)));
+    const [x, , z] = add(base, add(scale(crosswise, (u - 0.5) * contactWidth * radius),
+      scale(away, ((v - 0.5) * contactLength + contactOffset) * radius)));
     const y = rockyCliffHeight(cliff, { worldX: cliff.origin.x + x, worldY: cliff.origin.y + z }) + 1.38;
     return [x, y, z, u, v];
   };
@@ -783,8 +829,10 @@ export function createCliffRenderer(canvas) {
 
   const treeShadowBuffer = gl.createBuffer();
   let treeShadowCount = 0;
-  function drawContact(base, cliff, opacity) {
-    const vertices = contactVertices(base, cliff);
+  let walkingPanels = [];
+  function drawContact(base, cliff, opacity, support) {
+    const projected = support && support !== 'ground' && panelContactVertices(base, cliff.origin, walkingPanels, support);
+    const vertices = projected || contactVertices(base, cliff);
     gl.bindBuffer(gl.ARRAY_BUFFER, shadowBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.DYNAMIC_DRAW);
     drawShadow(vertices.length / 5, opacity);
@@ -896,6 +944,7 @@ export function createCliffRenderer(canvas) {
   return {
     build(edge, seed, trees, rocks, worldSeed, pieces = [], structure = { posts: [], coverings: [] }, spatial) {
       const scene = scenery(edge, seed, trees, rocks, worldSeed, pieces, structure, spatial);
+      walkingPanels = spatial?.panels ?? [];
       const origin = (spatial?.landscape || spatial?.owner) && edge.cliff.origin;
       grainOrigin = spatial?.owner
         ? [(origin.x * 0.625) % 256, (origin.y * 0.625) % 256] : [origin?.x ?? 0, origin?.y ?? 0];
@@ -1030,7 +1079,7 @@ export function createCliffRenderer(canvas) {
       if (opacity > 0) {
         const base = [position.worldX - cliff.origin.x, mounted ? elevationAt(cart) : avatarElevation ?? rockyCliffHeight(cliff, player),
           position.worldY - cliff.origin.y];
-        if (!mounted && !pose.sitting) drawContact(base, cliff, opacity);
+        if (!mounted && !pose.sitting) drawContact(base, cliff, opacity, player.support);
         const avatar = mesh();
         const avatarPose = mounted ? { ...pose, motion: { ...pose.motion, facingRadians: cart.heading },
           gesture: null, sitting: false, mounted: true } : pose;

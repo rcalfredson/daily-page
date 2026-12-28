@@ -1,9 +1,63 @@
-import { BAY, STOREY, clearPlayOverlap, createPlayBuild, playRecord, playTargets } from '../public/js/forest-play-build.js';
+import { playRemovalFeedback, rampHandles } from '../public/js/forest-spatial-scene.js';
+import { BAY, STOREY, clearPlayOverlap, createPlayBuild, landingBelow, playLayout, validPlayLayout, playRecord, playTargets } from '../public/js/forest-play-build.js';
 import { emptySpatialBuild, spatialBuildSpace, spatialGeometry } from '../public/js/forest-spatial-construction.js';
 
-describe('temporary forest building', () => {
+describe('forest play building', () => {
   const origin = { x: 0, y: 0, z: 0 };
   const saved = emptySpatialBuild(0);
+  const descending = (board, index) => playTargets(board, 'slope')[index].ramps.find(r => r.next.z < board.focus.z);
+  it('round trips a tower, wall and ramp, including removal of its base and ramp after reload', () => {
+    const play = createPlayBuild(), { board } = play;
+    play.seed({ x: -500, y: 20, z: 0.12345 }, 'room');
+    play.add(playTargets(board, 'wall')[0]);
+    play.add(descending(board, 0));
+    const savedLayout = JSON.parse(JSON.stringify(playLayout(board)));
+    const restored = createPlayBuild(savedLayout);
+    const b = restored.board;
+    expect(playLayout(b)).toEqual(savedLayout);
+    expect(playRecord(saved, b).surfaces).toEqual(playRecord(saved, board).surfaces);
+    restored.remove(b.parts[0]);
+    expect(b.base).toEqual(board.base);
+    const ramp = b.parts.find(part => part.slope);
+    restored.remove(ramp);
+    expect(b.floors).toHaveSize(2);
+    expect(playTargets(b, 'tile')).toHaveSize(4);
+    restored.undo();
+    expect(playTargets(b, 'tile')).toHaveSize(3);
+    restored.undo();
+    expect(playLayout(b)).toEqual(savedLayout);
+    restored.redo();
+    restored.redo();
+    expect(validPlayLayout(playLayout(b))).toBeTrue();
+  });
+
+  it('can remove every floor before the last wall, reload and start fresh', () => {
+    const play = createPlayBuild();
+    play.seed(origin, 'tile');
+    play.add(playTargets(play.board, 'wall')[0]);
+    play.remove(play.board.parts[0]);
+    const restored = createPlayBuild(playLayout(play.board));
+    expect(restored.board.focus).toBeNull();
+    restored.remove(restored.board.parts[0]);
+    expect(restored.board.base).toBeNull();
+    expect(createPlayBuild(playLayout(restored.board)).board.parts).toEqual([]);
+    restored.seed({ ...origin, x: 45 }, 'tile');
+    expect(restored.board.base.x).toBe(45);
+  });
+
+  it('lands on the next clear floor when removing a storey underfoot', () => {
+    const play = createPlayBuild(), { board } = play;
+    play.seed(origin, 'room');
+    play.add(playTargets(board, 'room').find(t => t.up));
+    const from = { ...board.focus, support: playRecord(saved, board).surfaces.at(-1).id, radius: 11 };
+    play.remove(board.parts.at(-1));
+    const record = playRecord(saved, board);
+    const space = spatialBuildSpace(record, () => ({ z: 0 }));
+    const safe = landingBelow(from, space, spatialGeometry(record).surfaces, () => true);
+    expect(safe.z).toBe(from.z - STOREY);
+    expect(safe.support).toBe(record.surfaces.at(-1).id);
+  });
+
   it('stacks complete storeys and reverses one tap at a time without changing saved geometry', () => {
     const play = createPlayBuild(), { board } = play;
     play.seed(origin, 'room');
@@ -30,7 +84,7 @@ describe('temporary forest building', () => {
     for (let i = 0; i < 4; i++) {
       const play = createPlayBuild(), { board } = play;
       play.seed(origin, 'room');
-      play.add(playTargets(board, 'slope')[i]);
+      play.add(descending(board, i));
       const space = spatialBuildSpace(playRecord(saved, board), () => ({ z: 0 }));
       const start = { x: board.focus.x * 4 / 3, y: board.focus.y * 4 / 3, z: 0, support: 'ground', radius: 12 };
       const top = space.traverse(start, 0, 0);
@@ -41,10 +95,82 @@ describe('temporary forest building', () => {
     }
   });
 
+  it('crosses both outside corners of the lower ramp seam in either direction', () => {
+    for (let i = 0; i < 4; i++) {
+      const play = createPlayBuild(), { board } = play;
+      play.seed(origin, 'room');
+      play.add(descending(board, i));
+      const space = spatialBuildSpace(playRecord(saved, board), () => ({ z: 0 }));
+      const dx = Math.sign(board.focus.x), dy = Math.sign(board.focus.y);
+      for (const side of [-1, 1]) {
+        const at = (along, across) => [along * dx - across * side * dy, along * dy + across * side * dx];
+        const [x, y] = at(240, 38);
+        const up = space.traverse({ x, y, z: 0, support: 'ground', radius: 12 }, ...at(160, 38));
+        expect(up?.z).toBeCloseTo(12.25);
+        if (!up) continue;
+        expect(space.traverse(up, x, y)?.z).toBe(board.base.z);
+        expect(space.traverse(up, ...at(220, 41))?.support).toBe('ground');
+      }
+    }
+  });
+
+  it('crosses the upper seam along either edge of a ramp at a turning landing', () => {
+    const play = createPlayBuild(), { board } = play;
+    play.seed(origin, 'tile');
+    play.add(descending(board, 1));
+    const turn = board.focus;
+    play.add(descending(board, 0));
+    const record = playRecord(saved, board);
+    const space = spatialBuildSpace(record, () => ({ z: -220 }));
+    for (const offset of [-39, -32, 0, 32, 39]) {
+      const start = { ...board.focus, y: turn.y + offset, radius: 11, support: record.surfaces.at(-1).id };
+      const up = space.traverse(start, turn.x, start.y);
+      expect(up?.z).withContext('offset ' + offset).toBe(turn.z);
+      if (up) expect(space.traverse(up, start.x, start.y)).toEqual(start);
+    }
+  });
+
+  it('separates touch targets when the projected landings coincide near the dock', () => {
+    const play = createPlayBuild();
+    play.seed(origin, 'room');
+    const { ramps } = playTargets(play.board, 'slope')[0];
+    const [up, down] = rampHandles(ramps, { project: () => ({ x: 388, y: 400 }) }, 390, 400);
+    expect(down.button.y - up.button.y).toBeGreaterThanOrEqual(48);
+    expect(down.button.y).toBeLessThanOrEqual(376);
+    expect(up.button.x).toBeLessThanOrEqual(366);
+    const [only] = rampHandles([ramps[1]], { project: () => ({ x: 388, y: 400 }) }, 390, 400);
+    expect(only.up).toBeFalse();
+    expect(only.button).toEqual({ x: 364, y: 374 });
+  });
+
+  it('scales the removal ring with zoom and keeps its stroke inside shallow projections', () => {
+    const radius = (zoom, tilt) => playRemovalFeedback({ floor: origin }, {
+      project: p => ({ x: p.x * zoom, y: p.y * zoom * tilt })
+    }, 425).radius;
+    expect(radius(1, 1)).toBeCloseTo(24);
+    expect(radius(2, 1)).toBeCloseTo(48);
+    expect(radius(1, 0.2) * (1 + 2.5 / 26)).toBeLessThan(8);
+    expect(playRemovalFeedback({ floor: origin }, { project: () => null }, 425)).toBeNull();
+  });
+
+  it('keeps taps quiet and projects the panel center for the entire removal countdown', () => {
+    const screen = { project: p => ({ x: p.x / (100 + p.z), y: p.y - p.z }) };
+    const play = createPlayBuild(), { board } = play;
+    play.seed(origin, 'room');
+    play.add(descending(board, 0));
+    const ramp = board.parts.find(part => part.slope);
+    expect(playRemovalFeedback(ramp, screen, 190)).toBeNull();
+    const feedback = playRemovalFeedback(ramp, screen, 425);
+    expect(feedback.at).toEqual(screen.project({ x: 120, y: 0, z: 24.25 }));
+    expect(feedback.progress).toBe(0.5);
+    expect(playRemovalFeedback({ floor: board.focus }, screen, 650).at).toEqual(screen.project(board.focus));
+    expect(playRemovalFeedback(ramp, screen, 750).progress).toBe(1);
+  });
+
   it('keeps the ramp clear when tapping grass underneath or extending another tile', () => {
     const play = createPlayBuild(), { board } = play;
     play.seed(origin, 'tile');
-    play.add(playTargets(board, 'slope')[0]);
+    play.add(playTargets(board, 'slope')[0].ramps.find(r => r.next.z > board.focus.z));
     const landing = board.focus;
     play.seed({ ...origin, x: BAY }, 'tile');
     expect(board.focus).toBe(landing);
@@ -68,7 +194,7 @@ describe('temporary forest building', () => {
     const hallway = () => spatialBuildSpace(playRecord(saved, board), () => ({ z: 0 }))
       .traverse({ ...origin, radius: 11, support: 'ground' }, BAY, 0);
     expect(hallway()).toBeNull();
-    play.removeWall(wall);
+    play.remove(wall);
     expect(board.parts).toEqual(original.filter(p => p !== wall));
     expect(board.focus).toBe(focus);
     expect(hallway()?.x).toBe(BAY);

@@ -1,9 +1,10 @@
 # Activity Forest development roadmap
 
-**Next decision** — Compare [individual tiles and whole storeys](independent-construction.md#two-ways-to-build)
-in the owner forest. Can a new player build a tower, attach a ramp and walk
-up it without help on a phone? Check how often they lose sight of the build
-or add a piece while trying to move the camera.
+**Next playtest** — Use [terrain-aware foundations](independent-construction.md#foundations-on-uneven-ground)
+to build a pier and extend it into a footbridge. Can a new player cross both
+ways after reloading on a phone? Repeat the courtyard and tower to check that
+flat builds remain easy. The [courtyard follow-up](building-on-uneven-ground.md)
+places flexible slopes and landings next, followed by stairs and split levels.
 See the [owner construction playtest](construction-audit/README.md) for the baseline.
 The [audit brief](construction-experience-audit.md) retains the repeatable baseline.
 

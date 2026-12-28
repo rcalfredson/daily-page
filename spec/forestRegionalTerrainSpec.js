@@ -88,6 +88,20 @@ describe('generation 5 escarpments', () => {
     expect(orbit.floorTrees).toEqual(edge.cliff.lowland.floorTrees);
   });
 
+  it('allows the construction walker on gentle valley ground while keeping the cliff face closed', async () => {
+    const activeWorld = { ...world, terrain: { ...world.terrain, generationVersion: ESCARPMENT_GENERATION } };
+    const terrain = createOwnerForestTerrainScene({ descriptor: forestTerrainDescriptor(activeWorld),
+      fetchRegion: fetcher(regionReader(activeWorld)) });
+    const { cliff } = terrain.reliefNear({ worldX: 1750, worldY: 0 }, 850);
+    const pose = p => ({ worldX: p.x, worldY: p.y, radius: 11 });
+    const valley = pose(cliff.world(600, 0));
+    await terrain.ensure(valley);
+    expect(terrain.sample(valley).walkable).toBeFalse();
+    expect(terrain.sampleBuildGround(valley)).toEqual(jasmine.objectContaining({ walkable: true, placeable: false, valley: true }));
+    expect(terrain.sampleBuildGround(pose(cliff.world(cliff.lowland.rimAt(0) + 12, 0))).walkable).toBeFalse();
+    expect(terrain.sampleBuildGround({ ...valley, worldX: 100000 }).walkable).toBeFalse();
+  });
+
   it('keeps a dry entrance corridor when an escarpment blocks an otherwise clear direction', () => {
     const terrain = bounds => queryOwnerTerrain({ seed: 'alpha', generationVersion: RELIEF_GENERATION,
       bounds, records: [records[0]] });

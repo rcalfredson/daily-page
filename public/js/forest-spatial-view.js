@@ -17,6 +17,14 @@ export const OWNER_FOREST_ORBIT_FOCUS_HEIGHT = 40;
 const PLAN_YAW = Math.PI / 4;
 const PLAN_ELEVATION = 40 * Math.PI / 180;
 
+// Share the frame with the avatar for nearby work. Keep distant handles
+// within a short offset of screen centre even on portrait displays.
+export function buildCameraFocus(player, site) {
+  const delta = subtract(player, site);
+  const weight = Math.min(0.5, 32 / (Math.hypot(delta.x, delta.y, delta.z) || 1));
+  return pointOnRay({ origin: site, direction: delta }, weight);
+}
+
 export function ownerPlanView(canvas, focus, ground, yaw = PLAN_YAW, zoom = 1) {
   // Ease out on narrow screens so the areas beside the player stay usable.
   // Keep framing stable as nearby actions and construction controls appear.
@@ -235,6 +243,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
   let renderer, active = false, yaw = Math.PI / 2, inclination = 0.45;
   let distance = ownerScene ? OWNER_FOREST_ORBIT_DISTANCE : 140;
   let planYaw = ownerScene ? PLAN_YAW : Math.PI / 3, planZoom = 1, unavailableRenderer = false;
+  let workFrame;
   let sceneryKey, painted = null, lastOwnerPlan = false;
   const showingOwnerScene = () => Boolean(!unavailableRenderer && ownerAvailable() && (active || ownerPlan()));
 
@@ -323,9 +332,9 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
   }
   perspective.addEventListener('webglcontextlost', unavailable);
   const overScene = target => target === canvas || target === viewport;
-  viewport.addEventListener('contextmenu', event => {
+  for (const type of ['contextmenu', 'selectstart']) viewport.addEventListener(type, event => {
     if (!unavailableRenderer && (!ownerScene || showingOwnerScene())
-      && event.pointerType !== 'touch' && overScene(event.target)) event.preventDefault();
+      && overScene(event.target)) event.preventDefault();
   });
   viewport.addEventListener('wheel', event => {
     if (unavailableRenderer || !active && !ownerPlan()
@@ -410,7 +419,7 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
         perspective.hidden = overlay.hidden = true;
         return false;
       }
-      const { geometry, record, anchor, buildFocus, frameRamp, seated, paint, panelPreview } = read();
+      const { geometry, record, anchor, buildFocus, frameRamp, following, seated, paint, panelPreview } = read();
       const position = seated ? { worldX: seated.x, worldY: seated.y, worldZ: seated.z } : player;
       const extent = landscape ? 1440 : 720;
       const groundWindow = ownerScene && ownerOrbitGroundWindow(position);
@@ -429,7 +438,20 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
           + (owner ? OWNER_FOREST_ORBIT_FOCUS_HEIGHT : 24) };
       // Orbit around the selected floor so even a long ramp leaves the next
       // handles in reach on a narrow screen. Done returns to the player.
-      if (buildFocus) Object.assign(focus, buildFocus);
+      let rampFit = frameRamp ? 1 : 0;
+      if (buildFocus) {
+        Object.assign(focus, frameRamp ? buildFocus : buildCameraFocus(focus, buildFocus));
+        workFrame = { focus: { ...focus }, rampFit };
+      } else if (following && workFrame && !reducedMotion) {
+        const now = window.performance.now();
+        workFrame.start ??= now;
+        const t = Math.min(1, (now - workFrame.start) / 240);
+        const remaining = (1 - t) ** 2;
+        Object.assign(focus, pointOnRay({ origin: focus, direction: subtract(workFrame.focus, focus) }, remaining));
+        rampFit = workFrame.rampFit * remaining;
+        if (t < 1) api.requestRender();
+        else workFrame = null;
+      } else workFrame = null;
       if (dialogueHeight) {
         focus.x = (focus.x + traveler.tansy.worldX) / 2;
         focus.y = (focus.y + traveler.tansy.worldY) / 2;
@@ -438,13 +460,13 @@ export function createForestSpatialView(api, canvas, ground, read, landscape, { 
       // Fit the ramp and both landings across a portrait viewport. Preserve
       // the player's zoom preference when leaving the ramp.
       const aspect = canvas.clientWidth / canvas.clientHeight;
-      const fit = frameRamp ? Math.max(1, 1.2 / aspect) : 1;
+      const fit = 1 + rampFit * clamp(1.2 / aspect - 1, 0, 0.15);
       const cameraDistance = dialogueHeight ? Math.max(distance, OWNER_FOREST_ORBIT_DISTANCE) : distance * fit;
       let camera, planDockHeight;
       if (active) {
         camera = forestSpatialOrbit(focus, cameraGround, yaw, inclination, cameraDistance);
       } else if (ownerScene) {
-        ({ camera, dockHeight: planDockHeight } = ownerPlanView(canvas, focus, cameraGround, planYaw, frameRamp ? planZoom * Math.max(1, 490 / canvas.clientWidth) : planZoom));
+        ({ camera, dockHeight: planDockHeight } = ownerPlanView(canvas, focus, cameraGround, planYaw, planZoom * (1 + rampFit * clamp(490 / canvas.clientWidth - 1, 0, 0.15))));
       } else {
         camera = forestSpatialOrbit(focus, cameraGround, planYaw, 0.85, 570);
         camera.orthographicHeight = canvas.clientHeight * 0.9;

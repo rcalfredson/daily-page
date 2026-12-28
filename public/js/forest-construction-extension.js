@@ -47,9 +47,13 @@ export function createConstructionTools(api, { viewport, bar, saves, integrated,
   const useSpatial = p => Boolean(spatial && (spatial.isOpen() || spatial.hasPlayBuild() || p.support && p.support !== GROUND_SUPPORT
     || read().spatial?.joints.some(joint => Math.hypot(p.worldX - joint.x, p.worldY - joint.y) <= 275)
     || read().spatial?.benches.some(bench => Math.hypot(p.worldX - bench.x, p.worldY - bench.y) <= 65)));
+  const buildSample = p => {
+    const { terrain } = scene();
+    return spatialEnabled && terrain.sampleBuildGround ? terrain.sampleBuildGround(p) : terrain.sample(p);
+  };
   const spatial = integrated && saves && (spatialEnabled || read().spatial)
     ? createForestSpatialScene(api, {
-      read: readSpatial,
+      read: readSpatial, playOwner: spatialEnabled ? read() : null,
       readProjection: spatialEnabled && api.orbitProjection,
       openButton: document.createElement('button'),
       canEdit: () => spatialEnabled && canEdit(), canPlay: () => spatialEnabled && canBuild(),
@@ -57,14 +61,20 @@ export function createConstructionTools(api, { viewport, bar, saves, integrated,
       ground(x, y) {
         const p = { worldX: x, worldY: y, radius: 8 };
         const { terrain, placements } = scene();
-        const sample = terrain.sample(p);
-        const placeable = sample.placeable && api.regionLoaded(p) && !api.occupied(p) && api.travelerClear(p)
+        const sample = buildSample(p);
+        const loaded = sample.surface !== 'unloaded' && api.regionLoaded(p);
+        const placeable = sample.placeable && loaded && !api.occupied(p) && api.travelerClear(p)
           && siteAllowed(p)
           && placements.every(tree => Math.hypot(x - tree.worldX, y - tree.worldY) > tree.collisionRadius + 24);
-        if (!sample.walkable) return { z: 0, placeable: false, reserved: true, walkable: false };
-        return { z: terrain.elevation(p) || terrain.reliefHeight(p), placeable, reserved: !placeable };
+        if (!sample.walkable) {
+          const solid = sample.surface === 'escarpment';
+          return { z: solid ? terrain.reliefHeight(p) : 0, solid, loaded, placeable: false, reserved: true, walkable: false };
+        }
+        return { z: terrain.elevation(p) || terrain.reliefHeight(p), valley: sample.valley, loaded, placeable, reserved: !placeable };
       },
-      groundStep: (from, to) => api.state().terrain.canMove(from, to) && api.travelerClear(to) && canWalk(from, to),
+      groundStep: (from, to) => api.travelerClear(to) && (buildSample(to).valley
+        ? canWalk(from, to, buildSample)
+        : api.state().terrain.canMove(from, to) && canWalk(from, to)),
       async submit(command) {
         const state = saves.snapshot();
         if (state.status === 'reload') { window.location.reload(); return { saved: false }; }
@@ -133,14 +143,14 @@ export function createConstructionExtension(api, initial) {
     return state.busy || Boolean(state.pending || state.queuedFenceCount) || ['stale', 'reload'].includes(state.status);
   };
   const fencesClear = (p, from) => forestFencesClear(record.pieces, p, from) && forestFencesClear(moving, p, from);
-  function canWalk(from, to) {
-    const { terrain, placements } = api.state();
+  function canWalk(from, to, sample = api.state().terrain.sample) {
+    const { placements } = api.state();
     const dx = to.worldX - from.worldX, dy = to.worldY - from.worldY;
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 2));
     let prior = from;
     for (let i = 1; i <= steps; i++) {
       const p = { ...to, worldX: from.worldX + dx * i / steps, worldY: from.worldY + dy * i / steps };
-      if (!api.regionLoaded(p) || !terrain.sample(p).walkable || api.occupied(p) || !fencesClear(p, prior)
+      if (!api.regionLoaded(p) || !sample(p).walkable || api.occupied(p) || !fencesClear(p, prior)
         || placements.some(t => Math.hypot(p.worldX - t.worldX, p.worldY - t.worldY) <= p.radius + t.collisionRadius)) return false;
       prior = p;
     }

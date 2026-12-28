@@ -1,13 +1,16 @@
+import { terrainPointSegmentDistance } from './owner-forest-terrain.js';
+import { createPlaySave } from './forest-play-save.js';
 import { createOwnerForestUuid } from './owner-forest-scene.js';
 import { forestBenchParts, forestBuildingFacing } from './forest-building-pieces.js';
 import { paintForestHumanoid } from './forest-humanoid.js';
-import { feetInSpace, GROUND_SUPPORT, SPACE_BODY_HEIGHT } from './forest-space.js';
+import { feetInSpace, GROUND_SUPPORT, SPACE_BODY_HEIGHT, spaceDistance } from './forest-space.js';
 import { createForestSpatialView, spatialPlanView, spatialGroundHit, spatialOpeningAt } from './forest-spatial-view.js';
 import { spatialBuildSpace, spatialGeometry } from './forest-spatial-construction.js';
-import { BAY, clearPlayOverlap, createPlayBuild, playRecord, playTargets, square } from './forest-play-build.js';
+import { BAY, PLAY_LIMIT, approachCorners, clearPlayOverlap, createPlayBuild, entryId, landingBelow, playLayout, playPanelCorners, playPanelId, playRecord, playTargets, rampChoices, rampGapHint, sameTile, square } from './forest-play-build.js';
 import { forestTouchGestureIntent } from './forest-scene-math.js';
 
-const WALL_HOLD_MS = 550;
+const REMOVE_DELAY_MS = 200;
+const REMOVE_HOLD_MS = REMOVE_DELAY_MS + 450;
 const shapes = {
   tile: ['Floor', 'M2 12 15 6 30 12 17 19Z M2 12V16L17 23 30 16V12 M17 19V23'],
   room: ['Tower', 'M3 7 15 2 29 7 17 13Z M3 7V19L17 26 29 19V7 M17 13V26 M15 7V19L3 19 M15 19H29'],
@@ -20,16 +23,117 @@ const center = points => ({
   y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
   z: points.reduce((sum, p) => sum + p.z, 0) / points.length
 });
+export function playRemovalFeedback(part, screen, elapsed) {
+  if (elapsed < REMOVE_DELAY_MS) return null;
+  const points = playPanelCorners(part);
+  const progress = Math.min(1, (elapsed - REMOVE_DELAY_MS) / (REMOVE_HOLD_MS - REMOVE_DELAY_MS));
+  const corners = points.map(p => screen.project(p)), at = screen.project(center(points));
+  if (!at || !corners.every(Boolean)) return null;
+  // Leave room for the stroke even on a foreshortened ramp or wall.
+  let clearance = Infinity, perimeter = 0;
+  for (const [i, p] of corners.entries()) {
+    const next = corners[(i + 1) % corners.length];
+    perimeter += Math.hypot(next.x - p.x, next.y - p.y);
+    clearance = Math.min(clearance, terrainPointSegmentDistance(at, p, next));
+  }
+  const radius = Math.min(0.3 * perimeter / corners.length, 0.85 * clearance);
+  return { progress, corners, at, radius };
+}
+
+// Use the same projected landing polygons for painting and picking. Keep
+// the arrows apart when looking almost straight down the ramp.
+export function rampHandles(choices, screen, width, height) {
+  const handles = choices.map(step => {
+    const ramp = step.parts[0], up = step.next.z > ramp.source.z;
+    const projectPoints = points => points.map(p => screen.project(p));
+    return { step, up, at: screen.project(step.next), slope: projectPoints(ramp.slope),
+      floor: projectPoints(square(step.next)), approach: ramp.approach && projectPoints(approachCorners(ramp)) };
+  });
+  const [up, down] = handles;
+  const clamp = (v, max) => Math.max(26, Math.min(max - 26, v));
+  for (const h of handles) {
+    h.button = { x: clamp(h.at?.x ?? width / 2, width), y: clamp(h.at?.y ?? height / 2, height) };
+  }
+  if (down && Math.hypot(up.button.x - down.button.x, up.button.y - down.button.y) < 52) {
+    const mid = Math.max(52, Math.min(height - 52, (up.button.y + down.button.y) / 2));
+    up.button.y = mid - 26;
+    down.button.y = mid + 26;
+  }
+  return handles;
+}
+
+function pickLanding(handles, cursor) {
+  const distance = h => Math.hypot(h.button.x - cursor.x, h.button.y - cursor.y);
+  const arrow = handles.find(h => distance(h) <= 24);
+  if (arrow) return arrow.step;
+  const hits = handles.filter(({ floor }) => {
+    if (!floor.every(Boolean)) return false;
+    const sides = floor.map((p, i) => {
+      const q = floor[(i + 1) % floor.length];
+      return (q.x - p.x) * (cursor.y - p.y) - (q.y - p.y) * (cursor.x - p.x);
+    });
+    return sides.every(v => v > 0) || sides.every(v => v < 0);
+  });
+  return hits.length === 1 ? hits[0].step : null;
+}
+
+function paintRamps(ctx, handles) {
+  ctx.save();
+  ctx.lineWidth = 2;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 26px sans-serif';
+  for (const { slope, floor, approach, up } of handles) {
+    ctx.strokeStyle = up ? '#fff2aa' : '#abf7ff';
+    for (const points of [slope, floor, approach]) {
+      if (!points?.every(Boolean)) continue;
+      ctx.beginPath();
+      for (const p of points) ctx.lineTo(p.x, p.y);
+      ctx.closePath();
+      ctx.fillStyle = ctx.strokeStyle + (points === floor ? '80' : '42');
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  for (const { button, up, at } of handles) {
+    ctx.strokeStyle = up ? '#fff2aa' : '#abf7ff';
+    if (at && (at.x !== button.x || at.y !== button.y)) {
+      ctx.beginPath();
+      ctx.moveTo(at.x, at.y);
+      ctx.lineTo(button.x, button.y);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(button.x, button.y, 21, 0, 2 * Math.PI);
+    ctx.fillStyle = '#183b35';
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fillText(up ? '↑' : '↓', button.x, button.y);
+  }
+  ctx.restore();
+}
+
 const worldPosition = p => ({ worldX: p.x, worldY: p.y, worldZ: p.z, support: p.support });
 const noObstacles = Object.freeze([]);
 const geometryDepth = (p, player) => (p.z > (player.worldZ ?? 0) + 5 ? 4000 : 0) + p.y + p.z;
 
-export function createForestSpatialScene(api, { read, submit, ground, obstacles = () => noObstacles, openButton, canEdit = () => true, canPlay = canEdit, groundStep = () => true, recover = () => null, orbit = false, landscape, readProjection }) {
+export function createForestSpatialScene(api, { read, playOwner, submit, ground, obstacles = () => noObstacles, openButton, canEdit = () => true, canPlay = canEdit, groundStep = () => true, recover = () => null, orbit = false, landscape, readProjection }) {
   const dock = document.querySelector('[data-owner-forest-dock]');
   const canvas = document.querySelector('[data-owner-forest-canvas]');
   const viewport = canvas.closest('[data-owner-forest-viewport]');
 
-  const play = createPlayBuild();
+  const warning = document.createElement('div');
+  warning.className = 'owner-forest__status';
+  warning.setAttribute('role', 'alert');
+  warning.hidden = true;
+  if (playOwner) viewport.querySelector('.owner-forest__status-stack').append(warning);
+  const autosave = playOwner && createPlaySave(playOwner, (message, error) => {
+    control('[data-play-save]').textContent = message;
+    warning.hidden = !error;
+    warning.textContent = error ? message : '';
+  });
+  const play = createPlayBuild(autosave?.layout, ground);
   const { board } = play;
   const tools = document.createElement('section');
   tools.className = 'structure-study forest-build-notebook play-build';
@@ -43,7 +147,7 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
       <button type="button" data-undo aria-label="Undo">↶</button>
       <button type="button" data-redo aria-label="Redo">↷</button>
       <button type="button" data-bench-action hidden></button>
-      <span data-space-status role="status"></span>
+      <span data-space-status role="status"><span data-play-hint></span> · <span data-play-save>${autosave ? 'Autosave' : 'Temporary'}</span></span>
       <button type="button" data-space-done>Done</button>
     </div>`;
   const control = selector => tools.querySelector(selector);
@@ -60,8 +164,11 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
   benchActions.hidden = true;
   dock.prepend(tools, benchActions);
 
+  // Saved focus belongs to the layout. Only an explicit tap should move the
+  // camera or reveal handles when starting a new building session.
+  let selectedRamp = null, siteSelected = false, following = false, preview = null;
   let tool = 'tile', seated, nearby, lastGround, benchEdit, pending, saving;
-  let lastUpdate = -Infinity;
+  let lastUpdate = -Infinity, lastSave = board.revision;
   let source, revision, solids, record, geometry, space;
   function model() {
     const saved = read(), objects = obstacles();
@@ -77,9 +184,13 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
   }
   function readView() {
     model();
-    const focus = !tools.hidden && !benchEdit && board.focus;
-    const ramp = focus && board.parts.find(part => part.landing === focus);
-    return { geometry, record, buildFocus: ramp ? center(ramp.slope) : focus, frameRamp: Boolean(ramp),
+    const focus = !tools.hidden && !benchEdit && !following && siteSelected && board.focus;
+    if (preview) {
+      const pivot = center(preview.map(step => step.next));
+      return { geometry, record, buildFocus: preview.some(step => step.parts[0].bays > 2) ? pivot : center([focus, pivot, pivot, pivot]), frameRamp: true, paint: paintTargets };
+    }
+    const ramp = focus && selectedRamp && sameTile(selectedRamp.landing, focus) && selectedRamp;
+    return { geometry, record, following, buildFocus: ramp ? center(ramp.slope) : focus, frameRamp: Boolean(ramp),
       seated: seated?.bench, paint: paintTargets };
   }
   const view = orbit ? createForestSpatialView(api, canvas, groundAt, readView, landscape) : null;
@@ -124,22 +235,32 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
   }
 
   function refresh(note, undoing = false) {
+    selectedRamp = null;
+    preview = null;
     cancelHold();
     if (space && revision !== board.revision) {
-      const from = player(), before = space, after = model();
-      // Missing support (undoing a floor) is handled by update().
-      if (after.elevation(from.support, from.x, from.y) !== null) {
-        const walker = api.state().player;
-        const safe = clearPlayOverlap(from, before, after, next => groundStep(walker, { ...walker, ...worldPosition(next) }));
-        if (!safe) {
-          if (undoing) play.redo();
-          else play.undo();
-          note = 'Move a little farther away and try again.';
-        } else if (safe !== from) {
-          if (safe.support === GROUND_SUPPORT) lastGround = safe;
-          api.setPlayer(worldPosition(safe));
-        }
+      if (board.parts.length > PLAY_LIMIT) {
+        play.undo();
+        note = 'Build full. Remove a piece to make room.';
       }
+      const from = player(), before = space, after = model();
+      const walker = api.state().player;
+      const canStep = next => groundStep(walker, { ...walker, ...worldPosition(next) });
+      const safe = after.elevation(from.support, from.x, from.y) === null
+        ? landingBelow(from, after, geometry.surfaces, canStep)
+        : clearPlayOverlap(from, before, after, canStep);
+      if (!safe) {
+        if (undoing) play.redo();
+        else play.undo();
+        note = 'Move a little farther away and try again.';
+      } else if (safe !== from) {
+        if (safe.support === GROUND_SUPPORT) lastGround = safe;
+        api.setPlayer(worldPosition(safe));
+      }
+    }
+    if (autosave && board.revision !== lastSave) {
+      lastSave = board.revision;
+      void autosave.save(playLayout(board));
     }
     control('.play-pieces').hidden = Boolean(benchEdit);
     const action = control('[data-bench-action]');
@@ -154,11 +275,12 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     for (const button of tools.querySelectorAll('[data-play-tool]')) {
       button.setAttribute('aria-pressed', String(button.dataset.playTool === tool));
     }
-    const hasWalls = board.parts.some(part => part.walls);
-    const hint = !board.focus ? 'Tap grass to start' : !playTargets(board, tool).length ? 'Tap another floor'
+    const hint = !siteSelected || !board.focus ? 'Tap land or a floor' : !playTargets(board, tool).length ? 'Tap another floor'
       : tool === 'room' ? 'Tap ↑ to stack' : 'Tap + to build';
     const benchHint = benchEdit?.pack ? 'Pack this saved bench?' : 'Tap a saved floor · ' + ['East', 'South', 'West', 'North'][benchEdit?.rotation ?? 1];
-    control('[data-space-status]').textContent = note || (benchEdit ? benchHint : hint + (hasWalls ? ' · Hold wall to remove' : ' · Drag to turn') + ' · Temporary');
+    const movement = navigator.maxTouchPoints ? 'Left drag walks · Right drag turns' : 'Drag to turn';
+    const spacing = !benchEdit && siteSelected && tool === 'slope' && rampGapHint(board);
+    control('[data-play-hint]').textContent = note || spacing || (benchEdit ? benchHint : hint + ' · ' + (board.parts.length ? 'Hold to remove' : movement));
     update();
     api.requestRender();
   }
@@ -167,10 +289,12 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     benchEdit = bench && { ...bench };
     if (!value) pending = null;
     if (value) {
+      siteSelected = false;
       seated = null;
       api.closeMore();
       if (player().support === GROUND_SUPPORT) lastGround = player();
     }
+    following = false;
     tools.hidden = !value;
     dock.toggleAttribute('data-structure-open', value);
     dock.toggleAttribute('data-spatial-open', value);
@@ -229,19 +353,19 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     hold = null;
     api.requestRender();
   }
-  function wallAt(screen, cursor) {
+  function partAt(screen, cursor) {
     const panel = spatialOpeningAt(screen, cursor, geometry.panels);
-    return panel && board.parts.find(part => part.walls && panel.id === 'play/' + part.edge);
+    return panel && board.parts.find(part => panel.id === playPanelId(part));
   }
   viewport.addEventListener('pointerdown', event => {
     cancelHold();
-    if (tools.hidden || benchEdit || !event.isPrimary || event.button !== 0
+    if (tools.hidden || benchEdit || preview || !event.isPrimary || event.button !== 0
       || event.target !== canvas && event.target !== viewport) return;
     model();
     const screen = sceneView(), cursor = screen.pointer(event);
-    const wall = wallAt(screen, cursor);
-    if (!wall) return;
-    hold = { wall, id: event.pointerId, x: event.clientX, y: event.clientY, start: window.performance.now() };
+    const part = partAt(screen, cursor);
+    if (!part) return;
+    hold = { part, id: event.pointerId, x: event.clientX, y: event.clientY, start: window.performance.now() };
     api.requestRender();
   });
   viewport.addEventListener('pointermove', event => {
@@ -254,9 +378,10 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
   window.addEventListener('blur', cancelHold);
 
   function paintHold(ctx, screen) {
-    const corners = hold.wall.walls[0].map(p => screen.project(p));
-    if (!corners.every(Boolean)) return;
-    const progress = Math.min(1, (window.performance.now() - hold.start) / WALL_HOLD_MS);
+    const feedback = playRemovalFeedback(hold.part, screen, window.performance.now() - hold.start);
+    if (!feedback || feedback.progress < 1) api.requestRender();
+    if (!feedback) return;
+    const { progress, corners, radius, at: { x, y } } = feedback;
     ctx.beginPath();
     for (const p of corners) ctx.lineTo(p.x, p.y);
     ctx.closePath();
@@ -264,23 +389,44 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     ctx.strokeStyle = '#ffddaa';
     ctx.fill();
     ctx.stroke();
-    const { x, y } = screen.pointer({ clientX: hold.x, clientY: hold.y });
+    if (!radius) return;
     ctx.beginPath();
-    ctx.arc(x, y, 26, -Math.PI / 2, (progress * 2 - 0.5) * Math.PI);
-    ctx.lineWidth = 5;
+    ctx.arc(x, y, radius, -Math.PI / 2, (progress * 2 - 0.5) * Math.PI);
+    ctx.lineWidth = radius * 5 / 26;
     ctx.stroke();
-    if (progress < 1) api.requestRender();
-    else ctx.fillText('×', x, y);
+
+    if (progress === 1) {
+      const arm = radius * 0.38;
+      ctx.beginPath();
+      ctx.moveTo(x - arm, y - arm);
+      ctx.lineTo(x + arm, y + arm);
+      ctx.moveTo(x + arm, y - arm);
+      ctx.lineTo(x - arm, y + arm);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#482019';
+      ctx.lineWidth = radius * 0.34;
+      ctx.stroke();
+      ctx.strokeStyle = '#fff8df';
+      ctx.lineWidth = radius * 0.19;
+      ctx.stroke();
+    }
   }
 
   function handles(screen) {
+    if (!siteSelected) return [];
     return playTargets(board, tool).map(step => ({ step, at: screen.project(step.pos) })).filter(h => h.at);
   }
+  function landingHandles(screen) {
+    const bounds = canvas.getBoundingClientRect();
+    const bottom = tools.getBoundingClientRect().top - bounds.top;
+    return rampHandles(preview, screen, bounds.width, Math.min(bounds.height, Math.max(110, bottom)));
+  }
   function paintTargets(ctx, screen) {
-    if (tools.hidden || benchEdit || !board.focus) return;
+    if (tools.hidden || benchEdit || !board.parts.length) return;
+    if (preview) return paintRamps(ctx, landingHandles(screen));
     ctx.save();
-    const corners = square(board.focus).map(p => screen.project(p));
-    if (corners.every(Boolean)) {
+    const corners = siteSelected && board.focus ? square(board.focus).map(p => screen.project(p)) : null;
+    if (corners?.every(Boolean)) {
       ctx.beginPath();
       for (const p of corners) ctx.lineTo(p.x, p.y);
       ctx.closePath();
@@ -324,39 +470,73 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
         point, support, rotation: benchEdit.rotation ?? 1 });
       return true;
     }
-    if (hold?.id === event.pointerId && window.performance.now() - hold.start >= WALL_HOLD_MS) {
-      if (wallAt(screen, cursor) === hold.wall) {
-        play.removeWall(hold.wall);
-        refresh('Wall removed · Undo to restore');
+    if (preview) {
+      const step = pickLanding(landingHandles(screen), cursor);
+      refresh(step ? play.add(step) : null);
+      return true;
+    }
+    if (hold?.id === event.pointerId && window.performance.now() - hold.start >= REMOVE_HOLD_MS) {
+      if (partAt(screen, cursor) === hold.part) {
+        const part = hold.part;
+        play.remove(part);
+        const name = part.floor ? 'Floor' : part.slope ? 'Ramp' : 'Wall';
+        refresh(name + ' removed · Undo to restore');
       }
       cancelHold();
       return true;
     }
     cancelHold();
     const distance = h => Math.hypot(h.at.x - cursor.x, h.at.y - cursor.y);
+    let tappedRamp;
     const nearest = handles(screen).sort((a, b) => distance(a) - distance(b))[0];
-    const wall = wallAt(screen, cursor);
-    if (nearest && distance(nearest) <= (wall ? 15 : 22)) play.add(nearest.step);
-    else if (wall) {
+    const wall = partAt(screen, cursor)?.walls;
+    let note;
+    if (nearest && distance(nearest) <= (wall ? 15 : 22)) {
+      if (nearest.step.ramps) {
+        const { choices, message } = rampChoices(nearest.step, ground);
+        if (choices && (choices.length === 2 || choices[0].next.z < board.focus.z)) {
+          following = false;
+          preview = choices;
+          control('[data-play-hint]').textContent = choices.length === 2
+            ? 'Tap ↑ or ↓ · Tap away to cancel' : 'Down only · Tap ↓ or tap away to cancel';
+          api.requestRender();
+          return true;
+        }
+        note = message || play.add(choices[0]);
+      } else note = play.add(nearest.step);
+    } else if (wall) {
       refresh('Hold this wall, then release to remove it.');
       return true;
     } else {
       const hit = screen.surfaceHit(ray, geometry.surfaces.filter(s => s.id.startsWith('play/')));
+      const onPanel = id => Math.abs((space.elevation(id, hit.x, hit.y) ?? Infinity) - hit.z) < 0.01;
       const ramp = hit && board.parts.find(part => part.slope &&
-        Math.abs((space.elevation('play/' + part.edge, hit.x, hit.y) ?? Infinity) - hit.z) < 0.01);
+        (onPanel('play/' + part.edge) || part.approach && onPanel('play/approach/' + part.edge)));
       const floor = hit && board.floors.find(f => Math.abs(f.x - hit.x) <= BAY / 2 && Math.abs(f.y - hit.y) <= BAY / 2 && Math.abs(f.z - hit.z) < 1);
-      if (ramp) board.focus = ramp.landing;
-      else if (floor) board.focus = floor;
+      const entry = hit && !floor && !ramp && board.parts.find(part => part.entries &&
+        part.entries.some((drop, i) => drop && onPanel('play/' + entryId(part.floor, i))));
+      tappedRamp = ramp;
+      if (ramp) board.focus = board.floors.find(f => sameTile(f, ramp.landing)) ?? board.focus;
+      else if (floor || entry) board.focus = floor || entry.floor;
       else {
         const point = spatialGroundHit(ray, ground, player().z);
         if (!point || ground(point.x, point.y)?.walkable === false) {
           refresh('Tap grass or a floor.');
           return true;
         }
-        play.seed(point, tool);
+        if (ground(point.x, point.y)?.valley && spaceDistance(player(), point) > BAY * 2) {
+          refresh('Move closer to start here, or extend a floor.');
+          return true;
+        }
+        note = play.seed(point, tool);
       }
     }
-    refresh();
+    if (!note) {
+      siteSelected = Boolean(board.focus);
+      following = false;
+    }
+    refresh(note);
+    selectedRamp = tappedRamp;
     return true;
   }
   function line(ctx, a, b, color, width, view) {
@@ -427,6 +607,14 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
         return next;
       };
       const result = step(x, y) ?? step(x, from.y) ?? step(from.x, y) ?? from;
+      if (!tools.hidden && !benchEdit && (result.x !== from.x || result.y !== from.y)) {
+        following = true;
+        cancelHold();
+        // Only retire stale handles while walking. Tapping can still extend any visible site.
+        const away = siteSelected && board.focus && spaceDistance(result, board.focus) > 3 * BAY;
+        if (away) siteSelected = false;
+        if (preview || away) refresh();
+      }
       if (result.support === GROUND_SUPPORT) lastGround = result;
       return { ...p, ...worldPosition(result) };
     },
@@ -440,7 +628,11 @@ export function createForestSpatialScene(api, { read, submit, ground, obstacles 
     plantingClick: tap,
     plantingKey(event) {
       if (tools.hidden) return false;
-      if (event.key === 'Escape') { open(false); return true; }
+      if (event.key === 'Escape') {
+        if (preview) refresh();
+        else open(false);
+        return true;
+      }
       if (benchEdit || !(event.ctrlKey || event.metaKey)) return false;
       const key = event.key.toLowerCase();
       const undoing = key === 'z' && !event.shiftKey;

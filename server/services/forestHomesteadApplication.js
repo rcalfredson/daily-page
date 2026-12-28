@@ -50,12 +50,13 @@ export function buildForestHomesteadApplication({ enabled = forestHomesteadDevel
       return { site: plan.parking, forestId: record.forestId, terrainToken: record.terrainToken };
     },
     async mutate({ ownerUserId, command }) {
-      if (command?.action === 'spatial-edit' && !spatialEnabled(ownerUserId)) throw new ForestHomesteadError('HOME_DISABLED');
+      if (['spatial-edit', 'play-save'].includes(command?.action) && !spatialEnabled(ownerUserId)) throw new ForestHomesteadError('HOME_DISABLED');
       if (typeof command?.action === 'string' && command.action.startsWith('structure-') && !enabled(ownerUserId)) {
         throw new ForestHomesteadError('HOME_DISABLED');
       }
       await authorize(ownerUserId);
-      return decorate(ownerUserId, await service.mutate({ ownerUserId, command }));
+      const result = await service.mutate({ ownerUserId, command });
+      return command?.action === 'play-save' ? result : decorate(ownerUserId, result);
     }
   };
 }
