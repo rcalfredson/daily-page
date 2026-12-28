@@ -1,11 +1,46 @@
 import { playRemovalFeedback, rampHandles } from '../public/js/forest-spatial-scene.js';
-import { BAY, deckBankSample, STOREY, REACH_HINT, targetInReach, withinBuildReach, removalInReach, rampChoices, clearPlayOverlap, createPlayBuild, landingBelow, playLayout, validPlayLayout, playRecord, playTargets } from '../public/js/forest-play-build.js';
+import { BAY, deckBankSample, STOREY, REACH_HINT, targetInReach, withinBuildReach, removalInReach, rampFloorTargets, rampChoices, clearPlayOverlap, createPlayBuild, landingBelow, playLayout, validPlayLayout, playRecord, playTargets } from '../public/js/forest-play-build.js';
 import { emptySpatialBuild, spatialBuildSpace, spatialGeometry } from '../public/js/forest-spatial-construction.js';
 
 describe('forest play building', () => {
   const origin = { x: 0, y: 0, z: 0 };
   const saved = emptySpatialBuild(0);
   const descending = (board, index) => playTargets(board, 'slope')[index].ramps.find(r => r.next.z < board.focus.z);
+  it('rebuilds missing floors at either level end of a saved ramp', () => {
+    for (const direction of [0, 1, 2, 3]) {
+      const play = createPlayBuild();
+      play.seed(origin, 'tile');
+      play.add(playTargets(play.board, 'slope')[direction].ramps[0]);
+      const [start, ramp, end] = play.board.parts;
+      expect(rampFloorTargets(play.board, ramp)).toEqual([]);
+      play.remove(end);
+      expect(rampFloorTargets(play.board, ramp).map(t => t.next)).toEqual([ramp.landing]);
+      play.remove(start);
+      const restored = createPlayBuild(playLayout(play.board));
+      const { board } = restored;
+      const options = () => rampFloorTargets(board, board.parts[0]);
+      expect(options().length).toBe(2);
+      for (const floor of [ramp.source, ramp.landing]) {
+        const step = options()[0];
+        expect(step.next).toEqual(floor);
+        expect(targetInReach(step.pos, step)).toBeTrue();
+        expect(restored.add(step)).toBeUndefined();
+        expect(board.focus).toEqual(floor);
+        expect(validPlayLayout(playLayout(board))).toBeTrue();
+      }
+      expect(options()).toEqual([]);
+      const build = playRecord(saved, board);
+      const space = spatialBuildSpace(build, () => ({ walkable: false, z: 0 }));
+      const from = { ...ramp.source, support: build.surfaces[1].id, radius: 12 };
+      const across = space.traverse(from, ramp.landing.x, ramp.landing.y);
+      expect(across?.support).toBe(build.surfaces[2].id);
+      if (across) expect(space.traverse(across, from.x, from.y)).toEqual(from);
+      restored.undo();
+      expect(options().length).toBe(1);
+      restored.redo();
+      expect(options()).toEqual([]);
+    }
+  });
   it('crosses a dry bank at a deck corner both ways without opening the water', () => {
     const floor = { ...origin, z: 0.25 };
     const record = playRecord(saved, { parts: [{ floor }] });

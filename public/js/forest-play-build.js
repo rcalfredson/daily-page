@@ -144,6 +144,15 @@ export function rampGapHint({ focus, floors }) {
   return null;
 }
 
+export function rampFloorTargets(board, ramp) {
+  const [dx, dy] = directions[ramp.direction];
+  return [ramp.source, ramp.landing].flatMap((next, i) => {
+    if (board.floors.some(f => overlaps(f, next)) || inRamp(board, next)) return [];
+    const offset = i ? -half : half;
+    return [{ pos: shift(next, dx * offset, dy * offset), next, parts: [{ floor: next }], repair: ramp }];
+  });
+}
+
 export function playTargets(board, tool) {
   const p = board.focus;
   if (!p) return [];
@@ -384,7 +393,7 @@ export function createPlayBuild(layout, ground) {
     sync(step.next, step.base);
   }
   function add(step) {
-    const source = board.parts.find(part => sameTile(part.floor, board.focus));
+    const source = !step.repair && board.parts.find(part => sameTile(part.floor, board.focus));
     const ramp = step.parts?.find(part => part.slope);
     for (const part of step.parts ?? []) {
       if (!part.floor || part.posts || part.footings) continue;
@@ -394,7 +403,7 @@ export function createPlayBuild(layout, ground) {
       const nearLand = site ? part.floor.z - site.high <= RISE + LIP : part.floor.z === board.base.z;
       if (ramp && ramp.landing.z >= ramp.source.z) continue;
       // A floor extended from an elevated span can itself reach land.
-      if (site && !ramp?.approach && part.floor.z - site.high <= STOREY) {
+      if (site && !ramp?.approach && !(step.repair?.approach && part.floor === step.repair.landing) && part.floor.z - site.high <= STOREY) {
         part.entries = fitEntries(part.floor, ground);
       }
       if (nearLand || ramp?.approach || part.entries || (!ramp && source?.footings)) {
