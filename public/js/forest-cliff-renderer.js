@@ -317,6 +317,8 @@ export function valleyTreeClearance(panels) {
   };
 }
 
+const frameRadius = 3;
+
 function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, spatial) {
   const { cliff } = edge, model = mesh();
   const owner = spatial?.owner;
@@ -656,7 +658,7 @@ function scenery(edge, seed, trees, terrainRocks, worldSeed, pieces, structure, 
   const faded = mesh();
   if (spatial) {
     for (const { from, to } of spatial.members) {
-      model.timber(locate(from, from.z), locate(to, to.z), 3, [0.57, 0.41, 0.25]);
+      model.timber(locate(from, from.z), locate(to, to.z), frameRadius, [0.57, 0.41, 0.25]);
     }
     for (const { id, corners, faces, normal } of spatial.panels) {
       const face = spatial.fade.has(id) ? faded : model;
@@ -758,6 +760,50 @@ const away = unit([-SUN[0], 0, -SUN[2]]);
 const crosswise = [-away[2], 0, away[0]];
 const contactWidth = 25, contactLength = 19, contactOffset = 2.6;
 
+// Play panels have a timber along each edge. Ease each boot up before
+// its sole reaches the beam, without introducing steps in the walking mesh.
+const bootReach = frameRadius + 3.8; // half-diagonal of the sole plus timber
+const fadeDistance = 4;
+
+export function panelBootLift(panel, x, y, elevation, maxStep = Infinity) {
+  let lift = 0;
+  for (const [i, a] of panel.corners.entries()) {
+    const b = panel.corners[(i + 1) % panel.corners.length];
+    const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    const length2 = dx * dx + dy * dy;
+    if (!length2) continue;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / length2));
+    const distance = Math.hypot(x - a.x - t * dx, y - a.y - t * dy);
+    if (distance >= bootReach + fadeDistance || a.z + t * dz > elevation + maxStep) continue;
+    const weight = Math.min(1, (bootReach + fadeDistance - distance) / fadeDistance);
+    const top = a.z + t * dz + frameRadius * Math.sqrt(1 + dz * dz / length2);
+    lift = Math.max(lift, (top - elevation) * weight * weight * (3 - 2 * weight));
+  }
+  return lift;
+}
+
+// A foot can cross the rim before the walker changes support. Cache the
+// broad bounds with the scenery so grass travel skips distant panel edges.
+export function createBootLift(panels) {
+  const padding = bootReach + fadeDistance;
+  const frames = panels.filter(p => p.plane && p.id.startsWith('play/')).map(panel => {
+    const xs = panel.corners.map(p => p.x), ys = panel.corners.map(p => p.y);
+    return { panel, left: Math.min(...xs) - padding, right: Math.max(...xs) + padding,
+      top: Math.min(...ys) - padding, bottom: Math.max(...ys) + padding };
+  });
+  return (x, y, elevation, support) => {
+    let lift = 0;
+    for (const { panel, left, right, top, bottom } of frames) {
+      if (x < left || x > right || y < top || y > bottom) continue;
+      if (support === panel.id) return panelBootLift(panel, x, y, elevation);
+      if (!support || support === 'ground') {
+        lift = Math.max(lift, panelBootLift(panel, x, y, elevation, panel.stepHeight ?? 0.4));
+      }
+    }
+    return lift;
+  };
+}
+
 // Project the soft contact mask onto the actual walking triangles. Sharing
 // joints carries it across landings while the mesh clips it at open edges.
 export function panelContactVertices(base, origin, panels, support) {
@@ -829,7 +875,7 @@ export function createCliffRenderer(canvas) {
 
   const treeShadowBuffer = gl.createBuffer();
   let treeShadowCount = 0;
-  let walkingPanels = [];
+  let walkingPanels = [], bootLift = createBootLift([]);
   function drawContact(base, cliff, opacity, support) {
     const projected = support && support !== 'ground' && panelContactVertices(base, cliff.origin, walkingPanels, support);
     const vertices = projected || contactVertices(base, cliff);
@@ -945,6 +991,7 @@ export function createCliffRenderer(canvas) {
     build(edge, seed, trees, rocks, worldSeed, pieces = [], structure = { posts: [], coverings: [] }, spatial) {
       const scene = scenery(edge, seed, trees, rocks, worldSeed, pieces, structure, spatial);
       walkingPanels = spatial?.panels ?? [];
+      bootLift = createBootLift(walkingPanels);
       const origin = (spatial?.landscape || spatial?.owner) && edge.cliff.origin;
       grainOrigin = spatial?.owner
         ? [(origin.x * 0.625) % 256, (origin.y * 0.625) % 256] : [origin?.x ?? 0, origin?.y ?? 0];
@@ -1083,7 +1130,8 @@ export function createCliffRenderer(canvas) {
         const avatar = mesh();
         const avatarPose = mounted ? { ...pose, motion: { ...pose.motion, facingRadians: cart.heading },
           gesture: null, sitting: false, mounted: true } : pose;
-        paintCliffAvatar(avatar, base, avatarPose);
+        paintCliffAvatar(avatar, base, avatarPose, !mounted && !pose.sitting && ((x, y) =>
+          bootLift(x + cliff.origin.x, y + cliff.origin.y, base[1], player.support)));
         gl.uniform1f(uniforms.modelOpacity, opacity);
         draw(actorBuffer, upload(actorBuffer, avatar.vertices, gl.DYNAMIC_DRAW));
         gl.uniform1f(uniforms.modelOpacity, 1);

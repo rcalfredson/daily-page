@@ -1,5 +1,5 @@
 import { buildCameraFocus, forestSpatialOrbit, ownerPlanView, spatialGroundHit, spatialPlanView } from '../public/js/forest-spatial-view.js';
-import { orthographicRay, panelContactVertices, projectCliffPoint, rayFromCliffPoint } from '../public/js/forest-cliff-renderer.js';
+import { createBootLift, orthographicRay, panelBootLift, panelContactVertices, projectCliffPoint, rayFromCliffPoint } from '../public/js/forest-cliff-renderer.js';
 import { spatialPanel } from '../public/js/forest-spatial-panels.js';
 import { spatialStudyGround } from '../public/js/forest-spatial-study-ground.js';
 
@@ -9,6 +9,35 @@ describe('forest spatial view', () => {
     expect(buildCameraFocus(player, { x: 40, y: 0, z: 48 })).toEqual({ x: 20, y: 0, z: 44 });
     expect(buildCameraFocus(player, { x: 800, y: 0, z: 40 })).toEqual({ x: 768, y: 0, z: 40 });
     expect(buildCameraFocus(player, player)).toEqual(player);
+  });
+
+  it('steps each boot onto raised trim without double lifting at corners or seams', () => {
+    const floor = spatialPanel('play/deck', [{ x: 0, y: 0, z: 48 }, { x: 80, y: 0, z: 48 },
+      { x: 80, y: 80, z: 48 }, { x: 0, y: 80, z: 48 }]);
+    expect(panelBootLift(floor, 40, 40, 48)).toBe(0);
+    expect(panelBootLift(floor, 40, 9, 48)).toBeGreaterThan(0);
+    expect(panelBootLift(floor, 40, 9, 48)).toBeLessThan(3);
+    expect(panelBootLift(floor, 40, 3, 48)).toBe(3);
+    expect(panelBootLift(floor, 0, 0, 48)).toBe(3);
+    const ramp = spatialPanel('play/ramp', [{ x: -160, y: 0, z: 0 }, floor.corners[0],
+      floor.corners[3], { x: -160, y: 80, z: 0 }]);
+    expect(panelBootLift(ramp, 0, 40, 48)).toBe(3);
+    expect(panelBootLift(ramp, -80, 0, 24)).toBeCloseTo(3 * Math.hypot(1, .3));
+  });
+
+  it('clears the outer frame from grass in either direction without lifting under a high deck', () => {
+    const deck = z => spatialPanel('play/' + z, [[0, 0], [80, 0], [80, 80], [0, 80]]
+      .map(([x, y]) => ({ x, y, z })));
+    const floor = deck(.25);
+    floor.stepHeight = 6.25;
+    const lift = createBootLift([deck(48), floor]);
+    expect(lift(-12, 40, 0, 'ground')).toBe(0);
+    expect(lift(-9, 40, 0, 'ground')).toBeGreaterThan(0);
+    expect(lift(-2, 40, 0, 'ground')).toBe(3.25);
+    expect(lift(2, 40, .25, floor.id) + .25).toBe(3.25);
+    expect(lift(2, 40, 0, 'ground')).toBe(3.25);
+    expect(lift(40, 40, 0, 'ground')).toBe(0);
+    expect(createBootLift([deck(48)])(-2, 40, 0, 'ground')).toBe(0);
   });
 
   it('keeps the boot shadow on a ramp and its landing across a seam above another floor', () => {

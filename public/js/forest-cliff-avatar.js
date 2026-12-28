@@ -7,7 +7,7 @@ const profileColors = profile => Object.fromEntries(Object.entries(profile)
   .map(([part, hex]) => [part, [1, 3, 5].map(i => Math.min(1, Number.parseInt(hex.slice(i, i + 2), 16) / 235))]));
 const defaultColors = profileColors(FOREST_HUMANOID_PROFILES.player);
 
-export function paintCliffAvatar(mesh, base, { motion, gesture, reducedMotion, sitting, mounted, profile }) {
+export function paintCliffAvatar(mesh, base, { motion, gesture, reducedMotion, sitting, mounted, profile }, bootLift) {
   const colors = profile ? profileColors(profile) : defaultColors;
   const heading = gesture?.facingRadians ?? motion.facingRadians;
   const c = Math.cos(heading), s = Math.sin(heading);
@@ -40,7 +40,9 @@ export function paintCliffAvatar(mesh, base, { motion, gesture, reducedMotion, s
 
   for (const side of [-1, 1]) {
     const step = side < 0 ? gait.leftForward : gait.rightForward;
-    const lift = gait.moving ? Math.max(0, side * Math.sin(motion.stepPhase)) * (gait.running ? 3 : 2) : 0;
+    const strideLift = gait.moving ? Math.max(0, side * Math.sin(motion.stepPhase)) * (gait.running ? 3 : 2) : 0;
+    const sole = bootLift && at(step + 1, side * legSide, 0);
+    const lift = strideLift + (sole ? bootLift(sole[0], sole[2]) : 0);
     const ankle = seat ? [front + 3, mounted ? 17 : 2.5] : [step, 2.5 + lift];
     const knee = seat ? [front + 2.8, hip - 0.5] : [step * .55 + .55, 9 + lift * .45];
     limb([center, hip], knee, side * legSide, 4.6, colors.legs);
