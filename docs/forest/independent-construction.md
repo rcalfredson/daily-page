@@ -9,6 +9,9 @@ available through **Menu → Home & building → Build → Build space**.
 ## Two ways to build
 
 - **Floor** starts with one tile. Tap a + on an edge to extend that floor.
+  For a flat roof, select **Floor**, tap a wall, then tap the + on the
+  side you want to cover. Extend from that panel across the room. These
+  panels double as a walkable upper floor and add no tower posts.
   Pick **Wall** or **Ramp** and tap a + to attach it to the highlighted tile.
 - **Tower** starts with an open storey. Tap ↑ to stack another. Try a single
   storey and a ramp down to the grass, then choose **Done** and walk up.

@@ -215,6 +215,15 @@ function createGrid(BAY, version) {
   }
 
   function playTargets(board, tool) {
+    if (tool === 'tile' && board.selectedWall) {
+      const { source, direction } = board.selectedWall;
+      const [x, y] = directions[direction];
+      const top = shift(source, 0, 0, STOREY);
+      const pos = shift(top, x * half, y * half);
+      return [top, shift(top, x * BAY, y * BAY)]
+        .filter(next => !board.floors.some(f => overlaps(f, next)) && !inRamp(board, next))
+        .map(next => ({ pos, next, wallTop: true, parts: [{ floor: next }] }));
+    }
     if (board.selectedRamp) {
       if (tool === 'tile') return rampFloorTargets(board, board.selectedRamp);
       if (version === 3) return tool === 'slope' ? segmentEnds(board, board.selectedRamp) : [];
@@ -468,6 +477,7 @@ function createGrid(BAY, version) {
       if (step.removed) board.parts.splice(step.index, 1);
       else board.parts.push(...step.parts);
       sync(step.next, step.base);
+      board.selectedWall = null;
       board.selectedRamp = step.segment && !sameTile(board.focus, step.next) ? step.parts[0] : null;
     }
     function add(step) {
@@ -478,6 +488,8 @@ function createGrid(BAY, version) {
         const site = ground && footprintAt(part.floor, ground);
         if (ground && !site) return 'Land not loaded. Move closer and retry.';
         if (site && site.high > part.floor.z + LIP) return 'The hillside rises here. Try a higher floor.';
+        // Wall tops already support the panel, even over uneven terrain.
+        if (step.wallTop) continue;
         const nearLand = site ? part.floor.z - site.high <= RISE + LIP : part.floor.z === board.base.z;
         if (ramp && ramp.landing.z >= ramp.source.z) continue;
         // A floor extended from an elevated span can itself reach land.
@@ -489,7 +501,7 @@ function createGrid(BAY, version) {
         }
       }
       future.length = 0;
-      apply({ ...step, previousRamp: board.selectedRamp, previous: board.focus, base: board.base });
+      apply({ ...step, previousRamp: board.selectedRamp, previousWall: board.selectedWall, previous: board.focus, base: board.base });
     }
     function seed(p, tool, player) {
       const base = board.base;
@@ -534,6 +546,7 @@ function createGrid(BAY, version) {
         else board.parts.splice(-step.parts.length);
         sync(step.previous, step.base);
         board.selectedRamp = step.previousRamp;
+        board.selectedWall = step.previousWall;
       },
       redo() { if (future.length) apply(future.pop()); }
     };

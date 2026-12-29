@@ -6,6 +6,57 @@ describe('forest play building', () => {
   const origin = { x: 0, y: 0, z: 0 };
   const saved = emptySpatialBuild(0);
   const descending = (board, index) => playTargets(board, 'slope')[index].ramps.find(r => r.next.z < board.focus.z);
+  it('spans a room from a wall top without interior posts and keeps both levels walkable', () => {
+    for (const version of [2, 3]) {
+      const grid = playGrid({ version });
+      const ground = () => ({ z: 0 });
+      const play = grid.createPlayBuild(null, ground);
+      const { board } = play;
+      play.seed(origin, 'tile');
+      play.add(grid.playTargets(board, 'tile')[1]);
+      play.add(grid.playTargets(board, 'wall')[0]);
+      const wall = board.parts.at(-1);
+      board.selectedWall = wall;
+      const [inside, outside] = grid.playTargets(board, 'tile');
+      expect(inside.next).toEqual({ x: 0, y: grid.BAY, z: 48.25 });
+      expect(outside.next).toEqual({ x: grid.BAY, y: grid.BAY, z: 48.25 });
+      for (const step of [inside, outside]) {
+        expect(grid.targetInReach({ ...step.pos, x: step.pos.x + 120, z: 16.25 }, step)).toBeTrue();
+        expect(grid.targetInReach({ ...step.pos, x: step.pos.x + 121, z: 16.25 }, step)).toBeFalse();
+      }
+      play.add(inside);
+      expect(board.focus).toEqual(inside.next);
+      play.undo();
+      expect(board.selectedWall).toBe(wall);
+      play.redo();
+      expect(board.selectedWall).toBeNull();
+      play.add(grid.playTargets(board, 'tile').find(t => t.next.y === 0));
+      const layout = grid.playLayout(board);
+      expect(layout.pieces.slice(-2)).toEqual([['floor', 0, 1, 8, 0], ['floor', 0, 0, 8, 0]]);
+      const restored = grid.createPlayBuild(layout).board;
+      restored.selectedWall = restored.parts[2];
+      expect(grid.playTargets(restored, 'tile').map(t => t.next)).toEqual([outside.next]);
+      const space = spatialBuildSpace(grid.playRecord(saved, restored), ground);
+      for (const start of [restored.floors[0], restored.focus]) {
+        const from = { ...start, radius: 12, support: grid.playPanelId({ floor: start }) };
+        expect(space.traverse(from, 0, grid.BAY)?.z).toBe(start.z);
+      }
+    }
+  });
+
+  it('reserves clearance for ramps and checks terrain before placing a wall-top floor', () => {
+    const grid = playGrid({ version: 3 });
+    const layout = { version: 3, origin: [0, 0, 0.25], focus: 0, pieces: [
+      ['floor', 0, 0, 0, 0], ['wall', 0, 0, 0, 0], ['short-ramp', 2, 0, 0, 2, 0.25]
+    ] };
+    const play = grid.createPlayBuild(layout, () => ({ z: 50 }));
+    play.board.selectedWall = play.board.parts[1];
+    const targets = grid.playTargets(play.board, 'tile');
+    expect(targets.map(t => t.next.x)).toEqual([0]);
+    expect(play.add(targets[0])).toContain('hillside');
+    expect(grid.playLayout(play.board)).toEqual(layout);
+  });
+
   it('stacks parallel ramps a storey apart and walks both levels after reload', () => {
     for (const version of [2, 3]) {
       const grid = playGrid({ version });

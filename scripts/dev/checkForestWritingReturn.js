@@ -848,6 +848,21 @@ try {
       await tapWorld([-60, 12.25, 0], pointerType);
       await waitFor(count + ' === 2 && ' + saved);
       assert.deepEqual(playBuild.layout.pieces[2].slice(0, 4), ['floor', -2, 0, 2]);
+      // Cap the landing from a wall without adding a tower.
+      selectedFloor = { x: -80, y: 0, z: 12.25 };
+      await click('[data-play-tool="wall"]');
+      await painted();
+      await tapWorld([-80, 12.25, 20], pointerType);
+      await waitFor(saved);
+      await click('[data-play-tool="tile"]');
+      await painted();
+      await tapWorld([-80, 36.25, 20], pointerType);
+      await waitFor(status + ".includes('at wall top')");
+      selectedFloor = { x: -80, y: 20, z: 36.25 };
+      await painted();
+      await tapWorld([-80, 60.25, 0], pointerType);
+      await waitFor(count + ' === 3 && ' + saved);
+      assert.deepEqual(playBuild.layout.pieces.at(-1), ['floor', -2, 0, 10, 0]);
       selectedFloor = null;
       // Give the separate traversal fixture an unobstructed approach.
       playBuild = undefined;
