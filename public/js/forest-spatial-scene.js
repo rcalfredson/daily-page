@@ -301,11 +301,13 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     for (const button of tools.querySelectorAll('[data-play-tool]')) {
       button.setAttribute('aria-pressed', String(button.dataset.playTool === tool));
     }
-    const hint = !siteSelected || !selection() ? 'Tap land or a floor' : !targets().length ? 'Tap another floor'
+    const selected = siteSelected && selection();
+    const options = selected && targets();
+    const hint = !selected ? 'Tap land or a floor' : !options.length ? 'Tap another floor'
       : tool === 'room' ? 'Tap ↑ to stack' : 'Tap + to build';
     const benchHint = benchEdit?.pack ? 'Pack this saved bench?' : 'Tap a saved floor · ' + ['East', 'South', 'West', 'North'][benchEdit?.rotation ?? 1];
     const movement = navigator.maxTouchPoints ? 'Left drag walks · Right drag turns' : 'Drag to turn';
-    const spacing = !benchEdit && siteSelected && tool === 'slope' && rampGapHint(board);
+    const spacing = !benchEdit && tool === 'slope' && options?.length === 0 && rampGapHint(board);
     clearNoteOnWalk = Boolean(note);
     control('[data-play-hint]').textContent = note || spacing || (benchEdit ? benchHint : hint + ' · ' + (board.parts.length ? 'Hold to remove' : movement));
     update();

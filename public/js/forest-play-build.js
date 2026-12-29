@@ -56,7 +56,23 @@ function createGrid(BAY, version) {
   const square = p => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => shift(p, x * half, y * half));
   const side = (p, x, y) => [-1, 1].map(s => shift(p, half * (x - s * y), half * (y + s * x)));
   const overlaps = (a, b) => a.x === b.x && a.y === b.y && Math.abs(a.z - b.z) < STOREY;
-  const inRamp = (board, at) => board.parts.some(part => part.cells?.some(cell => overlaps(cell, at)));
+  // A bay's reserved heights lose the correlation between elevation and
+  // position. For aligned ramps the signed gap varies linearly, so checking
+  // both ends proves clearance across the entire shared footprint.
+  function stacked(a, b) {
+    if (!a?.slope || !b?.slope) return false;
+    const sameColumn = (p, q) => p.x === q.x && p.y === q.y;
+    if (sameColumn(a.source, b.landing) && sameColumn(a.landing, b.source)) {
+      return separated(a.source.z - b.landing.z, a.landing.z - b.source.z);
+    }
+    return sameColumn(a.source, b.source) && sameColumn(a.landing, b.landing)
+      && separated(a.source.z - b.source.z, a.landing.z - b.landing.z);
+  }
+  function separated(start, end) {
+    return Math.min(start, end) >= STOREY || Math.max(start, end) <= -STOREY;
+  }
+  const inRamp = (board, at, candidate) => board.parts.some(part =>
+    part.cells?.some(cell => overlaps(cell, at)) && !stacked(candidate, part));
   const edgeKey = (a, b) => [key(a), key(b)].sort().join('|');
 
   function wallPart(source, direction) {
@@ -168,7 +184,7 @@ function createGrid(BAY, version) {
       if (occupied(edgeKey(p, neighbor))) continue;
       if (tool === 'wall') {
         targets.push({ pos, next: p, parts: [wallPart(p, direction)] });
-      } else if (!full(neighbor) && !inRamp(board, neighbor)) {
+      } else if (!full(neighbor) && (tool === 'slope' || !inRamp(board, neighbor))) {
         if (tool === 'slope') {
           // A floor one empty bay away leaves no room for a normal ramp.
           // Otherwise keep the usual run and snap each direction independently.
@@ -176,7 +192,7 @@ function createGrid(BAY, version) {
           const bays = full(close) ? 1 : standardRun;
           const option = (rise, run = bays) => {
             const ramp = rampPart(p, direction, rise, run);
-            if (ramp.cells.some(cell => full(cell) || inRamp(board, cell)) || inRamp(board, ramp.landing) || occupied(ramp.exit)) return null;
+            if (ramp.cells.some(cell => full(cell) || inRamp(board, cell, ramp)) || inRamp(board, ramp.landing) || occupied(ramp.exit)) return null;
             const next = ramp.landing;
             const existing = full(next);
             if (existing && !board.floors.some(f => sameTile(f, next))) return null;
@@ -245,16 +261,21 @@ function createGrid(BAY, version) {
     if (!Array.isArray(origin) || origin.length !== 3 || !origin.every(Number.isFinite)
       || !origin.slice(0, 2).every(Number.isSafeInteger) || Math.abs(origin[2]) > 10000) return null;
     const base = { x: origin[0], y: origin[1], z: origin[2] };
-    const parts = [], floors = [], edges = new Set(), cells = new Set();
-    function reserve(points) {
+    const parts = [], floors = [], edges = new Set(), cells = new Map();
+    function reserve(points, ramp) {
       // A shallow ramp occupies two nearby heights in the same bay. Check
       // the entire piece against earlier pieces before reserving either height.
       for (const p of points) {
         for (let offset = -STOREY + RISE; offset < STOREY; offset += RISE) {
-          if (cells.has(key(shift(p, 0, 0, offset)))) return false;
+          const prior = cells.get(key(shift(p, 0, 0, offset)));
+          if (prior?.some(other => !stacked(ramp, other))) return false;
         }
       }
-      for (const p of points) cells.add(key(p));
+      for (const p of points) {
+        const id = key(p);
+        if (!cells.has(id)) cells.set(id, []);
+        cells.get(id).push(ramp);
+      }
       return true;
     }
     for (const item of pieces) {
@@ -291,7 +312,7 @@ function createGrid(BAY, version) {
         if (edges.has(part.edge) || edges.has(part.exit)) return null;
         edges.add(part.edge);
         if (part.exit) edges.add(part.exit);
-        if (part.cells && !reserve(part.cells)) return null;
+        if (part.cells && !reserve(part.cells, part)) return null;
         parts.push(part);
       }
     }

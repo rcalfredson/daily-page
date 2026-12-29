@@ -6,6 +6,58 @@ describe('forest play building', () => {
   const origin = { x: 0, y: 0, z: 0 };
   const saved = emptySpatialBuild(0);
   const descending = (board, index) => playTargets(board, 'slope')[index].ramps.find(r => r.next.z < board.focus.z);
+  it('stacks parallel ramps a storey apart and walks both levels after reload', () => {
+    for (const version of [2, 3]) {
+      const grid = playGrid({ version });
+      const layout = { version, origin: [0, 0, 0.25], focus: 2, pieces: [
+        ['floor', 0, 0, 0, 0], [version === 3 ? 'ramp-4' : 'ramp', 0, 0, 0, 0, 1],
+        ['floor', 160 / grid.BAY + 1, 0, 8, 0], ['floor', 0, 0, 8, 0]
+      ] };
+      const play = grid.createPlayBuild(layout);
+      const east = grid.playTargets(play.board, 'slope').find(t => t.pos.x > 0);
+      expect(east).toBeDefined();
+      if (!east) continue;
+      const { choices } = grid.rampChoices(east, () => ({ z: 0 }), play.board.focus);
+      expect(choices.map(c => c.next.z)).toEqual([96.25]);
+      play.add(choices[0]);
+      const savedLayout = grid.playLayout(play.board);
+      expect(validPlayLayout(savedLayout)).toBeTrue();
+      const { board } = grid.createPlayBuild(savedLayout);
+      const build = grid.playRecord(saved, board);
+      const space = spatialBuildSpace(build, () => ({ z: 0 }));
+      for (const start of [board.floors[0], board.floors[2]]) {
+        const from = { ...start, radius: 12, support: grid.playPanelId({ floor: start }) };
+        const top = space.traverse(from, board.focus.x, 0);
+        expect(top?.z).toBe(start.z + STOREY);
+        if (top) expect(space.traverse(top, 0, 0)).toEqual(from);
+      }
+    }
+  });
+
+  it('joins an existing landing above a reverse-built ramp and rejects intersecting spans', () => {
+    const layout = { version: 3, origin: [0, 0, 0.25], focus: 0, pieces: [
+      ['ramp-4', 5, 0, 8, 2, -1], ['floor', 0, 0, 8, 0], ['floor', 5, 0, 16, 0]
+    ] };
+    const grid = playGrid(layout);
+    const play = grid.createPlayBuild(layout);
+    const east = grid.playTargets(play.board, 'slope').find(t => t.pos.x > 0);
+    expect(east.ramps.length).toBe(1);
+    expect(east.ramps[0].parts.length).toBe(1);
+    play.add(east.ramps[0]);
+    expect(validPlayLayout(grid.playLayout(play.board))).toBeTrue();
+
+    const lower = layout.pieces[0];
+    for (const blocked of [
+      ['ramp-4', 0, 0, 7, 0, 1], // parallel but less than a storey apart
+      ['ramp-4', 0, 0, 8, 0, -1], // crosses the lower slope
+      ['ramp-4', 0, 0, 8, 0, 0.5], // converges at the far end
+      ['ramp-4', 2, -2, 0, 1, 1], // perpendicular
+      ['floor', 2, 0, 3, 0]
+    ]) {
+      expect(validPlayLayout({ ...layout, focus: blocked[0] === 'floor' ? 0 : -1, pieces: [lower, blocked] })).toBeFalse();
+    }
+  });
+
   it('keeps compact panels on their own grid across saves, traversal and removal', () => {
     const empty = { version: 3, origin: null, pieces: [], focus: -1 };
     const grid = playGrid(empty);
