@@ -13,6 +13,21 @@ available through **Menu → Home & building → Build → Build space**.
 - **Tower** starts with an open storey. Tap ↑ to stack another. Try a single
   storey and a ramp down to the grass, then choose **Done** and walk up.
 
+### Compact grid (40 units)
+
+Tap **Ramp** and an edge + to add one sloping panel. Each panel rises or
+falls 12 units. Four in a row span a storey. When both directions fit,
+choose ↑ or ↓. An uphill-only edge builds immediately. Downhill-only
+edges ask for confirmation.
+
+Keep **Ramp** selected and tap the exposed + to continue straight. Switch
+to **Floor** and tap that + to make a landing wherever you want to turn.
+An existing floor at exactly the right height serves as the landing.
+Tap an unfinished ramp to resume after reloading. Undo steps back one
+panel at a time. Older long ramps keep their original spans.
+
+### Original grid (80 units)
+
 With **Ramp**, tap a + on the edge you want to leave. When both directions
 fit, tap the gold upper landing (↑) or the blue lower landing (↓). Drag to
 look around. Tap away or press Escape to cancel. If only Down fits, tap ↓ to confirm.
@@ -36,6 +51,8 @@ the hillside. Where a level landing leaves a gap at the center of its
 far edge, a short narrower slope can connect it to the ground. Walk down
 the middle. Extending that edge hides the short slope. Removing the ramp
 or landing also removes that connection.
+
+### Traversal and removal
 
 Try descending from a cliff in a switchback. The spatial building prototype
 allows walking on gentle valley ground reached by a ramp. The rim and steep

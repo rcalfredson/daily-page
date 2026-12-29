@@ -18,8 +18,12 @@ describe('forest play building', () => {
       expect(east).toBeDefined();
       if (!east) continue;
       const { choices } = grid.rampChoices(east, () => ({ z: 0 }), play.board.focus);
-      expect(choices.map(c => c.next.z)).toEqual([96.25]);
+      expect(choices.map(c => c.next.z)).toEqual([version === 3 ? 60.25 : 96.25]);
       play.add(choices[0]);
+      if (version === 3) {
+        for (let i = 1; i < 4; i++) play.add(grid.playTargets(play.board, 'slope')[0].ramps[0]);
+        play.add(grid.playTargets(play.board, 'tile')[0]);
+      }
       const savedLayout = grid.playLayout(play.board);
       expect(validPlayLayout(savedLayout)).toBeTrue();
       const { board } = grid.createPlayBuild(savedLayout);
@@ -44,6 +48,9 @@ describe('forest play building', () => {
     expect(east.ramps.length).toBe(1);
     expect(east.ramps[0].parts.length).toBe(1);
     play.add(east.ramps[0]);
+    for (let i = 1; i < 4; i++) play.add(grid.playTargets(play.board, 'slope')[0].ramps[0]);
+    expect(play.board.focus).toEqual(play.board.floors[1]);
+    expect(play.board.floors.length).toBe(2);
     expect(validPlayLayout(grid.playLayout(play.board))).toBeTrue();
 
     const lower = layout.pieces[0];
@@ -56,6 +63,36 @@ describe('forest play building', () => {
     ]) {
       expect(validPlayLayout({ ...layout, focus: blocked[0] === 'floor' ? 0 : -1, pieces: [lower, blocked] })).toBeFalse();
     }
+  });
+
+  it('resumes a compact descent and undoes its intermediate landing independently', () => {
+    const grid = playGrid({ version: 3 });
+    const initial = grid.createPlayBuild({ version: 3, origin: [0, 0, 48.25], focus: 0,
+      pieces: [['floor', 0, 0, 0, 0]] });
+    const east = grid.playTargets(initial.board, 'slope')[0];
+    const ground = x => ({ z: 0, loaded: x <= 60 });
+    const { choices } = grid.rampChoices(east, ground);
+    expect(choices.map(c => c.next.z)).toEqual([60.25, 36.25]);
+    initial.add(choices[1]);
+    const play = grid.createPlayBuild(grid.playLayout(initial.board));
+    const { board } = play;
+    board.selectedRamp = board.parts[1];
+    const [next] = grid.playTargets(board, 'slope');
+    expect(grid.rampChoices(next, ground).message).toContain('not loaded');
+    play.add(next.ramps[1]);
+    expect(grid.playTargets(board, 'wall')).toEqual([]);
+    play.add(grid.playTargets(board, 'tile')[0]);
+    expect(board.focus).toEqual({ x: 120, y: 0, z: 24.25 });
+    expect(board.selectedRamp).toBeNull();
+    play.undo();
+    expect(board.selectedRamp).toBe(board.parts[2]);
+    play.undo();
+    expect(board.selectedRamp).toBe(board.parts[1]);
+    play.redo();
+    expect(board.selectedRamp).toBe(board.parts[2]);
+    play.redo();
+    expect(board.focus.z).toBe(24.25);
+    expect(validPlayLayout(grid.playLayout(board))).toBeTrue();
   });
 
   it('keeps compact panels on their own grid across saves, traversal and removal', () => {
@@ -73,7 +110,15 @@ describe('forest play building', () => {
     }
     expect(grid.targetInReach(origin, east())).toBeFalse();
     const start = play.board.focus;
-    play.add(grid.playTargets(play.board, 'slope')[0].ramps[0]);
+    for (let i = 0; i < 4; i++) {
+      const target = grid.playTargets(play.board, 'slope')[0];
+      const result = grid.rampChoices(target, () => ({ z: 0 }));
+      play.add(result.choices[0]);
+      expect(play.board.selectedRamp.landing.z).toBe(0.25 + 12 * (i + 1));
+      expect(play.board.floors.length).toBe(4);
+      expect(validPlayLayout(grid.playLayout(play.board))).toBeTrue();
+    }
+    play.add(grid.playTargets(play.board, 'tile')[0]);
     const layout = grid.playLayout(play.board);
     expect(layout.version).toBe(3);
     expect(validPlayLayout(layout)).toBeTrue();

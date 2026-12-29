@@ -61,12 +61,16 @@ function createGrid(BAY, version) {
   // both ends proves clearance across the entire shared footprint.
   function stacked(a, b) {
     if (!a?.slope || !b?.slope) return false;
-    const sameColumn = (p, q) => p.x === q.x && p.y === q.y;
-    if (sameColumn(a.source, b.landing) && sameColumn(a.landing, b.source)) {
-      return separated(a.source.z - b.landing.z, a.landing.z - b.source.z);
-    }
-    return sameColumn(a.source, b.source) && sameColumn(a.landing, b.landing)
-      && separated(a.source.z - b.source.z, a.landing.z - b.landing.z);
+    // A short segment may run above just part of an older long ramp.
+    if (a.direction % 2 !== b.direction % 2) return false;
+    if (version !== 3 && a.bays !== b.bays) return false;
+    const axis = a.direction % 2 ? 'y' : 'x';
+    const ends = ramp => [ramp.slope[0], ramp.slope[2]].sort((p, q) => p[axis] - q[axis]);
+    const [lo, hi] = ends(a), [start, end] = ends(b);
+    if (version !== 3 && lo[axis] !== start[axis]) return false;
+    const height = (p, q, at) => p.z + (q.z - p.z) * (at - p[axis]) / (q[axis] - p[axis]);
+    const gap = at => height(lo, hi, at) - height(start, end, at);
+    return separated(gap(Math.max(lo[axis], start[axis])), gap(Math.min(hi[axis], end[axis])));
   }
   function separated(start, end) {
     return Math.min(start, end) >= STOREY || Math.max(start, end) <= -STOREY;
@@ -172,7 +176,43 @@ function createGrid(BAY, version) {
     });
   }
 
+  // Opposite sides of a shared seam may both carry ramps. A wall or a
+  // second span on the same side still occupies the edge.
+  function canShareEdge(a, b, edge) {
+    if (version !== 3 || !a.slope || !b.slope || a.bays !== 1 && b.bays !== 1) return false;
+    const inward = part => (part.direction + (part.exit === edge ? 2 : 0)) % 4;
+    return (inward(a) + 2) % 4 === inward(b);
+  }
+
+  function segmentTarget(board, source, direction) {
+    const [x, y] = directions[direction];
+    const pos = shift(source, x * half, y * half);
+    const ramps = [];
+    for (const sign of [1, -1]) {
+      const part = rampPart(source, direction, sign / standardRun, 1);
+      if (part.cells.some(cell => board.floors.some(f => overlaps(f, cell)) || inRamp(board, cell, part))) continue;
+      if ([part.edge, part.exit].some(edge => board.parts.some(other =>
+        (other.edge === edge || other.exit === edge) && !canShareEdge(part, other, edge)))) continue;
+      ramps.push({ next: part.landing, parts: [part], segment: true });
+    }
+    return ramps.length ? [{ pos, ramps }] : [];
+  }
+
+  function segmentEnds(board, ramp) {
+    const [dx, dy] = directions[ramp.direction];
+    return [ramp.source, ramp.landing].flatMap((end, i) => {
+      if (board.floors.some(f => sameTile(f, end))) return [];
+      const sign = i ? 1 : -1;
+      const source = shift(end, -sign * dx * BAY, -sign * dy * BAY);
+      return segmentTarget(board, source, i ? ramp.direction : (ramp.direction + 2) % 4);
+    });
+  }
+
   function playTargets(board, tool) {
+    if (board.selectedRamp) {
+      if (tool === 'tile') return rampFloorTargets(board, board.selectedRamp);
+      if (version === 3) return tool === 'slope' ? segmentEnds(board, board.selectedRamp) : [];
+    }
     const p = board.focus;
     if (!p) return [];
     const targets = [];
@@ -186,6 +226,10 @@ function createGrid(BAY, version) {
         targets.push({ pos, next: p, parts: [wallPart(p, direction)] });
       } else if (!full(neighbor) && (tool === 'slope' || !inRamp(board, neighbor))) {
         if (tool === 'slope') {
+          if (version === 3) {
+            targets.push(...segmentTarget(board, p, direction));
+            continue;
+          }
           // A floor one empty bay away leaves no room for a normal ramp.
           // Otherwise keep the usual run and snap each direction independently.
           const close = shift(p, x * 2 * BAY, y * 2 * BAY);
@@ -225,7 +269,8 @@ function createGrid(BAY, version) {
 
   const sameTile = (a, b) => Boolean(a && b && key(a) === key(b));
   const entryId = (floor, direction) => 'entry/' + key(floor) + '/' + direction;
-  const playPanelId = part => 'play/' + (part.floor ? key(part.floor) : part.edge);
+  const rampId = part => version === 3 && part.bays === 1 ? part.edge + '/' + part.direction : part.edge;
+  const playPanelId = part => 'play/' + (part.floor ? key(part.floor) : rampId(part));
   const playPanelCorners = part => part.floor ? square(part.floor) : part.slope ?? part.walls[0];
 
   function removalInReach(player, part) {
@@ -261,7 +306,7 @@ function createGrid(BAY, version) {
     if (!Array.isArray(origin) || origin.length !== 3 || !origin.every(Number.isFinite)
       || !origin.slice(0, 2).every(Number.isSafeInteger) || Math.abs(origin[2]) > 10000) return null;
     const base = { x: origin[0], y: origin[1], z: origin[2] };
-    const parts = [], floors = [], edges = new Set(), cells = new Map();
+    const parts = [], floors = [], edges = new Map(), cells = new Map();
     function reserve(points, ramp) {
       // A shallow ramp occupies two nearby heights in the same bay. Check
       // the entire piece against earlier pieces before reserving either height.
@@ -309,9 +354,10 @@ function createGrid(BAY, version) {
           Math.abs(rise) * STOREY > maxRise(bays) || !Number.isInteger(rise * STOREY / RISE)) return null;
         const part = kind === 'wall' ? wallPart(p, dir) : rampPart(p, dir, rise, bays);
         if (approach) part.approach = approach * LIP;
-        if (edges.has(part.edge) || edges.has(part.exit)) return null;
-        edges.add(part.edge);
-        if (part.exit) edges.add(part.exit);
+        for (const edge of [part.edge, part.exit].filter(Boolean)) {
+          if (edges.has(edge) && !canShareEdge(part, edges.get(edge), edge)) return null;
+          edges.set(edge, part);
+        }
         if (part.cells && !reserve(part.cells, part)) return null;
         parts.push(part);
       }
@@ -361,11 +407,12 @@ function createGrid(BAY, version) {
   function checkRun(ramps, option, ground) {
     const { source, direction, landing, bays } = ramps[0].parts[0];
     const [dx, dy] = directions[direction];
-    const site = footprintAt(landing, ground);
+    const segment = ramps[0].segment;
+    const site = segment ? null : footprintAt(landing, ground);
     const waiting = 'Ramp area not loaded. Move closer and retry.';
-    if (!site) return { message: waiting };
+    if (!segment && !site) return { message: waiting };
     // Use the deepest whole increment that clears the entire run and landing.
-    let lowest = site.high - LIP;
+    let lowest = segment ? -Infinity : site.high - LIP;
     for (let along = 0; along <= bays * BAY; along += half / 2) {
       for (let across = -half; across <= half; across += half / 2) {
         const sample = ground(source.x + dx * (half + along) - dy * across,
@@ -415,6 +462,7 @@ function createGrid(BAY, version) {
       if (step.removed) board.parts.splice(step.index, 1);
       else board.parts.push(...step.parts);
       sync(step.next, step.base);
+      board.selectedRamp = step.segment && !sameTile(board.focus, step.next) ? step.parts[0] : null;
     }
     function add(step) {
       const source = !step.repair && board.parts.find(part => sameTile(part.floor, board.focus));
@@ -435,7 +483,7 @@ function createGrid(BAY, version) {
         }
       }
       future.length = 0;
-      apply({ ...step, previous: board.focus, base: board.base });
+      apply({ ...step, previousRamp: board.selectedRamp, previous: board.focus, base: board.base });
     }
     function seed(p, tool, player) {
       const base = board.base;
@@ -479,6 +527,7 @@ function createGrid(BAY, version) {
         if (step.removed) board.parts.splice(step.index, 0, step.removed);
         else board.parts.splice(-step.parts.length);
         sync(step.previous, step.base);
+        board.selectedRamp = step.previousRamp;
       },
       redo() { if (future.length) apply(future.pop()); }
     };
@@ -560,7 +609,7 @@ function createGrid(BAY, version) {
         });
       }
       if (part.posts) for (const p of part.posts) line(p, shift(p, 0, 0, STOREY));
-      if (part.slope) cover(part.slope, part.edge, part);
+      if (part.slope) cover(part.slope, rampId(part), part);
       if (part.approach && board.floors.some(f => sameTile(f, part.landing))) {
         if (exposed(part.landing, part.direction)) {
           cover(approachCorners(part), 'approach/' + part.edge, part, true);

@@ -826,6 +826,29 @@ try {
       await painted();
       assert.deepEqual(await readCamera(), walkingCamera, 'Walking already returned the camera to the avatar');
       await evaluate(`localStorage.removeItem('forest-position:${terrainSeed}')`);
+      // Compact worlds extend by one incline, then place a separate landing.
+      playBuild = { revision: 1, layout: { version: 3, origin: [0, 0, 0.25],
+        focus: 0, pieces: [['floor', 0, 0, 0, 0]] } };
+      await enterOrbit('', width, 'terrain-orbit-spatial', () => waitFor(planVisible));
+      await waitFor(orbitVisible);
+      await click('[data-play-open]');
+      await waitFor(toolsOpen);
+      await click('[data-play-tool="slope"]');
+      await painted();
+      await tapWorld([0, 0.25, 0], pointerType);
+      selectedFloor = { x: 0, y: 0, z: 0.25 };
+      await painted();
+      await tapWorld([-20, 0.25, 0], pointerType);
+      await waitFor(status + ".includes('Floor to land') && " + saved);
+      assert.equal(await evaluate(count), 1);
+      assert.equal(playBuild.layout.pieces[1][0], 'short-ramp');
+      selectedFloor = { x: -40, y: 0, z: 6.25 };
+      await click('[data-play-tool="tile"]');
+      await painted();
+      await tapWorld([-60, 12.25, 0], pointerType);
+      await waitFor(count + ' === 2 && ' + saved);
+      assert.deepEqual(playBuild.layout.pieces[2].slice(0, 4), ['floor', -2, 0, 2]);
+      selectedFloor = null;
       // Give the separate traversal fixture an unobstructed approach.
       playBuild = undefined;
       await buildSpatialFixture();

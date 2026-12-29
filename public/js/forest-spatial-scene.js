@@ -60,12 +60,16 @@ export function playRemovalFeedback(part, screen, elapsed, grid = playGrid()) {
 
 // Use the same projected landing polygons for painting and picking. Keep
 // the arrows apart when looking almost straight down the ramp.
+function previewPoint(step) {
+  return step.segment ? center(step.parts[0].slope.slice(2)) : step.next;
+}
+
 export function rampHandles(choices, screen, width, height, grid = playGrid()) {
   const handles = choices.map(step => {
     const ramp = step.parts[0], up = step.next.z > ramp.source.z;
     const projectPoints = points => points.map(p => screen.project(p));
-    return { step, up, at: screen.project(step.next), slope: projectPoints(ramp.slope),
-      floor: projectPoints(grid.square(step.next)), approach: ramp.approach && projectPoints(grid.approachCorners(ramp)) };
+    return { step, up, at: screen.project(previewPoint(step)), slope: projectPoints(ramp.slope),
+      floor: step.segment ? null : projectPoints(grid.square(step.next)), approach: ramp.approach && projectPoints(grid.approachCorners(ramp)) };
   });
   const [up, down] = handles;
   const clamp = (v, max) => Math.max(26, Math.min(max - 26, v));
@@ -85,7 +89,7 @@ function pickLanding(handles, cursor) {
   const arrow = handles.find(h => distance(h) <= 24);
   if (arrow) return arrow.step;
   const hits = handles.filter(({ floor }) => {
-    if (!floor.every(Boolean)) return false;
+    if (!floor?.every(Boolean)) return false;
     const sides = floor.map((p, i) => {
       const q = floor[(i + 1) % floor.length];
       return (q.x - p.x) * (cursor.y - p.y) - (q.y - p.y) * (cursor.x - p.x);
@@ -188,10 +192,10 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
   // Saved focus belongs to the layout. Only an explicit tap should move the
   // camera or reveal handles when starting a new building session.
   let siteSelected = false, preview = null, retainedFocus = null;
-  let selectedRamp = null;
-  const repairRamp = () => tool === 'tile' && selectedRamp;
-  const targets = () => repairRamp() ? rampFloorTargets(board, selectedRamp) : playTargets(board, tool);
-  const selection = () => repairRamp() ? selectedRamp.slope : board.focus && square(board.focus);
+  const compact = BAY === 40;
+  const activeRamp = () => board.selectedRamp && (tool === 'tile' || compact);
+  const targets = () => playTargets(board, tool);
+  const selection = () => activeRamp() ? board.selectedRamp.slope : board.focus && square(board.focus);
   let tool = 'tile', seated, nearby, lastGround, benchEdit, pending, saving;
   let lastUpdate = -Infinity, lastSave = board.revision;
   let source, revision, solids, record, geometry, space;
@@ -211,8 +215,8 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     model();
     const corners = !tools.hidden && !benchEdit && siteSelected && selection();
     const focus = corners && center(corners);
-    return { geometry, record, buildFocus: preview ? center(preview.map(step => step.next)) : retainedFocus ?? focus,
-      frameRamp: Boolean(preview),
+    return { geometry, record, buildFocus: preview ? center(preview.map(previewPoint)) : retainedFocus ?? focus,
+      frameRamp: Boolean(preview && !preview[0].segment),
       panelPreview: focus && !preview ? panelHighlight(corners) : null,
       seated: seated?.bench, paint: paintTargets };
   }
@@ -263,7 +267,6 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     preview = null;
     cancelHold();
     if (space && revision !== board.revision) {
-      selectedRamp = null;
       if (board.parts.length > PLAY_LIMIT) {
         play.undo();
         note = 'Build full. Remove a piece to make room.';
@@ -304,10 +307,11 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
     const selected = siteSelected && selection();
     const options = selected && targets();
     const hint = !selected ? 'Tap land or a floor' : !options.length ? 'Tap another floor'
+      : compact && activeRamp() && tool === 'slope' ? 'Tap + to extend · Floor to land'
       : tool === 'room' ? 'Tap ↑ to stack' : 'Tap + to build';
     const benchHint = benchEdit?.pack ? 'Pack this saved bench?' : 'Tap a saved floor · ' + ['East', 'South', 'West', 'North'][benchEdit?.rotation ?? 1];
     const movement = navigator.maxTouchPoints ? 'Left drag walks · Right drag turns' : 'Drag to turn';
-    const spacing = !benchEdit && tool === 'slope' && options?.length === 0 && rampGapHint(board);
+    const spacing = !compact && !benchEdit && tool === 'slope' && options?.length === 0 && rampGapHint(board);
     clearNoteOnWalk = Boolean(note);
     control('[data-play-hint]').textContent = note || spacing || (benchEdit ? benchHint : hint + ' · ' + (board.parts.length ? 'Hold to remove' : movement));
     update();
@@ -533,7 +537,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
       }
       if (nearest.step.ramps) {
         const { choices, message } = rampChoices(nearest.step, ground, player());
-        if (choices && (choices.length === 2 || choices[0].next.z < board.focus.z)) {
+        if (choices && (choices.length === 2 || choices[0].next.z < choices[0].parts[0].source.z)) {
           preview = choices;
           control('[data-play-hint]').textContent = choices.length === 2
             ? 'Tap ↑ or ↓ · Tap away to cancel' : 'Down only · Tap ↓ or tap away to cancel';
@@ -549,11 +553,11 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
       const hit = screen.surfaceHit(ray, geometry.surfaces.filter(s => s.id.startsWith('play/')));
       const onPanel = id => Math.abs((space.elevation(id, hit.x, hit.y) ?? Infinity) - hit.z) < 0.01;
       const ramp = hit && board.parts.find(part => part.slope &&
-        (onPanel('play/' + part.edge) || part.approach && onPanel('play/approach/' + part.edge)));
+        (onPanel(playPanelId(part)) || part.approach && onPanel('play/approach/' + part.edge)));
       const floor = hit && board.floors.find(f => Math.abs(f.x - hit.x) <= BAY / 2 && Math.abs(f.y - hit.y) <= BAY / 2 && Math.abs(f.z - hit.z) < 1);
       const entry = hit && !floor && !ramp && board.parts.find(part => part.entries &&
         part.entries.some((drop, i) => drop && onPanel('play/' + entryId(part.floor, i))));
-      selectedRamp = ramp && rampFloorTargets(board, ramp).length ? ramp : null;
+      board.selectedRamp = ramp && (compact || rampFloorTargets(board, ramp).length) ? ramp : null;
       if (ramp) board.focus = board.floors.find(f => sameTile(f, ramp.landing))
         ?? board.floors.find(f => sameTile(f, ramp.source)) ?? board.focus;
       else if (floor || entry) board.focus = floor || entry.floor;
@@ -648,7 +652,7 @@ export function createForestSpatialScene(api, { read, playOwner, submit, ground,
         cancelHold();
         retainedFocus = null;
         // Keep the working edge selected while the builder catches up.
-        const focus = siteSelected && (repairRamp() ? center(selectedRamp.slope) : board.focus);
+        const focus = siteSelected && (activeRamp() ? center(board.selectedRamp.slope) : board.focus);
         const away = focus && spaceDistance(result, focus) > 240
           && spaceDistance(result, focus) > spaceDistance(from, focus);
         if (away) siteSelected = false;
