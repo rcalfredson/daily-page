@@ -65,6 +65,42 @@ describe('forest play building', () => {
     }
   });
 
+  it('fits a compact ramp to a six-unit gap from either side and walks it after reload', () => {
+    for (const focus of [0, 1]) {
+      const layout = { version: 3, origin: [2322, -679, -113.75], focus,
+        pieces: [['floor', 0, 0, 0, 0], ['floor', -2, 0, 1, 0]] };
+      const grid = playGrid(layout);
+      const play = grid.createPlayBuild(layout);
+      const target = grid.playTargets(play.board, 'slope').find(t => t.pos.x === (focus ? 2262 : 2302));
+      const ground = () => ({ z: -240 });
+      const { choices } = grid.rampChoices(target, ground, play.board.focus);
+      expect(choices.map(c => c.next.z)).toEqual(focus ? [-95.75, -113.75] : [-107.75, -125.75]);
+      play.add(choices[focus]);
+      expect(play.board.focus).toBe(play.board.floors[1 - focus]);
+      const savedLayout = grid.playLayout(play.board);
+      expect(validPlayLayout(savedLayout)).toBeTrue();
+      const { board } = grid.createPlayBuild(savedLayout);
+      const space = spatialBuildSpace(grid.playRecord(saved, board), ground);
+      const [low, high] = board.floors;
+      const from = { ...low, radius: 12, support: grid.playPanelId({ floor: low }) };
+      const top = space.traverse(from, high.x, high.y);
+      expect(top?.z).toBe(high.z);
+      if (top) expect(space.traverse(top, low.x, low.y)).toEqual(from);
+    }
+  });
+
+  it('requires a full storey above the highest part of the ramp under a floor', () => {
+    for (const clearance of [42, 48]) {
+      const layout = { version: 3, origin: [2402, -759, -143.75], focus: 0,
+        pieces: [['ramp-4', 0, 0, 0, 1, -1], ['floor', 0, 3, clearance / 6 - 2, 0]] };
+      const grid = playGrid(layout);
+      const { board } = grid.createPlayBuild(layout);
+      expect(grid.playTargets(board, 'tile').some(t => t.next.y === -679)).toBe(clearance === 48);
+      layout.pieces.push(['floor', 0, 2, clearance / 6 - 2, 0]);
+      expect(validPlayLayout(layout)).toBe(clearance === 48);
+    }
+  });
+
   it('resumes a compact descent and undoes its intermediate landing independently', () => {
     const grid = playGrid({ version: 3 });
     const initial = grid.createPlayBuild({ version: 3, origin: [0, 0, 48.25], focus: 0,

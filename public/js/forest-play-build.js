@@ -188,8 +188,14 @@ function createGrid(BAY, version) {
     const [x, y] = directions[direction];
     const pos = shift(source, x * half, y * half);
     const ramps = [];
+    // A facing floor across one empty bay can be half a segment higher or lower.
+    const across = shift(source, x * 2 * BAY, y * 2 * BAY);
+    const landing = board.floors.find(f => f.x === across.x && f.y === across.y
+      && Math.abs(f.z - source.z) <= maxRise(1));
+    const delta = landing ? landing.z - source.z : 0;
     for (const sign of [1, -1]) {
-      const part = rampPart(source, direction, sign / standardRun, 1);
+      const rise = sign * delta > 0 ? delta / STOREY : sign / standardRun;
+      const part = rampPart(source, direction, rise, 1);
       if (part.cells.some(cell => board.floors.some(f => overlaps(f, cell)) || inRamp(board, cell, part))) continue;
       if ([part.edge, part.exit].some(edge => board.parts.some(other =>
         (other.edge === edge || other.exit === edge) && !canShareEdge(part, other, edge)))) continue;

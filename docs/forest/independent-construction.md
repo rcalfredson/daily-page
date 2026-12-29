@@ -15,8 +15,9 @@ available through **Menu → Home & building → Build → Build space**.
 
 ### Compact grid (40 units)
 
-Tap **Ramp** and an edge + to add one sloping panel. Each panel rises or
-falls 12 units. Four in a row span a storey. When both directions fit,
+Tap **Ramp** and an edge + to add one sloping panel. Each panel normally rises or
+falls 12 units. Across a one-panel gap, the ramp can rise or fall just
+6 units to meet a facing floor. Four in a row span a storey. When both directions fit,
 choose ↑ or ↓. An uphill-only edge builds immediately. Downhill-only
 edges ask for confirmation.
 
@@ -25,6 +26,10 @@ to **Floor** and tap that + to make a landing wherever you want to turn.
 An existing floor at exactly the right height serves as the landing.
 Tap an unfinished ramp to resume after reloading. Undo steps back one
 panel at a time. Older long ramps keep their original spans.
+
+A floor above a ramp needs at least 48 units of clearance across the
+whole panel. If the high end of the ramp comes closer, the + for that
+direction disappears.
 
 ### Original grid (80 units)
 
