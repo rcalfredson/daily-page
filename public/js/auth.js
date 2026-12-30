@@ -1,208 +1,90 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  const navLogin = document.querySelector('#nav-login');
-  const navLogout = document.querySelector('#nav-logout');
-  const navLogoutMenu = document.querySelector('#nav-logout-menu');
-  const notificationsRoot = document.querySelector('[data-notifications-root]');
-  const welcomeMessage = document.querySelector('#welcome-message');
-  const siteHeader = document.querySelector('.site-header');
-  const headerRow = document.querySelector('header.navbar-header');
-  const brandLink = document.querySelector('a.brand');
-  const mainMenu = document.querySelector('nav#main-menu.main-menu');
-  const mainMenuList = mainMenu?.querySelector('ul');
-  const navbarRight = document.querySelector('.navbar-right');
-  const prefix = welcomeMessage?.dataset.welcomePrefix ?? 'Welcome, ';
-  const fallbackUser = welcomeMessage?.dataset.welcomeFallback ?? 'you';
-  const suffix = welcomeMessage?.dataset.welcomeSuffix ?? '!';
-  const serverUserId = document.body?.dataset.userId || '';
-  const serverUsername = document.body?.dataset.username || '';
-  const serverRenderedUser = document.body?.dataset.isLoggedIn === 'true'
-    && serverUserId
-    && serverUsername
-    ? { id: serverUserId, username: serverUsername }
+  const { userId, username, isLoggedIn, uiBase } = document.body.dataset;
+  const base = (uiBase || '').replace(/\/$/, '');
+  const serverUser = isLoggedIn === 'true' && userId && username
+    ? { id: userId, username }
     : null;
-  let headerLayoutFrame = null;
 
-  const uiBaseRaw = document.body?.dataset.uiBase || '';
-  const uiBase = uiBaseRaw.endsWith('/') ? uiBaseRaw.slice(0, -1) : uiBaseRaw;
-  const ui = (path) => (path.startsWith('/') ? `${uiBase}${path}` : `${uiBase}/${path}`);
-
-  const measureInlineHeaderFit = () => {
-    if (!siteHeader || !headerRow || !brandLink || !navbarRight || !mainMenu || !mainMenuList) return;
-
-    if (window.innerWidth < 980) {
-      return false;
+  function showPhoto(avatar, src) {
+    const previous = avatar.querySelector('img');
+    if (!src || src === '/assets/img/default-pic.png') {
+      previous?.remove();
+      return;
     }
 
-    const wasInline = siteHeader.classList.contains('site-header--nav-inline');
-    siteHeader.classList.add('site-header--nav-inline');
-
-    const headerWidth = Math.ceil(headerRow.getBoundingClientRect().width);
-    const brandWidth = Math.ceil(brandLink.getBoundingClientRect().width);
-    const utilitiesWidth = Math.ceil(navbarRight.getBoundingClientRect().width);
-    const navWidth = Math.ceil(mainMenuList.scrollWidth);
-    const headerStyles = window.getComputedStyle(headerRow);
-    const navStyles = window.getComputedStyle(mainMenu);
-    const columnGap = parseFloat(headerStyles.columnGap || headerStyles.gap || '0') || 0;
-    const navPaddingLeft = parseFloat(navStyles.paddingLeft || '0') || 0;
-    const inlineWidthNeeded = brandWidth + navWidth + utilitiesWidth + (columnGap * 2) + navPaddingLeft;
-    const fitsInline = inlineWidthNeeded <= headerWidth + 1;
-
-    if (!wasInline) {
-      siteHeader.classList.remove('site-header--nav-inline');
-    }
-
-    return fitsInline;
-  };
-
-  const updateHeaderLayout = () => {
-    if (!siteHeader) return;
-
-    if (window.innerWidth < 980) {
-      siteHeader.classList.remove('site-header--nav-inline');
-    } else {
-      siteHeader.classList.toggle('site-header--nav-inline', measureInlineHeaderFit());
-    }
-
-    const headerHeight = Math.ceil(siteHeader.getBoundingClientRect().height);
-    document.documentElement.style.setProperty('--site-header-height', `${headerHeight}px`);
-  };
-
-  const scheduleHeaderLayoutUpdate = () => {
-    if (headerLayoutFrame !== null) {
-      window.cancelAnimationFrame(headerLayoutFrame);
-    }
-
-    headerLayoutFrame = window.requestAnimationFrame(() => {
-      headerLayoutFrame = null;
-      updateHeaderLayout();
-    });
-  };
-
-  window.addEventListener('resize', scheduleHeaderLayoutUpdate);
-  window.addEventListener('load', scheduleHeaderLayoutUpdate);
-  window.visualViewport?.addEventListener('resize', scheduleHeaderLayoutUpdate);
-
-  if (typeof window.ResizeObserver !== 'undefined') {
-    const headerResizeObserver = new window.ResizeObserver(() => {
-      scheduleHeaderLayoutUpdate();
-    });
-
-    [
-      siteHeader,
-      headerRow,
-      brandLink,
-      mainMenu,
-      mainMenuList,
-      navbarRight
-    ].filter(Boolean).forEach((element) => headerResizeObserver.observe(element));
+    const photo = previous || document.createElement('img');
+    photo.alt = '';
+    photo.referrerPolicy = 'no-referrer';
+    photo.onerror = () => photo.remove();
+    if (photo.getAttribute('src') !== src) photo.src = src;
+    if (!previous) avatar.append(photo);
+    // The server-rendered image might have failed before the listener ran.
+    if (photo.complete && !photo.naturalWidth) photo.remove();
   }
 
-  scheduleHeaderLayoutUpdate();
+  function publishAuthState(user) {
+    const member = Boolean(user);
+    const name = user?.username || '';
+    const profilePath = name ? base + '/users/' + encodeURIComponent(name) : '';
+    const path = window.location.pathname.replace(/\/$/, '');
 
-  document.fonts?.ready
-    ?.then(() => {
-      scheduleHeaderLayoutUpdate();
-    })
-    .catch(() => {});
+    document.querySelectorAll('[data-nav-username]').forEach(el => { el.textContent = name; });
+    document.querySelectorAll('[data-nav-profile]').forEach(link => {
+      if (profilePath) link.setAttribute('href', profilePath);
+      else link.removeAttribute('href');
+      if (profilePath && (path === profilePath || path.startsWith(profilePath + '/'))) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+    const initial = Array.from(name.trim())[0] || '';
+    document.querySelectorAll('.nav-avatar').forEach(avatar => {
+      avatar.querySelector('[data-nav-initial]').textContent = initial.toLocaleUpperCase(document.documentElement.lang || 'en');
+      const src = serverUser ? avatar.querySelector('img')?.getAttribute('src') : user?.profilePic;
+      showPhoto(avatar, src);
+    });
 
-  const publishAuthState = (isLoggedIn, user = null) => {
-    document.querySelectorAll('[data-nav-member]').forEach(el => { el.hidden = !isLoggedIn; });
-    document.querySelectorAll('[data-nav-guest]').forEach(el => { el.hidden = isLoggedIn; });
-
-    if (document.body?.dataset) {
-      document.body.dataset.isLoggedIn = isLoggedIn ? 'true' : 'false';
-      document.body.dataset.userId = isLoggedIn && user?.id ? String(user.id) : '';
-    }
-
+    document.querySelectorAll('[data-nav-member]').forEach(el => { el.hidden = !member; });
+    document.querySelectorAll('[data-nav-guest]').forEach(el => { el.hidden = member; });
+    document.body.dataset.isLoggedIn = String(member);
+    document.body.dataset.userId = user?.id || '';
+    document.body.dataset.username = name;
     window.dispatchEvent(new CustomEvent('auth:state-changed', {
-      detail: { isLoggedIn, user }
+      detail: { isLoggedIn: member, user }
     }));
-  };
+  }
 
-  const doLogout = async (e) => {
-    e?.preventDefault?.();
-
+  async function logout() {
     try {
-      await fetch('/api/v1/auth/logout', {
-        method: 'POST',
-        credentials: 'include'
-      });
-
-      window.location.href = ui('/');
+      await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' });
+      window.location.href = base + '/';
     } catch (err) {
       console.error('Logout error:', err);
     }
-  };
-
-  const setLoggedOutUI = () => {
-    if (navLogin) navLogin.style.display = 'block';
-
-    if (navLogout) navLogout.style.display = 'none';
-    if (notificationsRoot) {
-      notificationsRoot.style.display = 'none';
-      notificationsRoot.removeAttribute('open');
-    }
-
-    if (welcomeMessage) welcomeMessage.style.display = 'none';
-    scheduleHeaderLayoutUpdate();
-    publishAuthState(false, null);
-  };
-
-  const setLoggedInUI = (user) => {
-    if (navLogin) navLogin.style.display = 'none';
-
-    if (navLogout) navLogout.style.display = 'block';
-    if (notificationsRoot) notificationsRoot.style.display = 'inline-block';
-
-    if (welcomeMessage) {
-      welcomeMessage.textContent = '';
-
-      const prefixSpan = document.createElement('span');
-      prefixSpan.className = 'welcome-message__prefix';
-      prefixSpan.textContent = prefix;
-
-      const a = document.createElement('a');
-      a.className = 'welcome-message__user';
-      a.href = ui('/dashboard');
-      a.style.color = 'rgb(26, 167, 214)';
-      a.style.textDecoration = 'underline dotted';
-      a.textContent = user.username ?? fallbackUser;
-
-      const suffixSpan = document.createElement('span');
-      suffixSpan.className = 'welcome-message__suffix';
-      suffixSpan.textContent = suffix;
-
-      welcomeMessage.appendChild(prefixSpan);
-      welcomeMessage.appendChild(a);
-      welcomeMessage.appendChild(suffixSpan);
-      welcomeMessage.style.display = 'block';
-    }
-
-    scheduleHeaderLayoutUpdate();
-    publishAuthState(true, user);
-  };
-
-  if (serverRenderedUser) {
-    publishAuthState(true, serverRenderedUser);
-  } else {
-    try {
-      const res = await fetch('/api/v1/auth/me', { credentials: 'include' });
-
-      if (res.status === 401) {            // estado normal: no autenticado
-        setLoggedOutUI();
-      } else if (!res.ok) {                // errores reales (500, etc.)
-        console.warn('auth/me non-OK:', res.status);
-        setLoggedOutUI();
-      } else {
-        const user = await res.json();
-        setLoggedInUI(user);
-      }
-    } catch (e) {
-      console.warn('auth/me network error:', e);  // solo log “suave”
-      setLoggedOutUI();
-    }
   }
 
-  navLogout?.addEventListener('click', doLogout);
-  navLogoutMenu?.addEventListener('click', doLogout);
+  document.querySelectorAll('[data-nav-logout]').forEach(el => el.addEventListener('click', logout));
+  window.addEventListener('profile:photo-changed', event => {
+    document.querySelectorAll('.nav-avatar').forEach(avatar => showPhoto(avatar, event.detail.imageUrl));
+  });
+
+  if (serverUser) {
+    publishAuthState(serverUser);
+    return;
+  }
+
+  let user = null;
+  try {
+    const res = await fetch('/api/v1/auth/me', { credentials: 'include' });
+    if (res.ok) {
+      const viewer = await res.json();
+      if (viewer?.id && viewer.username) user = viewer;
+    } else if (res.status !== 401) {
+      console.warn('auth/me non-OK:', res.status);
+    }
+  } catch (error) {
+    console.warn('auth/me network error:', error);
+  }
+  publishAuthState(user);
 });

@@ -1,19 +1,14 @@
 // views/partials/_ui_lang_switcher.pug
 -
   const uiS = (() => {
-    const uiFlag = {
-      en:'us', es:'es', fr:'fr', ru:'ru', id:'id', de:'de', it:'it', pt:'pt',
-      zh:'cn', ja:'jp', ko:'kr', ar:'sa', hi:'in', tr:'tr',
-      nl:'nl', sv:'se', no:'no', da:'dk', fi:'fi', pl:'pl', cs:'cz',
-      el:'gr', he:'il', th:'th', vi:'vn',
+    // Keep languages recognizable even if the current UI is unfamiliar.
+    const names = {
+      en: 'English', es: 'Español', fr: 'Français', ru: 'Русский', id: 'Bahasa Indonesia',
+      de: 'Deutsch', it: 'Italiano', pt: 'Português', zh: '中文', ja: '日本語', ko: '한국어',
+      ar: 'العربية', hi: 'हिन्दी', tr: 'Türkçe', nl: 'Nederlands', sv: 'Svenska',
+      no: 'Norsk', da: 'Dansk', fi: 'Suomi', pl: 'Polski', cs: 'Čeština',
+      el: 'Ελληνικά', he: 'עברית', th: 'ไทย', vi: 'Tiếng Việt'
     };
-
-    const uiName = (code) => t(`layout.languages.${code}`) || code;
-
-    const supported = [
-      'en','es','fr','ru','id','de','it','pt','zh','ja','ko','ar','hi','tr',
-      'nl','sv','no','da','fi','pl','cs','el','he','th','vi'
-    ];
 
     const uiHere = unprefixedPath || '/';
 
@@ -31,23 +26,21 @@
 
     const isBlockPath = /^\/rooms\/[^/]+\/blocks\/[^/]+/.test(uiHere);
 
-    return { uiFlag, uiName, supported, uiHere, cleanQuery, withQuery, isBlockPath };
+    return { names, uiHere, cleanQuery, withQuery, isBlockPath };
   })();
 
 details.ui-lang-switcher
-  summary.ui-lang-summary(aria-label=`${t('layout.language') || 'Language'}: ${uiS.uiName(uiLang || 'en')}`)
-    span.fi(class=`fi fi-${uiS.uiFlag[uiLang] || 'xx'}`)
+  summary.nav-control.ui-lang-summary(aria-label=`${t('layout.language') || 'Language'}: ${uiS.names[uiLang || 'en']}`)
+    +navIcon('globe')
     span.ui-lang-code= (uiLang || 'en').toUpperCase()
-    span.ui-lang-caret(aria-hidden=true) ▾
+    +navIcon('chevron', 15)
 
-  ul.ui-lang-menu
-    each l in uiS.supported
+  ul.nav-panel.ui-lang-menu
+    each language, l in uiS.names
       if l !== uiLang
         -
           const dest = uiS.isBlockPath
             ? uiS.withQuery(uiS.uiHere, Object.assign({}, uiS.cleanQuery, { ui: l }))
             : uiS.withQuery(uiPathFor(l, uiS.uiHere), uiS.cleanQuery);
         li
-          a.ui-lang-option(href=dest title=uiS.uiName(l) aria-label=uiS.uiName(l))
-            span.fi(class=`fi fi-${uiS.uiFlag[l] || 'xx'}`)
-            span.ui-lang-option-code= l.toUpperCase()
+          a.ui-lang-option(href=dest lang=l dir='auto')= language

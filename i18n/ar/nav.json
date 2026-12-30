@@ -1,24 +1,31 @@
 {
   "nav": {
+    "main": "التنقل الرئيسي",
+    "discover": "استكشف",
+    "account": "الحساب",
+    "publicProfile": "الملف الشخصي العام",
+    "surpriseMe": "فاجئني",
+    "unread": "إشعارات غير مقروءة: {count}",
+    "forest": "الغابة",
     "create": "إنشاء",
     "newTab": "يفتح في علامة تبويب جديدة",
     "startPost": "ابدأ منشورًا جديدًا",
-  "home": "الرئيسية",
+    "home": "الرئيسية",
     "rooms": "الغرف",
     "quests": "المهام",
     "trails": "مسارات القراءة",
     "tags": "العلامات",
-    "archive": "أرشيف",
-    "search": "يبحث",
-    "bestOf": "أفضل من",
-    "about": "عن",
-    "support": "يدعم",
+    "archive": "الأرشيف",
+    "search": "بحث",
+    "bestOf": "الأفضل",
+    "about": "حول الموقع",
+    "support": "الدعم",
     "otherProjects": "مشاريع أخرى",
     "auth": {
       "welcomePrefix": "مرحباً، ",
       "welcomeFallbackUser": "أنت",
       "welcomeSuffix": "!"
     },
-    "dashboard": "لوحة القيادة"
+    "dashboard": "لوحة التحكم"
   }
 }

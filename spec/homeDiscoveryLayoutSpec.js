@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 
 const homeStyles = fs.readFileSync('public/css/home.css', 'utf8');
-const authScript = fs.readFileSync('public/js/auth.js', 'utf8');
+const navigationScript = fs.readFileSync('public/js/navigation-drawer.js', 'utf8');
 
 describe('home discovery layout', () => {
   it('keeps the desktop sidebar below the measured sticky header', () => {
@@ -13,8 +13,8 @@ describe('home discovery layout', () => {
     expect(sidebarRule).toContain('max-height: calc(100dvh - var(--site-header-height, 0px) - 2rem)');
     expect(sidebarRule).toContain('overflow-y: auto');
     expect(sidebarRule).toContain('overscroll-behavior-y: contain');
-    expect(authScript).toContain("style.setProperty('--site-header-height'");
-    expect(authScript).toContain('siteHeader.getBoundingClientRect().height');
+    expect(navigationScript).toContain("style.setProperty('--site-header-height'");
+    expect(navigationScript).toContain('siteHeader.getBoundingClientRect().height');
   });
 
   it('allows translated quest headings and actions to wrap based on their content', () => {

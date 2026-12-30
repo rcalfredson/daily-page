@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "मुख्य नेविगेशन",
+    "discover": "खोजें",
+    "account": "खाता",
+    "publicProfile": "सार्वजनिक प्रोफ़ाइल",
+    "surpriseMe": "मुझे चौंकाएँ",
+    "unread": "अपठित सूचनाएँ: {count}",
+    "forest": "वन",
     "create": "बनाएँ",
     "newTab": "नए टैब में खुलता है",
     "startPost": "नई पोस्ट शुरू करें",

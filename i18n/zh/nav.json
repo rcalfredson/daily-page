@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "主导航",
+    "discover": "发现",
+    "account": "账户",
+    "publicProfile": "公开个人资料",
+    "surpriseMe": "给我一个惊喜",
+    "unread": "未读通知：{count}",
+    "forest": "森林",
     "create": "创作",
     "newTab": "在新标签页中打开",
     "startPost": "撰写新帖",

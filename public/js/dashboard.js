@@ -29,15 +29,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!response.ok) {
         // Keep dev signal, but show localized user message
-        let errorData = null;
-        try { errorData = await response.json(); } catch (_) {}
+        const errorData = await response.json().catch(() => null);
         console.error('Error uploading profile picture:', errorData?.error || response.status);
         alert(msgUploadFailed);
         return;
       }
 
       const { imageUrl } = await response.json();
-      if (imageUrl) profilePicImage.src = imageUrl;
+      if (imageUrl) {
+        profilePicImage.src = imageUrl;
+        window.dispatchEvent(new CustomEvent('profile:photo-changed', { detail: { imageUrl } }));
+      }
     } catch (error) {
       console.error('Error uploading profile picture:', error);
       alert(msgUploadUnexpected);

@@ -1,6 +1,5 @@
-// public/js/details-autoclose.js
 (function () {
-  const selector = 'details.ui-lang-switcher, details.block-lang-switcher, details.notifications-menu';
+  const selector = 'details.ui-lang-switcher, details.block-lang-switcher, details.notifications-menu, details.nav-disclosure';
 
   function closeAll(except = null) {
     document.querySelectorAll(selector).forEach(d => {
@@ -8,30 +7,23 @@
     });
   }
 
-  // Close when clicking/tapping outside
-  function onPointerDown(e) {
-    const openDetails = Array.from(document.querySelectorAll(selector))
-      .filter(d => d.hasAttribute('open'));
-
-    if (!openDetails.length) return;
-
-    // If the click is inside ANY open details, do nothing
-    const clickedInside = openDetails.some(d => d.contains(e.target));
-    if (!clickedInside) closeAll();
+  function closeOutside(event) {
+    closeAll(event.target.closest(selector));
   }
 
-  // Close on Escape
-  function onKeyDown(e) {
-    if (e.key === 'Escape') closeAll();
-  }
+  document.addEventListener('pointerdown', closeOutside, true);
+  document.addEventListener('focusin', closeOutside, true);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    const open = Array.from(document.querySelectorAll(selector)).find(d => d.open);
+    if (!open) return;
+    event.preventDefault();
+    closeAll();
+    open.querySelector('summary')?.focus({ preventScroll: true });
+  }, true);
 
-  // When one opens, close the others
-  function onToggle(e) {
-    const d = e.target;
+  document.addEventListener('toggle', event => {
+    const d = event.target;
     if (d.matches(selector) && d.open) closeAll(d);
-  }
-
-  document.addEventListener('pointerdown', onPointerDown, true);
-  document.addEventListener('keydown', onKeyDown, true);
-  document.addEventListener('toggle', onToggle, true);
+  }, true);
 })();

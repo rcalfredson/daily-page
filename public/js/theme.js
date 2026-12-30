@@ -34,35 +34,29 @@
     document.documentElement.dataset.theme = next;
     document.documentElement.style.colorScheme = next;
 
-    const toggle = document.querySelector('[data-theme-toggle]');
-    if (!toggle) return;
-
     const isDark = next === 'dark';
     const nextLabel = isDark
       ? label('layout.theme.toggleToLight', 'Switch to light mode')
       : label('layout.theme.toggleToDark', 'Switch to dark mode');
-    const icon = toggle.querySelector('[data-theme-icon]');
-    const text = toggle.querySelector('[data-theme-label]');
-
-    toggle.setAttribute('aria-label', nextLabel);
-    toggle.setAttribute('title', nextLabel);
-    toggle.setAttribute('aria-pressed', String(isDark));
-    if (text) text.textContent = nextLabel;
-    if (icon) {
-      icon.classList.toggle('fa-moon-o', !isDark);
-      icon.classList.toggle('fa-sun-o', isDark);
-    }
+    document.querySelectorAll('[data-theme-toggle]').forEach(toggle => {
+      toggle.setAttribute('aria-label', nextLabel);
+      toggle.setAttribute('title', nextLabel);
+      toggle.setAttribute('aria-pressed', String(isDark));
+    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const toggle = document.querySelector('[data-theme-toggle]');
     applyTheme(storedTheme() || document.documentElement.dataset.theme || systemTheme());
 
-    toggle?.addEventListener('click', () => {
+    function toggleTheme() {
       const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
       const next = current === 'dark' ? 'light' : 'dark';
       setStoredTheme(next);
       applyTheme(next);
+    }
+
+    document.querySelectorAll('[data-theme-toggle]').forEach(toggle => {
+      toggle.addEventListener('click', toggleTheme);
     });
 
     const onSystemThemeChange = () => {

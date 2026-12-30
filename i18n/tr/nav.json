@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "Ana gezinme",
+    "discover": "Keşfet",
+    "account": "Hesap",
+    "publicProfile": "Herkese açık profil",
+    "surpriseMe": "Beni şaşırt",
+    "unread": "Okunmamış bildirimler: {count}",
+    "forest": "Orman",
     "create": "Oluştur",
     "newTab": "yeni sekmede açılır",
     "startPost": "Yeni bir gönderiye başla",

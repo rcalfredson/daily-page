@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "Hoofdnavigatie",
+    "discover": "Ontdekken",
+    "account": "Account",
+    "publicProfile": "Openbaar profiel",
+    "surpriseMe": "Verras me",
+    "unread": "Ongelezen meldingen: {count}",
+    "forest": "Bos",
     "create": "Maken",
     "newTab": "opent in een nieuw tabblad",
     "startPost": "Een nieuw bericht beginnen",

@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "기본 탐색",
+    "discover": "둘러보기",
+    "account": "계정",
+    "publicProfile": "공개 프로필",
+    "surpriseMe": "깜짝 놀라게 해 주세요",
+    "unread": "읽지 않은 알림: {count}",
+    "forest": "숲",
     "create": "만들기",
     "newTab": "새 탭에서 열림",
     "startPost": "새 글 쓰기",

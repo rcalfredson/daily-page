@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "Hlavní navigace",
+    "discover": "Objevovat",
+    "account": "Účet",
+    "publicProfile": "Veřejný profil",
+    "surpriseMe": "Překvapte mě",
+    "unread": "Nepřečtená oznámení: {count}",
+    "forest": "Les",
     "create": "Vytvořit",
     "newTab": "otevře se na nové kartě",
     "startPost": "Začít nový příspěvek",

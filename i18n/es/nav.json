@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "Navegación principal",
+    "discover": "Descubrir",
+    "account": "Cuenta",
+    "publicProfile": "Perfil público",
+    "surpriseMe": "Sorpréndeme",
+    "unread": "Notificaciones sin leer: {count}",
+    "forest": "Bosque",
     "create": "Crear",
     "newTab": "se abre en una pestaña nueva",
     "startPost": "Empezar una publicación",

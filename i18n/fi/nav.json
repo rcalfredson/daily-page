@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "Päävalikko",
+    "discover": "Löydä",
+    "account": "Tili",
+    "publicProfile": "Julkinen profiili",
+    "surpriseMe": "Yllätä minut",
+    "unread": "Lukemattomat ilmoitukset: {count}",
+    "forest": "Metsä",
     "create": "Luo",
     "newTab": "avautuu uuteen välilehteen",
     "startPost": "Aloita uusi kirjoitus",

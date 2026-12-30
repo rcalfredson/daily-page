@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "メインナビゲーション",
+    "discover": "見つける",
+    "account": "アカウント",
+    "publicProfile": "公開プロフィール",
+    "surpriseMe": "おまかせで選ぶ",
+    "unread": "未読の通知：{count}",
+    "forest": "森",
     "create": "作成",
     "newTab": "新しいタブで開きます",
     "startPost": "新しい投稿を書く",
