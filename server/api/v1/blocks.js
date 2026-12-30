@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
+import { createdBlock, publicBlock, publicTranslation } from './blockResponses.js';
 import {
   getBlockById,
   getBlockDatesByYearMonth,
@@ -111,7 +112,7 @@ const useBlockAPI = (app) => {
 
     try {
       // Intentamos primero en preferredLang
-      let blocks = await findByRoomWithLangPref({
+      const blocks = await findByRoomWithLangPref({
         roomId: room_id,
         preferredLang,
         status,
@@ -119,14 +120,9 @@ const useBlockAPI = (app) => {
         endDate,
         sortBy: 'voteCount',  // o el que quieras
         limit: 20
-      }
-      )
+      });
 
-      if (!blocks.length) {
-        return res.status(200).json([]);
-      }
-
-      res.status(200).json(blocks);
+      res.status(200).json(blocks.map(publicBlock));
     } catch (error) {
       console.error('Error fetching blocks:', error.message);
       res.status(500).json({ error: 'Failed to fetch blocks.' });
@@ -262,9 +258,8 @@ const useBlockAPI = (app) => {
       }
 
       // 3️⃣ Responder al cliente
-      const response = typeof newBlock.toObject === 'function' ? newBlock.toObject() : { ...newBlock };
-      if (questSubmission) response.questSubmissionId = String(questSubmission._id);
-      res.status(201).json(response);
+      res.set('Cache-Control', 'private, no-store');
+      res.status(201).json(createdBlock(newBlock, questSubmission));
     } catch (error) {
       if (error instanceof QuestDomainError) {
         return res.status(error.status || 409).json({
@@ -298,8 +293,7 @@ const useBlockAPI = (app) => {
 
     try {
       const blocks = await findByDateWithLangPref({ date, preferredLang, sortBy: 'voteCount', limit: 50 });
-      if (!blocks.length) return res.status(200).json([]);
-      res.status(200).json(blocks);
+      res.status(200).json(blocks.map(publicBlock));
     } catch (error) {
       console.error('Error fetching blocks by date:', error.message);
       res.status(500).json({ error: 'Failed to fetch blocks by date.' });
@@ -319,7 +313,10 @@ const useBlockAPI = (app) => {
 
       const translations = await getPublicTranslations(block.groupId);
 
-      res.status(200).json({ block, translations });
+      res.status(200).json({
+        block: publicBlock(block),
+        translations: translations.map(publicTranslation)
+      });
     } catch (error) {
       console.error('Error fetching block:', error.message);
       res.status(500).json({ error: 'Failed to fetch block.' });
