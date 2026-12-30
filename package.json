@@ -97,7 +97,7 @@
     "memory-cache": "^0.2.0",
     "moment-timezone": "^0.5.31",
     "mongodb": "^7.9.1",
-    "mongoose": "^9.13.4",
+    "mongoose": "^9.13.5",
     "multer": "^2.5.0",
     "peer": "^1",
     "pug": "^3.0.1",
