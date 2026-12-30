@@ -1,0 +1,33 @@
+extends ../layout
+
+include ../partials/_room_picker
+
+block nav
+  include ../navLinks
+
+block append head
+  link(rel='stylesheet' href='/css/room-picker.css')
+
+block append scripts
+  if picker
+    script(src='/js/room-picker.js' defer)
+
+block content
+  main.create-page
+    if unavailable
+      h1= title
+      a.create-page__directory(href=uiPath(user ? '/create' : '/rooms'))= user ? t('createBlock.changeRoom') : t('nav.rooms')
+    else
+      header.create-page__welcome
+        .create-page__copy
+          h1= t('roomPicker.heading')
+          p= t('roomPicker.intro')
+        img(src='/assets/img/create-book.svg' width='176' height='128' alt='')
+      if !picker
+        p(role='alert')= t('roomPicker.failed')
+        a.create-page__directory(href=uiPath('/create'))= t('roomPicker.retry')
+      else if !picker.groups.length
+        p= t('roomsDirectory.empty')
+      else
+        +roomPicker(picker, id => uiPath(`/rooms/${encodeURIComponent(id)}/blocks/new`))
+      a.create-page__directory(href=uiPath('/rooms'))= t('roomPicker.directory')

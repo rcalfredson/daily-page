@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Utwórz",
+    "newTab": "otwiera się w nowej karcie",
+    "startPost": "Zacznij nowy wpis",
     "home": "Strona główna",
     "rooms": "Pokoje",
     "quests": "Misje",

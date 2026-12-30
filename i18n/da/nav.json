@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Opret",
+    "newTab": "åbner i en ny fane",
+    "startPost": "Begynd på et nyt indlæg",
     "home": "Hjem",
     "rooms": "Rum",
     "quests": "Missioner",

@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "作成",
+    "newTab": "新しいタブで開きます",
+    "startPost": "新しい投稿を書く",
     "home": "ホーム",
     "rooms": "ルーム",
     "quests": "クエスト",

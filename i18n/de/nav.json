@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Erstellen",
+    "newTab": "öffnet sich in einem neuen Tab",
+    "startPost": "Neuen Beitrag beginnen",
     "home": "Startseite",
     "rooms": "Raume",
     "quests": "Quests",

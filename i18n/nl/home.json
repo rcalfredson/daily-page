@@ -5,6 +5,7 @@
       "description": "Daily Page is een onafhankelijke schrijfgemeenschap om ideeën, herinneringen en creatieve experimenten te delen. Verken themakamers, lees het werk van anderen en schrijf in uw eigen tempo."
     },
     "hero": {
+      "prompt": "Wat houdt je vandaag bezig?",
       "eyebrow": "Een rustige plek om te schrijven, lezen en terugkeren",
       "title": "Welkom bij Daily Page!",
       "subtitle": "Ontdek een groeiende verzameling ideeën, verhalen en creatieve experimenten.",

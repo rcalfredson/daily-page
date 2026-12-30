@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Créer",
+    "newTab": "s’ouvre dans un nouvel onglet",
+    "startPost": "Commencer une publication",
     "home": "Accueil",
     "rooms": "Salons",
     "quests": "Quêtes",

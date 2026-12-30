@@ -87,7 +87,7 @@ describe('rendered indexing responses', () => {
     expect(JSON.parse(music.body)).toEqual(['A song']);
   });
 
-  for (const path of ['/en/tags', '/en/tags/heat', '/en/archive', '/en/archive/best-of', '/en/archive/2026/10/14', '/en/rooms/science/index', '/en/rooms/science/archive/best-of', '/en/rooms/science/blocks/new', `/rooms/science/blocks/${id}/edit`]) {
+  for (const path of ['/en/tags', '/en/tags/heat', '/en/archive', '/en/archive/best-of', '/en/archive/2026/10/14', '/en/rooms/science/index', '/en/rooms/science/archive/best-of', '/en/create', '/en/rooms/science/blocks/new', `/rooms/science/blocks/${id}/edit`]) {
     it(`renders consistent exclusion metadata for ${path}`, async () => {
       const response = await inject(application(), path);
       const meta = metadata(response);

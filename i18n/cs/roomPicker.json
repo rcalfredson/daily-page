@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "O čem chcete psát?",
+    "intro": "Vyberte místnost pro svůj příspěvek. Je tu prostor pro myšlenku, otázku i delší text.",
+    "search": "Hledat místnosti nebo témata",
+    "clear": "Vymazat hledání",
+    "starred": "Vaše oblíbené místnosti",
+    "matches": "Nalezené místnosti · {count}",
+    "noMatches": "Žádné místnosti nebyly nalezeny. Zkuste jiný název nebo téma.",
+    "failed": "Místnosti se nepodařilo načíst.",
+    "retry": "Zkusit znovu",
+    "directory": "Procházet celý adresář místností"
+  }
+}

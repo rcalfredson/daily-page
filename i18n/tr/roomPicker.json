@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Ne hakkında yazmak istersin?",
+    "intro": "Gönderin için bir oda seç. Burada bir düşünceye, bir soruya veya daha uzun bir yazıya yer var.",
+    "search": "Oda veya konu ara",
+    "clear": "Aramayı temizle",
+    "starred": "Yıldızlı odaların",
+    "matches": "Eşleşen odalar · {count}",
+    "noMatches": "Oda bulunamadı. Başka bir ad veya konu dene.",
+    "failed": "Odalar yüklenemedi.",
+    "retry": "Tekrar dene",
+    "directory": "Tüm oda dizinini keşfet"
+  }
+}

@@ -16,6 +16,8 @@
     span(class='fa fa-close' aria-hidden='true')
 
 ul.main-menu__list
+  li.main-menu__item.nav-desktop-hide
+    +createLink
   li.main-menu__item
     a.link(href=uiPath('/rooms') aria-current=navPathStartsWith('/rooms') ? 'page' : null)= t('nav.rooms')
   if user
@@ -44,19 +46,13 @@ ul.main-menu__list
   li.main-menu__item.main-menu__item--secondary
     a.link(href=uiPath('/random') aria-current=navPathStartsWith('/random') ? 'page' : null)= t('nav.otherProjects')
 
-  if user
-    li.main-menu__divider.main-menu__account-divider.main-menu__account-divider--user(aria-hidden='true')
-  else
-    li.main-menu__divider.main-menu__account-divider.main-menu__account-divider--guest(aria-hidden='true')
+  li.main-menu__divider.main-menu__account-divider(aria-hidden='true')
 
-  if !user
-    li.nav-mobile-only.main-menu__item.main-menu__item--account#login
-      a#nav-login-menu.link(href=uiPath('/login'))= t('layout.login')
+  li.nav-mobile-only.main-menu__item.main-menu__item--account#login(data-nav-guest hidden=!!user)
+    a#nav-login-menu.link(href=uiPath('/login'))= t('layout.login')
 
-  if user
-    li.nav-mobile-only.main-menu__item.main-menu__item--account#dashboard
-      a.link(href=uiPath('/dashboard') aria-current=navPathStartsWith('/dashboard') ? 'page' : null)= t('nav.dashboard')
+  li.nav-mobile-only.main-menu__item.main-menu__item--account#dashboard(data-nav-member hidden=!user)
+    a.link(href=uiPath('/dashboard') aria-current=navPathStartsWith('/dashboard') ? 'page' : null)= t('nav.dashboard')
 
-  if user
-    li.nav-mobile-only.main-menu__item.main-menu__item--account.main-menu__item--logout#logout
-      a#nav-logout-menu.link(href='#')= t('layout.logout')
+  li.nav-mobile-only.main-menu__item.main-menu__item--account.main-menu__item--logout#logout(data-nav-member hidden=!user)
+    a#nav-logout-menu.link(href='#')= t('layout.logout')

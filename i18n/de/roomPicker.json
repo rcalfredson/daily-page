@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Worüber möchtest du schreiben?",
+    "intro": "Wähle einen Raum für deinen Beitrag. Hier ist Platz für einen Gedanken, eine Frage oder einen längeren Text.",
+    "search": "Räume oder Themen suchen",
+    "clear": "Suche löschen",
+    "starred": "Deine markierten Räume",
+    "matches": "Passende Räume · {count}",
+    "noMatches": "Keine Räume gefunden. Versuche einen anderen Namen oder ein anderes Thema.",
+    "failed": "Die Räume konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "directory": "Das gesamte Raumverzeichnis ansehen"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "home": {
     "meta": { "title": "Daily Page – Objevujte nápady, příběhy a tvůrčí díla", "description": "Daily Page je nezávislá komunita pro psaní a sdílení nápadů, vzpomínek a tvůrčích experimentů. Prozkoumejte tematické místnosti, čtěte tvorbu ostatních a pište vlastním tempem." },
-    "hero": { "eyebrow": "Klidné místo pro psaní, čtení a návraty", "title": "Vítejte na Daily Page!", "subtitle": "Prozkoumejte rostoucí sbírku nápadů, příběhů a tvůrčích experimentů.", "ctaPrefix": "Máte inspiraci?", "cta": "Připojte se k místnosti", "ctaSuffix": "a vytvořte vlastní příspěvek!" },
+    "hero": { "prompt": "Na co dnes myslíte?", "eyebrow": "Klidné místo pro psaní, čtení a návraty", "title": "Vítejte na Daily Page!", "subtitle": "Prozkoumejte rostoucí sbírku nápadů, příběhů a tvůrčích experimentů.", "ctaPrefix": "Máte inspiraci?", "cta": "Připojte se k místnosti", "ctaSuffix": "a vytvořte vlastní příspěvek!" },
     "stats": { "blocks": "Příspěvky", "rooms": "Místnosti", "tags": "Štítky", "collabsToday": "Dnešní spolupráce" },
     "discovery": {
       "eyebrow": "Procházejte police",

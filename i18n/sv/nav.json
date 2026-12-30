@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Skapa",
+    "newTab": "öppnas i en ny flik",
+    "startPost": "Påbörja ett nytt inlägg",
     "home": "Hem",
     "rooms": "Rum",
     "quests": "Uppdrag",

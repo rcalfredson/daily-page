@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Apa yang ingin kamu tulis?",
+    "intro": "Pilih ruang untuk tulisanmu. Kamu bisa berbagi gagasan, pertanyaan, atau tulisan yang lebih panjang.",
+    "search": "Cari ruang atau topik",
+    "clear": "Hapus pencarian",
+    "starred": "Ruang berbintangmu",
+    "matches": "Ruang yang cocok · {count}",
+    "noMatches": "Ruang tidak ditemukan. Coba nama atau topik lain.",
+    "failed": "Ruang tidak dapat dimuat.",
+    "retry": "Coba lagi",
+    "directory": "Jelajahi seluruh direktori ruang"
+  }
+}

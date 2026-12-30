@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Raum wechseln",
     "meta": {
       "title": "Neuen Beitrag erstellen — Daily Page",
       "description": "Starte einen frischen kreativen Beitrag mit optionalen Tags, Sprache und Sichtbarkeit."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Dieser Raum ist nicht mehr verfügbar.",
+      "sessionRequired": "Deine Sitzung ist abgelaufen. Melde dich vor dem Absenden erneut an.",
       "langExists": "Eine Ubersetzung fur diese Sprache existiert bereits. Bitte wahle eine andere Sprache.",
       "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
     }

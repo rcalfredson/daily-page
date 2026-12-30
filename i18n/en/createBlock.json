@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Change room",
     "meta": {
       "title": "Create a New Post — Daily Page",
       "description": "Start a fresh creative post with optional tags, language, and visibility."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "This room is no longer available.",
+      "sessionRequired": "Your session has expired. Sign in again before submitting.",
       "langExists": "A translation for that language already exists. Please pick another language.",
       "genericError": "Something went wrong. Please try again."
     }

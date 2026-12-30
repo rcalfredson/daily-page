@@ -501,3 +501,20 @@ html[data-theme="dark"] .btn.stats-btn:hover {
     font-size: 0.95rem;
   }
 }
+
+.draft-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.draft-actions .btn {
+  margin: 0;
+}
+
+.draft-actions a:first-child {
+  font-family: var(--font-ui-medium);
+  color: var(--highlight-hover);
+  text-underline-offset: 0.2em;
+}

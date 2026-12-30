@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Oluştur",
+    "newTab": "yeni sekmede açılır",
+    "startPost": "Yeni bir gönderiye başla",
     "home": "Ana Sayfa",
     "rooms": "Odalar",
     "quests": "Görevler",

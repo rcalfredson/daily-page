@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Cambia stanza",
     "meta": {
       "title": "Crea un nuovo post - Daily Page",
       "description": "Inizia un nuovo post creativo con tag, lingua e visibilita opzionali."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Questa stanza non è più disponibile.",
+      "sessionRequired": "La sessione è scaduta. Accedi di nuovo prima di inviare.",
       "langExists": "Esiste gia una traduzione per quella lingua. Scegline un'altra.",
       "genericError": "Qualcosa e andato storto. Riprova."
     }

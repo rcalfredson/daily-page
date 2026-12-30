@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "更换房间",
     "meta": {
       "title": "创建新帖子 — Daily Page",
       "description": "创建一个新的创作帖子，可选择标签、语言和可见性。"
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "此房间已不可用。",
+      "sessionRequired": "登录已过期，请重新登录后再提交。",
       "langExists": "该语言的翻译已存在。请选择另一种语言。",
       "genericError": "出了点问题。请重试。"
     }

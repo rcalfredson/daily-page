@@ -643,6 +643,7 @@ async function getSupportFundingViewModel() {
 
           res.render('rooms/blocks-dashboard', {
             room_id,
+            createRoomId: room_id,
             title: res.locals.t('roomDashboard.meta.title', { roomName }),
             description: res.locals.t('roomDashboard.meta.description', { roomName }),
 

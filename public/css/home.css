@@ -1592,3 +1592,17 @@ html[data-theme='dark'] .home-quests-heading h2 {
     transition: none;
   }
 }
+
+.home-create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.8rem;
+  margin: 1rem 0 0;
+}
+
+.home-create a {
+  color: var(--highlight-hover);
+  font-family: var(--font-ui-medium);
+  text-underline-offset: 0.2em;
+}

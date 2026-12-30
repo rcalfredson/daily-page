@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Sur quoi aimeriez-vous écrire ?",
+    "intro": "Choisissez un salon pour votre publication. Une pensée, une question ou un texte plus long, tout est bienvenu.",
+    "search": "Rechercher un salon ou un sujet",
+    "clear": "Effacer la recherche",
+    "starred": "Vos salons favoris",
+    "matches": "Salons trouvés · {count}",
+    "noMatches": "Aucun salon trouvée. Essayez un autre nom ou sujet.",
+    "failed": "Impossible de charger les salons.",
+    "retry": "Réessayer",
+    "directory": "Parcourir tout le répertoire des salons"
+  }
+}

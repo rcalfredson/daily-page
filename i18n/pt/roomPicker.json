@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Sobre o que você gostaria de escrever?",
+    "intro": "Escolha uma sala para sua publicação. Aqui há espaço para uma ideia, uma pergunta ou um texto mais longo.",
+    "search": "Buscar salas ou temas",
+    "clear": "Limpar busca",
+    "starred": "Suas salas favoritas",
+    "matches": "Salas encontradas · {count}",
+    "noMatches": "Nenhuma sala encontrada. Tente outro nome ou tema.",
+    "failed": "Não foi possível carregar as salas.",
+    "retry": "Tentar novamente",
+    "directory": "Explorar o diretório completo de salas"
+  }
+}

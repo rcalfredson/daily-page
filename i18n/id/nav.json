@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Buat",
+    "newTab": "terbuka di tab baru",
+    "startPost": "Mulai tulisan baru",
     "home": "Beranda",
     "rooms": "Ruang",
     "quests": "Misi",

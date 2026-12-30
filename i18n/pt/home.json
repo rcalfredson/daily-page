@@ -5,6 +5,7 @@
       "description": "Daily Page é uma comunidade independente de escrita para compartilhar ideias, memórias e experimentos criativos. Explore salas temáticas, leia os textos de outras pessoas e escreva no seu ritmo."
     },
     "hero": {
+      "prompt": "O que você tem em mente hoje?",
       "eyebrow": "Um lugar tranquilo para escrever, ler e voltar",
       "title": "Boas-vindas ao Daily Page!",
       "subtitle": "Explore uma coleção crescente de ideias, histórias e experimentos criativos.",

@@ -3,6 +3,7 @@ export function isLocalizedPath(path) {
     path === '/' ||
     path === '/privacy' ||
     path === '/rooms' ||
+    path === '/create' ||
     path === '/quests' ||
     path === '/trails' ||
     path === '/tags' ||

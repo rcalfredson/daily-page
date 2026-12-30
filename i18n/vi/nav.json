@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Tạo",
+    "newTab": "mở trong thẻ mới",
+    "startPost": "Bắt đầu bài viết mới",
     "home": "Trang chủ",
     "rooms": "Phòng",
     "quests": "Nhiệm vụ",

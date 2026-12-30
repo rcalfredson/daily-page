@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Andere kamer kiezen",
     "meta": {
       "title": "Maak een nieuw bericht - Daily Page",
       "description": "Start een nieuwe creatieve post met optionele tags, taal en zichtbaarheid."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Deze kamer is niet meer beschikbaar.",
+      "sessionRequired": "Je sessie is verlopen. Log opnieuw in voordat je het bericht verstuurt.",
       "langExists": "Er bestaat al een vertaling voor die taal. Kies een andere taal.",
       "genericError": "Er is iets misgegaan. Probeer het opnieuw."
     }

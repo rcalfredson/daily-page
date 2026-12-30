@@ -33,9 +33,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('block-form');
   if (!form) return;
 
+  // Use same-tab navigation until the form contains work worth keeping.
+  const createLinks = document.querySelectorAll('.nav-create, .change-room');
+  const setWritingTargets = (hasInput) => {
+    createLinks.forEach(link => {
+      const label = link.querySelector('span:not(.sr-only)')?.textContent || t('createBlock.changeRoom');
+      const name = hasInput ? label + ' (' + t('nav.newTab') + ')' : label;
+      link.setAttribute('aria-label', name);
+      link.title = name;
+      link.target = hasInput ? '_blank' : '_self';
+    });
+  };
+  const hasWriting = () => Array.from(form.querySelectorAll('input[type="text"], input[type="url"], textarea'))
+    .some(field => field.value.length > 0);
+  setWritingTargets(hasWriting());
+  form.addEventListener('input', () => setWritingTargets(true), { once: true });
+
+  const errorMessage = document.getElementById('creation-error');
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
+    if (errorMessage) errorMessage.hidden = true;
     const sourceReady = await queueSourceLookup();
     const currentSourceValue = sourceInput.value.trim();
     if (
@@ -84,6 +102,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!response.ok) {
         const errJson = await response.json().catch(() => ({}));
+        if (errorMessage && ['ROOM_UNAVAILABLE', 'SESSION_REQUIRED'].includes(errJson.code)) {
+          const key = errJson.code === 'ROOM_UNAVAILABLE' ? 'roomUnavailable' : 'sessionRequired';
+          errorMessage.textContent = t(`createBlock.messages.${key}`);
+          errorMessage.hidden = false;
+          return;
+        }
         const message = (errJson?.code && form.dataset.questError)
           ? form.dataset.questError
           : (errJson?.error || t('createBlock.messages.genericError'));

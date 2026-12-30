@@ -5,6 +5,7 @@
       "description": "Daily Page; fikirleri, anıları ve yaratıcı denemeleri paylaşmak için bağımsız bir yazı topluluğudur. Konu odalarını keşfedin, başkalarının yazılarını okuyun ve kendi hızınızda yazın."
     },
     "hero": {
+      "prompt": "Bugün aklında ne var?",
       "eyebrow": "Yazmak, okumak ve geri dönmek için sessiz bir yer",
       "title": "Daily Page'ye hoş geldiniz!",
       "subtitle": "Büyüyen fikir, hikâye ve yaratıcı deney koleksiyonunu keşfedin.",

@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Odayı değiştir",
     "meta": {
       "title": "Yeni Gönderi Oluştur — Daily Page",
       "description": "İsteğe bağlı etiketler, dil ve görünürlükle yeni bir yaratıcı gönderiye başlayın."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Bu oda artık kullanılamıyor.",
+      "sessionRequired": "Oturumun sona erdi. Göndermeden önce tekrar giriş yap.",
       "langExists": "Bu dil için bir çeviri zaten mevcut. Lütfen başka bir dil seçin.",
       "genericError": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
     }

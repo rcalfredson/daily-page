@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Vaihda huonetta",
     "meta": {
       "title": "Luo uusi julkaisu — Daily Page",
       "description": "Aloita uusi luova julkaisu valinnaisilla tunnisteilla, kielellä ja näkyvyydellä."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Tämä huone ei ole enää käytettävissä.",
+      "sessionRequired": "Istuntosi on vanhentunut. Kirjaudu uudelleen sisään ennen lähettämistä.",
       "langExists": "Tälle kielelle on jo käännös. Valitse toinen kieli.",
       "genericError": "Jokin meni pieleen. Yritä uudelleen."
     }

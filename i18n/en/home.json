@@ -5,6 +5,7 @@
       "description": "Daily Page is an independent writing community for sharing ideas, memories, and creative experiments. Explore topic rooms, read others’ work, and write at your own pace."
     },
     "hero": {
+      "prompt": "What’s on your mind today?",
       "eyebrow": "A quiet place for writing, reading, and returning",
       "title": "Welcome to Daily Page!",
       "subtitle": "Explore a growing collection of ideas, stories, and creative experiments.",

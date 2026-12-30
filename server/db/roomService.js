@@ -71,19 +71,22 @@ export function toRoomI18nDTO(room, lang) {
   };
 }
 
-/**
- * Gets metadata for one room by ID
- */
+// Creation must check the current collection even when discovery is serving stale data.
+export async function roomExists(roomId) {
+  return Boolean(await Room.exists({ _id: roomId }));
+}
+
+export async function loadRoomMetadata(roomId, lang = null) {
+  const doc = await Room.findOne({ _id: roomId });
+  const room = doc?.toObject() || null;
+  return room && lang ? toRoomI18nDTO(room, lang) : room;
+}
+
 export async function getRoomMetadata(roomId, lang = null) {
   try {
     return await cache.get(
       `room-metadata-${roomId}-${lang || 'raw'}`,
-      async () => {
-        const doc = await Room.findOne({ _id: roomId });
-        const obj = doc?.toObject();
-        if (!obj) return null;
-        return lang ? toRoomI18nDTO(obj, lang) : obj;
-      },
+      () => loadRoomMetadata(roomId, lang),
       [],
       { ttlMs: 10 * 60 * 1000, staleTtlMs: ROOM_STALE_TTL }
     );
@@ -186,4 +189,26 @@ export async function warmRoomDirectoryCache(lang = 'en') {
     topicCount: topics.length,
     roomCount: topics.reduce((count, topic) => count + topic.rooms.length, 0),
   });
+}
+
+// Project the shared directory into a per-request model. Never annotate cached rooms.
+export function prepareRoomPicker(topics, starredIds = []) {
+  const stars = new Set(starredIds);
+  const starred = [];
+  const groups = topics.map(({ topic, rooms }) => ({
+    topic,
+    rooms: rooms.map(room => {
+      const choice = {
+        id: room._id,
+        name: room.displayName || room.name || room._id,
+        description: room.displayDescription || room.description,
+        aliases: [...new Set([
+          room.name, room.topic, room.name_i18n?.en, room.topic_i18n?.en
+        ].filter(Boolean))].join(' ')
+      };
+      if (stars.has(choice.id)) starred.push(choice);
+      return choice;
+    })
+  }));
+  return { groups, starred };
 }

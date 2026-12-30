@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Di cosa vorresti scrivere?",
+    "intro": "Scegli una stanza per il tuo post. C’è spazio per un pensiero, una domanda o un testo più lungo.",
+    "search": "Cerca stanze o argomenti",
+    "clear": "Cancella ricerca",
+    "starred": "Le tue stanze preferite",
+    "matches": "Stanze trovate · {count}",
+    "noMatches": "Nessuna stanza trovata. Prova un altro nome o argomento.",
+    "failed": "Impossibile caricare le stanze.",
+    "retry": "Riprova",
+    "directory": "Esplora l’elenco completo delle stanze"
+  }
+}

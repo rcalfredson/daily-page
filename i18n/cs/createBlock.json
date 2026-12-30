@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Změnit místnost",
     "meta": { "title": "Vytvořit nový příspěvek — Daily Page", "description": "Začněte nový tvůrčí příspěvek s volitelnými štítky, jazykem a viditelností." },
     "heading": "Vytvořit nový příspěvek",
     "roomInfo": { "roomLabel": "Místnost:", "unavailable": "Informace o místnosti nejsou k dispozici.", "noDescription": "Popis není k dispozici." },
@@ -31,6 +32,6 @@
       } },
       "translate": { "label": "Přeložit existující příspěvek (URL nebo ID):", "placeholder": "Vložte URL nebo ID příspěvku (volitelné)", "invalid": "Toto nevypadá jako platná URL nebo ID příspěvku.", "fetchError": "Informace o příspěvku se nepodařilo načíst." }
     },
-    "messages": { "langExists": "Překlad do tohoto jazyka již existuje. Vyberte jiný jazyk.", "genericError": "Něco se pokazilo. Zkuste to prosím znovu." }
+    "messages": { "roomUnavailable": "Tato místnost už není dostupná.", "sessionRequired": "Platnost přihlášení vypršela. Před odesláním se znovu přihlaste.", "langExists": "Překlad do tohoto jazyka již existuje. Vyberte jiný jazyk.", "genericError": "Něco se pokazilo. Zkuste to prosím znovu." }
   }
 }

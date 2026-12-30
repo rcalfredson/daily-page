@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Mistä haluaisit kirjoittaa?",
+    "intro": "Valitse kirjoituksellesi huone. Täällä on tilaa ajatukselle, kysymykselle tai pidemmälle tekstille.",
+    "search": "Hae huoneita tai aiheita",
+    "clear": "Tyhjennä haku",
+    "starred": "Tähdellä merkitsemäsi huoneet",
+    "matches": "Löydetyt huoneet · {count}",
+    "noMatches": "Huoneita ei löytynyt. Kokeile toista nimeä tai aihetta.",
+    "failed": "Huoneiden lataaminen epäonnistui.",
+    "retry": "Yritä uudelleen",
+    "directory": "Tutustu koko huonehakemistoon"
+  }
+}

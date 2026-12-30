@@ -441,3 +441,16 @@ html[data-theme="dark"] .tooltip {
     min-height: unset;
   }
 }
+
+#room-name .change-room {
+  display: inline-block;
+  margin-inline-start: 0.9rem;
+  color: var(--highlight-hover);
+  font: 0.95rem var(--font-ui-regular);
+  text-underline-offset: 0.2em;
+}
+
+#creation-error {
+  border-inline-start: 3px solid var(--danger-color);
+  padding-inline-start: 0.75rem;
+}

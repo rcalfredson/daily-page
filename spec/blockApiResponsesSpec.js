@@ -3,6 +3,8 @@ import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
 import useBlockAPI from '../server/api/v1/blocks.js';
 import Block from '../server/db/models/Block.js';
+import Room from '../server/db/models/Room.js';
+import ForestJob from '../server/db/models/ForestOwnerGroupReconciliationJob.js';
 import Flag from '../server/db/models/Flag.js';
 import Quest from '../server/db/models/Quest.js';
 import QuestSubmission from '../server/db/models/QuestSubmission.js';
@@ -172,6 +174,7 @@ describe('Block API response contracts', () => {
     let stored;
 
     beforeEach(() => {
+      spyOn(Room, 'exists').and.resolveTo({ _id: 'general' });
       stored = Block.hydrate(fixture());
       spyOn(Block.prototype, 'save').and.callFake(async function () {
         stored = this;
@@ -188,6 +191,38 @@ describe('Block API response contracts', () => {
         withTransaction: work => work(),
         endSession: async () => {}
       });
+    });
+
+    for (const user of [null, creator]) {
+      it(`checks the actual destination before saving a ${user ? 'member' : 'guest'} post`, async () => {
+        Room.exists.and.resolveTo(null);
+        const response = await request('/api/v1/rooms/gone/blocks', {
+          method: 'POST', user, body: { title: 'New post', roomId: 'general', content: 'Text' }
+        });
+        expect(Room.exists).toHaveBeenCalledOnceWith({ _id: 'gone' });
+        expect(response.status).toBe(404);
+        expect(response.json.code).toBe('ROOM_UNAVAILABLE');
+        expect(Block.prototype.save).not.toHaveBeenCalled();
+        expect(response.headers['set-cookie']).toBeUndefined();
+      });
+    }
+
+    it('fails closed if the room lookup fails', async () => {
+      spyOn(console, 'error');
+      Room.exists.and.rejectWith(new Error('offline'));
+      const response = await request(roomPath, { method: 'POST', body: { title: 'New post' } });
+      expect(response.status).toBe(500);
+      expect(Block.prototype.save).not.toHaveBeenCalled();
+      expect(response.headers['set-cookie']).toBeUndefined();
+    });
+
+    it('does not turn an expired member submission into a public anonymous post', async () => {
+      const response = await request(roomPath, {
+        method: 'POST', body: { title: 'New post', visibility: 'unlisted', requiresAuth: true }
+      });
+      expect(response.status).toBe(401);
+      expect(response.json.code).toBe('SESSION_REQUIRED');
+      expect(Block.prototype.save).not.toHaveBeenCalled();
     });
 
     it('issues only the new credential on creation and accepts the anonymous author cookie', async () => {
@@ -220,6 +255,31 @@ describe('Block API response contracts', () => {
       expect(stored.title).toBe('Renamed');
       expect((await request(path, { method: 'DELETE', cookie })).status).toBe(200);
       expect(Block.findOneAndDelete).toHaveBeenCalled();
+    });
+
+    it('preserves a signed-in translation family and reconciles that family for its author', async () => {
+      const user = { id: '0123456789abcdef01234567', username: 'river' };
+      const groupId = 'abcdef0123456789abcdef01';
+      const source = fixture({ groupId, roomId: 'source-room' });
+      Block.findById.and.resolveTo(source);
+      spyOn(Block, 'find').and.returnValue({
+        select() { return this; },
+        lean: async () => [source]
+      });
+      spyOn(User, 'updateOne').and.resolveTo({ matchedCount: 1 });
+      spyOn(ForestJob, 'findOneAndUpdate').and.returnValue({ lean: async () => ({ requestedRevision: 1 }) });
+      const response = await request(roomPath, {
+        method: 'POST', user,
+        body: { title: 'Un texto', requiresAuth: 'true', lang: 'es', groupId, originalBlock: blockId }
+      });
+      expect(response.status).toBe(201);
+      expect(response.json).toEqual(jasmine.objectContaining({
+        roomId: 'general', originalBlock: blockId, originalAuthor: creator.username, groupId, lang: 'es'
+      }));
+      expect(ForestJob.findOneAndUpdate).toHaveBeenCalledTimes(1);
+      expect(ForestJob.findOneAndUpdate.calls.first().args[0]).toEqual({
+        ownerUserId: user.id, translationGroupId: groupId
+      });
     });
 
     it('keeps the signed-in creation response and attached quest submission ID', async () => {

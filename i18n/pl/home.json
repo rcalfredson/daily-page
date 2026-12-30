@@ -5,6 +5,7 @@
       "description": "Daily Page to niezależna społeczność piszących, w której można dzielić się pomysłami, wspomnieniami i twórczymi eksperymentami. Odkrywaj pokoje tematyczne, czytaj teksty innych i pisz we własnym tempie."
     },
     "hero": {
+      "prompt": "Co dziś chodzi Ci po głowie?",
       "eyebrow": "Ciche miejsce do pisania, czytania i powracania",
       "title": "Witaj w Daily Page!",
       "subtitle": "Odkrywaj rosnącą kolekcję idei, historii i twórczych eksperymentów.",

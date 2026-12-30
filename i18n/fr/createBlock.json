@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Changer de salon",
     "meta": {
       "title": "Créer un nouveau publication — Daily Page",
       "description": "Commencez un nouveau publication créatif avec tags, langue et visibilité facultatifs."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Ce salon n’est plus disponible.",
+      "sessionRequired": "Votre session a expiré. Reconnectez-vous avant l’envoi.",
       "langExists": "Une traduction existe déjà pour cette langue. Veuillez en choisir une autre.",
       "genericError": "Une erreur est survenue. Veuillez réessayer."
     }

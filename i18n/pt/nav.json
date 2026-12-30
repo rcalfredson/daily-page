@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Criar",
+    "newTab": "abre em uma nova aba",
+    "startPost": "Começar uma publicação",
     "home": "Início",
     "rooms": "Salas",
     "quests": "Missões",

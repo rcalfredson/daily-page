@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "만들기",
+    "newTab": "새 탭에서 열림",
+    "startPost": "새 글 쓰기",
     "home": "홈",
     "rooms": "방",
     "quests": "퀘스트",

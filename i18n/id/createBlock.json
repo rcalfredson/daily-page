@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Ganti ruang",
     "meta": {
       "title": "Buat Postingan Baru — Daily Page",
       "description": "Mulai postingan kreatif baru dengan tag, bahasa, dan visibilitas opsional."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Ruang ini tidak lagi tersedia.",
+      "sessionRequired": "Sesimu telah berakhir. Masuk lagi sebelum mengirim.",
       "langExists": "Terjemahan untuk bahasa itu sudah ada. Pilih bahasa lain.",
       "genericError": "Ada yang salah. Silakan coba lagi."
     }

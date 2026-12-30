@@ -74,7 +74,9 @@ block content
                     span.draft-pill= t('dashboard.drafts.unlisted')
         else
           p= t('dashboard.drafts.none')
-        a(href=uiPath("/dashboard/blocks")).btn.stats-btn= t('dashboard.drafts.viewAll')
+        .draft-actions
+          a(href=uiPath('/create'))= t('nav.startPost')
+          a(href=uiPath("/dashboard/blocks")).btn.stats-btn= t('dashboard.drafts.viewAll')
 
       .activity-section.dashboard-card
         h3= t('dashboard.activity.title')

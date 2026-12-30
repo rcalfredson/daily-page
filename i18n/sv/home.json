@@ -5,6 +5,7 @@
       "description": "Daily Page är en oberoende skrivgemenskap för att dela idéer, minnen och kreativa experiment. Utforska temarum, läs andras texter och skriv i din egen takt."
     },
     "hero": {
+      "prompt": "Vad tänker du på i dag?",
       "eyebrow": "En lugn plats för att skriva, läsa och återvända",
       "title": "Välkommen till Daily Page!",
       "subtitle": "Utforska en växande samling idéer, berättelser och kreativa experiment.",

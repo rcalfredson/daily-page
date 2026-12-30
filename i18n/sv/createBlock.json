@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Byt rum",
     "meta": {
       "title": "Skapa ett nytt inlägg — Daily Page",
       "description": "Starta ett nytt kreativt inlägg med valfria taggar, språk och synlighet."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Det här rummet är inte längre tillgängligt.",
+      "sessionRequired": "Din session har gått ut. Logga in igen innan du skickar.",
       "langExists": "Det finns redan en översättning för det språket. Välj ett annat språk.",
       "genericError": "Något gick fel. Försök igen."
     }
