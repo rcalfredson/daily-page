@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Đổi phòng",
     "meta": {
       "title": "Tạo một bài đăng mới - Daily Page",
       "description": "Bắt đầu một bài đăng sáng tạo mới với các thẻ, ngôn ngữ và khả năng hiển thị tùy chọn."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Phòng này không còn khả dụng.",
+      "sessionRequired": "Phiên của bạn đã hết hạn. Hãy đăng nhập lại trước khi gửi.",
       "langExists": "Bản dịch cho ngôn ngữ đó đã tồn tại. Vui lòng chọn ngôn ngữ khác.",
       "genericError": "Đã xảy ra lỗi. Vui lòng thử lại."
     }

@@ -39,9 +39,14 @@ block content
       h1= t('home.hero.title')
       p.subtitle
         = t('home.hero.subtitle') + ' '
-        = t('home.hero.ctaPrefix') + ' '
-        a.join-room(href=uiPath('/rooms'))= t('home.hero.cta')
-        |  #{t('home.hero.ctaSuffix')}
+        if !user
+          = t('home.hero.ctaPrefix') + ' '
+          a.join-room(href=uiPath('/rooms'))= t('home.hero.cta')
+          |  #{t('home.hero.ctaSuffix')}
+      if user
+        p.home-create
+          span= t('home.hero.prompt')
+          a(href=uiPath('/create'))= t('nav.startPost')
     include partials/_home_stats
 
   include partials/_home_discovery_shelf

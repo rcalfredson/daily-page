@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "What would you like to write about?",
+    "intro": "Choose a room for your post. Share a thought, ask a question, or settle in for a longer piece.",
+    "search": "Search rooms or topics",
+    "clear": "Clear search",
+    "starred": "Your starred rooms",
+    "matches": "Matching rooms · {count}",
+    "noMatches": "No rooms found. Try a different name or topic.",
+    "failed": "We couldn’t load the rooms.",
+    "retry": "Try again",
+    "directory": "Explore the full room directory"
+  }
+}

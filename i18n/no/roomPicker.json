@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Hva vil du skrive om?",
+    "intro": "Velg et rom for innlegget ditt. Her er det plass til en tanke, et spørsmål eller en lengre tekst.",
+    "search": "Søk etter rom eller emner",
+    "clear": "Tøm søket",
+    "starred": "Dine stjernemerkede rom",
+    "matches": "Rom som passer · {count}",
+    "noMatches": "Fant ingen rom. Prøv et annet navn eller emne.",
+    "failed": "Kunne ikke laste inn rommene.",
+    "retry": "Prøv igjen",
+    "directory": "Utforsk hele romkatalogen"
+  }
+}

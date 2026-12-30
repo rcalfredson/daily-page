@@ -5,6 +5,7 @@
       "description": "Daily Page on riippumaton kirjoitusyhteisö ajatusten, muistojen ja luovien kokeilujen jakamiseen. Tutustu aihekohtaisiin huoneisiin, lue muiden tekstejä ja kirjoita omaan tahtiisi."
     },
     "hero": {
+      "prompt": "Mitä mielessäsi on tänään?",
       "eyebrow": "Hiljainen paikka kirjoittamiseen, lukemiseen ja palaamiseen",
       "title": "Tervetuloa Daily Pageen!",
       "subtitle": "Tutustu jatkuvasti kasvavaan kokoelmaan ideoita, tarinoita ja luovia kokeiluja.",

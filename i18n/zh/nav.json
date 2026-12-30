@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "创作",
+    "newTab": "在新标签页中打开",
+    "startPost": "撰写新帖",
     "home": "首页",
     "rooms": "房间",
     "quests": "任务",

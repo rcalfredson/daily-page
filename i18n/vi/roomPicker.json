@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Bạn muốn viết về điều gì?",
+    "intro": "Chọn một phòng cho bài viết của bạn. Một ý tưởng, một câu hỏi hay một bài viết dài đều được chào đón.",
+    "search": "Tìm phòng hoặc chủ đề",
+    "clear": "Xóa tìm kiếm",
+    "starred": "Phòng bạn đánh dấu sao",
+    "matches": "Phòng phù hợp · {count}",
+    "noMatches": "Không tìm thấy phòng. Hãy thử tên hoặc chủ đề khác.",
+    "failed": "Không thể tải các phòng.",
+    "retry": "Thử lại",
+    "directory": "Khám phá toàn bộ danh mục phòng"
+  }
+}

@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "החלפת חדר",
     "meta": {
       "title": "צור פוסט חדש - Daily Page",
       "description": "התחל פוסט יצירתי חדש עם תגים אופציונליים, שפה ונראות."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "החדר הזה כבר לא זמין.",
+      "sessionRequired": "תוקף החיבור פג. יש להתחבר שוב לפני השליחה.",
       "langExists": "תרגום לשפה זו כבר קיים. אנא בחר שפה אחרת.",
       "genericError": "משהו השתבש. אנא נסה שוב."
     }

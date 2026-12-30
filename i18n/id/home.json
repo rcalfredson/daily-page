@@ -5,6 +5,7 @@
       "description": "Daily Page adalah komunitas menulis independen untuk berbagi ide, kenangan, dan eksperimen kreatif. Jelajahi ruang bertema, baca karya orang lain, dan menulislah sesuai ritmemu sendiri."
     },
     "hero": {
+      "prompt": "Apa yang kamu pikirkan hari ini?",
       "eyebrow": "Tempat tenang untuk menulis, membaca, dan kembali",
       "title": "Selamat datang di Daily Page!",
       "subtitle": "Jelajahi koleksi ide, cerita, dan eksperimen kreatif yang terus berkembang.",

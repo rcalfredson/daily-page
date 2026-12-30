@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Luo",
+    "newTab": "avautuu uuteen välilehteen",
+    "startPost": "Aloita uusi kirjoitus",
     "home": "Etusivu",
     "rooms": "Huoneet",
     "quests": "Tehtävät",

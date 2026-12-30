@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "O czym chcesz napisać?",
+    "intro": "Wybierz pokój dla swojego wpisu. Jest tu miejsce na myśl, pytanie lub dłuższy tekst.",
+    "search": "Szukaj pokoi lub tematów",
+    "clear": "Wyczyść wyszukiwanie",
+    "starred": "Twoje ulubione pokoje",
+    "matches": "Pasujące pokoje · {count}",
+    "noMatches": "Nie znaleziono pokoi. Spróbuj innej nazwy lub tematu.",
+    "failed": "Nie udało się wczytać pokoi.",
+    "retry": "Spróbuj ponownie",
+    "directory": "Przeglądaj pełny katalog pokoi"
+  }
+}

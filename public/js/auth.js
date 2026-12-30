@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const navLogin = document.querySelector('#nav-login');
   const navLogout = document.querySelector('#nav-logout');
-  const navLoginMenu = document.querySelector('#nav-login-menu');
   const navLogoutMenu = document.querySelector('#nav-logout-menu');
   const notificationsRoot = document.querySelector('[data-notifications-root]');
   const welcomeMessage = document.querySelector('#welcome-message');
@@ -83,8 +82,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('load', scheduleHeaderLayoutUpdate);
   window.visualViewport?.addEventListener('resize', scheduleHeaderLayoutUpdate);
 
-  if (typeof ResizeObserver !== 'undefined') {
-    const headerResizeObserver = new ResizeObserver(() => {
+  if (typeof window.ResizeObserver !== 'undefined') {
+    const headerResizeObserver = new window.ResizeObserver(() => {
       scheduleHeaderLayoutUpdate();
     });
 
@@ -107,6 +106,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     .catch(() => {});
 
   const publishAuthState = (isLoggedIn, user = null) => {
+    document.querySelectorAll('[data-nav-member]').forEach(el => { el.hidden = !isLoggedIn; });
+    document.querySelectorAll('[data-nav-guest]').forEach(el => { el.hidden = isLoggedIn; });
+
     if (document.body?.dataset) {
       document.body.dataset.isLoggedIn = isLoggedIn ? 'true' : 'false';
       document.body.dataset.userId = isLoggedIn && user?.id ? String(user.id) : '';
@@ -121,13 +123,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     e?.preventDefault?.();
 
     try {
-      const res = await fetch('/api/v1/auth/logout', {
+      await fetch('/api/v1/auth/logout', {
         method: 'POST',
         credentials: 'include'
       });
-
-      // Optional: if you want to be strict
-      // if (!res.ok) throw new Error(`logout failed: ${res.status}`);
 
       window.location.href = ui('/');
     } catch (err) {
@@ -139,15 +138,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (navLogin) navLogin.style.display = 'block';
 
     if (navLogout) navLogout.style.display = 'none';
-    if (navLogoutMenu) navLogoutMenu.style.display = 'none';
     if (notificationsRoot) {
       notificationsRoot.style.display = 'none';
       notificationsRoot.removeAttribute('open');
     }
-
-    // dashboard menu item (li) is optional to toggle here too
-    const dashLi = document.querySelector('li.nav-mobile-only#dashboard');
-    if (dashLi) dashLi.style.display = 'none';
 
     if (welcomeMessage) welcomeMessage.style.display = 'none';
     scheduleHeaderLayoutUpdate();
@@ -158,11 +152,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (navLogin) navLogin.style.display = 'none';
 
     if (navLogout) navLogout.style.display = 'block';
-    if (navLogoutMenu) navLogoutMenu.style.display = 'block';
     if (notificationsRoot) notificationsRoot.style.display = 'inline-block';
-
-    const dashLi = document.querySelector('li.nav-mobile-only#dashboard');
-    if (dashLi) dashLi.style.display = 'list-item';
 
     if (welcomeMessage) {
       welcomeMessage.textContent = '';

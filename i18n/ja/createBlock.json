@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "ルームを変更",
     "meta": {
       "title": "新しい投稿を作成 — Daily Page",
       "description": "任意のタグ、言語、公開設定を添えて、新しい創作投稿を始めましょう。"
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "このルームは利用できなくなりました。",
+      "sessionRequired": "セッションが切れました。再度ログインしてから送信してください。",
       "langExists": "その言語の翻訳はすでに存在します。別の言語を選んでください。",
       "genericError": "問題が発生しました。もう一度お試しください。"
     }

@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Waar wil je over schrijven?",
+    "intro": "Kies een kamer voor je bericht. Hier is ruimte voor een gedachte, een vraag of een langer verhaal.",
+    "search": "Zoek kamers of onderwerpen",
+    "clear": "Zoekopdracht wissen",
+    "starred": "Je favoriete kamers",
+    "matches": "Gevonden kamers · {count}",
+    "noMatches": "Geen kamers gevonden. Probeer een andere naam of een ander onderwerp.",
+    "failed": "De kamers konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "directory": "Bekijk de volledige kamerlijst"
+  }
+}

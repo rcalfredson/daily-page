@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Mudar de sala",
     "meta": {
       "title": "Criar um Novo Post — Daily Page",
       "description": "Comece um novo post criativo com tags, idioma e visibilidade opcionais."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Esta sala não está mais disponível.",
+      "sessionRequired": "Sua sessão expirou. Entre novamente antes de enviar.",
       "langExists": "Já existe uma tradução para esse idioma. Escolha outro idioma.",
       "genericError": "Algo deu errado. Tente novamente."
     }

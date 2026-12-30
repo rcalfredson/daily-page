@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Bytt rom",
     "meta": {
       "title": "Opprett et nytt innlegg — Daily Page",
       "description": "Start et nytt kreativt innlegg med valgfrie tagger, språk og synlighet."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Dette rommet er ikke lenger tilgjengelig.",
+      "sessionRequired": "Økten din er utløpt. Logg inn igjen før du sender inn.",
       "langExists": "Det finnes allerede en oversettelse for det språket. Vennligst velg et annet språk.",
       "genericError": "Noe gikk galt. Vennligst prøv igjen."
     }

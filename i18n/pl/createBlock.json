@@ -1,5 +1,6 @@
 {
   "createBlock": {
+    "changeRoom": "Zmień pokój",
     "meta": {
       "title": "Utwórz nowy post — Daily Page",
       "description": "Rozpocznij nowy twórczy post z opcjonalnymi tagami, językiem i widocznością."
@@ -96,6 +97,8 @@
       }
     },
     "messages": {
+      "roomUnavailable": "Ten pokój nie jest już dostępny.",
+      "sessionRequired": "Sesja wygasła. Zaloguj się ponownie przed wysłaniem.",
       "langExists": "Tłumaczenie dla tego języka już istnieje. Wybierz inny język.",
       "genericError": "Coś poszło nie tak. Spróbuj ponownie."
     }

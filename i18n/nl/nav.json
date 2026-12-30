@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Maken",
+    "newTab": "opent in een nieuw tabblad",
+    "startPost": "Een nieuw bericht beginnen",
     "home": "Thuis",
     "rooms": "Kamers",
     "quests": "Missies",

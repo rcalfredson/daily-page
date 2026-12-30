@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Hvad vil du gerne skrive om?",
+    "intro": "Vælg et rum til dit indlæg. Her er plads til en tanke, et spørgsmål eller en længere tekst.",
+    "search": "Søg efter rum eller emner",
+    "clear": "Ryd søgning",
+    "starred": "Dine stjernemarkerede rum",
+    "matches": "Matchende rum · {count}",
+    "noMatches": "Ingen rum fundet. Prøv et andet navn eller emne.",
+    "failed": "Rummene kunne ikke indlæses.",
+    "retry": "Prøv igen",
+    "directory": "Udforsk hele rumoversigten"
+  }
+}

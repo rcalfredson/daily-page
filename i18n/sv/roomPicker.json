@@ -1,0 +1,14 @@
+{
+  "roomPicker": {
+    "heading": "Vad vill du skriva om?",
+    "intro": "Välj ett rum för ditt inlägg. Här finns plats för en tanke, en fråga eller en längre text.",
+    "search": "Sök efter rum eller ämnen",
+    "clear": "Rensa sökningen",
+    "starred": "Dina stjärnmärkta rum",
+    "matches": "Matchande rum · {count}",
+    "noMatches": "Inga rum hittades. Prova ett annat namn eller ämne.",
+    "failed": "Det gick inte att läsa in rummen.",
+    "retry": "Försök igen",
+    "directory": "Utforska hela rumskatalogen"
+  }
+}

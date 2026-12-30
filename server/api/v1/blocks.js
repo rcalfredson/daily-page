@@ -12,6 +12,7 @@ import {
   findByDateWithLangPref
 } from '../../db/blockService.js';
 import Block from '../../db/models/Block.js';
+import { roomExists } from '../../db/roomService.js';
 import { createFlag } from '../../db/flagService.js';
 import { updateUserStreak } from '../../db/userService.js';
 import optionalAuth from '../../middleware/optionalAuth.js';
@@ -156,6 +157,11 @@ const useBlockAPI = (app) => {
       return res.status(401).json({ error: 'Sign in to create a quest contribution.' });
     }
 
+    // A signed-in form must not silently become an anonymous public post on expiry.
+    if (req.body.requiresAuth && !req.user) {
+      return res.status(401).json({ code: 'SESSION_REQUIRED', error: 'Please sign in again.' });
+    }
+
     let sourceBlock = null;
     if (originalBlock) {
       const requestedSource = await getBlockById(originalBlock);
@@ -231,6 +237,9 @@ const useBlockAPI = (app) => {
     }
 
     try {
+      if (!await roomExists(room_id)) {
+        return res.status(404).json({ code: 'ROOM_UNAVAILABLE', error: 'Room unavailable.' });
+      }
       const { block: newBlock, questSubmission } = await createQuestAwareBlock({
         blockData,
         questId: questId || null,

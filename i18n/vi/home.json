@@ -5,6 +5,7 @@
       "description": "Daily Page là cộng đồng viết độc lập để chia sẻ ý tưởng, kỷ niệm và những thử nghiệm sáng tạo. Khám phá các phòng theo chủ đề, đọc tác phẩm của người khác và viết theo nhịp độ của riêng bạn."
     },
     "hero": {
+      "prompt": "Hôm nay bạn đang nghĩ gì?",
       "eyebrow": "Một nơi yên tĩnh để viết, đọc và trở về",
       "title": "Chào mừng đến với Daily Page!",
       "subtitle": "Khám phá bộ sưu tập ngày càng phong phú gồm các ý tưởng, câu chuyện và thử nghiệm sáng tạo.",

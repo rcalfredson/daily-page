@@ -601,6 +601,83 @@ a.brand {
   color: rgb(83, 175, 218);
 }
 
+/* Keep Create in the utility row even when the desktop menu wraps. */
+.site-header [hidden][data-nav-member],
+.site-header [hidden][data-nav-guest] {
+  /* Override mobile account links that have ID-specific display rules. */
+  display: none !important;
+}
+
+.site-header .nav-create {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding-inline: 0.95rem;
+  border-radius: 0.7rem;
+  background: #2459bd;
+  color: var(--highlight-contrast);
+  font: 500 0.94rem/1.35 var(--font-ui-medium);
+  text-decoration: none;
+}
+
+html[data-theme="dark"] .site-header .nav-create {
+  background: var(--highlight-color);
+}
+
+.site-header .nav-create:hover {
+  filter: brightness(1.09);
+}
+
+.site-header .nav-create:focus-visible {
+  outline: 2px solid var(--highlight-hover);
+  outline-offset: 3px;
+}
+
+.main-menu .nav-create {
+  display: flex;
+  margin-block-end: 0.5rem;
+  min-height: 46px;
+}
+
+@media (max-width: 560px) {
+  .navbar-right .auth-wrapper {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .navbar-right .nav-create {
+    padding-inline: 0;
+    width: 40px;
+  }
+
+  .navbar-right .nav-create span {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  body[data-is-logged-in="true"] .brand .logo {
+    display: none;
+  }
+}
+
+@media (max-width: 410px) {
+  body[data-is-logged-in="true"] .navbar-right .ui-lang-summary .fi,
+  body[data-is-logged-in="true"] .navbar-right .ui-lang-caret {
+    display: none;
+  }
+}
+
+@media (min-width: 621px) and (max-width: 700px) {
+  .navbar-right .nav-create {
+    padding-inline: 0.6rem;
+  }
+}
+
 /* Mobile navigation drawer */
 
 body.main-menu-open {
@@ -764,13 +841,13 @@ html[dir="rtl"] .main-menu__header {
 }
 
 @media (max-width: 840px) {
-  body[data-is-logged-in="true"] .main-menu__account-divider--user {
+  body[data-is-logged-in="true"] .main-menu__account-divider {
     display: list-item;
   }
 }
 
 @media (max-width: 560px) {
-  body[data-is-logged-in="false"] .main-menu__account-divider--guest {
+  body[data-is-logged-in="false"] .main-menu__account-divider {
     display: list-item;
   }
 }

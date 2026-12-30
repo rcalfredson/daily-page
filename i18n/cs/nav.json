@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Vytvořit",
+    "newTab": "otevře se na nové kartě",
+    "startPost": "Začít nový příspěvek",
     "home": "Domů", "rooms": "Místnosti", "quests": "Výpravy", "trails": "Čtenářské stezky", "tags": "Štítky", "archive": "Archiv", "search": "Hledat", "bestOf": "To nejlepší", "about": "O nás", "support": "Podpora", "otherProjects": "Další projekty",
     "auth": { "welcomePrefix": "Vítejte, ", "welcomeFallbackUser": "uživateli", "welcomeSuffix": "!" }, "dashboard": "Přehled"
   }

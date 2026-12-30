@@ -36,7 +36,7 @@ describe('central indexing policy', () => {
     '/rooms/science/archive', '/rooms/science/archive/best-of', '/rooms/science/index',
     '/2024/10', '/login', '/signup', '/verify-email', '/forgot-password', '/reset-password',
     '/search', '/dashboard/security', '/forest/writing', '/quests/review', '/quests/one/leaderboard',
-    '/rooms/science/blocks/new', '/rooms/science/blocks/abc/edit', '/random-writer',
+    '/create', '/rooms/science/blocks/new', '/rooms/science/blocks/abc/edit', '/random-writer',
     '/users/anonymous', '/music/meta/song', '/music/meta/artist/example'
   ]) {
     it(`excludes ${path} while retaining follow`, () => {

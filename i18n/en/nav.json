@@ -1,5 +1,8 @@
 {
   "nav": {
+    "create": "Create",
+    "newTab": "opens in a new tab",
+    "startPost": "Start a new post",
     "home": "Home",
     "rooms": "Rooms",
     "forest": "Forest",

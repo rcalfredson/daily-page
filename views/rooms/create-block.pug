@@ -29,15 +29,21 @@ block content
     h2#room-name
       | #{t('createBlock.roomInfo.roomLabel')} 
       a(href=uiPath(`/rooms/${roomMetadata._id}`))= (roomMetadata.displayName || roomMetadata.name)
+      if user && !questContribution
+        a.change-room(href=uiPath('/create') target='_blank' rel='noopener')
+          = t('createBlock.changeRoom')
+          span.sr-only= ' (' + t('nav.newTab') + ')'
     - descriptionFallback = (roomMetadata.displayDescription || roomMetadata.description || t('createBlock.roomInfo.noDescription'))
 
   p#room-description= descriptionFallback
 
   form#block-form(
-    action=`/api/v1/rooms/${room_id}/blocks`
+    action=`/api/v1/rooms/${encodeURIComponent(room_id)}/blocks`
     method='POST'
     data-quest-error=questContribution ? t('quests.contribute.errors.createFailed') : null
   )
+    if user
+      input(type='hidden' name='requiresAuth' value='true')
     if questContribution
       input(type='hidden' name='questId' value=questContribution.quest._id)
       if questContribution.item
@@ -113,4 +119,5 @@ block content
         input(type='hidden' name='groupId' id='groupId')
         input(type='hidden' name='originalBlock' id='originalBlock')
 
+    p#creation-error(role='alert' hidden)
     button.btn.btn-primary(type='submit')= t('createBlock.form.submit')

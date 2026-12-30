@@ -1,0 +1,34 @@
+//- The host supplies the destination. Filtering never creates or changes a post.
+mixin roomPicker(picker, roomHref)
+  .room-picker(data-room-picker)
+    .room-picker__search(data-picker-search hidden)
+      svg(width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true')
+        circle(cx='10' cy='10' r='7')
+        path(d='M15 15l6 6')
+      input(type='search' aria-label=t('roomPicker.search') placeholder=t('roomPicker.search') autocomplete='off')
+      button(type='button' hidden aria-label=t('roomPicker.clear') title=t('roomPicker.clear')) ×
+    if picker.starred.length
+      section.room-picker__stars
+        h2
+          svg(width='19' height='19' viewBox='0 0 24 24' aria-hidden='true')
+            path(d='M12 2l3.1 6.4 7 1-5.1 5 1.2 7L12 18l-6.2 3.4 1.2-7-5.1-5 7-1z' stroke-linejoin='round')
+          = t('roomPicker.starred')
+        .room-picker__shortcuts
+          each room in picker.starred
+            a(href=roomHref(room.id) data-room-id=room.id)
+              bdi= room.name
+    h2(data-picker-browse)= t('roomsDirectory.browseByTopic')
+    p.room-picker__status(role='status' aria-atomic='true' data-matches=t('roomPicker.matches') data-empty=t('roomPicker.noMatches'))
+    .room-picker__groups
+      each group in picker.groups
+        details
+          summary
+            bdi= group.topic || t('nav.rooms')
+            span.room-picker__count= group.rooms.length.toLocaleString(uiLang)
+          each room in group.rooms
+            a.room-picker__choice(href=roomHref(room.id) data-room-id=room.id data-aliases=room.aliases)
+              span
+                bdi= room.name
+                if room.description
+                  small(dir='auto')= room.description
+              span.room-picker__arrow(aria-hidden='true') →

@@ -24,7 +24,7 @@ export function seoFamily(path) {
   if (/^\/rooms\/[^/]+$/.test(path)) return 'room';
   if (/^\/trails\/[^/]+$/.test(path)) return 'trail';
   if (path === '/') return 'home';
-  if (/^\/(?:login|signup|verify-email|forgot-password|reset-password|search|dashboard|forest|discover|api|peerjs|dev)(?:\/|$)/.test(path)
+  if (/^\/(?:create|login|signup|verify-email|forgot-password|reset-password|search|dashboard|forest|discover|api|peerjs|dev)(?:\/|$)/.test(path)
     || path === '/users/anonymous' || /^\/music\/meta(?:\/|$)/.test(path)
     || path === '/random-writer' || path === '/quests/review' || /^\/quests\/[^/]+\/leaderboard$/.test(path)
     || /^\/posts\//.test(path) || path === '/today') return 'utility';

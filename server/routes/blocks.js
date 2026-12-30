@@ -1,6 +1,7 @@
 import express from 'express';
 
 import { config } from '../../config/config.js';
+import { isAuthenticated, noCache } from '../middleware/auth.js';
 import optionalAuth from '../middleware/optionalAuth.js';
 import { resolveBlockLangParam } from '../middleware/resolveBlockLangParam.js';
 import { stripLegacyLang } from '../middleware/stripLegacyLang.js';
@@ -9,7 +10,7 @@ import {
   getTranslationByGroupAndLang,
   getTranslationResolverCandidates
 } from '../db/blockService.js';
-import { getRoomMetadata } from '../db/roomService.js';
+import { fetchAndGroupRooms, getRoomMetadata, loadRoomMetadata, prepareRoomPicker } from '../db/roomService.js';
 import { getQuestMutationPolicyForBlock } from '../db/questBlockMutationService.js';
 import { getQuestContributionStartContext } from '../db/questService.js';
 import { QUEST_BLOCK_OPERATIONS } from '../db/questSubmissionPolicy.js';
@@ -27,9 +28,36 @@ const backendBaseUrl = `${(config.backendUrl || `http://localhost:${port}`)}`;
 
 const router = express.Router();
 
+router.get(
+  '/create',
+  noCache,
+  isAuthenticated,
+  addI18n(['roomPicker', 'roomsDirectory']),
+  stripLegacyLang({ canonicalPath: '/create' }),
+  async (req, res) => {
+    const { t } = res.locals;
+    const uiLang = getUiLang(res);
+    let picker;
+    try {
+      const topics = await fetchAndGroupRooms(uiLang);
+      picker = prepareRoomPicker(topics, req.dbUser.starredRooms);
+    } catch (error) {
+      console.error('Error loading room picker:', error.message);
+      res.status(503);
+    }
+
+    res.render('rooms/choose-room', {
+      user: req.user,
+      title: t('nav.create'),
+      picker
+    });
+  }
+);
+
 // Render "Create New Block" page
 router.get(
   '/rooms/:room_id/blocks/new',
+  noCache,
   optionalAuth,
   addI18n(['createBlock', 'blockTags', 'quests']),
   stripLegacyLang({ canonicalPath: (req) => `/rooms/${req.params.room_id}/blocks/new` }),
@@ -39,8 +67,14 @@ router.get(
       const { t } = res.locals;
 
       const uiLang = getUiLang(res);
-      const roomMetadata = await getRoomMetadata(room_id, uiLang);
-      if (!roomMetadata) return res.sendStatus(404);
+      const roomMetadata = await loadRoomMetadata(room_id, uiLang);
+      if (!roomMetadata) {
+        return res.status(404).render('rooms/choose-room', {
+          user: req.user,
+          title: t('createBlock.messages.roomUnavailable'),
+          unavailable: true
+        });
+      }
       let questContribution = null;
       if (req.query.questId) {
         if (!req.user) return res.redirect('/login');
@@ -57,15 +91,16 @@ router.get(
         title: t('createBlock.meta.title'),
         description: t('createBlock.meta.description'),
         room_id,
-        roomMetadata: roomMetadata || { _id: room_id, name: room_id, displayName: room_id },
+        roomMetadata,
         user: req.user || null,
+        preserveWriting: true,
         uiLang,
         questContribution,
       });
     } catch (error) {
       console.error('Error loading create-block page:', error);
       return res.status(error?.status || 500).render('error', {
-        message: error?.status ? error.message : 'Error loading create-block page.'
+        message: error?.status ? error.message : res.locals.t('createBlock.messages.genericError')
       });
     }
   }
@@ -159,6 +194,7 @@ router.get(
       // Render the block editor page
       res.render('rooms/block-editor', {
         title: pageTitle,
+        preserveWriting: true,
         block,
         descriptionHTML,
         room_id,

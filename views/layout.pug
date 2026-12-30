@@ -1,3 +1,19 @@
+mixin createLink
+  -
+    const label = t('nav.create');
+    const newTab = !!preserveWriting;
+    const accessibleLabel = newTab ? label + ' (' + t('nav.newTab') + ')' : label;
+  a.nav-create(
+    href=uiPath(createRoomId ? `/rooms/${encodeURIComponent(createRoomId)}/blocks/new` : '/create')
+    data-nav-member hidden=!user
+    aria-label=accessibleLabel title=accessibleLabel
+    aria-current=unprefixedPath === '/create' ? 'page' : null
+    target=newTab ? '_blank' : null rel=newTab ? 'noopener' : null
+  )
+    svg(width='18' height='18' viewBox='0 0 18 18' aria-hidden='true' stroke='currentColor' stroke-width='2' stroke-linecap='round')
+      path(d='M9 3v12M3 9h12')
+    span= label
+
 doctype html
 - const htmlLang = uiLang || lang || 'en';
 - const baseLang = htmlLang.split('-')[0];
@@ -65,7 +81,7 @@ html(lang=htmlLang dir=(uiDir || 'ltr'))
     header.site-header.site-header--nav-inline
       .navbar
         header.navbar-header
-          a.brand(href=uiPath('/'))
+          a.brand(href=uiPath('/') aria-label=t('layout.siteName'))
             img.brand-mark(
               src="/assets/img/logo.svg"
               alt=""
@@ -90,6 +106,7 @@ html(lang=htmlLang dir=(uiDir || 'ltr'))
             tabindex="-1"
             aria-hidden="true")
           .navbar-right
+            +createLink
             .auth-wrapper
               p#welcome-message(
                 style=user ? null : 'display:none;'
