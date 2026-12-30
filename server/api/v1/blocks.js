@@ -12,10 +12,7 @@ import {
   findByDateWithLangPref
 } from '../../db/blockService.js';
 import Block from '../../db/models/Block.js';
-import {
-  createFlag,
-  getFlagsByBlock
-} from '../../db/flagService.js';
+import { createFlag } from '../../db/flagService.js';
 import { updateUserStreak } from '../../db/userService.js';
 import optionalAuth from '../../middleware/optionalAuth.js';
 import { normalizeEditorialInput } from '../../db/editorial.js';
@@ -558,20 +555,12 @@ const useBlockAPI = (app) => {
     }
   );
 
-  // 📌 List flags for moderation
-  globalRouter.get(
-    '/:block_id/flags',
-    /* you might restrict this to admins */
-    async (req, res) => {
-      try {
-        const flags = await getFlagsByBlock(req.params.block_id);
-        res.status(200).json(flags);
-      } catch (err) {
-        console.error('Error fetching flags:', err);
-        res.status(500).json({ error: 'Failed to fetch flags.' });
-      }
-    }
-  );
+  // Block ownership and quest administration grant no community moderation rights.
+  // Deny all reads until an explicit report-review policy exists.
+  globalRouter.get('/:block_id/flags', (_req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    res.status(403).json({ error: 'Forbidden' });
+  });
 
 };
 
