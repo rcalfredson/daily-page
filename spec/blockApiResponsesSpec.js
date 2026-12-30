@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
 import useBlockAPI from '../server/api/v1/blocks.js';
 import Block from '../server/db/models/Block.js';
+import Flag from '../server/db/models/Flag.js';
 import Quest from '../server/db/models/Quest.js';
 import QuestSubmission from '../server/db/models/QuestSubmission.js';
 import User from '../server/db/models/User.js';
@@ -109,6 +110,62 @@ describe('Block API response contracts', () => {
     const response = await request(blockPath);
     expect(response.status).toBe(404);
     expect(response.json).toEqual({ error: 'Block not found.' });
+  });
+
+  describe('moderation reports', () => {
+    const path = `${blockPath}/flags`;
+
+    for (const [actor, user, cookie] of [
+      ['guest', null, ''],
+      ['signed-in member', other, ''],
+      ['Block creator', creator, ''],
+      ['edit-token holder', null, tokenCookie],
+      ['quest administrator', { id: 'admin-1', username: 'reviewer' }, '']
+    ]) {
+      it(`denies flag listing before any report lookup (${actor})`, async () => {
+        spyOn(Flag, 'find').and.returnValue({
+          sort() { return this; },
+          lean: async () => [{ reporter: 'reporter', description: 'confidential' }]
+        });
+        spyOn(Block, 'findById').and.resolveTo(fixture());
+        spyOn(Quest, 'findById').and.resolveTo({ administratorUserId: 'admin-1' });
+
+        const response = await request(path, { user, cookie });
+        expect(response.status).toBe(403);
+        expect(response.json).toEqual({ error: 'Forbidden' });
+        expect(response.headers['cache-control']).toContain('no-store');
+        expect(Flag.find).not.toHaveBeenCalled();
+        expect(Block.findById).not.toHaveBeenCalled();
+        expect(Quest.findById).not.toHaveBeenCalled();
+      });
+    }
+
+    for (const user of [null, other]) {
+      it(`accepts a report from a ${user ? 'member' : 'guest'} with server-derived attribution`, async () => {
+        spyOn(Flag.prototype, 'save').and.callFake(async function () {
+          await this.validate();
+          return this;
+        });
+        const response = await request(path, {
+          user, method: 'POST',
+          body: { reason: 'spam', description: 'Repeated links', reporter: 'ignored' }
+        });
+        expect(response.status).toBe(201);
+        expect(Flag.prototype.save).toHaveBeenCalledTimes(1);
+        expect(response.json).toEqual(jasmine.objectContaining({
+          blockId, reason: 'spam', description: 'Repeated links',
+          reporter: user?.username || null, status: 'open'
+        }));
+      });
+    }
+
+    it('still rejects submissions without a reason before saving', async () => {
+      spyOn(Flag.prototype, 'save');
+      const response = await request(path, { method: 'POST' });
+      expect(response.status).toBe(400);
+      expect(response.json).toEqual({ error: 'Reason is required.' });
+      expect(Flag.prototype.save).not.toHaveBeenCalled();
+    });
   });
 
   describe('creation and management', () => {
