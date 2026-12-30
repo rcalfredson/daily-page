@@ -1,0 +1,58 @@
+//- Local line icons for the shared toolbar. All controls supply their own accessible name.
+mixin navIcon(icon, size = 18)
+  svg.nav-icon(class='nav-icon--' + icon width=size height=size viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round')
+    case icon
+      when 'rooms'
+        path(d='m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5')
+      when 'forest'
+        path(d='M12 2 5 11h3l-5 7h18l-5-7h3zM12 18v4')
+      when 'quests'
+        circle(cx=12 cy=12 r=10)
+        path(d='m16 8-2 6-6 2 2-6z')
+      when 'trails'
+        path(d='M12 6Q9 3 2 4v15q7-1 10 2 3-3 10-2V4q-7-1-10 2v15')
+      when 'tags'
+        path(d='M4 8h17M3 16h17M10 3 7 21M17 3l-3 18')
+      when 'archive'
+        path(d='M2 4h20v5H2zM4 9v11h16V9M10 13h4')
+      when 'bestOf'
+        circle(cx=12 cy=8 r=6)
+        path(d='M8 13 6 22l6-4 6 4-2-9')
+      when 'surpriseMe'
+        path(d='M3 5h2c6 0 8 14 14 14h2m-4-4 4 4-4 4M3 19h2q2 0 5-4M14 9q3-4 5-4h2m-4-4 4 4-4 4')
+      when 'about'
+        circle(cx=12 cy=12 r=10)
+        path(d='M12 11v5m0-9v.25')
+      when 'support'
+        path(d='M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5z')
+      when 'otherProjects'
+        path(d='M10 4H4v16h16v-6M14 3h7v7M21 3 10 14')
+      when 'dashboard'
+        path(d='M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z')
+      when 'profile'
+        circle(cx=12 cy=7 r=4)
+        path(d='M4 21v-2q0-5 8-5t8 5v2')
+      when 'logout'
+        path(d='M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5')
+      when 'login'
+        path(d='M14 3h6v18h-6M3 12h12m-5-5 5 5-5 5')
+      when 'chevron'
+        path(d='m6 9 6 6 6-6')
+      when 'search'
+        circle(cx=10.5 cy=10.5 r=7.5)
+        path(d='m16 16 5 5')
+      when 'globe'
+        circle(cx=12 cy=12 r=10)
+        ellipse(cx=12 cy=12 rx=4 ry=10)
+        path(d='M2 12h20')
+      when 'bell'
+        path(d='M4 17c4-4 0-14 8-14s4 10 8 14zM10 20q2 3 4 0')
+      when 'sun'
+        circle(cx=12 cy=12 r=5)
+        path(d='M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4')
+      when 'moon'
+        path(d='M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11z')
+      when 'menu'
+        path(d='M3 6h18M3 12h18M3 18h18')
+      when 'close'
+        path(d='m5 5 14 14M5 19 19 5')

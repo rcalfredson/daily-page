@@ -1,136 +1,162 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const siteHeader = document.querySelector('.site-header');
+  const row = siteHeader?.querySelector('.navbar-header');
+  const tools = row?.querySelector('.navbar-right');
   const drawer = document.querySelector('#main-menu');
   const toggle = document.querySelector('#main-menu-toggle');
   const closeButton = document.querySelector('#main-menu-close');
-  const backdrop = drawer?.nextElementSibling?.classList.contains('backdrop')
-    ? drawer.nextElementSibling
-    : null;
-  const mobileViewport = window.matchMedia('(max-width: 979px)');
+  const backdrop = drawer?.nextElementSibling;
 
-  if (!drawer || !toggle || !closeButton || !backdrop) return;
+  if (!drawer || !toggle || !closeButton || !backdrop?.classList.contains('backdrop')) return;
 
-  let returnFocusTo = null;
+  const inlineClass = 'site-header--nav-inline';
+  const isInline = () => siteHeader?.classList.contains(inlineClass);
+  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+  const background = document.querySelectorAll(
+    '.navbar-header, .ui-lang-fallback-banner, .with-margins, .footer'
+  );
+  const madeInert = new Set();
 
-  const focusableElements = () => Array.from(drawer.querySelectorAll(
-    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-  )).filter((element) => {
-    let current = element;
+  function clearDrawerHash() {
+    if (window.location.hash === '#main-menu') {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
+  }
 
-    while (current && current !== drawer) {
-      const styles = window.getComputedStyle(current);
-      if (styles.display === 'none' || styles.visibility === 'hidden') return false;
-      current = current.parentElement;
+  function setDrawerOpen(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    drawer.setAttribute('aria-expanded', String(open));
+    drawer.toggleAttribute('inert', !open);
+    document.body.classList.toggle('main-menu-open', open);
+    if (open) {
+      background.forEach(el => {
+        if (!el.hasAttribute('inert')) {
+          el.setAttribute('inert', '');
+          madeInert.add(el);
+        }
+      });
+      drawer.removeAttribute('aria-hidden');
+      drawer.scrollTop = 0;
+      window.requestAnimationFrame(() => {
+        if (isOpen()) closeButton.focus({ preventScroll: true });
+      });
+    } else {
+      madeInert.forEach(el => el.removeAttribute('inert'));
+      madeInert.clear();
+      drawer.setAttribute('aria-hidden', 'true');
+      clearDrawerHash();
+      if (!isInline()) toggle.focus({ preventScroll: true });
+    }
+  }
+
+  function closeDrawer() {
+    if (isOpen()) setDrawerOpen(false);
+  }
+
+  function syncHash() {
+    if (window.location.hash !== '#main-menu') closeDrawer();
+    else if (!isInline()) setDrawerOpen(true);
+    else clearDrawerHash();
+  }
+
+  // Measure the actual translated row, including account state and loaded fonts.
+  // The drawer is a separate sibling, so its width and open panels never count.
+  function updateLayout() {
+    if (!row || !tools) return;
+    const previous = isInline();
+    const focused = document.activeElement;
+    let inline = false;
+    if (window.innerWidth >= 980) {
+      siteHeader.classList.add(inlineClass);
+      const bounds = row.getBoundingClientRect();
+      const end = tools.getBoundingClientRect();
+      const style = window.getComputedStyle(row);
+      const space = style.direction === 'rtl' ? end.left - bounds.left : bounds.right - end.right;
+      inline = space >= parseFloat(style.paddingInlineEnd) - 0.5;
+    }
+    siteHeader.classList.toggle(inlineClass, inline);
+    if (previous !== inline) {
+      const movingFocus = drawer.contains(focused) || focused === toggle || focused?.closest('.nav-desktop, .theme-toggle');
+      if (inline) closeDrawer();
+      else row.querySelectorAll('.nav-disclosure[open]').forEach(d => { d.open = false; });
+      if (movingFocus) {
+        const destination = inline ? row.querySelector('.nav-primary a') : toggle;
+        destination.focus({ preventScroll: true });
+      }
     }
 
-    return true;
-  });
+    const height = Math.ceil(siteHeader.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--site-header-height', height + 'px');
+  }
 
-  const isOpen = () => drawer.getAttribute('aria-expanded') === 'true';
-
-  const clearTargetHash = () => {
-    if (window.location.hash !== '#main-menu') return;
-    window.history.replaceState(
-      window.history.state,
-      '',
-      `${window.location.pathname}${window.location.search}`
-    );
-  };
-
-  const closeDrawer = ({ restoreFocus = true } = {}) => {
-    drawer.setAttribute('aria-expanded', 'false');
-    drawer.setAttribute('aria-hidden', 'true');
-    toggle.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('main-menu-open');
-    clearTargetHash();
-
-    if (restoreFocus && returnFocusTo instanceof window.HTMLElement) {
-      returnFocusTo.focus({ preventScroll: true });
-    }
-
-    returnFocusTo = null;
-  };
-
-  const openDrawer = () => {
-    if (!mobileViewport.matches || isOpen()) return;
-
-    returnFocusTo = document.activeElement instanceof window.HTMLElement
-      ? document.activeElement
-      : toggle;
-    drawer.setAttribute('aria-expanded', 'true');
-    drawer.removeAttribute('aria-hidden');
-    toggle.setAttribute('aria-expanded', 'true');
-    document.body.classList.add('main-menu-open');
-
+  let pending = false;
+  function scheduleLayout() {
+    if (pending) return;
+    pending = true;
     window.requestAnimationFrame(() => {
-      closeButton.focus({ preventScroll: true });
+      pending = false;
+      updateLayout();
     });
-  };
+  }
 
-  const syncViewportState = () => {
-    if (mobileViewport.matches) {
-      if (!isOpen()) drawer.setAttribute('aria-hidden', 'true');
-      return;
-    }
+  // Keep real fragment links as a fallback and expose button behavior once enhanced.
+  for (const control of [toggle, closeButton]) {
+    control.setAttribute('role', 'button');
+    control.addEventListener('keydown', event => {
+      if (event.key === ' ') {
+        event.preventDefault();
+        control.click();
+      }
+    });
+  }
 
-    closeDrawer({ restoreFocus: false });
-    drawer.removeAttribute('aria-hidden');
-  };
-
-  toggle.addEventListener('click', (event) => {
-    if (!mobileViewport.matches) return;
+  toggle.addEventListener('click', event => {
     event.preventDefault();
-    openDrawer();
+    if (!isInline()) setDrawerOpen(true);
   });
 
-  closeButton.addEventListener('click', (event) => {
-    event.preventDefault();
-    closeDrawer();
+  for (const control of [closeButton, backdrop]) {
+    control.addEventListener('click', event => {
+      event.preventDefault();
+      closeDrawer();
+    });
+  }
+
+  drawer.addEventListener('click', event => {
+    if (event.target.closest('a[href]')) closeDrawer();
   });
 
-  backdrop.addEventListener('click', (event) => {
-    event.preventDefault();
-    closeDrawer();
-  });
-
-  drawer.addEventListener('click', (event) => {
-    const link = event.target.closest('a[href]');
-    if (!link || link === closeButton) return;
-    closeDrawer({ restoreFocus: false });
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (!isOpen() || !mobileViewport.matches) return;
-
+  document.addEventListener('keydown', event => {
+    if (!isOpen() || event.defaultPrevented) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       closeDrawer();
       return;
     }
-
     if (event.key !== 'Tab') return;
 
-    const focusable = focusableElements();
-    if (!focusable.length) return;
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-
-    if (event.shiftKey && document.activeElement === first) {
+    const focusable = Array.from(drawer.querySelectorAll(
+      'a[href], summary, button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter(el => !el.closest('[hidden], [inert]') && window.getComputedStyle(el).visibility !== 'hidden');
+    if (event.shiftKey && document.activeElement === focusable[0]) {
       event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
+      focusable.at(-1).focus();
+    } else if (!event.shiftKey && document.activeElement === focusable.at(-1)) {
       event.preventDefault();
-      first.focus();
+      focusable[0].focus();
     }
   });
 
-  mobileViewport.addEventListener?.('change', syncViewportState);
-  window.addEventListener('hashchange', () => {
-    if (window.location.hash === '#main-menu') openDrawer();
-  });
-
-  drawer.setAttribute('aria-expanded', 'false');
-  syncViewportState();
-
-  if (window.location.hash === '#main-menu') openDrawer();
+  drawer.setAttribute('aria-hidden', 'true');
+  drawer.setAttribute('inert', '');
+  updateLayout();
+  syncHash();
+  window.addEventListener('hashchange', syncHash);
+  window.addEventListener('resize', scheduleLayout);
+  window.addEventListener('auth:state-changed', scheduleLayout);
+  window.visualViewport?.addEventListener('resize', scheduleLayout);
+  document.fonts?.ready.then(scheduleLayout);
+  if (siteHeader && window.ResizeObserver) {
+    new window.ResizeObserver(scheduleLayout).observe(siteHeader);
+  }
 });

@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "Hovednavigation",
+    "discover": "Udforsk",
+    "account": "Konto",
+    "publicProfile": "Offentlig profil",
+    "surpriseMe": "Overrask mig",
+    "unread": "Ulæste notifikationer: {count}",
+    "forest": "Skov",
     "create": "Opret",
     "newTab": "åbner i en ny fane",
     "startPost": "Begynd på et nyt indlæg",

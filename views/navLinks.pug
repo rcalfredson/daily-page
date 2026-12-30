@@ -1,58 +1,119 @@
 -
-  const currentNavPath = typeof unprefixedPath === 'string' ? unprefixedPath : '/';
-  const navPathStartsWith = (path) => currentNavPath === path || currentNavPath.startsWith(`${path}/`);
+  const currentNavPath = (unprefixedPath || '/').replace(/\/$/, '') || '/';
+  const inSection = path => currentNavPath === path || currentNavPath.startsWith(path + '/');
+  const activeNav = path => inSection(path) && !(path === '/archive' && inSection('/archive/best-of'));
+  const profilePath = user && user.username ? '/users/' + encodeURIComponent(user.username) : null;
+  const readingLinks = [
+    ['trails', '/trails'], ['tags', '/tags'], ['archive', '/archive'],
+    ['bestOf', '/archive/best-of'], ['surpriseMe', '/discover/surprise']
+  ];
+  const projectLinks = [['about', '/about'], ['support', '/support'], ['otherProjects', '/random']];
 
-.main-menu__header
-  a.main-menu__brand(href=uiPath('/'))
-    img(src='/assets/img/logo.svg' alt='' width='24' height='24')
-    span= t('layout.siteName')
-  a(
-    href='#main-menu-toggle'
-    id='main-menu-close'
-    class='menu-close'
-    aria-label=t('layout.closeMenu')
-  )
-    span(class='sr-only')= t('layout.closeMenu')
-    span(class='fa fa-close' aria-hidden='true')
+mixin navDestination(key, path)
+  a.nav-item(
+    href=uiPath(path)
+    aria-current=activeNav(path) ? 'page' : null
+    class={ 'nav-surprise': key === 'surpriseMe' }
+  )&attributes(attributes)
+    +navIcon(key)
+    span= t('nav.' + key)
 
-ul.main-menu__list
-  li.main-menu__item.nav-desktop-hide
+mixin communityLinks
+  +navDestination('rooms', '/rooms')
+  +navDestination('forest', '/forest')(data-nav-member hidden=!user)
+  +navDestination('quests', '/quests')
+
+mixin discoverLinks
+  each dest in readingLinks
+    +navDestination(dest[0], dest[1])
+  .nav-group-title= t('layout.siteName')
+  each dest in projectLinks
+    +navDestination(dest[0], dest[1])
+
+mixin navAvatar
+  - const initial = Array.from((user && user.username || '').trim())[0];
+  span.nav-avatar(aria-hidden='true')
+    span(data-nav-initial)= initial && initial.toLocaleUpperCase(htmlLang)
+    +navIcon('profile')
+    if user && user.profilePic && user.profilePic !== '/assets/img/default-pic.png'
+      img(src=user.profilePic alt='' referrerpolicy='no-referrer')
+
+mixin navIdentity
+  .nav-identity
+    +navAvatar
+    bdi(data-nav-username)= user && user.username
+
+mixin accountLinks
+  +navDestination('dashboard', '/dashboard')
+  a.nav-item(data-nav-profile href=profilePath ? uiPath(profilePath) : null aria-current=profilePath && inSection(profilePath) ? 'page' : null)
+    +navIcon('profile')
+    span= t('nav.publicProfile')
+
+mixin logoutButton(id)
+  button.nav-item.nav-logout(type='button' id=id data-nav-logout)
+    +navIcon('logout')
+    span= t('layout.logout')
+
+mixin themeButton
+  button.nav-control.theme-toggle(type='button' data-theme-toggle aria-label=t('layout.theme.toggleToDark') title=t('layout.theme.toggleToDark') aria-pressed='false')
+    +navIcon('moon', 19)
+    +navIcon('sun', 19)
+
+.navbar-header
+  +navBrand
+  nav.nav-primary.nav-desktop(aria-label=t('nav.main'))
+    +communityLinks
+    details.nav-discover.nav-disclosure
+      summary.nav-control
+        = t('nav.discover')
+        +navIcon('chevron', 15)
+      .nav-panel
+        +discoverLinks
+
+  .navbar-right
+    a.nav-control.search-quick(href=uiPath('/search') aria-current=activeNav('/search') ? 'page' : null aria-label=t('nav.search') title=t('nav.search'))
+      +navIcon('search', 20)
+    +themeButton
+    include partials/_ui_lang_switcher
+    details#nav-notifications.notifications-menu(data-notifications-root data-nav-member hidden=!user)
+      summary.nav-control.notifications-toggle(aria-label=t('notifications.inSite.openMenu') title=t('notifications.inSite.openMenu'))
+        +navIcon('bell', 20)
+        span.notifications-badge.hidden(data-notifications-badge aria-hidden='true') 0
+      .nav-panel.notifications-panel
+        p.notifications-panel__title= t('notifications.inSite.title')
+        p.notifications-panel__status.hidden(data-notifications-status role='status')
+        ul.notifications-list.hidden(data-notifications-list)
+    details.nav-account.nav-disclosure.nav-desktop(data-nav-member hidden=!user)
+      summary.nav-control(aria-label=t('nav.account') title=t('nav.account'))
+        +navAvatar
+        +navIcon('chevron', 15)
+      .nav-panel
+        +navIdentity
+        +accountLinks
+        +logoutButton('nav-logout')
+    a#nav-login.nav-item.nav-login.nav-desktop(href=uiPath('/login') data-nav-guest hidden=!!user aria-current=inSection('/login') ? 'page' : null)= t('layout.login')
     +createLink
-  li.main-menu__item
-    a.link(href=uiPath('/rooms') aria-current=navPathStartsWith('/rooms') ? 'page' : null)= t('nav.rooms')
-  if user
-    li.main-menu__item
-      a.link(href=uiPath('/forest') aria-current=navPathStartsWith('/forest') ? 'page' : null)= t('nav.forest')
-  li.main-menu__item
-    a.link(href=uiPath('/quests') aria-current=navPathStartsWith('/quests') ? 'page' : null)= t('nav.quests')
-  li.main-menu__item
-    a.link(href=uiPath('/trails') aria-current=navPathStartsWith('/trails') ? 'page' : null)= t('nav.trails')
-  li.main-menu__item
-    a.link(href=uiPath('/tags') aria-current=navPathStartsWith('/tags') ? 'page' : null)= t('nav.tags')
-  li.main-menu__item
-    a.link(
-      href=uiPath('/archive')
-      aria-current=(navPathStartsWith('/archive') && !navPathStartsWith('/archive/best-of')) ? 'page' : null
-    )= t('nav.archive')
-  li.main-menu__item
-    a.link(href=uiPath('/archive/best-of') aria-current=navPathStartsWith('/archive/best-of') ? 'page' : null)= t('nav.bestOf')
+    a#main-menu-toggle.nav-control.menu-toggle(href='#main-menu' aria-label=t('layout.openMenu') aria-controls='main-menu' aria-expanded='false')
+      +navIcon('menu', 22)
 
-  li.main-menu__divider(aria-hidden='true')
-
-  li.main-menu__item.main-menu__item--secondary
-    a.link(href=uiPath('/about') aria-current=navPathStartsWith('/about') ? 'page' : null)= t('nav.about')
-  li.main-menu__item.main-menu__item--secondary
-    a.link(href=uiPath('/support') aria-current=navPathStartsWith('/support') ? 'page' : null)= t('nav.support')
-  li.main-menu__item.main-menu__item--secondary
-    a.link(href=uiPath('/random') aria-current=navPathStartsWith('/random') ? 'page' : null)= t('nav.otherProjects')
-
-  li.main-menu__divider.main-menu__account-divider(aria-hidden='true')
-
-  li.nav-mobile-only.main-menu__item.main-menu__item--account#login(data-nav-guest hidden=!!user)
-    a#nav-login-menu.link(href=uiPath('/login'))= t('layout.login')
-
-  li.nav-mobile-only.main-menu__item.main-menu__item--account#dashboard(data-nav-member hidden=!user)
-    a.link(href=uiPath('/dashboard') aria-current=navPathStartsWith('/dashboard') ? 'page' : null)= t('nav.dashboard')
-
-  li.nav-mobile-only.main-menu__item.main-menu__item--account.main-menu__item--logout#logout(data-nav-member hidden=!user)
-    a#nav-logout-menu.link(href='#')= t('layout.logout')
+nav#main-menu.main-menu(aria-label=t('nav.main'))
+  .main-menu__header
+    +navBrand
+    +themeButton
+    a#main-menu-close.nav-control(href='#main-menu-toggle' aria-label=t('layout.closeMenu'))
+      +navIcon('close', 22)
+  #dashboard.nav-member(data-nav-member hidden=!user)
+    +navIdentity
+    +createLink
+    .nav-member__links
+      +accountLinks
+  #login(data-nav-guest hidden=!!user)
+    a#nav-login-menu.nav-item.nav-login(href=uiPath('/login') aria-current=inSection('/login') ? 'page' : null)
+      +navIcon('login')
+      span= t('layout.login')
+  +communityLinks
+  .nav-group-title= t('nav.discover')
+  +discoverLinks
+  #logout(data-nav-member hidden=!user)
+    +logoutButton('nav-logout-menu')
+a.backdrop(href='#main-menu-toggle' tabindex='-1' aria-hidden='true')

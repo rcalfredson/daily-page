@@ -14,6 +14,13 @@ mixin createLink
       path(d='M9 3v12M3 9h12')
     span= label
 
+include partials/_nav_icon
+
+mixin navBrand
+  a.brand(href=uiPath('/') aria-label=t('layout.siteName'))
+    img.brand-mark(src='/assets/img/logo.svg' alt='' width='30' height='30')
+    span.logo Daily Page
+
 doctype html
 - const htmlLang = uiLang || lang || 'en';
 - const baseLang = htmlLang.split('-')[0];
@@ -58,7 +65,7 @@ html(lang=htmlLang dir=(uiDir || 'ltr'))
       link(rel='stylesheet' href='/css/style.css')
       link(rel='stylesheet' href='/css/street-view-embed.css')
       link(rel='stylesheet' href='/css/footer.css')
-      link(rel="stylesheet" href="/css/auth.css")
+      link(rel="stylesheet" href="/css/navigation.css")
       link(rel="stylesheet" href="/css/notifications.css")
       link(rel="stylesheet" href="/css/ui-lang-switcher.css")
       link(rel="stylesheet" href="/css/copy-btn.css")
@@ -78,81 +85,9 @@ html(lang=htmlLang dir=(uiDir || 'ltr'))
     data-username=user ? user.username : null
     data-ui-base=uiPath("")
   )
-    header.site-header.site-header--nav-inline
-      .navbar
-        header.navbar-header
-          a.brand(href=uiPath('/') aria-label=t('layout.siteName'))
-            img.brand-mark(
-              src="/assets/img/logo.svg"
-              alt=""
-              width="24"
-              height="24"
-              loading="eager"
-              decoding="async"
-            )
-            span.logo Daily Page
-          a(href="#main-menu"
-            id="main-menu-toggle"
-            class="menu-toggle"
-            aria-label=t('layout.openMenu')
-            aria-controls="main-menu"
-            aria-expanded="false")
-            span(class="sr-only")= t('layout.openMenu')
-            span(class="fa fa-bars" aria-hidden="true")
-          nav#main-menu.main-menu(aria-label=t('layout.openMenu'))
-            block nav
-          a(href="#main-menu-toggle"
-            class="backdrop"
-            tabindex="-1"
-            aria-hidden="true")
-          .navbar-right
-            +createLink
-            .auth-wrapper
-              p#welcome-message(
-                style=user ? null : 'display:none;'
-                data-welcome-prefix=t('nav.auth.welcomePrefix')
-                data-welcome-fallback=t('nav.auth.welcomeFallbackUser')
-                data-welcome-suffix=t('nav.auth.welcomeSuffix')
-              )
-                if user
-                  span.welcome-message__prefix= t('nav.auth.welcomePrefix')
-                  a.welcome-message__user(href=uiPath('/dashboard'))= user.username
-                  span.welcome-message__suffix= t('nav.auth.welcomeSuffix')
-              button#nav-logout(type="button" style=user ? null : 'display:none;')= t('layout.logout')
-              a#nav-login(href=uiPath("/login") style=user ? 'display:none;' : null)= t('layout.login')
-            details#nav-notifications.notifications-menu(
-              style=user ? null : 'display:none;'
-              data-notifications-root
-            )
-              summary.notifications-toggle(
-                aria-label=t('notifications.inSite.openMenu')
-                title=t('notifications.inSite.openMenu')
-              )
-                i.fa.fa-bell(aria-hidden="true")
-                span.notifications-badge.hidden(data-notifications-badge aria-hidden="true") 0
-                span.sr-only= t('notifications.inSite.openMenu')
-              .notifications-panel
-                p.notifications-panel__title= t('notifications.inSite.title')
-                p.notifications-panel__status.hidden(data-notifications-status)
-                ul.notifications-list.hidden(data-notifications-list)
-            // Quick Search (desktop + mobile)
-            a.search-quick(
-              href=uiPath('/search')
-              aria-label=t('nav.search')
-              title=t('nav.search')
-            )
-              i.fa.fa-search(aria-hidden="true")
-              span.sr-only= t('nav.search')
-            button.theme-toggle(
-              type="button"
-              data-theme-toggle
-              aria-label=t('layout.theme.toggleToDark')
-              title=t('layout.theme.toggleToDark')
-              aria-pressed="false"
-            )
-              i.fa.fa-moon-o(data-theme-icon aria-hidden="true")
-              span.sr-only(data-theme-label)= t('layout.theme.toggleToDark')
-            include partials/_ui_lang_switcher
+    header.site-header
+      block nav
+        include navLinks
       if uiLangIsFallback && uiLangFallbackFrom
         include partials/_ui_lang_fallback_banner
     .with-margins

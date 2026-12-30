@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "Navigasi utama",
+    "discover": "Jelajahi",
+    "account": "Akun",
+    "publicProfile": "Profil publik",
+    "surpriseMe": "Kejutkan aku",
+    "unread": "Notifikasi belum dibaca: {count}",
+    "forest": "Hutan",
     "create": "Buat",
     "newTab": "terbuka di tab baru",
     "startPost": "Mulai tulisan baru",

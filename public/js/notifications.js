@@ -15,7 +15,8 @@
     if (!root) return;
 
     const badge = root.querySelector('[data-notifications-badge]');
-    const panel = root.querySelector('.notifications-panel');
+    const toggle = root.querySelector('summary');
+    const openLabel = toggle?.getAttribute('aria-label');
     const status = root.querySelector('[data-notifications-status]');
     const list = root.querySelector('[data-notifications-list]');
 
@@ -43,6 +44,11 @@
     function setBadge(count) {
       unreadCount = Math.max(0, Number(count) || 0);
       root.dataset.unreadCount = String(unreadCount);
+      if (toggle && openLabel) {
+        const number = unreadCount.toLocaleString(locale);
+        const unread = text('nav.unread', 'Unread: ' + number, { count: number });
+        toggle.setAttribute('aria-label', unreadCount ? openLabel + '. ' + unread : openLabel);
+      }
       if (!badge) return;
 
       if (unreadCount > 0) {
@@ -64,35 +70,6 @@
       const markReadButton = item.querySelector('[data-mark-read]');
       if (markReadButton) {
         markReadButton.remove();
-      }
-    }
-
-    function positionPanel() {
-      if (!panel) return;
-
-      panel.style.removeProperty('transform');
-      panel.style.removeProperty('top');
-
-      // On tablet/mobile-ish layouts the panel becomes a fixed sheet with viewport gutters.
-      if (window.innerWidth <= 979) {
-        const rootRect = root.getBoundingClientRect();
-        const top = Math.max(12, Math.round(rootRect.bottom + 10));
-        panel.style.top = `${top}px`;
-        return;
-      }
-
-      const margin = 12;
-      const rect = panel.getBoundingClientRect();
-      let shift = 0;
-
-      if (rect.left < margin) {
-        shift = margin - rect.left;
-      } else if (rect.right > window.innerWidth - margin) {
-        shift = (window.innerWidth - margin) - rect.right;
-      }
-
-      if (shift !== 0) {
-        panel.style.transform = `translateX(${Math.round(shift)}px)`;
       }
     }
 
@@ -231,7 +208,6 @@
 
     root.addEventListener('toggle', function () {
       if (!root.open || !isLoggedIn) return;
-      positionPanel();
       if (!hasLoadedList) {
         refreshPanel();
         return;
@@ -287,13 +263,7 @@
     });
 
     window.addEventListener('auth:state-changed', function (event) {
-      handleAuthState(event.detail?.isLoggedIn);
-    });
-
-    window.addEventListener('resize', function () {
-      if (root.open) {
-        positionPanel();
-      }
+      if (isLoggedIn !== event.detail?.isLoggedIn) handleAuthState(event.detail?.isLoggedIn);
     });
 
     handleAuthState(isLoggedIn);

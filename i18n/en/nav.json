@@ -1,5 +1,11 @@
 {
   "nav": {
+    "main": "Main navigation",
+    "discover": "Discover",
+    "account": "Account",
+    "publicProfile": "Public profile",
+    "surpriseMe": "Surprise me",
+    "unread": "Unread notifications: {count}",
     "create": "Create",
     "newTab": "opens in a new tab",
     "startPost": "Start a new post",

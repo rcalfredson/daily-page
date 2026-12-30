@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "Huvudnavigering",
+    "discover": "Utforska",
+    "account": "Konto",
+    "publicProfile": "Offentlig profil",
+    "surpriseMe": "Överraska mig",
+    "unread": "Olästa aviseringar: {count}",
+    "forest": "Skog",
     "create": "Skapa",
     "newTab": "öppnas i en ny flik",
     "startPost": "Påbörja ett nytt inlägg",

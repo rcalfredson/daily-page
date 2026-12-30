@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "Điều hướng chính",
+    "discover": "Khám phá",
+    "account": "Tài khoản",
+    "publicProfile": "Hồ sơ công khai",
+    "surpriseMe": "Làm tôi bất ngờ",
+    "unread": "Thông báo chưa đọc: {count}",
+    "forest": "Rừng",
     "create": "Tạo",
     "newTab": "mở trong thẻ mới",
     "startPost": "Bắt đầu bài viết mới",

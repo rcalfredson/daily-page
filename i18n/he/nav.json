@@ -1,5 +1,12 @@
 {
   "nav": {
+    "main": "ניווט ראשי",
+    "discover": "גילוי",
+    "account": "חשבון",
+    "publicProfile": "פרופיל ציבורי",
+    "surpriseMe": "הפתיעו אותי",
+    "unread": "התראות שלא נקראו: {count}",
+    "forest": "יער",
     "create": "יצירה",
     "newTab": "נפתח בכרטיסייה חדשה",
     "startPost": "התחלת פוסט חדש",
@@ -10,8 +17,8 @@
     "tags": "תגים",
     "archive": "ארכיון",
     "search": "חפש",
-    "bestOf": "הטוב ביותר של",
-    "about": "בערך",
+    "bestOf": "המיטב",
+    "about": "אודות",
     "support": "תמיכה",
     "otherProjects": "פרויקטים אחרים",
     "auth": {
