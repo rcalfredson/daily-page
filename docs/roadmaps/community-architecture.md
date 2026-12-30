@@ -5,6 +5,8 @@
 **Suggested repository destination:** `docs/roadmaps/community-architecture.md`  
 **Scope:** The writing platform, community experience, and interfaces connecting them to the Activity Forest; subscription-aware architecture and a provisional commercial launch.
 
+[M0 architectural assessment and visual baseline](community-m0-assessment.md)
+
 ## 1. Executive summary
 
 Daily Page should evolve from a primarily founder-authored, publicly accessible illustrated publication into a welcoming, member-driven creative community: a place to read, learn, write, discuss, discover people, and eventually explore and shape a shared virtual world.
