@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — En liten verden for oss. | Daily Page",
+      "description": "En skog der ordene slår rot, stiene fører til uventede steder og en lysning kan bli et hjem. Under utvikling med begrenset tilgang"
+    },
+    "heading": "En liten verden for oss.",
+    "intro": "En skog der ordene slår rot, stiene fører til uventede steder og en lysning kan bli et hjem.",
+    "stage": "Under utvikling med begrenset tilgang",
+    "caption": "Konseptillustrasjon",
+    "imageAlt": "Et brettet brev flyr over en skogshytte og en bro over en svingete elv.",
+    "workshop": "I verkstedet",
+    "writing": {
+      "heading": "Ordene slår rot",
+      "body": "I testverdenene våre kan et innlegg vokse til et tre. Gå bort til det for å lese ordene som startet det hele."
+    },
+    "explore": {
+      "heading": "Rundt svingen",
+      "body": "Vi former elver, åser og skogsstier. En bro kan endre hele turen."
+    },
+    "build": {
+      "heading": "Plass til å bygge",
+      "body": "Vi prøver ut måter å samle materialer på, stelle en hage og bygge et hjem blant trærne."
+    },
+    "rooms": "Utforsk rommene på Daily Page",
+    "enter": "Gå inn i skogen min",
+    "warning": "Denne verdenen er eksperimentell. Landskap og lagrede verk kan endres eller tilbakestilles."
+  }
+}

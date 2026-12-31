@@ -1247,3 +1247,13 @@ ToolTip
     opacity: 1;
   }
 }
+
+.forest-release {
+  margin-block: .6rem 1rem;
+  max-width: 46rem;
+  padding-inline-start: .8rem;
+  border-inline-start: 3px solid #edab48;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.forest-release strong { display: block; font-family: var(--font-ui-medium); }

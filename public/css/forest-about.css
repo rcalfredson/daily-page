@@ -1,0 +1,121 @@
+body:has(.forest-about) {
+  --paper: #fffcf4;
+  --pine: #15494b;
+  --moss: #276451;
+  --prose: #435955;
+  --thread: #ceddcc;
+  background: var(--paper);
+}
+html[data-theme="dark"] body:has(.forest-about) {
+  --paper: #111f2b;
+  --pine: #ffefcd;
+  --moss: #87d7ae;
+  --prose: #c1d5d3;
+  --thread: #375557;
+}
+.forest-about {
+  max-width: 74rem;
+  margin: clamp(1rem, 3vw, 3rem) auto 5rem;
+  color: var(--prose);
+  overflow-wrap: anywhere;
+  font-family: var(--font-ui-regular);
+}
+.forest-about header {
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+  grid-template-areas: 'title art' 'copy art';
+  gap: 1.25rem 3vw;
+  align-items: center;
+}
+.forest-about__title { grid-area: title; align-self: end; }
+.forest-about__copy { grid-area: copy; align-self: start; }
+.forest-about p { margin: 0; line-height: 1.7; }
+.forest-about p.forest-brand, .forest-about h2 {
+  color: var(--moss);
+  font: .85rem/1.5 var(--font-ui-medium);
+  text-transform: uppercase;
+  letter-spacing: .11em;
+}
+.forest-about h1 {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  font: 600 clamp(2.7rem, 4.85vw, 4.55rem)/1.04 Georgia, 'Liberation Serif', serif;
+  letter-spacing: -.035em;
+  color: var(--pine);
+  text-wrap: balance;
+}
+.forest-about:lang(ar) :is(h1, h2),
+.forest-about:lang(hi) :is(h1, h2),
+.forest-about:lang(th) :is(h1, h2) { letter-spacing: normal; line-height: 1.35; }
+.forest-about__copy p { max-width: 36ch; font-size: clamp(1.04rem, 1.4vw, 1.24rem); }
+.forest-about strong {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  color: var(--moss);
+  font: .97rem/1.5 var(--font-ui-medium);
+  margin-block-start: 1.5rem;
+}
+.forest-about strong::before {
+  content: '';
+  flex: none;
+  width: .6rem;
+  height: .6rem;
+  background: #ea9b29;
+  box-shadow: 0 0 0 4px #edac4530;
+  border-radius: 50%;
+  margin-inline-start: 4px;
+}
+.forest-about figure { grid-area: art; margin: 0; text-align: center; }
+.forest-about__valley {
+  aspect-ratio: 3 / 2;
+  border-radius: clamp(1rem, 2vw, 1.8rem);
+  background: var(--thread) url('/assets/img/forest-about-day.webp') center / cover;
+}
+html[data-theme="dark"] .forest-about__valley {
+  background-image: url('/assets/img/forest-about-night.webp');
+}
+@media (max-width: 480px), (max-resolution: 1dppx) and (max-width: 1200px) {
+  .forest-about__valley { background-image: url('/assets/img/forest-about-day-small.webp'); }
+  html[data-theme="dark"] .forest-about__valley { background-image: url('/assets/img/forest-about-night-small.webp'); }
+}
+.forest-about figcaption { font-size: .79rem; margin-top: .7rem; }
+.forest-about h2 {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  margin: clamp(3rem, 5vw, 5rem) 0 2rem;
+  text-align: center;
+}
+.forest-about h2::before, .forest-about h2::after {
+  content: '';
+  height: 1px;
+  background: var(--thread);
+  flex: 1;
+}
+.forest-about article { width: auto; padding: 0; min-width: 0; }
+.forest-about__notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5vw; }
+.forest-about h3 { font: 1.22rem/1.4 var(--font-ui-medium); margin: .85rem 0 .55rem; color: var(--pine); }
+.forest-about a {
+  display: flex;
+  width: fit-content;
+  gap: .5rem;
+  padding: .75rem 0;
+  color: var(--moss);
+  font-family: var(--font-ui-medium);
+  text-underline-offset: .22em;
+}
+.forest-about a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.forest-about__rooms { margin: 2.75rem auto 0; }
+[dir="rtl"] .forest-about__rooms span { transform: scaleX(-1); }
+@media (max-width: 850px) {
+  body:has(.forest-about) .with-margins { width: 100%; max-width: 39rem; padding-inline: 1.4rem; }
+  .forest-about header { grid-template-columns: 100%; grid-template-areas: 'title' 'art' 'copy'; text-align: center; }
+  .forest-about h1 { margin-top: .75rem; }
+  .forest-about :is(.forest-brand, strong) { justify-content: center; }
+  .forest-about__copy :is(p, a) { margin-inline: auto; }
+  .forest-about__notes { grid-template-columns: 100%; gap: 1.8rem; }
+  .forest-about article svg { float: inline-start; margin-inline-end: 1rem; width: 3.5rem; }
+  .forest-about article h3 { margin-block: 0 .35rem; }
+  .forest-about article p { margin-inline-start: 4.5rem; }
+}

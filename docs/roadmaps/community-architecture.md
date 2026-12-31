@@ -1,8 +1,9 @@
 # Daily Page — Community Architecture & Product Development Roadmap
 
-**Version:** 1.1 | **Prepared:** December 29, 2026  
-**Status:** Product design baseline; implementation not started by this document  
-**Suggested repository destination:** `docs/roadmaps/community-architecture.md`  
+**Version** 1.2 · Updated December 31, 2026
+
+M0 through M1C are merged. M1D is on its feature branch for review before M2.
+
 **Scope:** The writing platform, community experience, and interfaces connecting them to the Activity Forest; subscription-aware architecture and a provisional commercial launch.
 
 [M0 architectural assessment and visual baseline](community-m0-assessment.md)
@@ -537,8 +538,11 @@ Names, prices, quotas, advertising arrangements and feature allocations are hypo
 
 ```mermaid
 flowchart TD
-  A[M0 audit and shared foundations] --> B[M1 global create and room picker]
-  A --> C[M2 public identity and profile]
+  A[M0 audit and shared foundations] --> B[M1A global create and room picker]
+  B --> B1[M1B navigation and mobile drawer]
+  B1 --> B2[M1C Meridian and Orchard identities]
+  B2 --> B3[M1D Activity Forest release gating]
+  B3 --> C[M2 public identity and profile]
   A --> D[M4 authentication continuity]
   B --> E[M3 unified composer and article presentation]
   C --> E
@@ -594,11 +598,27 @@ Priorities: P0 = launch foundation or major friction reducer; P1 = important com
 
 **Ship criteria:** Audit and test baseline documented; proposed next PR is narrowly scoped; critical existing behavior identified; no unplanned data or SEO changes. If new foundational code is implemented, baseline routes and tests remain working.
 
-### M1 — Global Create & room selection (P0, S–M)
+### M1A — Global Create & room selection (P0, S–M)
 
 **PR slices:** (1) authenticated navigation Create entry point, with existing room flows intact; (2) searchable/contextual room chooser or route-neutral composer launch; (3) direct links from homepage/dashboard and accessibility polish.
 
 **Ship criteria:** One obvious action opens creation from any authenticated page; room context remains correct; unauthorized users or rooms are handled safely; existing post creation and editing still work. No publication lifecycle change needed to ship this milestone.
+
+### M1B — Navigation and mobile drawer
+
+Merged in #582. Create, account controls, discovery and utilities share a responsive toolbar and mobile drawer, including RTL layouts.
+
+### M1C — Visual identity
+
+Merged in #583. Meridian identifies Daily Page and Orchard identifies Activity Forest. Both belong in the shared navigation and work in both themes.
+
+### M1D — Activity Forest release gating (P0)
+
+Keep Forest visible while the community platform grows independently. Guests and ordinary members reach a localized illustrated introduction. Explicitly approved owners retain their direct route to experimental worlds. A folded letter connects Meridian with Orchard in the public artwork.
+
+The [release policy and deployment checklist](../forest/release-gating.md) record the approved M1D-D1 through M1D-D5 decisions. These cover a dedicated server-side owner allowlist, deferred progression with historical reconciliation, preservation of paused worlds, separate public and private routes, and original concept artwork. Account deletion continues independently. Closed alpha invitations, opt-in preview and general availability require future decisions about participation and persistence. M10 remains separate.
+
+**Ship criteria** include server enforcement on private reads and writes, default denial for unknown configuration, isolated evidence of pause and recovery, and verified deployment settings for existing developers before the automatic deploy. Only the introduction belongs in search results.
 
 ### M2 — Public identity and profile (P0/P1, M)
 
@@ -824,9 +844,9 @@ A first meaningful action can be reading with an intentional follow-up, saving, 
 
 When a candidate paid benefit is usable, gather voluntary feedback on willingness to pay and actual use. Track paid conversion, retention, cancellation reasons, payment failures, support load and net contribution after payment/infrastructure costs alongside free-member activation and trust. Do not use private writing contents for analytics. No arbitrary subscriber-count prerequisite or revenue forecast is a launch gate; tangible value and operational readiness are.
 
-## 12. Suggested first session with Codex
+## 12. Original kickoff and branch conventions
 
-Copy this roadmap into the repository manually when ready, then provide the following instruction in the coding thread. Do not assume the file is committed or the repository has been changed.
+The following kickoff prompt is preserved for historical context. M0 and Global Create have shipped.
 
 > Read the Daily Page Community Architecture roadmap, especially §§2–4, 7–10 and M0/M1. Start with a read-only audit of the checked-out branch. Locate the actual routes, schemas, templates, client modules, styles, localization files and tests related to public/authenticated navigation, room selection, creation/editing, content visibility and authentication. Explain the current lifecycle from opening creation through autosave and publication/locking. Identify existing reusable capabilities, security boundaries and the smallest viable implementation of M1 that exposes a global Create action without redesigning the editor or changing the publication lifecycle. Report concrete file paths, test baseline, risks, unresolved decisions, and a proposed narrowly scoped PR. Do not modify files or run production migrations until I approve the first implementation slice. Keep Activity Forest development isolated. Include the read-only subscription audit in §§4 and 6.8, but do not implement billing, tiers or speculative entitlement infrastructure in M0/M1.
 
@@ -842,8 +862,11 @@ Track milestone status separately from design approval: `Not started`, `Audited`
 
 ## 13. Initial backlog checklist
 
-- [ ] M0: Read-only codebase audit and baseline
-- [ ] M1: Global Create and room selection
+- [x] M0 — Audit, baseline and initial security remediation
+- [x] M1A — Global Create and room selection (#579)
+- [x] M1B — Navigation and mobile drawer (#582)
+- [x] M1C — Meridian and Orchard visual identities (#583)
+- [ ] M1D — Activity Forest release gating (implemented on `feat/community-forest-release-gating`, awaiting review and deployment)
 - [ ] M2: Public identity and profiles
 - [ ] M3A: Unified creation/editing workspace
 - [ ] M3B: Editorial article reading experience
@@ -860,7 +883,7 @@ Track milestone status separately from design approval: `Not started`, `Audited`
 - [ ] Dedicated room directory/individual room design review
 - [ ] Early-member outreach and feedback experiment
 
-All implementation statuses are intentionally unchecked; the design study is complete for its eight principal surfaces, not the engineering work.
+Checked milestones have merged. The M0 assessment remains the historical technical baseline.
 
 ---
 

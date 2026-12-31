@@ -241,6 +241,7 @@ describe('forest owner/group reconciliation queue', () => {
     const [claimFilter, claimUpdate, claimOptions] =
       test.JobModel.findOneAndUpdate.calls.first().args;
     expect(claimFilter).toEqual({
+      ownerUserId: { $in: process.env.FOREST_DEVELOPMENT_OWNER_IDS.split(',') },
       status: 'pending',
       availableAt: { $lte: NOW },
       $or: [

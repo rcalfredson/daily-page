@@ -1,0 +1,50 @@
+extends ../layout
+
+block append head
+  link(rel='stylesheet' href='/css/forest-about.css')
+
+block content
+  main.forest-about(aria-labelledby='forest-about-title')
+    header
+      .forest-about__title
+        p.forest-brand
+          img(src='/assets/img/orchard.svg' alt='' width='44' height='44')
+          | Activity Forest
+        h1#forest-about-title= t('forestAbout.heading')
+      figure
+        .forest-about__valley(role='img' aria-label=t('forestAbout.imageAlt'))
+        figcaption= t('forestAbout.caption')
+      .forest-about__copy
+        p= t('forestAbout.intro')
+        strong= t('forestAbout.stage')
+        if canPlay
+          a.forest-about__enter(href=uiPath('/forest'))= t('forestAbout.enter')
+    section(aria-labelledby='workshop')
+      h2#workshop= t('forestAbout.workshop')
+      .forest-about__notes
+        each topic in ['writing', 'explore', 'build']
+          article
+            svg(viewBox='0 0 72 60' width='72' height='60' aria-hidden='true')
+              if topic === 'writing'
+                path(fill='#e49538' d='M3 38Q20 34 36 43Q51 33 69 38L66 53Q50 48 36 57Q18 48 5 53Z')
+                path(fill='#ffdf96' stroke='#ba682f' d='M5 31Q20 28 36 39Q52 28 67 31L63 47Q50 45 36 54Q18 44 9 47Z')
+                path(fill='#3d9566' d='M36 33Q17 36 13 11Q32 12 36 33')
+                path(fill='#82be59' d='M36 25Q36 3 61 5Q56 25 36 25')
+                path(fill='none' stroke='#205e55' stroke-width='3' d='M36 45Q31 26 49 14M35 35L23 22')
+              else if topic === 'explore'
+                circle(fill='#ffbd49' cx='46' cy='19' r='13')
+                path(fill='#519a86' d='M0 43L24 8L41 34L54 21L72 44Q40 62 0 43')
+                path(fill='#245f66' d='M24 8L18 38L41 34Z')
+                path(fill='#9fc752' d='M4 41Q45 23 68 47Q36 67 4 41')
+                path(fill='#3785b6' d='M32 33Q54 38 36 42Q24 46 51 53L33 55Q11 46 33 41Q48 38 32 33')
+              else
+                path(fill='#27816b' d='M2 46L14 10L25 46ZM46 46L57 4L70 46Z')
+                path(fill='#ffd688' d='M17 51V28L33 12L51 28V51Z')
+                path(fill='#e0613d' d='M9 31L33 6L59 30H49L33 17L17 32Z')
+                path(fill='#28546a' d='M26 51V34H36V51ZM40 31H47V39H40Z')
+                path(stroke='#ae6038' stroke-width='4' d='M9 51H61')
+            h3= t('forestAbout.' + topic + '.heading')
+            p= t('forestAbout.' + topic + '.body')
+    a.forest-about__rooms(href=uiPath('/rooms'))
+      = t('forestAbout.rooms')
+      span(aria-hidden='true') →

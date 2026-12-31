@@ -1,5 +1,6 @@
 import express from 'express';
 
+import { privateForestResponse, requireForestApi, requireForestPage } from '../middleware/forestAccess.js';
 import optionalAuth from '../middleware/optionalAuth.js';
 import { addI18n } from '../services/i18n.js';
 import { getForestLabProjectedTree } from '../services/forestLabTreeCache.js';
@@ -233,7 +234,7 @@ function validRequestedForestAssetKeys(value, scene, cellIds) {
 
 router.get(
   '/__dev/views/forest-lab',
-  optionalAuth,
+  privateForestResponse, optionalAuth, requireForestPage,
   (req, res) => {
     res.render('dev/forest-lab', {
       title: 'Activity Forest Lab',
@@ -246,6 +247,7 @@ router.get(
 
 router.get(
   '/__dev/api/activity-forest/assets',
+  privateForestResponse, optionalAuth, requireForestApi,
   async (req, res) => {
     const profile = resolveForestPressureProfile(req.query.pressure);
     const transport = resolveForestAssetTransport(req.query.transport);
@@ -284,7 +286,7 @@ router.get(
 
 router.get(
   '/__dev/views/activity-forest',
-  optionalAuth,
+  privateForestResponse, optionalAuth, requireForestPage,
   async (req, res) => {
     const profile = resolveForestPressureProfile(req.query.pressure);
     const transport = resolveForestAssetTransport(req.query.transport);

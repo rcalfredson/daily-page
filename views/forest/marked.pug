@@ -15,6 +15,7 @@ block content
         = t('forestWriting.eyebrow')
       h1#forest-marked-title= t('forestWriting.marked.heading')
       p= t('forestWriting.marked.introduction')
+      include _release
       a.forest-writing__enter(href=uiPath('/forest'))= t('forestWriting.enterForest')
     nav.forest-writing__views(aria-label=t('forestWriting.views.label'))
       a(href=uiPath('/forest/writing'))= t('forestWriting.views.visible')

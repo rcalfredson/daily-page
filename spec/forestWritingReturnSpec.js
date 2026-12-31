@@ -39,9 +39,10 @@ function application({ authenticated = true } = {}) {
   app.use(cookieParser());
   app.use(uiPrefixAndLangContext);
   app.use(addSeoLocals);
-  app.use(initI18n(['layout', 'nav', 'notifications', 'blockView', 'forestWriting']));
+  app.use(initI18n(['layout', 'nav', 'notifications', 'blockView', 'forestWriting', 'forestAbout']));
   app.use((req, res, next) => {
-    req.user = authenticated ? { id: OWNER, username: 'forest-owner' } : null;
+    req.user = authenticated ? { id: OWNER, username: 'forest-owner', verified: true } : null;
+    req.authSession = authenticated ? { _id: 'test', userId: OWNER } : null;
     res.locals.query = req.query;
     next();
   });

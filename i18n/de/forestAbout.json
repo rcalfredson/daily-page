@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Eine kleine Welt für uns. | Daily Page",
+      "description": "Ein Wald, in dem Worte Wurzeln schlagen, Wege ins Unbekannte führen und eine Lichtung zum Zuhause werden kann. In Entwicklung mit geschlossenem Zugang"
+    },
+    "heading": "Eine kleine Welt für uns.",
+    "intro": "Ein Wald, in dem Worte Wurzeln schlagen, Wege ins Unbekannte führen und eine Lichtung zum Zuhause werden kann.",
+    "stage": "In Entwicklung mit geschlossenem Zugang",
+    "caption": "Konzeptillustration",
+    "imageAlt": "Ein gefalteter Brief fliegt über ein Waldhaus und eine Brücke über einem gewundenen Fluss.",
+    "workshop": "Aus der Werkstatt",
+    "writing": {
+      "heading": "Worte schlagen Wurzeln",
+      "body": "In unseren Testwelten kann aus einem Beitrag ein Baum wachsen. Geh näher heran und lies die Worte, aus denen er entstanden ist."
+    },
+    "explore": {
+      "heading": "Hinter der Biegung",
+      "body": "Wir gestalten Flüsse, Hügel und Waldwege. Eine Brücke kann einem Spaziergang eine ganz neue Richtung geben."
+    },
+    "build": {
+      "heading": "Platz zum Bauen",
+      "body": "Wir probieren aus, wie man Materialien sammelt, einen Garten pflegt und zwischen Bäumen ein Haus baut."
+    },
+    "rooms": "Die Räume von Daily Page erkunden",
+    "enter": "Meinen Wald betreten",
+    "warning": "Diese Welt ist experimentell. Landschaften und gespeicherte Bauwerke können sich ändern oder zurückgesetzt werden."
+  }
+}

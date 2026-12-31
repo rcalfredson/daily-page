@@ -1,3 +1,4 @@
+import { forestReleasePolicy, requireForestProgression } from './forestReleasePolicy.js';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 
@@ -127,6 +128,7 @@ export function buildForestOwnerGroupReconciliationEnqueuer({
     now = new Date(),
   }) {
     const owner = canonicalObjectId(ownerUserId, 'ownerUserId');
+    requireForestProgression(owner);
     const group = canonicalObjectId(translationGroupId, 'translationGroupId');
     const requestedAt = validDate(now, 'now');
     const identity = { ownerUserId: owner, translationGroupId: group };
@@ -179,6 +181,9 @@ export async function enqueueForestOwnerGroupReconciliationForBlock({
     || !OBJECT_ID_PATTERN.test(translationGroupId)
     || authorshipState !== 'live') {
     return Object.freeze({ scheduled: false, reason: 'ineligible-block-identity' });
+  }
+  if (!forestReleasePolicy().canProgress(ownerUserId)) {
+    return Object.freeze({ scheduled: false, reason: 'progression-paused' });
   }
   try {
     const queued = await enqueue({ ownerUserId, translationGroupId, now });
@@ -242,12 +247,16 @@ export function buildForestOwnerGroupReconciliationWorker({
       dropped: 0,
     };
 
+    // Filter before claiming. Paused owners keep their leases, revisions and attempt budgets.
+    const { progressionOwnerIds } = forestReleasePolicy();
+    if (!progressionOwnerIds.length) return Object.freeze(totals);
     for (let index = 0; index < batchSize; index += 1) {
       const attemptedAt = fixedTime || validDate(clock(), 'clock()');
       const token = generateLeaseToken();
       const leaseExpiresAt = new Date(attemptedAt.getTime() + leaseDuration);
       const job = await JobModel.findOneAndUpdate(
         {
+          ownerUserId: { $in: [...progressionOwnerIds] },
           status: 'pending',
           availableAt: { $lte: attemptedAt },
           $or: [

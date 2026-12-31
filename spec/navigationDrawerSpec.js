@@ -107,7 +107,7 @@ describe('shared toolbar and drawer', () => {
       }
       const forests = [...doc.querySelectorAll('a[href="/ar/forest"]')];
       expect(forests.length).toBe(2);
-      expect(forests.every(link => link.hidden === (status !== 200))).toBeTrue();
+      expect(forests.every(link => !link.hidden)).toBeTrue();
       expect(doc.querySelector('.nav-account').hidden).toBe(status !== 200);
       expect(doc.querySelector('[data-notifications-root]').hidden).toBe(status !== 200);
       expect(doc.querySelector('[data-nav-profile]').getAttribute('href'))
@@ -156,7 +156,7 @@ describe('shared toolbar and drawer', () => {
     const doc = win.document;
     const visiblePaths = selector => [...doc.querySelectorAll(selector + ' a[href]')]
       .filter(link => !link.hash && !link.closest('[hidden]')).map(link => link.pathname);
-    const publicPaths = ['rooms', 'quests', 'trails', 'tags', 'archive', 'archive/best-of',
+    const publicPaths = ['rooms', 'forest', 'quests', 'trails', 'tags', 'archive', 'archive/best-of',
       'discover/surprise', 'about', 'support', 'random'].map(p => '/ar/' + p);
     expect(visiblePaths('.nav-primary')).toEqual(publicPaths);
     expect(visiblePaths('.main-menu')).toEqual(['/ar/', '/ar/login', ...publicPaths]);

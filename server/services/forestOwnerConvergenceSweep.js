@@ -1,3 +1,4 @@
+import { forestReleasePolicy, requireForestProgression } from './forestReleasePolicy.js';
 import { supportedForestOwnerWorld } from '../db/schemas/ForestOwnerWorldSchema.js';
 import crypto from 'node:crypto';
 
@@ -381,6 +382,7 @@ export function buildForestOwnerConvergenceSweep({
     now = null,
   }) {
     const owner = canonicalObjectId(ownerUserId, 'ownerUserId');
+    requireForestProgression(owner);
     const blocksPerPage = boundedInteger(
       blockPageSize,
       'blockPageSize',
@@ -447,6 +449,7 @@ export const runForestOwnerConvergenceSweepStep = buildForestOwnerConvergenceSwe
 
 function expiredRunningWorldFilter(now) {
   return {
+    ownerUserId: { $in: [...forestReleasePolicy().progressionOwnerIds] },
     status: 'active',
     worldRole: 'primary',
     'reconciliation.state': 'running',
@@ -457,6 +460,7 @@ function expiredRunningWorldFilter(now) {
 function dueIdleWorldFilter(now, intervalMs) {
   const dueBefore = new Date(now.getTime() - intervalMs);
   return {
+    ownerUserId: { $in: [...forestReleasePolicy().progressionOwnerIds] },
     status: 'active',
     worldRole: 'primary',
     'reconciliation.state': 'idle',
@@ -493,6 +497,14 @@ export function buildForestOwnerConvergenceSweepWorker({
     const interval = boundedInteger(intervalMs, 'intervalMs', 0, MAXIMUM_INTERVAL_MS);
     const stepLimit = boundedInteger(stepsPerOwner, 'stepsPerOwner', 1, MAXIMUM_STEPS);
     const fixedTime = now === null ? null : validDate(now, 'now');
+    const totals = {
+      selected: 0,
+      progressed: 0,
+      completed: 0,
+      notClaimable: 0,
+      failed: 0,
+    };
+    if (!forestReleasePolicy().progressionOwnerIds.length) return Object.freeze(totals);
     const selectedAt = fixedTime || validDate(clock(), 'clock()');
     const running = await ForestOwnerWorldModel.find(
       expiredRunningWorldFilter(selectedAt),
@@ -515,13 +527,7 @@ export function buildForestOwnerConvergenceSweepWorker({
     if (!Array.isArray(worlds) || worlds.length > ownerLimit) {
       fail('INVALID_DUE_OWNER_PAGE', 'due-owner query returned an invalid bounded page');
     }
-    const totals = {
-      selected: worlds.length,
-      progressed: 0,
-      completed: 0,
-      notClaimable: 0,
-      failed: 0,
-    };
+    totals.selected = worlds.length;
     for (const world of worlds) {
       try {
         const attemptedAt = fixedTime || validDate(clock(), 'clock()');

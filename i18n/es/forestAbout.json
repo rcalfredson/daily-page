@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Un pequeño mundo nuestro. | Daily Page",
+      "description": "Un bosque donde las palabras echan raíces, los senderos llevan a lugares inesperados y un claro puede convertirse en hogar. En desarrollo privado"
+    },
+    "heading": "Un pequeño mundo nuestro.",
+    "intro": "Un bosque donde las palabras echan raíces, los senderos llevan a lugares inesperados y un claro puede convertirse en hogar.",
+    "stage": "En desarrollo privado",
+    "caption": "Ilustración conceptual",
+    "imageAlt": "Una carta doblada vuela sobre una cabaña en el bosque y un puente que cruza un río sinuoso.",
+    "workshop": "En el taller",
+    "writing": {
+      "heading": "Palabras que echan raíces",
+      "body": "En nuestros mundos de prueba, una publicación puede convertirse en árbol. Acércate para leer las palabras que le dieron vida."
+    },
+    "explore": {
+      "heading": "Tras la curva",
+      "body": "Estamos dando forma a ríos, colinas y senderos. Un puente puede cambiar todo el rumbo de un paseo."
+    },
+    "build": {
+      "heading": "Un lugar para construir",
+      "body": "Probamos formas de reunir materiales, cuidar un jardín y construir una casa entre los árboles."
+    },
+    "rooms": "Explora las salas de Daily Page",
+    "enter": "Entrar en mi bosque",
+    "warning": "Este mundo es experimental. El paisaje y las creaciones guardadas pueden cambiar o reiniciarse."
+  }
+}

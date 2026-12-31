@@ -4,7 +4,8 @@ import express from 'express';
 import { forestWritingPostPath } from '../../public/js/forest-writing-navigation.js';
 
 import { getRoomMetadata } from '../db/roomService.js';
-import { isAuthenticated } from '../middleware/auth.js';
+import optionalAuth from '../middleware/optionalAuth.js';
+import { privateForestResponse, requireForestPage } from '../middleware/forestAccess.js';
 import { addI18n } from '../services/i18n.js';
 import { getPreferredContentLang, getUiLang } from '../services/localeContext.js';
 import {
@@ -14,12 +15,7 @@ import {
 
 const router = express.Router();
 
-export function privateForestResponse(req, res, next) {
-  res.set('Cache-Control', 'private, no-store');
-  if (typeof res.vary === 'function') res.vary('Cookie');
-  else res.set('Vary', 'Cookie');
-  next();
-}
+export { privateForestResponse };
 
 function forestWritingUrl(cursor, inclusion) {
   const query = new URLSearchParams();
@@ -193,8 +189,9 @@ export function buildForestWritingRouteHandler({
 router.get(
   '/forest/writing',
   privateForestResponse,
-  isAuthenticated,
-  addI18n(['forestWriting']),
+  optionalAuth,
+  requireForestPage,
+  addI18n(['forestWriting', 'forestAbout']),
   buildForestWritingRouteHandler()
 );
 

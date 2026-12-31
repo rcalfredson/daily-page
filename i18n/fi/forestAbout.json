@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Ihan oma pieni maailma. | Daily Page",
+      "description": "Metsä, jossa sanat juurtuvat, polut vievät yllättäviin paikkoihin ja aukiosta voi tulla koti. Kehitteillä, pääsy rajattu"
+    },
+    "heading": "Ihan oma pieni maailma.",
+    "intro": "Metsä, jossa sanat juurtuvat, polut vievät yllättäviin paikkoihin ja aukiosta voi tulla koti.",
+    "stage": "Kehitteillä, pääsy rajattu",
+    "caption": "Havainnekuva",
+    "imageAlt": "Taiteltu kirje lentää metsämökin ja mutkittevan joen ylittävän sillan yllä.",
+    "workshop": "Työpajassa",
+    "writing": {
+      "heading": "Sanat juurtuvat",
+      "body": "Testimaailmoissamme kirjoituksesta voi kasvaa puu. Kävele sen luo lukemaan sanat, joista kaikki alkoi."
+    },
+    "explore": {
+      "heading": "Mutkan takana",
+      "body": "Muovaamme jokia, kukkuloita ja metsäpolkuja. Yksi silta voi muuttaa koko kävelyretken suunnan."
+    },
+    "build": {
+      "heading": "Tilaa rakentaa",
+      "body": "Kokeilemme tapoja kerätä materiaaleja, hoitaa puutarhaa ja rakentaa koti puiden keskelle."
+    },
+    "rooms": "Tutustu Daily Pagen huoneisiin",
+    "enter": "Siirry metsääni",
+    "warning": "Tämä maailma on kokeellinen. Maisemat ja tallennetut luomukset voivat muuttua tai ne voidaan nollata."
+  }
+}

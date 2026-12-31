@@ -23,6 +23,7 @@ block content
           = t('forestScene.eyebrow')
         h1#owner-forest-title= t('forestScene.heading')
         p.owner-forest__lede= t('forestScene.introduction')
+        include _release
       .owner-forest__actions
         a.button(href=uiPath('/forest/writing'))= t('forestScene.browseWriting')
         if forestStatus === 'ready'

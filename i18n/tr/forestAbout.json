@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Kendimize ait küçük bir dünya. | Daily Page",
+      "description": "Kelimelerin kök saldığı, patikaların beklenmedik yerlere çıktığı ve bir açıklığın yuvaya dönüşebildiği bir orman. Sınırlı erişimle geliştiriliyor"
+    },
+    "heading": "Kendimize ait küçük bir dünya.",
+    "intro": "Kelimelerin kök saldığı, patikaların beklenmedik yerlere çıktığı ve bir açıklığın yuvaya dönüşebildiği bir orman.",
+    "stage": "Sınırlı erişimle geliştiriliyor",
+    "caption": "Konsept çizimi",
+    "imageAlt": "Katlanmış bir mektup, ormandaki bir kulübenin ve kıvrılan nehrin üzerindeki köprünün üstünden uçuyor.",
+    "workshop": "Atölyeden",
+    "writing": {
+      "heading": "Kelimeler kök salıyor",
+      "body": "Deneme dünyalarımızda bir yazı ağaca dönüşebiliyor. Her şeyi başlatan kelimeleri okumak için ağaca yaklaş."
+    },
+    "explore": {
+      "heading": "Dönemecin ötesinde",
+      "body": "Nehirlere, tepelere ve orman yollarına şekil veriyoruz. Tek bir köprü yürüyüşün yönünü tümüyle değiştirebilir."
+    },
+    "build": {
+      "heading": "Yuva kuracak yer",
+      "body": "Malzeme toplamanın, bahçeye bakmanın ve ağaçlar arasında ev yapmanın yollarını deniyoruz."
+    },
+    "rooms": "Daily Page odalarını keşfet",
+    "enter": "Ormanıma gir",
+    "warning": "Bu dünya deneyseldir. Manzaralar ve kaydedilen yapılar değişebilir veya sıfırlanabilir."
+  }
+}

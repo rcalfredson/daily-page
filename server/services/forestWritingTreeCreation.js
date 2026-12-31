@@ -1,3 +1,4 @@
+import { requireForestProgression } from './forestReleasePolicy.js';
 import { createForestOwnerWorld, generateForestWorldSeed } from './forestOwnerWorldCreation.js';
 import { readForestHomesteadStore, homesteadPlacementAllowed } from './forestHomesteadStore.js';
 import { supportedForestOwnerWorld } from '../db/schemas/ForestOwnerWorldSchema.js';
@@ -426,6 +427,7 @@ export function buildForestWritingTreeCreationService({
     now = new Date(),
   }) {
     const owner = canonicalObjectId(ownerUserId, 'ownerUserId');
+    requireForestProgression(owner);
     const group = canonicalObjectId(translationGroupId, 'translationGroupId');
     const transitionTime = validateNow(now);
     try {

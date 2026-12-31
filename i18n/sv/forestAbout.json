@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — En liten värld för oss. | Daily Page",
+      "description": "En skog där orden slår rot, stigarna leder till oväntade platser och en glänta kan bli ett hem. Under utveckling med begränsad åtkomst"
+    },
+    "heading": "En liten värld för oss.",
+    "intro": "En skog där orden slår rot, stigarna leder till oväntade platser och en glänta kan bli ett hem.",
+    "stage": "Under utveckling med begränsad åtkomst",
+    "caption": "Konceptbild",
+    "imageAlt": "Ett vikt brev flyger över en skogsstuga och en bro över en slingrande å.",
+    "workshop": "I verkstaden",
+    "writing": {
+      "heading": "Orden slår rot",
+      "body": "I våra testvärldar kan ett inlägg växa till ett träd. Gå fram till det och läs orden som allt började med."
+    },
+    "explore": {
+      "heading": "Runt kröken",
+      "body": "Vi formar åar, kullar och skogsstigar. En bro kan ändra riktningen på en hel promenad."
+    },
+    "build": {
+      "heading": "Plats att bygga",
+      "body": "Vi provar olika sätt att samla material, sköta en trädgård och bygga ett hem bland träden."
+    },
+    "rooms": "Utforska rummen på Daily Page",
+    "enter": "Gå in i min skog",
+    "warning": "Den här världen är experimentell. Landskap och sparade skapelser kan ändras eller återställas."
+  }
+}

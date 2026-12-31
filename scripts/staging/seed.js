@@ -19,8 +19,8 @@ async function seed() {
     const username = `staging-forest-${randomBytes(6).toString('hex')}`;
     const password = randomBytes(18).toString('base64url');
     const email = `${username}@example.invalid`;
-    await User.create({ username, email, password: await bcrypt.hash(password, 10), verified: true });
-    console.log(`Username: ${username}\nEmail: ${email}\nPassword: ${password}\nWriting room: /en/rooms/forest-smoke`);
+    const user = await User.create({ username, email, password: await bcrypt.hash(password, 10), verified: true });
+    console.log(`Account ID: ${user.id}\nUsername: ${username}\nEmail: ${email}\nPassword: ${password}\nWriting room: /en/rooms/forest-smoke`);
   } finally {
     await mongoose.disconnect();
   }

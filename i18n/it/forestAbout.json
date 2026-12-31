@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Un piccolo mondo tutto nostro. | Daily Page",
+      "description": "Un bosco dove le parole mettono radici, i sentieri portano in luoghi inattesi e una radura può diventare casa. In sviluppo ad accesso riservato"
+    },
+    "heading": "Un piccolo mondo tutto nostro.",
+    "intro": "Un bosco dove le parole mettono radici, i sentieri portano in luoghi inattesi e una radura può diventare casa.",
+    "stage": "In sviluppo ad accesso riservato",
+    "caption": "Illustrazione concettuale",
+    "imageAlt": "Una lettera piegata sorvola una casa nel bosco e un ponte su un fiume tortuoso.",
+    "workshop": "In laboratorio",
+    "writing": {
+      "heading": "Le parole mettono radici",
+      "body": "Nei nostri mondi di prova, da un testo può nascere un albero. Avvicinati per rileggere le parole che gli hanno dato vita."
+    },
+    "explore": {
+      "heading": "Dietro la curva",
+      "body": "Stiamo dando forma a fiumi, colline e sentieri. Un ponte può cambiare il corso di una passeggiata."
+    },
+    "build": {
+      "heading": "Spazio per costruire",
+      "body": "Sperimentiamo modi per raccogliere materiali, curare un giardino e costruire una casa tra gli alberi."
+    },
+    "rooms": "Esplora le stanze di Daily Page",
+    "enter": "Entra nel mio bosco",
+    "warning": "Questo mondo è sperimentale. I paesaggi e le creazioni salvate possono cambiare o essere azzerati."
+  }
+}

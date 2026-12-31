@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Een kleine wereld van onszelf. | Daily Page",
+      "description": "Een bos waar woorden wortel schieten, paden je verrassen en een open plek een thuis kan worden. In ontwikkeling met besloten toegang"
+    },
+    "heading": "Een kleine wereld van onszelf.",
+    "intro": "Een bos waar woorden wortel schieten, paden je verrassen en een open plek een thuis kan worden.",
+    "stage": "In ontwikkeling met besloten toegang",
+    "caption": "Conceptillustratie",
+    "imageAlt": "Een gevouwen brief vliegt over een boshuisje en een brug over een kronkelende rivier.",
+    "workshop": "In de werkplaats",
+    "writing": {
+      "heading": "Woorden schieten wortel",
+      "body": "In onze testwerelden kan een bericht uitgroeien tot een boom. Loop ernaartoe om de woorden te lezen waarmee het begon."
+    },
+    "explore": {
+      "heading": "Voorbij de bocht",
+      "body": "We geven vorm aan rivieren, heuvels en bospaden. Een brug kan je wandeling een heel andere wending geven."
+    },
+    "build": {
+      "heading": "Ruimte om te bouwen",
+      "body": "We proberen manieren uit om materiaal te verzamelen, een tuin te verzorgen en een huis tussen de bomen te bouwen."
+    },
+    "rooms": "Ontdek de kamers van Daily Page",
+    "enter": "Mijn bos betreden",
+    "warning": "Deze wereld is experimenteel. Landschappen en opgeslagen creaties kunnen veranderen of worden teruggezet."
+  }
+}
