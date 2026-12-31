@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Meridian · A folded letter follows the morning round the earth</title>
+  <defs>
+    <clipPath id="rim"><circle cx="59" cy="67" r="46"/></clipPath>
+  </defs>
+  <circle cx="59" cy="67" r="46" fill="#181818"/>
+  <!-- Cut-paper coasts -->
+  <g clip-path="url(#rim)">
+    <path fill="#FFFFFF" d="M8 43L35 15L70 17Q65 28 51 31C38 34 58 39 46 46C36 52 33 48 30 56Q24 67 37 68Q44 64 53 76C62 81 69 79 60 89Q51 96 52 109C36 97 50 85 35 76Q24 71 15 57Z"/>
+    <path fill="#FFFFFF" d="M75 39Q89 28 101 37L117 66L95 98Q87 94 86 80Q85 72 76 72C56 74 64 54 75 54Q88 56 84 49Z"/>
+  </g>
+  <circle cx="59" cy="67" r="45" stroke="#181818" stroke-width="3" fill="none"/>
+  <!-- The orbit changes from ink to paper inside the sphere -->
+  <path fill="#181818" d="M14 58C-1 88 30 89 78 51L84 55C32 99-21 98 14 58Z"/>
+  <path clip-path="url(#rim)" fill="#FFFFFF" stroke="#181818" stroke-width="1.5" d="M14 58C-1 88 30 89 78 51L84 55C32 99-21 98 14 58Z"/>
+  <g stroke-linejoin="round">
+    <path fill="#181818" d="M55 33L123 10L102 70L88 56L71 66L73 44Z"/>
+    <path fill="#FFFFFF" stroke="#181818" stroke-width="1.8" d="M54 32L123 9L74 45Z"/>
+    <path fill="#181818" d="M80 47L123 9L102 70Z"/>
+    <path fill="#FFFFFF" d="M74 45L123 9L80 47L71 66Z"/>
+  </g>
+  <path fill="#181818" d="M17 10Q19 22 29 23Q19 24 17 36Q15 24 5 23Q15 22 17 10M108 86Q109 95 117 96Q109 97 108 106Q107 97 99 96Q107 95 108 86"/>
+</svg>

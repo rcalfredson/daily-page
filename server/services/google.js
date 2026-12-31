@@ -104,7 +104,7 @@ export async function docText(slug) {
   viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1');
   faviconLink.rel = 'shortcut icon';
   faviconLink.type = 'image/svg+xml';
-  faviconLink.href = '/assets/img/logo.svg';
+  faviconLink.href = '/assets/img/meridian-16.svg';
   styleLink.rel = 'stylesheet';
   styleLink.href = '/css/googleDocs.css';
 

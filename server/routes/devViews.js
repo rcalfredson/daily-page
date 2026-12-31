@@ -64,7 +64,7 @@ export function homeDiscoveryPreviewPosts() {
       lang: 'en',
       title: 'The familiar image-banner baseline',
       description: 'A regular image banner makes it easy to compare cropping and card height.',
-      bannerImage: { kind: 'image', url: '/assets/img/logo.svg' }
+      bannerImage: { kind: 'image', url: '/assets/img/logo.svg?v=meridian' }
     },
     {
       id: 'without-banner',
@@ -90,7 +90,7 @@ export function homeDiscoveryPreviewPosts() {
       lang: 'en',
       title: 'A deliberately long title that tests wrapping across several lines in a discovery card',
       description: 'Longer descriptive copy checks that neighboring cards remain balanced and that the call to action stays anchored near the bottom of the card.',
-      bannerImage: { kind: 'image', url: '/assets/img/logo.svg' }
+      bannerImage: { kind: 'image', url: '/assets/img/logo.svg?v=meridian' }
     },
     {
       id: 'rtl-copy',

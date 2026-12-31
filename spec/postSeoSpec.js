@@ -55,7 +55,7 @@ describe('post SEO metadata', () => {
 
     expect(metadata.description.length).toBeLessThanOrEqual(POST_META_DESCRIPTION_MAX_LENGTH);
     expect(metadata.description.endsWith('…')).toBeTrue();
-    expect(metadata.socialImageUrl).toBe('https://dailypage.org/assets/img/logo-512.png');
+    expect(metadata.socialImageUrl).toBe('https://dailypage.org/assets/img/logo-512.png?v=meridian');
     expect(metadata.socialImageAlt).toBe('Daily Page');
     expect(metadata.socialCardType).toBe('summary');
   });

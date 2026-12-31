@@ -18,7 +18,7 @@ include partials/_nav_icon
 
 mixin navBrand
   a.brand(href=uiPath('/') aria-label=t('layout.siteName'))
-    img.brand-mark(src='/assets/img/logo.svg' alt='' width='30' height='30')
+    img.brand-mark(src='/assets/img/logo.svg?v=meridian' alt='' width='30' height='30')
     span.logo Daily Page
 
 doctype html
@@ -71,8 +71,7 @@ html(lang=htmlLang dir=(uiDir || 'ltr'))
       link(rel="stylesheet" href="/css/copy-btn.css")
       script(defer src="/js/navigation-drawer.js")
       script(defer src="/js/auth.js")
-      link(rel="icon" type="image/svg+xml" href="/assets/img/logo.svg")
-      link(rel="apple-touch-icon" href="/assets/img/logo.svg")
+      include partials/_icons
       include schema.pug
       script(defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js")
       script(defer src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.11/clipboard.min.js")

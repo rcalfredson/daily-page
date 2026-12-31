@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Orchard · 16 px</title>
+  <path fill="#195954" d="M4 9Q-2 1 2 2Q5 2 6 7Z"/>
+  <path fill="#FFBC56" d="M5 3H10V7H5Z"/>
+  <path fill="#D54A39" d="M3 4L7 0L12 3Z"/>
+  <circle fill="#2D956B" cx="8" cy="10" r="5.8"/>
+  <path fill="#27577E" d="M2.2 10Q7 9 13.8 10A5.8 5.8 0 0 1 2.2 10"/>
+  <path fill="#FFE287" d="M6 4C11 5 6 8 10 9Q13 10 9 15Q11 12 7 10Q6 9 6 4Z"/>
+</svg>

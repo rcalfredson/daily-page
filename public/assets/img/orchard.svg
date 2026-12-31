@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Orchard · A house on a world the size of a garden</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .cypresses { fill: #51B494; }
+      .lake { fill: #4689C2; }
+      .leaf { fill: #4FAE8D; }
+    }
+  </style>
+  <defs><clipPath id="glade"><circle cx="65" cy="76" r="43"/></clipPath></defs>
+  <circle fill="#F7B243" cx="95" cy="29" r="12"/>
+  <!-- Two cypresses, a roof and a single light -->
+  <path class="cypresses" fill="#155258" d="M26 68Q0 38 8 24Q24 23 32 60ZM36 50Q16 16 26 7Q44 12 44 47Z"/>
+  <path fill="#FBB158" d="M41 44L40 22L57 13L71 22L72 44Z"/>
+  <path fill="#D95336" d="M34 27L55 6L78 22L56 20Z"/>
+  <path fill="#20485B" d="M49 28L54 27L55 39L50 41ZM62 26L67 25L67 31L62 32Z"/>
+  <circle fill="#9CC453" cx="65" cy="76" r="43"/>
+  <g clip-path="url(#glade)">
+    <path fill="#4EAB78" d="M17 63Q55 74 102 42L115 100L47 127Z"/>
+    <path fill="#137E7D" d="M18 52Q54 50 81 85Q99 88 115 55L116 124L17 132Z"/>
+    <path class="lake" fill="#235082" d="M18 82C59 55 69 130 113 66V127H18Z"/>
+    <path fill="#FFDD87" d="M51 36C90 41 38 63 82 75Q106 82 87 116L62 125C104 74 42 89 58 54Q65 41 51 36"/>
+  </g>
+  <path class="leaf" fill="#17565A" d="M98 71Q93 44 125 47Q124 66 98 71Z"/>
+  <path fill="#DA633F" d="M98 77Q108 60 121 71Q114 85 98 77Z"/>
+  <path fill="#ECAF36" d="M11 75Q12 85 20 86Q12 87 11 97Q10 87 2 86Q10 85 11 75"/>
+</svg>
