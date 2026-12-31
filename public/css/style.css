@@ -494,6 +494,15 @@ strong {
   display: none;
 }
 
+p.forest-brand {
+  color: var(--highlight-hover);
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.forest-brand img { flex: none; }
+
 .logo {
   font-family: 'BeVietnamPro-Medium', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
   white-space: nowrap;

@@ -15,7 +15,10 @@ mixin navDestination(key, path)
     aria-current=activeNav(path) ? 'page' : null
     class={ 'nav-surprise': key === 'surpriseMe' }
   )&attributes(attributes)
-    +navIcon(key)
+    if key === 'forest'
+      img.nav-icon(src='/assets/img/orchard-16.svg' alt='' width='18' height='18')
+    else
+      +navIcon(key)
     span= t('nav.' + key)
 
 mixin communityLinks

@@ -180,7 +180,7 @@ html[data-theme="dark"] .theme-toggle .nav-icon--sun { display: block; }
   font-family: var(--font-ui-medium);
 }
 
-.nav-primary > .nav-item svg,
+.nav-primary > .nav-item .nav-icon,
 .nav-primary > .nav-item[aria-current]::before { display: none; }
 .site-header .nav-primary > .nav-item,
 .site-header .nav-discover > summary {
@@ -412,4 +412,12 @@ html[dir="rtl"] .main-menu { transform: translateX(-102%); }
   .nav-member .nav-create { flex-grow: 1; }
   .navbar-header .logo, .nav-member__links .nav-item svg { display: none; }
   .navbar-right .nav-create { margin-inline: 2px; }
+}
+
+@media print {
+  .site-header { position: static; background: white; box-shadow: none; }
+  .site-header .brand { color: #181818; }
+  .navbar-header .logo { display: inline; }
+  .brand-mark { content: url('/assets/img/meridian-ink.svg'); }
+  .nav-primary, .navbar-right, .main-menu, .backdrop { display: none; }
 }

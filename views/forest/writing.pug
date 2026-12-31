@@ -10,7 +10,9 @@ block nav
 block content
   main.forest-writing(aria-labelledby='forest-writing-title')
     header.forest-writing__header
-      p.forest-writing__eyebrow= t('forestWriting.eyebrow')
+      p.forest-writing__eyebrow.forest-brand
+        img(src='/assets/img/orchard.svg' alt='' width='40' height='40')
+        = t('forestWriting.eyebrow')
       h1#forest-writing-title= t('forestWriting.heading')
       p= t('forestWriting.introduction')
       a.forest-writing__enter(href=uiPath('/forest'))= t('forestWriting.enterForest')

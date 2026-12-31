@@ -13,6 +13,7 @@
     "test": "jasmine",
     "test:post-overflow": "node scripts/dev/checkPostOverflow.js",
     "start": "node --trace-deprecation app.js",
+    "brand:icons": "node scripts/dev/renderBrandIcons.js",
     "build": "esbuild lib/main.js --bundle --platform=browser --format=iife --outfile=public/js/bundle.js && esbuild lib/clearSelection.js --bundle --platform=browser --format=iife --outfile=public/js/clearSelection.js && esbuild lib/iPod.js --bundle --platform=browser --format=iife --outfile=public/js/iPod.js",
     "postinstall": "npm run build",
     "local": "npm run build && npm start",

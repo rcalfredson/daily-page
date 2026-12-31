@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Meridian · 16 px</title>
+  <circle fill="#2266A0" cx="7" cy="9" r="6"/>
+  <path fill="#83D09A" d="M1 9Q1 4 7 3Q7 5 5 6L6 9Z"/>
+  <path fill="none" stroke="#FFF5D0" stroke-width="1.25" d="M1 10Q4 12 11 6"/>
+  <path fill="#F76240" d="M6 4L16 0L13 9L10 6L9 7V5Z"/>
+  <path fill="#FFD38F" d="M6 4L16 0L9 5Z"/>
+</svg>

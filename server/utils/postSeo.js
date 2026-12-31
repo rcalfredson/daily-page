@@ -106,7 +106,7 @@ export function buildPostSeo(block, {
   const normalizedBaseUrl = String(baseUrl || '').replace(/\/$/, '');
   const image = hasShareableBanner
     ? block.bannerImage.url
-    : `${normalizedBaseUrl}/assets/img/logo-512.png`;
+    : `${normalizedBaseUrl}/assets/img/logo-512.png?v=meridian`;
   const articleJsonLd = includeArticleJsonLd
     ? buildPostArticleJsonLd(block, {
         author,
