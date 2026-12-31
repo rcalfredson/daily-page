@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Thế giới nhỏ của riêng chúng ta. | Daily Page",
+      "description": "Một khu rừng nơi câu chữ bén rễ, lối mòn dẫn đến những nơi bất ngờ và khoảng đất trống có thể trở thành tổ ấm. Đang phát triển nội bộ"
+    },
+    "heading": "Thế giới nhỏ của riêng chúng ta.",
+    "intro": "Một khu rừng nơi câu chữ bén rễ, lối mòn dẫn đến những nơi bất ngờ và khoảng đất trống có thể trở thành tổ ấm.",
+    "stage": "Đang phát triển nội bộ",
+    "caption": "Minh họa ý tưởng",
+    "imageAlt": "Một lá thư gấp bay qua căn nhà trong rừng và cây cầu bắc qua dòng sông uốn lượn.",
+    "workshop": "Trong xưởng sáng tạo",
+    "writing": {
+      "heading": "Khi câu chữ bén rễ",
+      "body": "Trong thế giới thử nghiệm của chúng tôi, một bài viết có thể lớn lên thành cây. Hãy đến gần để đọc lại những dòng chữ đầu tiên ấy."
+    },
+    "explore": {
+      "heading": "Sau khúc quanh",
+      "body": "Chúng tôi đang tạo hình sông, đồi và lối mòn trong rừng. Một cây cầu có thể thay đổi cả lộ trình dạo chơi."
+    },
+    "build": {
+      "heading": "Chốn dựng nhà",
+      "body": "Chúng tôi đang thử nhiều cách để thu thập vật liệu, chăm sóc vườn và dựng nhà giữa rừng cây."
+    },
+    "rooms": "Khám phá các phòng trên Daily Page",
+    "enter": "Vào khu rừng của tôi",
+    "warning": "Đây là thế giới thử nghiệm. Cảnh quan và những sáng tạo đã lưu có thể thay đổi hoặc bị đặt lại."
+  }
+}

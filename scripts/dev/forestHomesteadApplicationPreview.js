@@ -82,6 +82,8 @@ export async function createHomesteadApplicationPreview({ orchardReview = false,
   if (!user) await User.create({ _id: ownerUserId, username, email: `${username}@example.test`,
     password: crypto.randomBytes(32).toString('base64url'), verified: true, forestLedgerFence: 0 });
   await ForestHomestead.init();
+  process.env.FOREST_RELEASE_STAGE = 'development';
+  process.env.FOREST_DEVELOPMENT_OWNER_IDS = ownerUserId;
   if (!await ForestOwnerWorld.exists({ ownerUserId, worldRole: 'primary' })) {
     await forestGarden.mutate({ ownerUserId,
       command: { action: 'establish', expectedRevision: 0, terrainToken: null } });
@@ -101,9 +103,9 @@ export async function createHomesteadApplicationPreview({ orchardReview = false,
   }
   const app = express(); app.set('views', `${process.cwd()}/views`); app.set('view engine', 'pug');
   app.use(express.json({ limit: '8kb' })); app.use(express.static('public'));
-  app.use(uiPrefixAndLangContext); app.use(initI18n(['layout', 'nav', 'forestScene', 'blockView']));
+  app.use(uiPrefixAndLangContext); app.use(initI18n(['layout', 'nav', 'forestScene', 'forestAbout', 'blockView']));
   app.use((req, res, next) => {
-    req.user = { id: ownerUserId, username }; next();
+    req.user = { id: ownerUserId, username, verified: true }; req.authSession = { _id: ownerUserId, userId: ownerUserId }; next();
   });
   useForestAPI(app);
   app.get('/forest', buildForestRouteHandler());

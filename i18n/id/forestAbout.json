@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Dunia kecil kita sendiri. | Daily Page",
+      "description": "Hutan tempat tulisan berakar, jalan setapak menuju tempat tak terduga, dan tanah lapang bisa menjadi rumah. Sedang dikembangkan secara tertutup"
+    },
+    "heading": "Dunia kecil kita sendiri.",
+    "intro": "Hutan tempat tulisan berakar, jalan setapak menuju tempat tak terduga, dan tanah lapang bisa menjadi rumah.",
+    "stage": "Sedang dikembangkan secara tertutup",
+    "caption": "Ilustrasi konsep",
+    "imageAlt": "Sepucuk surat terlipat terbang di atas pondok di hutan dan jembatan yang melintasi sungai berkelok.",
+    "workshop": "Di ruang kerja kami",
+    "writing": {
+      "heading": "Tulisan berakar",
+      "body": "Di dunia uji coba kami, sebuah tulisan bisa tumbuh menjadi pohon. Dekati pohon itu untuk membaca kembali kata-kata yang mengawalinya."
+    },
+    "explore": {
+      "heading": "Di balik tikungan",
+      "body": "Kami sedang membentuk sungai, bukit, dan jalan setapak di hutan. Satu jembatan bisa mengubah seluruh rute perjalanan."
+    },
+    "build": {
+      "heading": "Ruang untuk membangun",
+      "body": "Kami mencoba berbagai cara untuk mengumpulkan bahan, merawat kebun, dan membangun rumah di antara pepohonan."
+    },
+    "rooms": "Jelajahi ruang di Daily Page",
+    "enter": "Masuk ke hutan saya",
+    "warning": "Dunia ini masih dalam tahap percobaan. Bentang alam dan karya yang tersimpan dapat berubah atau diatur ulang."
+  }
+}

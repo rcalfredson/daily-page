@@ -33,9 +33,12 @@ change authentication, collaboration, or resource access permissions.
   at least ten; there is no new ten-post threshold per language.
 - Published reading-trail editions retain their existing runtime-readiness
   checks and only advertise corresponding available editions.
+- The illustrated Activity Forest introduction at `/{lang}/forest/about` uses
+  localized static metadata, alternates and sitemap entries. Its optional entry link
+  depends on the session, so the HTML is private and never stored in shared caches.
 - Tags, best-of pages, calendars/date archives, room archives, mechanical room
   indexes, historical month listings, authentication/recovery, search, editor/
-  creation, dashboard, forest, review/leaderboard, the generic anonymous-user
+  creation, dashboard, Forest gameplay and writing, review/leaderboard, the generic anonymous-user
   explanation, music metadata endpoints, and writing utility pages use
   `noindex, follow`. They emit no canonical or language-alternate annotations.
   Their human navigation remains intact.

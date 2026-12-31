@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Un petit monde à nous. | Daily Page",
+      "description": "Une forêt où les mots prennent racine, où les sentiers réservent des surprises et où une clairière peut devenir un chez-soi. Développement en accès privé"
+    },
+    "heading": "Un petit monde à nous.",
+    "intro": "Une forêt où les mots prennent racine, où les sentiers réservent des surprises et où une clairière peut devenir un chez-soi.",
+    "stage": "Développement en accès privé",
+    "caption": "Illustration conceptuelle",
+    "imageAlt": "Une lettre pliée survole une maison dans les bois et un pont au-dessus d’une rivière sinueuse.",
+    "workshop": "Dans l’atelier",
+    "writing": {
+      "heading": "Les mots prennent racine",
+      "body": "Dans nos mondes de test, un texte peut devenir un arbre. Approchez-vous pour relire les mots qui lui ont donné vie."
+    },
+    "explore": {
+      "heading": "Au détour du chemin",
+      "body": "Nous dessinons des rivières, des collines et des sentiers. Un pont suffit à changer le cours d’une promenade."
+    },
+    "build": {
+      "heading": "Un lieu où bâtir",
+      "body": "Nous essayons différentes façons de rassembler des matériaux, de cultiver un jardin et de bâtir une maison sous les arbres."
+    },
+    "rooms": "Explorer les salons de Daily Page",
+    "enter": "Entrer dans ma forêt",
+    "warning": "Ce monde est expérimental. Les paysages et les créations enregistrées peuvent changer ou être réinitialisés."
+  }
+}

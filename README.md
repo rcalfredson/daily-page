@@ -147,7 +147,10 @@ npm run test-account -- delete <account-id>
 ```
 
 The label is optional. Sign in locally with the printed username and password. The list
-command shows disposable accounts and their IDs. For Activity Forest, follow the
+command shows disposable accounts and their IDs. Activity Forest gameplay and writing-derived
+progression require `FOREST_RELEASE_STAGE=development` and an explicit comma-separated list of
+verified account IDs in `FOREST_DEVELOPMENT_OWNER_IDS`. See the
+[release policy and pre-merge checklist](docs/forest/release-gating.md). For a new world, follow the
 [fresh forest playtest guide](docs/testing/forest-test-account.md) to start with regional
 terrain and construction, optionally add three writing trees, and clean up afterward.
 For current priorities and branch handoffs, see the
@@ -219,8 +222,10 @@ With the same staging URI in the environment, create a synthetic account and wri
 NODE_ENV=production MONGODB_TARGET=staging npm run staging:seed
 ```
 
-The command creates a verified synthetic login and reuses a staging writing room. For the full
-writing-to-tree check, restart the staging app with `DISABLE_BACKGROUND_JOBS=false`. Saving a
+The command creates a verified synthetic login and reuses a staging writing room. Set
+`FOREST_RELEASE_STAGE=development` and include the printed Account ID in
+`FOREST_DEVELOPMENT_OWNER_IDS` on staging only. For the full writing-to-tree check, restart
+the isolated staging app with `DISABLE_BACKGROUND_JOBS=false`. Saving a
 post queues tree reconciliation, and the background worker runs once a minute. Sign in with
 the printed credentials, create a few public placeholder posts in `/en/rooms/forest-smoke`, and
 open `/en/forest`. Choose **Enter my forest** if it appears. After the worker runs, refresh and

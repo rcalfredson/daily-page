@@ -1,3 +1,4 @@
+import { requireForestProgression } from './forestReleasePolicy.js';
 import crypto from 'node:crypto';
 import ForestTerrainProtection from '../db/models/ForestTerrainProtection.js';
 import { forestSpatialDevelopmentEnabled } from './forestHomesteadAvailability.js';
@@ -42,6 +43,7 @@ function spatialSeed(generateSeed) {
 export async function createForestOwnerWorld({ ownerUserId, session, WorldModel,
   ProtectionModel = ForestTerrainProtection, generateUuid = crypto.randomUUID,
   generateWorldSeed = generateForestWorldSeed, environment = process.env }) {
+  requireForestProgression(ownerUserId);
   const spatial = WorldModel.db?.name === 'daily-page-test' && forestSpatialDevelopmentEnabled(ownerUserId, environment);
   const forestId = generateUuid();
   const terrain = spatial ? { schemaVersion: 1, generationVersion: ESCARPMENT_GENERATION,

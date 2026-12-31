@@ -1,7 +1,7 @@
 # Start a fresh Activity Forest for playtesting
 
 Use a disposable login on `daily-page-test`. You can start exploring and building
-before writing a post. The first visit or the first writing tree creates the
+before writing a post. Choosing **Enter my forest** or creating the first writing tree creates the
 world, so start the app with the owner ID and spatial flag **before either event**.
 
 ## Create the login and run Daily Page
@@ -16,11 +16,15 @@ npm run test-account -- create forest
 ```
 
 Keep the printed username and password. Paste the printed Account ID at the
-prompt in the same terminal.
+prompt in the same terminal. This example grants just the disposable account in this process.
+To keep existing developers active too, include their local IDs in the comma-separated
+[release allowlist](../forest/release-gating.md). Keep any separate experimental grants you need.
 
 ```bash
 read -r -p 'Account ID: ' forest_owner_id
 DISABLE_BACKGROUND_JOBS=false \
+  FOREST_RELEASE_STAGE=development \
+  FOREST_DEVELOPMENT_OWNER_IDS="$forest_owner_id" \
   FOREST_HOMESTEAD_DEV_OWNER_IDS="$forest_owner_id" \
   FOREST_SPATIAL_DEV=true \
   npm run local

@@ -1,7 +1,8 @@
 import { forestHomesteadDevelopmentEnabled, forestSpatialDevelopmentEnabled, homesteadDevelopmentEnvironment } from '../services/forestHomesteadAvailability.js';
 import express from 'express';
 
-import { isAuthenticated } from '../middleware/auth.js';
+import optionalAuth from '../middleware/optionalAuth.js';
+import { canEnterForest, privateForestResponse, requireForestPage } from '../middleware/forestAccess.js';
 import { addI18n } from '../services/i18n.js';
 import { getPreferredContentLang } from '../services/localeContext.js';
 import { forestReturnLocator } from '../../public/js/forest-writing-navigation.js';
@@ -9,9 +10,21 @@ import {
   ForestOwnerSceneBootstrapError,
   readForestOwnerSceneBootstrap
 } from '../services/forestOwnerSceneBootstrap.js';
-import { privateForestResponse } from './forestWriting.js';
 
 const router = express.Router();
+
+router.get('/forest/about', privateForestResponse, optionalAuth, addI18n(['forestAbout']), (req, res) => {
+  const { t, baseUrl } = res.locals;
+  const title = t('forestAbout.meta.title');
+  const description = t('forestAbout.meta.description');
+  return res.render('forest/about', {
+    user: req.user, canPlay: canEnterForest(req), title, description,
+    socialTitle: title, socialDescription: description,
+    socialImageUrl: baseUrl + '/assets/img/forest-about-social.jpg',
+    socialImageAlt: t('forestAbout.imageAlt'),
+    socialCardType: 'summary_large_image', openGraphType: 'website'
+  });
+});
 
 export function buildForestRouteHandler({
   readBootstrap = readForestOwnerSceneBootstrap
@@ -54,8 +67,9 @@ export function buildForestRouteHandler({
 router.get(
   '/forest',
   privateForestResponse,
-  isAuthenticated,
-  addI18n(['forestScene']),
+  optionalAuth,
+  requireForestPage,
+  addI18n(['forestScene', 'forestAbout']),
   buildForestRouteHandler()
 );
 

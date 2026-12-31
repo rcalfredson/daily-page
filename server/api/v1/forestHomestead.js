@@ -4,10 +4,10 @@ export function buildForestHomesteadRouteHandler({ service }) {
     res.set('Cache-Control', 'private, no-store'); res.vary('Cookie');
     if (!req.user?.id) return res.status(401).json({ code: 'AUTHENTICATION_REQUIRED' });
     try {
-      const suggesting = req.method === 'GET' && req.query.site === '1' && Object.keys(req.query).length === 1;
+      const suggesting = req.method !== 'POST' && req.query.site === '1' && Object.keys(req.query).length === 1;
       if (!suggesting && Object.keys(req.query).length) return res.status(400).json({ code: 'HOME_INVALID_INPUT' });
       const result = suggesting ? await service.suggest({ ownerUserId: req.user.id })
-        : req.method === 'GET' ? await service.read({ ownerUserId: req.user.id })
+        : req.method !== 'POST' ? await service.read({ ownerUserId: req.user.id })
           : await service.mutate({ ownerUserId: req.user.id, command: req.body });
       return res.json(result);
     } catch (error) {

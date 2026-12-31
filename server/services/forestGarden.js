@@ -1,3 +1,4 @@
+import { requireForestProgression } from './forestReleasePolicy.js';
 import { createForestOwnerWorld } from './forestOwnerWorldCreation.js';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
@@ -102,6 +103,7 @@ export function buildForestGardenService({ GardenModel = ForestGarden, WorldMode
   }
   async function read({ ownerUserId, cells = null }) {
     owner(ownerUserId);
+    requireForestProgression(ownerUserId);
     if (cells !== null && (!Array.isArray(cells) || !cells.length || cells.length > 9
       || cells.some(c => !c || Object.keys(c).length !== 2
         || !['cellX', 'cellY'].every(f => Number.isSafeInteger(c[f]) && Math.abs(c[f]) <= 1388890))
@@ -114,6 +116,7 @@ export function buildForestGardenService({ GardenModel = ForestGarden, WorldMode
   }
   async function mutate({ ownerUserId, command }) {
     owner(ownerUserId);
+    requireForestProgression(ownerUserId);
     const canonical = canonicalGardenCommand(command);
     const digest = crypto.createHash('sha256').update(JSON.stringify(canonical)).digest('base64url');
     return transactionRunner(async session => {

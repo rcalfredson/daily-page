@@ -1784,6 +1784,8 @@ async function main() {
   if (args.help) return usage();
 
   await connectFixtureDatabase();
+  process.env.FOREST_RELEASE_STAGE = 'development';
+  process.env.FOREST_DEVELOPMENT_OWNER_IDS = scenarioDefinition(args.scenario).users.owner._id;
   switch (args.command) {
     case 'seed':
       await seedFixtureScenario(args.scenario, { activeQuest: args.activeQuest });

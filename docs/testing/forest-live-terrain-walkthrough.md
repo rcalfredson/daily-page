@@ -1,5 +1,8 @@
 # Live forest terrain: development walkthrough
 
+Before starting the app, [grant private development access](../forest/release-gating.md)
+to the local owner. Terrain activation and release access are independent.
+
 For new spatial development accounts, use the [fresh forest playtest guide](forest-test-account.md).
 Those worlds start with generation 6 and need no activation command.
 

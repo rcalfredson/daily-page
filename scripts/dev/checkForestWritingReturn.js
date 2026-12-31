@@ -40,6 +40,8 @@ import { encodeForestSceneAssets, FOREST_ASSET_TRANSPORT_RASTER } from '../../se
 import { DECIDUOUS_PHENOTYPE, LANTERNWOOD_PHENOTYPE, HIGHLAND_CONIFER_PHENOTYPE } from '../../server/services/forest/v3/phenotype.js';
 
 const OWNER = '507f1f77bcf86cd799439011';
+process.env.FOREST_RELEASE_STAGE = 'development';
+process.env.FOREST_DEVELOPMENT_OWNER_IDS = OWNER;
 const TREE = '22222222-2222-4222-8222-222222222222';
 const FOREST = '11111111-1111-4111-8111-111111111111';
 const MARKER = '33333333-3333-4333-8333-333333333333';
@@ -179,8 +181,8 @@ app.use('/api/v1/forest', privateForestApiResponse);
 // Include the production prefix guard: testing handlers alone missed GETs being rejected.
 app.use('/api/v1/forest/authored-objects', requireForestAuthoredMutationOrigin);
 app.use(uiPrefixAndLangContext);
-app.use(initI18n(['layout', 'nav', 'forestScene', 'blockView']));
-app.use((req, res, next) => { req.user = { id: OWNER, username: 'fixture' }; req.authSession = { _id: OWNER }; next(); });
+app.use(initI18n(['layout', 'nav', 'forestScene', 'forestAbout', 'blockView']));
+app.use((req, res, next) => { req.user = { id: OWNER, username: 'fixture', verified: true }; req.authSession = { _id: OWNER, userId: OWNER }; next(); });
 let scenario = 'normal';
 let requests = [];
 app.get('/forest', (req, res, next) => {

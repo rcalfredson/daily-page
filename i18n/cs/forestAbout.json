@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Náš malý svět. | Daily Page",
+      "description": "Les, kde slova zapouštějí kořeny, cesty vedou na nečekaná místa a mýtina se může stát domovem. Ve vývoji s omezeným přístupem"
+    },
+    "heading": "Náš malý svět.",
+    "intro": "Les, kde slova zapouštějí kořeny, cesty vedou na nečekaná místa a mýtina se může stát domovem.",
+    "stage": "Ve vývoji s omezeným přístupem",
+    "caption": "Ilustrační návrh",
+    "imageAlt": "Složený dopis letí nad lesní chaloupkou a mostem přes klikatou řeku.",
+    "workshop": "V dílně",
+    "writing": {
+      "heading": "Slova zapouštějí kořeny",
+      "body": "V našich zkušebních světech může z příspěvku vyrůst strom. Přijďte blíž a přečtěte si slova, kterými to začalo."
+    },
+    "explore": {
+      "heading": "Za zatáčkou",
+      "body": "Tvarujeme řeky, kopce a lesní stezky. Jediný most může změnit trasu celé procházky."
+    },
+    "build": {
+      "heading": "Místo pro stavění",
+      "body": "Zkoušíme, jak sbírat materiál, pečovat o zahradu a postavit si domov mezi stromy."
+    },
+    "rooms": "Prozkoumat místnosti Daily Page",
+    "enter": "Vstoupit do mého lesa",
+    "warning": "Tento svět je experimentální. Krajina a uložené výtvory se mohou změnit nebo vrátit do výchozího stavu."
+  }
+}

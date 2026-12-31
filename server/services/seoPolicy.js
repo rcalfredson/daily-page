@@ -4,7 +4,7 @@ import { isPubliclyVisibleBlock } from './blockVisibility.js';
 import { canonicalBlockPath } from '../utils/canonical.js';
 
 export const ROOM_INDEX_MIN_POSTS = 10;
-export const SEO_STATIC_PATHS = ['/', '/rooms', '/about', '/support', '/privacy', '/trails', '/quests'];
+export const SEO_STATIC_PATHS = ['/', '/rooms', '/about', '/forest/about', '/support', '/privacy', '/trails', '/quests'];
 
 export function normalizeSeoPath(path) {
   return (path || '/').replace(/\/+$/, '') || '/';
@@ -24,7 +24,10 @@ export function seoFamily(path) {
   if (/^\/rooms\/[^/]+$/.test(path)) return 'room';
   if (/^\/trails\/[^/]+$/.test(path)) return 'trail';
   if (path === '/') return 'home';
-  if (/^\/(?:create|login|signup|verify-email|forgot-password|reset-password|search|dashboard|forest|discover|api|peerjs|dev)(?:\/|$)/.test(path)
+  if (path === '/forest/about') return 'forest-about';
+  // Express routes also match mixed case. Only the exact introduction is public.
+  if (/^\/(?:forest|api\/v1\/forest|__dev\/(?:views\/(?:activity-forest|forest-lab)|api\/activity-forest))(?:\/|$)/i.test(path)) return 'utility';
+  if (/^\/(?:create|login|signup|verify-email|forgot-password|reset-password|search|dashboard|discover|api|peerjs|dev)(?:\/|$)/.test(path)
     || path === '/users/anonymous' || /^\/music\/meta(?:\/|$)/.test(path)
     || path === '/random-writer' || path === '/quests/review' || /^\/quests\/[^/]+\/leaderboard$/.test(path)
     || /^\/posts\//.test(path) || path === '/today') return 'utility';
@@ -78,6 +81,10 @@ export function resolveSeo({
   const family = seoFamily(path);
   let indexable = !['utility', 'tag', 'archive'].includes(family);
   let reason = indexable ? 'public-page' : family;
+  if (family === 'forest-about' && !availableLocales.includes(locale)) {
+    indexable = false;
+    reason = 'missing-forest-edition';
+  }
   if (family === 'article') {
     indexable = isPubliclyVisibleBlock(block);
     reason = indexable ? 'public-article' : 'nonpublic-article';

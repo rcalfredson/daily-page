@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Um mundinho só nosso. | Daily Page",
+      "description": "Uma floresta onde as palavras criam raízes, as trilhas levam a lugares inesperados e uma clareira pode virar um lar. Em desenvolvimento com acesso restrito"
+    },
+    "heading": "Um mundinho só nosso.",
+    "intro": "Uma floresta onde as palavras criam raízes, as trilhas levam a lugares inesperados e uma clareira pode virar um lar.",
+    "stage": "Em desenvolvimento com acesso restrito",
+    "caption": "Ilustração conceitual",
+    "imageAlt": "Uma carta dobrada sobrevoa uma casa na floresta e uma ponte sobre um rio sinuoso.",
+    "workshop": "Na oficina",
+    "writing": {
+      "heading": "Palavras criam raízes",
+      "body": "Nos nossos mundos de teste, uma publicação pode virar uma árvore. Chegue perto para ler as palavras que lhe deram vida."
+    },
+    "explore": {
+      "heading": "Depois da curva",
+      "body": "Estamos dando forma a rios, colinas e trilhas. Uma ponte pode mudar todo o rumo de uma caminhada."
+    },
+    "build": {
+      "heading": "Espaço para construir",
+      "body": "Estamos testando maneiras de coletar materiais, cuidar de um jardim e construir uma casa entre as árvores."
+    },
+    "rooms": "Explore as salas do Daily Page",
+    "enter": "Entrar na minha floresta",
+    "warning": "Este mundo é experimental. As paisagens e as criações salvas podem mudar ou ser redefinidas."
+  }
+}

@@ -33,6 +33,7 @@
     "audit:tag-queries": "node scripts/audits/tagQueryProfile.js",
     "audit:home-discovery": "node scripts/audits/homeDiscovery.js",
     "audit:reading-trails": "node scripts/audits/readingTrailCandidates.js",
+    "forest:release-check": "node scripts/dev/checkForestRelease.js",
     "forest:placement-preview": "node scripts/dev/renderForestOwnerGrovePlacementPreview.js",
     "forest:terrain-fixture": "node scripts/dev/forestOwnerTerrainFixture.js",
     "forest:terrain-activate": "node scripts/dev/activateForestOwnerTerrain.js",

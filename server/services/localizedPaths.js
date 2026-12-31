@@ -19,6 +19,7 @@ export function isLocalizedPath(path) {
     path === '/dashboard/stats' ||
     path === '/dashboard/starred-rooms' ||
     path === '/forest' ||
+    path === '/forest/about' ||
     path === '/forest/writing' ||
     path === '/signup' ||
     path === '/verify-email' ||

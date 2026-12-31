@@ -53,7 +53,7 @@ import {
   FOREST_AUTHORED_COORDINATE_LIMIT
 } from '../../db/schemas/ForestAuthoredObjectSchema.js';
 
-const router = Router();
+import { privateForestResponse, requireForestApi } from '../../middleware/forestAccess.js';
 
 const QUERY_FIELDS = Object.freeze(['cells', 'cursor', 'limit']);
 const AUTHORED_QUERY_FIELDS = Object.freeze(['cells', 'cursor', 'limit', 'version']);
@@ -322,16 +322,11 @@ const MUTATION_REQUESTS = Object.freeze({
   remove: removalMutationRequest
 });
 
-export function privateForestApiResponse(req, res, next) {
-  res.set('Cache-Control', 'private, no-store');
-  if (typeof res.vary === 'function') res.vary('Cookie');
-  else res.set('Vary', 'Cookie');
-  next();
-}
+export { privateForestResponse as privateForestApiResponse };
 
 export function requireForestAuthoredMutationOrigin(req, res, next) {
   // The authored prefix also serves private inspection reads. Browsers do not attach
-  // mutation Origin/JSON headers to these requests; authentication still runs afterward.
+  // mutation Origin/JSON headers to these authenticated reads.
   if (req.method === 'GET' || req.method === 'HEAD') return next();
   const suppliedOrigin = req.get?.('origin');
   const expectedOrigin = requestOrigin(req);
@@ -799,7 +794,7 @@ export function buildForestGardenRouteHandler({ service = forestGarden } = {}) {
     if (!req.user?.id) return res.status(401).json({ code: 'AUTHENTICATION_REQUIRED' });
     try {
       let result;
-      if (req.method === 'GET') {
+      if (req.method !== 'POST') {
         if (Object.keys(req.query).some(f => f !== 'cells')) {
           return res.status(400).json({ code: 'GARDEN_INVALID_INPUT' });
         }
@@ -830,13 +825,11 @@ const authoredMoveHandler = buildForestAuthoredMutationRouteHandler({ operation:
 const authoredRemovalHandler = buildForestAuthoredMutationRouteHandler({ operation: 'remove' });
 
 const useForestAPI = (app) => {
+  const router = Router();
   app.use('/api/v1/forest', router);
-  router.use(privateForestApiResponse);
-  router.use('/authored-objects', requireForestAuthoredMutationOrigin);
-  router.use('/garden', requireForestAuthoredMutationOrigin);
-  router.use('/homestead', requireForestAuthoredMutationOrigin);
-  router.use('/traveler', requireForestAuthoredMutationOrigin);
-  router.use(optionalAuth);
+  router.use(privateForestResponse, optionalAuth, requireForestApi);
+  // Apply the same origin and JSON requirements to every mutation, including tree inclusion.
+  router.use(requireForestAuthoredMutationOrigin);
   router.post('/traveler', buildForestTravelerRouteHandler());
   router.get('/homestead', buildForestHomesteadRouteHandler({ service: forestHomesteadApplication }));
   router.post('/homestead', buildForestHomesteadRouteHandler({ service: forestHomesteadApplication }));

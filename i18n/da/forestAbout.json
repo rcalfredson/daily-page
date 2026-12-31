@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — En lille verden for os selv. | Daily Page",
+      "description": "En skov, hvor ordene slår rod, stierne fører til uventede steder, og en lysning kan blive et hjem. Under udvikling med begrænset adgang"
+    },
+    "heading": "En lille verden for os selv.",
+    "intro": "En skov, hvor ordene slår rod, stierne fører til uventede steder, og en lysning kan blive et hjem.",
+    "stage": "Under udvikling med begrænset adgang",
+    "caption": "Koncepttegning",
+    "imageAlt": "Et foldet brev flyver over en skovhytte og en bro over en snoet å.",
+    "workshop": "På værkstedet",
+    "writing": {
+      "heading": "Ordene slår rod",
+      "body": "I vores testverdener kan et indlæg vokse til et træ. Gå hen til det og læs de ord, der satte det hele i gang."
+    },
+    "explore": {
+      "heading": "Rundt om svinget",
+      "body": "Vi former åer, bakker og skovstier. En bro kan ændre hele ruten på en gåtur."
+    },
+    "build": {
+      "heading": "Plads til at bygge",
+      "body": "Vi afprøver måder at samle materialer, passe en have og bygge et hjem mellem træerne på."
+    },
+    "rooms": "Udforsk rummene på Daily Page",
+    "enter": "Gå ind i min skov",
+    "warning": "Denne verden er eksperimentel. Landskaber og gemte værker kan ændres eller nulstilles."
+  }
+}

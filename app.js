@@ -11,6 +11,7 @@ import DateHelper from './lib/dateHelper.js';
 import * as encodeHelper from './lib/encodeHelper.js';
 
 import { config } from './config/config.js';
+import { forestReleasePolicy } from './server/services/forestReleasePolicy.js';
 
 import useAuthAPI from './server/api/v1/auth.js';
 import useBlockAPI from './server/api/v1/blocks.js';
@@ -37,6 +38,7 @@ import blockViewRoute from './server/routes/blockView.js';
 import questsRoute from './server/routes/quests.js';
 import readingTrailsRoute from './server/routes/readingTrails.js';
 import devViewsRoute from './server/routes/devViews.js';
+import { privateForestResponse } from './server/middleware/forestAccess.js';
 import forestRoute from './server/routes/forest.js';
 import forestWritingRoute from './server/routes/forestWriting.js';
 import discoveryRoute from './server/routes/discovery.js';
@@ -104,6 +106,10 @@ import {
   blockAuthorDisplayName,
   toBlockPreviewDTO
 } from './server/utils/block.js';
+
+if (!forestReleasePolicy().progressionOwnerIds.length) {
+  console.warn('Forest gameplay and progression closed. Check release stage and development owner IDs.');
+}
 
 if (['1', 'true', 'yes', 'on'].includes(
   String(process.env.DISABLE_BACKGROUND_JOBS || '').trim().toLowerCase()
@@ -198,6 +204,8 @@ async function getSupportFundingViewModel() {
     });
     app.use(cors(corsOptionsDelegate));
     app.use(uiPrefixAndLangContext);
+    // Include language redirects and body-parser errors in the private cache boundary.
+    app.use(['/forest', '/api/v1/forest'], privateForestResponse);
     app.use(uiLangFallbackNotice);
     app.use(normalizeHtmlUrl);
     app.use(validateSeoUrl);

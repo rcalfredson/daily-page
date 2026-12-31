@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — A little world of our own. | Daily Page",
+      "description": "A woodland where writing takes root, paths lead somewhere unexpected, and a clearing can become a home. In private development"
+    },
+    "heading": "A little world of our own.",
+    "intro": "A woodland where writing takes root, paths lead somewhere unexpected, and a clearing can become a home.",
+    "stage": "In private development",
+    "caption": "Concept illustration",
+    "imageAlt": "A folded letter flies over a woodland cottage and a bridge across a winding river.",
+    "workshop": "Inside the workshop",
+    "writing": {
+      "heading": "Writing takes root",
+      "body": "In our test worlds, a post can grow into a tree. Walk up to it to read the words that started it all."
+    },
+    "explore": {
+      "heading": "Beyond the bend",
+      "body": "We’re shaping rivers, hills and woodland paths. A bridge can change the whole course of a walk."
+    },
+    "build": {
+      "heading": "Room to build",
+      "body": "We’re trying out ways to gather materials, tend a garden and build a home among the trees."
+    },
+    "rooms": "Explore Daily Page’s rooms",
+    "enter": "Enter my forest",
+    "warning": "This world is experimental. Landscapes and saved creations may change or be reset."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "forestAbout": {
+    "meta": {
+      "title": "Activity Forest — Nasz mały świat. | Daily Page",
+      "description": "Las, w którym słowa zapuszczają korzenie, ścieżki prowadzą w nieoczekiwane miejsca, a polana może stać się domem. W przygotowaniu, dostęp ograniczony"
+    },
+    "heading": "Nasz mały świat.",
+    "intro": "Las, w którym słowa zapuszczają korzenie, ścieżki prowadzą w nieoczekiwane miejsca, a polana może stać się domem.",
+    "stage": "W przygotowaniu, dostęp ograniczony",
+    "caption": "Ilustracja koncepcyjna",
+    "imageAlt": "Złożony list leci nad leśnym domkiem i mostem na krętej rzece.",
+    "workshop": "W pracowni",
+    "writing": {
+      "heading": "Słowa zapuszczają korzenie",
+      "body": "W naszych światach testowych z wpisu może wyrosnąć drzewo. Podejdź, by przeczytać słowa, od których wszystko się zaczęło."
+    },
+    "explore": {
+      "heading": "Za zakrętem",
+      "body": "Kształtujemy rzeki, wzgórza i leśne ścieżki. Jeden most może zmienić trasę całego spaceru."
+    },
+    "build": {
+      "heading": "Miejsce na dom",
+      "body": "Sprawdzamy, jak zbierać materiały, pielęgnować ogród i zbudować dom wśród drzew."
+    },
+    "rooms": "Odkryj pokoje Daily Page",
+    "enter": "Wejdź do mojego lasu",
+    "warning": "To świat eksperymentalny. Krajobraz i zapisane budowle mogą ulec zmianie lub zostać zresetowane."
+  }
+}

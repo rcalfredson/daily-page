@@ -119,7 +119,7 @@ export function createHomeCartStudyApp(options = {}) {
   app.get('/__study/render-check.js', (req, res) => res.sendFile(`${process.cwd()}/scripts/dev/forestHomeCartRenderCheck.js`));
   app.get('/__study/style.css', (req, res) => res.sendFile(`${process.cwd()}/scripts/dev/forestHomeCartStudy.css`));
   app.get('/__study/report', (req, res) => res.json({ generation: fixture.generation, occupancy: fixture.occupancy, plan, delivery }));
-  app.use(uiPrefixAndLangContext); app.use(initI18n(['layout', 'nav', 'forestScene', 'blockView']));
+  app.use(uiPrefixAndLangContext); app.use(initI18n(['layout', 'nav', 'forestScene', 'forestAbout', 'blockView']));
   app.use((req, res, next) => { req.user = { id: world.ownerUserId, username: 'home_cart_study' }; next(); });
   app.get('/forest', async (req, res, next) => {
     const saved = options.persistence ? await options.persistence.service.read({ ownerUserId: world.ownerUserId }) : null;
