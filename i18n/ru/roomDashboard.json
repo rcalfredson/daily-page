@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Эта комната в архиве. Новые публикации закрыты.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "Изучайте недавние и незавершенные публикации в {roomName}."

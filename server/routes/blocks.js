@@ -1,3 +1,4 @@
+import { isActiveRoom } from '../db/roomPolicy.js';
 import express from 'express';
 
 import { config } from '../../config/config.js';
@@ -68,7 +69,7 @@ router.get(
 
       const uiLang = getUiLang(res);
       const roomMetadata = await loadRoomMetadata(room_id, uiLang);
-      if (!roomMetadata) {
+      if (!isActiveRoom(roomMetadata)) {
         return res.status(404).render('rooms/choose-room', {
           user: req.user,
           title: t('createBlock.messages.roomUnavailable'),

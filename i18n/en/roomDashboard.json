@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "This room is archived. New posts are closed.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "Explore recent and in-progress posts in {roomName}."

@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Ten pokój jest w archiwum. Nie można już dodawać wpisów.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "Przeglądaj ostatnie i trwające posty w {roomName}."

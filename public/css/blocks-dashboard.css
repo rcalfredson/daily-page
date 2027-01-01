@@ -381,3 +381,18 @@ html[data-theme="dark"] .room-editorial-guides__entry-title {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.room-archived {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  background: var(--secondary-bg);
+  border-inline-start: 3px solid var(--highlight-color);
+  line-height: 1.55;
+}
+
+.room-suggestion {
+  display: block;
+  margin-block-start: 0.4rem;
+  color: var(--highlight-hover);
+  text-underline-offset: 0.2em;
+}

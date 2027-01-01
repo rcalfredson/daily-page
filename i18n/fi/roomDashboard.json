@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Huone on arkistoitu. Uusia kirjoituksia ei voi enää julkaista.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "Tutustu huoneen {roomName} viimeaikaisiin ja keskeneräisiin julkaisuihin."

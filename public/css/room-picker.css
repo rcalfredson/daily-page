@@ -273,3 +273,13 @@
     gap: 0.55rem;
   }
 }
+
+.room-picker__choice .room-icon {
+  flex: none;
+  color: var(--highlight-hover);
+}
+
+.room-picker__copy {
+  flex: 1;
+  min-width: 0;
+}

@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "Konst och musik",
+    "community": "Gemenskap",
+    "everyday-life": "Vardagsliv",
+    "games-sports": "Spel och idrott",
+    "history-society": "Historia och samhälle",
+    "language-writing": "Språk och skrivande",
+    "places-cultures": "Platser och kulturer",
+    "reflection-journaling": "Reflektion och dagbok",
+    "science-nature": "Vetenskap och natur",
+    "technology-engineering": "Teknik och ingenjörskonst"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "Film och teater",
+      "description": "Scener, skådespeleri och berättande på vita duken och scenen."
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "Bandets skivor, spelningar och plats i metalvärlden."
+    },
+    "making-music": {
+      "name": "Skapa musik",
+      "description": "Skriva en låt, öva på ett parti och hitta rätt klang."
+    },
+    "music-and-culture": {
+      "name": "Musik och kultur",
+      "description": "Låtar, skivor och gemenskapen som växer fram kring dem."
+    },
+    "visual-arts": {
+      "name": "Bildkonst",
+      "description": "Teckning, måleri, fotografi, skulptur och sätt att se."
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "En fri sida för det du tänker på i dag."
+    },
+    "inside-daily-page": {
+      "name": "Inifrån Daily Page",
+      "description": "Nyheter, frågor och idéer om Daily Page."
+    },
+    "food-stories": {
+      "name": "Mat och matlagning",
+      "description": "Recept, köksknep och berättelser bakom en måltid."
+    },
+    "home-and-garden": {
+      "name": "Hem och trädgård",
+      "description": "Rum att leva i, odlingssäsonger och det som trivs i fönstret."
+    },
+    "money-and-life": {
+      "name": "Pengar och livet",
+      "description": "Tjäna, spara, spendera och avgöra vad som räcker."
+    },
+    "relationships": {
+      "name": "Relationer",
+      "description": "Vänskap, familj, kärlek och omtanke i vardagen."
+    },
+    "game-design": {
+      "name": "Speldesign",
+      "description": "Regler, val och hur ett spel tar form."
+    },
+    "games": {
+      "name": "Spel",
+      "description": "Brädspel, kortspel, tv-spel och dem vi spelar med."
+    },
+    "sports": {
+      "name": "Idrott",
+      "description": "Från planen, läktaren och träningen."
+    },
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "description": "Livet i Azeroth, från första uppdraget till åren i ett gille."
+    },
+    "history": {
+      "name": "Historia",
+      "description": "Människor och händelser som formade världen och spåren de lämnade."
+    },
+    "market-signals": {
+      "name": "Marknader",
+      "description": "Priser, handel och krafterna som styr finansmarknaderna."
+    },
+    "philosophy-corner": {
+      "name": "Filosofi",
+      "description": "Frågor om kunskap, tillvaron och hur vi bör leva."
+    },
+    "social-psychology": {
+      "name": "Socialpsykologi",
+      "description": "Hur andra påverkar vad vi ser, tror och gör."
+    },
+    "society-power-and-economy": {
+      "name": "Samhälle, makt och ekonomi",
+      "description": "Vem sätter reglerna, vem gör jobbet och hur fördelas resurserna?"
+    },
+    "the-future": {
+      "name": "Framtiden",
+      "description": "Möjliga framtider för arbete, teknik och vardagsliv."
+    },
+    "tales-of-the-unexpected": {
+      "name": "Skönlitterära berättelser",
+      "description": "Vanliga liv, påhittade världar och oväntade vändningar."
+    },
+    "languages": {
+      "name": "Språk",
+      "description": "Ord, uttryck och konsten att lära sig språk och översätta."
+    },
+    "literature": {
+      "name": "Litteratur",
+      "description": "Böcker, dikter och pjäser som vi närläser eller minns många år senare."
+    },
+    "poetry": {
+      "name": "Poesi",
+      "description": "Egna dikter, försök på vers och ljudet av en rad."
+    },
+    "portraits-in-words": {
+      "name": "Porträtt i ord",
+      "description": "Skisser av verkliga och påhittade personer."
+    },
+    "satirical-americana": {
+      "name": "Amerikansk satir",
+      "description": "Satir över amerikansk vardag, politik och folktro."
+    },
+    "afghanistan": {
+      "name": "Afghanistan",
+      "description": "Afghansk historia, kultur och vardag hemma och utomlands."
+    },
+    "andorra": {
+      "name": "Andorra",
+      "description": "Andorras historia och livet i Pyrenéernas dalar."
+    },
+    "cities-of-the-world": {
+      "name": "Städer",
+      "description": "Gator, kvarter och städerna som förändras omkring oss."
+    },
+    "dominican-republic": {
+      "name": "Dominikanska republiken",
+      "description": "Dominikanskt vardagsliv, historia och kultur på ön och utomlands."
+    },
+    "geography-and-travel": {
+      "name": "Geografi och resor",
+      "description": "Landskap, resor och vardagsliv världen över."
+    },
+    "iraq": {
+      "name": "Irak",
+      "description": "Iraks städer och floder och människornas liv förr och nu."
+    },
+    "somalia": {
+      "name": "Somalia",
+      "description": "Somalisk historia, kustliv och gemenskaper i och utanför landet."
+    },
+    "united-states": {
+      "name": "USA",
+      "description": "Amerikanskt liv och historia längs vägar, genom orter och regioner."
+    },
+    "daily-gratitude": {
+      "name": "Tacksamhet i vardagen",
+      "description": "Människor, gester och små saker du är tacksam för."
+    },
+    "dreamscapes": {
+      "name": "Drömmar",
+      "description": "Drömmar vid uppvaknandet och bilder som dröjer sig kvar."
+    },
+    "found-worlds": {
+      "name": "Funna världar",
+      "description": "Vardagliga platser som för ett ögonblick tycks tillhöra en annan värld."
+    },
+    "letters-unsent": {
+      "name": "Osända brev",
+      "description": "Det du skulle skriva till en gammal vän, en plats eller ditt yngre jag."
+    },
+    "moments-of-joy": {
+      "name": "Glädjestunder",
+      "description": "Små nöjen, oväntade skratt och dagar att minnas."
+    },
+    "astronomy": {
+      "name": "Astronomi",
+      "description": "Natthimlen, från närbelägna planeter till avlägsna galaxer."
+    },
+    "biology": {
+      "name": "Biologi",
+      "description": "Livet från de minsta cellerna till hela ekosystem."
+    },
+    "chemistry": {
+      "name": "Kemi",
+      "description": "Vad ämnen består av och hur de förändras."
+    },
+    "earth-science": {
+      "name": "Geovetenskap",
+      "description": "Bergarter, hav, väder och planetens historia."
+    },
+    "mathematics": {
+      "name": "Matematik",
+      "description": "Mönster, klurigheter och bevis."
+    },
+    "nature-chronicles": {
+      "name": "Naturanteckningar",
+      "description": "Fågelsång, årstidernas växlingar och andra iakttagelser utomhus."
+    },
+    "neuroscience": {
+      "name": "Neurovetenskap",
+      "description": "Hur hjärnan och nerverna låter oss känna, minnas och röra oss."
+    },
+    "physics": {
+      "name": "Fysik",
+      "description": "Frågor om materia, energi och naturens krafter."
+    },
+    "computing": {
+      "name": "Datavetenskap",
+      "description": "Kod, hårdvara och hur datorer har utvecklats."
+    },
+    "design-and-industry": {
+      "name": "Design och industri",
+      "description": "Hur vardagsföremål utformas, tillverkas och används."
+    },
+    "making-and-repair": {
+      "name": "Bygga och laga",
+      "description": "Verktyg, material och kunnande för att bygga och reparera."
+    }
+  }
+}

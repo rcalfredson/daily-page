@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Dette rum er arkiveret. Der kan ikke længere skrives nye indlæg.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "Udforsk seneste og igangværende indlæg i {roomName}."

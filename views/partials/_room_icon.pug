@@ -1,0 +1,4 @@
+//- A room's stable ID is its symbol ID. The adjacent name supplies the label.
+mixin roomIcon(id, size = 22)
+  svg.room-icon(width=size height=size aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round")
+    use(href='/assets/img/room-icons.svg#' + encodeURIComponent(id))

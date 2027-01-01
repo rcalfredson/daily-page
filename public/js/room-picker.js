@@ -15,6 +15,8 @@ function enhanceRoomPicker(root) {
     rooms: Array.from(group.querySelectorAll('[data-room-id]'), link => ({
       link,
       name: normalize(link.querySelector('bdi').textContent),
+      suggestions: JSON.parse(link.dataset.suggestions || '[]'),
+      hint: link.querySelector('.room-picker__suggestion'),
       aliases: normalize(link.dataset.aliases)
     }))
   }));
@@ -29,8 +31,16 @@ function enhanceRoomPicker(root) {
       const { group, topic, rooms } = item;
       if (!searching) item.wasOpen = group.open;
       let matches = 0;
-      for (const { link, name, aliases } of rooms) {
-        link.hidden = !(name.includes(query) || topic.includes(query) || aliases.includes(query));
+      for (const { link, name, aliases, suggestions, hint } of rooms) {
+        const direct = name.includes(query) || topic.includes(query) || aliases.includes(query);
+        const match = !direct && suggestions.find(({ name, english }) =>
+          normalize(name).includes(query) || normalize(english).includes(query));
+        link.hidden = !direct && !match;
+        if (hint) {
+          hint.hidden = !match;
+          const arrow = document.documentElement.dir === 'rtl' ? ' ← ' : ' → ';
+          hint.textContent = match ? match.name + arrow + link.querySelector('bdi').textContent : '';
+        }
         if (!link.hidden) matches++;
       }
       group.hidden = !matches;

@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Το δωμάτιο αρχειοθετήθηκε και δεν δέχεται νέες δημοσιεύσεις.",
     "meta": { "title": "Daily Page — {roomName}", "description": "Εξερεύνησε πρόσφατες αναρτήσεις και αναρτήσεις σε εξέλιξη στο {roomName}." },
     "links": {
       "exploreLabel": "Εξερεύνησε:",

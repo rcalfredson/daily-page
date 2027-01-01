@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "芸術と音楽",
+    "community": "コミュニティ",
+    "everyday-life": "日々の暮らし",
+    "games-sports": "ゲームとスポーツ",
+    "history-society": "歴史と社会",
+    "language-writing": "言葉と創作",
+    "places-cultures": "土地と文化",
+    "reflection-journaling": "随想と日記",
+    "science-nature": "科学と自然",
+    "technology-engineering": "技術と工学"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "映画と演劇",
+      "description": "場面や演技、スクリーンと舞台で物語を伝える技法。"
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "バンドの作品やライブ、メタルシーンでの位置づけ。"
+    },
+    "making-music": {
+      "name": "音楽づくり",
+      "description": "曲を書き、フレーズを練習し、しっくりくる音を探す。"
+    },
+    "music-and-culture": {
+      "name": "音楽と文化",
+      "description": "歌やレコード、そこから生まれる人のつながり。"
+    },
+    "visual-arts": {
+      "name": "美術",
+      "description": "素描、絵画、写真、彫刻と、ものの見方。"
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "今日、心に浮かんだことを自由に書く一ページ。"
+    },
+    "inside-daily-page": {
+      "name": "Daily Page の舞台裏",
+      "description": "Daily Page のお知らせや疑問、アイデア。"
+    },
+    "food-stories": {
+      "name": "食と料理",
+      "description": "レシピ、台所の技、食卓にまつわる物語。"
+    },
+    "home-and-garden": {
+      "name": "住まいと庭",
+      "description": "暮らす空間、種まきの季節、窓辺で育つ植物。"
+    },
+    "money-and-life": {
+      "name": "お金と暮らし",
+      "description": "稼ぐ、貯める、使う。いくらあれば十分だろう。"
+    },
+    "relationships": {
+      "name": "人との関わり",
+      "description": "友情、家族、愛情と、日々の支え合い。"
+    },
+    "game-design": {
+      "name": "ゲームデザイン",
+      "description": "ルールや選択肢から、ゲームが形になるまで。"
+    },
+    "games": {
+      "name": "ゲーム",
+      "description": "ボードゲーム、カードゲーム、ビデオゲームと遊び仲間。"
+    },
+    "sports": {
+      "name": "スポーツ",
+      "description": "競技場や観客席、練習場から見たスポーツ。"
+    },
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "description": "最初のクエストからギルドで過ごした年月まで、アゼロスでの日々。"
+    },
+    "history": {
+      "name": "歴史",
+      "description": "今の世界を形づくった人々や出来事と、その痕跡。"
+    },
+    "market-signals": {
+      "name": "市場",
+      "description": "価格、取引、金融市場を動かす力。"
+    },
+    "philosophy-corner": {
+      "name": "哲学",
+      "description": "知ること、存在すること、どう生きるべきかをめぐる問い。"
+    },
+    "social-psychology": {
+      "name": "社会心理学",
+      "description": "周囲の人が私たちの注意や信念、行動に与える影響。"
+    },
+    "society-power-and-economy": {
+      "name": "社会・権力・経済",
+      "description": "誰が決め、誰が働き、資源をどう分けるのか。"
+    },
+    "the-future": {
+      "name": "未来",
+      "description": "仕事や技術、暮らしのこれからを考える。"
+    },
+    "tales-of-the-unexpected": {
+      "name": "小説",
+      "description": "ありふれた日々、想像の世界、思いがけない展開。"
+    },
+    "languages": {
+      "name": "言語",
+      "description": "言葉や表現、語学と翻訳の工夫。"
+    },
+    "literature": {
+      "name": "文学",
+      "description": "じっくり読んだ本や詩、何年も後に思い出す戯曲。"
+    },
+    "poetry": {
+      "name": "詩",
+      "description": "自作の詩、詩形の試み、一行の響き。"
+    },
+    "portraits-in-words": {
+      "name": "言葉で描く肖像",
+      "description": "実在する人や架空の人物のスケッチ。"
+    },
+    "satirical-americana": {
+      "name": "アメリカ風刺",
+      "description": "風刺を通して見るアメリカの暮らし、政治、民間伝承。"
+    },
+    "afghanistan": {
+      "name": "アフガニスタン",
+      "description": "アフガニスタンの歴史と文化、国内外で暮らす人々の日常。"
+    },
+    "andorra": {
+      "name": "アンドラ",
+      "description": "アンドラの歴史とピレネーの谷間の暮らし。"
+    },
+    "cities-of-the-world": {
+      "name": "都市",
+      "description": "通りや街区、身近な街の移り変わり。"
+    },
+    "dominican-republic": {
+      "name": "ドミニカ共和国",
+      "description": "島内外のドミニカの人々の暮らし、歴史、文化。"
+    },
+    "geography-and-travel": {
+      "name": "地理と旅",
+      "description": "世界各地の風景、旅、そこで暮らす人々の日常。"
+    },
+    "iraq": {
+      "name": "イラク",
+      "description": "イラクの街や川、人々の暮らしの今と昔。"
+    },
+    "somalia": {
+      "name": "ソマリア",
+      "description": "ソマリアの歴史、海辺の暮らし、国内外のソマリ人社会。"
+    },
+    "united-states": {
+      "name": "アメリカ合衆国",
+      "description": "各地の町や道をたどるアメリカの暮らしと歴史。"
+    },
+    "daily-gratitude": {
+      "name": "日々の感謝",
+      "description": "ありがたく思う人や心遣い、日々の小さな安らぎ。"
+    },
+    "dreamscapes": {
+      "name": "夢",
+      "description": "目覚めたときに覚えている夢と、心に残る光景。"
+    },
+    "found-worlds": {
+      "name": "ふと見つけた世界",
+      "description": "一瞬、別の世界のように見えるいつもの場所。"
+    },
+    "letters-unsent": {
+      "name": "出さなかった手紙",
+      "description": "旧友や思い出の場所、昔の自分に宛てる言葉。"
+    },
+    "moments-of-joy": {
+      "name": "喜びのひととき",
+      "description": "小さな楽しみ、ふとこぼれた笑い、覚えていたい日々。"
+    },
+    "astronomy": {
+      "name": "天文学",
+      "description": "身近な惑星から遠い銀河まで、夜空を眺める。"
+    },
+    "biology": {
+      "name": "生物学",
+      "description": "小さな細胞から生態系全体まで、生命の営み。"
+    },
+    "chemistry": {
+      "name": "化学",
+      "description": "物質は何からでき、どう変化するのか。"
+    },
+    "earth-science": {
+      "name": "地球科学",
+      "description": "岩石、海、気象と地球の歴史。"
+    },
+    "mathematics": {
+      "name": "数学",
+      "description": "規則性、パズル、証明。"
+    },
+    "nature-chronicles": {
+      "name": "自然観察ノート",
+      "description": "鳥の声、季節の移ろい、野外での気づき。"
+    },
+    "neuroscience": {
+      "name": "神経科学",
+      "description": "感覚や記憶、運動を支える脳と神経の働き。"
+    },
+    "physics": {
+      "name": "物理学",
+      "description": "物質やエネルギー、自然界の力をめぐる問い。"
+    },
+    "computing": {
+      "name": "コンピューター科学",
+      "description": "コードとハードウェア、コンピューターの仕組みの変遷。"
+    },
+    "design-and-industry": {
+      "name": "デザインと産業",
+      "description": "身近なものの設計、製造、使われ方。"
+    },
+    "making-and-repair": {
+      "name": "ものづくりと修理",
+      "description": "作ること、直すことに役立つ道具と材料、技術。"
+    }
+  }
+}

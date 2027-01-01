@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Tato místnost je v archivu. Nové příspěvky už nelze přidávat.",
     "meta": { "title": "Daily Page — {roomName}", "description": "Prozkoumejte nedávné a rozpracované příspěvky v místnosti {roomName}." },
     "links": { "exploreLabel": "Prozkoumat:", "allBlocks": "🗂️ Všechny příspěvky", "browseByDate": "🗓️ Podle data", "bestOf": "🏅 To nejlepší", "searchInRoom": "🔎 Hledat" },
     "actions": { "createBlock": "Vytvořit příspěvek", "starTitle": "Přidat místnost do oblíbených", "unstarTitle": "Odebrat místnost z oblíbených" },

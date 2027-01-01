@@ -1,3 +1,4 @@
+import { activeRooms } from './roomPolicy.js';
 import Session from './models/Session.js';
 import Room from './models/Room.js';
 import Block from './models/Block.js';
@@ -226,15 +227,16 @@ export async function getRecentlyActiveRooms(limit = 5) {
       ]),
       Session.find({ peers: { $exists: true, $ne: {} } }).lean()
     ]);
-    const rankedRooms = rankRoomActivity(recentBlockActivity, sessions, new Date(now)).slice(0, limit);
-    const rooms = await Room.find({ _id: { $in: rankedRooms.map(room => room.roomId) } }).lean();
+    const rankedRooms = rankRoomActivity(recentBlockActivity, sessions, new Date(now));
+    const rooms = await Room.find({ ...activeRooms, _id: { $in: rankedRooms.map(room => room.roomId) } }).lean();
     const roomsById = new Map(rooms.map(room => [String(room._id), room]));
     const final = rankedRooms
       .map(activity => {
         const room = roomsById.get(activity.roomId);
         return room ? { ...room, ...activity } : null;
       })
-      .filter(Boolean);
+      .filter(Boolean)
+      .slice(0, limit);
 
     // Cache the final data for 60 seconds
     recentlyActiveCache = { limit, rooms: final };

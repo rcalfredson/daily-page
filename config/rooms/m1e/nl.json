@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "Kunst en muziek",
+    "community": "Gemeenschap",
+    "everyday-life": "Dagelijks leven",
+    "games-sports": "Spel en sport",
+    "history-society": "Geschiedenis en samenleving",
+    "language-writing": "Taal en schrijven",
+    "places-cultures": "Plaatsen en culturen",
+    "reflection-journaling": "Reflectie en dagboek",
+    "science-nature": "Wetenschap en natuur",
+    "technology-engineering": "Technologie en techniek"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "Film en theater",
+      "description": "Scènes, acteerwerk en de kunst van het vertellen op het doek en het toneel."
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "De platen en optredens van de band en zijn plek in de metal."
+    },
+    "making-music": {
+      "name": "Muziek maken",
+      "description": "Een lied schrijven, een passage oefenen en de juiste klank vinden."
+    },
+    "music-and-culture": {
+      "name": "Muziek en cultuur",
+      "description": "Liedjes, platen en de gemeenschappen die eromheen ontstaan."
+    },
+    "visual-arts": {
+      "name": "Beeldende kunst",
+      "description": "Tekenen, schilderen, fotografie, beeldhouwen en manieren van kijken."
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "Een open pagina voor wat je vandaag bezighoudt."
+    },
+    "inside-daily-page": {
+      "name": "Achter de schermen bij Daily Page",
+      "description": "Nieuws, vragen en ideeën over Daily Page."
+    },
+    "food-stories": {
+      "name": "Eten en koken",
+      "description": "Recepten, keukentechnieken en de verhalen achter een maaltijd."
+    },
+    "home-and-garden": {
+      "name": "Huis en tuin",
+      "description": "Woonruimte, zaaitijden en wat er groeit op de vensterbank."
+    },
+    "money-and-life": {
+      "name": "Geld en leven",
+      "description": "Verdienen, sparen, uitgeven en bepalen wat genoeg is."
+    },
+    "relationships": {
+      "name": "Relaties",
+      "description": "Vriendschap, familie, liefde en de dagelijkse zorg voor elkaar."
+    },
+    "game-design": {
+      "name": "Spelontwerp",
+      "description": "Regels, keuzes en hoe een spel vorm krijgt."
+    },
+    "games": {
+      "name": "Spellen",
+      "description": "Bordspellen, kaartspellen, videogames en onze medespelers."
+    },
+    "sports": {
+      "name": "Sport",
+      "description": "Sport gezien vanaf het veld, de tribune en het trainingsveld."
+    },
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "description": "Het leven in Azeroth, van je eerste opdracht tot jaren bij een gilde."
+    },
+    "history": {
+      "name": "Geschiedenis",
+      "description": "Mensen en gebeurtenissen die onze wereld vormden en de sporen die ze nalieten."
+    },
+    "market-signals": {
+      "name": "Markten",
+      "description": "Prijzen, handel en de krachten achter financiële markten."
+    },
+    "philosophy-corner": {
+      "name": "Filosofie",
+      "description": "Vragen over kennis, het bestaan en hoe we zouden moeten leven."
+    },
+    "social-psychology": {
+      "name": "Sociale psychologie",
+      "description": "Hoe anderen beïnvloeden wat we opmerken, geloven en doen."
+    },
+    "society-power-and-economy": {
+      "name": "Samenleving, macht en economie",
+      "description": "Wie de regels bepaalt, wie het werk doet en hoe we middelen verdelen."
+    },
+    "the-future": {
+      "name": "De toekomst",
+      "description": "Hoe werk, technologie en ons dagelijks leven kunnen veranderen."
+    },
+    "tales-of-the-unexpected": {
+      "name": "Fictie",
+      "description": "Verhalen over gewone levens, verzonnen werelden en onverwachte wendingen."
+    },
+    "languages": {
+      "name": "Talen",
+      "description": "Woorden, uitdrukkingen, talen leren en de kunst van het vertalen."
+    },
+    "literature": {
+      "name": "Literatuur",
+      "description": "Boeken, gedichten en toneelstukken die je aandachtig leest of jaren later nog bijblijven."
+    },
+    "poetry": {
+      "name": "Poëzie",
+      "description": "Eigen gedichten, experimenten met versvormen en de klank van een regel."
+    },
+    "portraits-in-words": {
+      "name": "Portretten in woorden",
+      "description": "Schetsen van echte en verzonnen mensen."
+    },
+    "satirical-americana": {
+      "name": "Amerikaanse satire",
+      "description": "Een satirische blik op het leven, de politiek en de folklore van de VS."
+    },
+    "afghanistan": {
+      "name": "Afghanistan",
+      "description": "Afghaanse geschiedenis, cultuur en dagelijks leven in binnen- en buitenland."
+    },
+    "andorra": {
+      "name": "Andorra",
+      "description": "De geschiedenis van Andorra en het leven in de dalen van de Pyreneeën."
+    },
+    "cities-of-the-world": {
+      "name": "Steden",
+      "description": "Straten, buurten en hoe steden om ons heen veranderen."
+    },
+    "dominican-republic": {
+      "name": "Dominicaanse Republiek",
+      "description": "Dominicaans leven, geschiedenis en cultuur op het eiland en daarbuiten."
+    },
+    "geography-and-travel": {
+      "name": "Geografie en reizen",
+      "description": "Landschappen, reizen en het dagelijks leven op allerlei plekken ter wereld."
+    },
+    "iraq": {
+      "name": "Irak",
+      "description": "De steden en rivieren van Irak en het leven van de mensen toen en nu."
+    },
+    "somalia": {
+      "name": "Somalië",
+      "description": "Somalische geschiedenis, het leven aan de kust en gemeenschappen wereldwijd."
+    },
+    "united-states": {
+      "name": "Verenigde Staten",
+      "description": "Het Amerikaanse leven en de geschiedenis van streek tot streek, van stad tot stad."
+    },
+    "daily-gratitude": {
+      "name": "Dagelijkse dankbaarheid",
+      "description": "Mensen, gebaren en kleine dingen waar je dankbaar voor bent."
+    },
+    "dreamscapes": {
+      "name": "Dromen",
+      "description": "Dromen die je bij het ontwaken nog weet en beelden die blijven."
+    },
+    "found-worlds": {
+      "name": "Gevonden werelden",
+      "description": "Alledaagse plekken die even uit een andere wereld lijken te komen."
+    },
+    "letters-unsent": {
+      "name": "Onverstuurde brieven",
+      "description": "Wat je een oude vriend, een plek of je jongere zelf zou schrijven."
+    },
+    "moments-of-joy": {
+      "name": "Momenten van vreugde",
+      "description": "Kleine genoegens, een onverwachte lach en dagen om te onthouden."
+    },
+    "astronomy": {
+      "name": "Sterrenkunde",
+      "description": "De nachtelijke hemel, van nabije planeten tot verre sterrenstelsels."
+    },
+    "biology": {
+      "name": "Biologie",
+      "description": "Het leven, van de kleinste cellen tot hele ecosystemen."
+    },
+    "chemistry": {
+      "name": "Scheikunde",
+      "description": "Waar stoffen uit bestaan en hoe ze veranderen."
+    },
+    "earth-science": {
+      "name": "Aardwetenschappen",
+      "description": "Gesteenten, oceanen, het weer en de geschiedenis van onze planeet."
+    },
+    "mathematics": {
+      "name": "Wiskunde",
+      "description": "Patronen, puzzels en bewijzen."
+    },
+    "nature-chronicles": {
+      "name": "Natuurnotities",
+      "description": "Vogelzang, wisselende seizoenen en andere waarnemingen buiten."
+    },
+    "neuroscience": {
+      "name": "Neurowetenschap",
+      "description": "Hoe hersenen en zenuwen ons laten voelen, onthouden en bewegen."
+    },
+    "physics": {
+      "name": "Natuurkunde",
+      "description": "Vragen over materie, energie en natuurkrachten."
+    },
+    "computing": {
+      "name": "Informatica",
+      "description": "Code, hardware en hoe computers zich ontwikkelden."
+    },
+    "design-and-industry": {
+      "name": "Ontwerp en industrie",
+      "description": "Hoe alledaagse voorwerpen worden ontworpen, gemaakt en gebruikt."
+    },
+    "making-and-repair": {
+      "name": "Maken en repareren",
+      "description": "Gereedschap, materialen en vaardigheden voor wie bouwt en repareert."
+    }
+  }
+}

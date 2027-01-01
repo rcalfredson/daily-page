@@ -353,13 +353,16 @@ html[data-theme="dark"] {
 }
 
 .room-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   width: 100%;
   min-width: 0;
   margin: 0;
   font-family: var(--font-ui-regular);
-  font-size: 1.85rem;
+  font-size: 1.32rem;
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.2;
   letter-spacing: -0.03em;
   overflow-wrap: break-word;
   word-break: normal;
@@ -407,9 +410,7 @@ html[data-theme="dark"] {
   color: var(--rooms-muted);
   font-size: 1rem;
   line-height: 1.55;
-  max-height: 6.2em;
   overflow-wrap: anywhere;
-  overflow: hidden;
 }
 
 .room-cta {
@@ -665,14 +666,6 @@ html[data-theme="dark"] .room-link:focus-visible {
   .room-link {
     min-height: auto;
   }
-
-  .room-title {
-    font-size: 1.35rem;
-  }
-
-  .room-description {
-    -webkit-line-clamp: 3;
-  }
 }
 
 @media (max-width: 480px) {
@@ -772,4 +765,16 @@ html[data-theme="dark"] .room-link:focus-visible {
   .room-title {
     font-size: 1.2rem;
   }
+}
+
+.room-title bdi {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.room-title .room-icon {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
 }

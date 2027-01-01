@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "यह कमरा अब संग्रह में है। यहाँ नई पोस्ट नहीं लिखी जा सकती।",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "{roomName} में हाल के और प्रगतिरत पोस्ट का अन्वेषण करें।"

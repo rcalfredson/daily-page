@@ -1,3 +1,5 @@
+include _room_icon
+
 //- The host supplies the destination. Filtering never creates or changes a post.
 mixin roomPicker(picker, roomHref)
   .room-picker(data-room-picker)
@@ -26,9 +28,12 @@ mixin roomPicker(picker, roomHref)
             bdi= group.topic || t('nav.rooms')
             span.room-picker__count= group.rooms.length.toLocaleString(uiLang)
           each room in group.rooms
-            a.room-picker__choice(href=roomHref(room.id) data-room-id=room.id data-aliases=room.aliases)
-              span
+            a.room-picker__choice(href=roomHref(room.id) data-room-id=room.id data-aliases=room.aliases data-suggestions=room.suggestions && room.suggestions.length ? JSON.stringify(room.suggestions) : null)
+              +roomIcon(room.id)
+              span.room-picker__copy
                 bdi= room.name
                 if room.description
                   small(dir='auto')= room.description
+                if room.suggestions && room.suggestions.length
+                  small.room-picker__suggestion(hidden)
               span.room-picker__arrow(aria-hidden='true') →

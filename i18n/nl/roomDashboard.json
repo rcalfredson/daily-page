@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Deze kamer is gearchiveerd. Nieuwe bijdragen zijn niet meer mogelijk.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "Ontdek recente en lopende berichten in {roomName}."

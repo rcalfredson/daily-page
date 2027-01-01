@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Ruang ini sudah diarsipkan dan tidak menerima tulisan baru.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "Jelajahi postingan terbaru dan yang sedang dikerjakan di {roomName}."

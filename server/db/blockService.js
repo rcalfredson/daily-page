@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import Room from './models/Room.js';
 import Block from './models/Block.js';
 import * as cache from '../services/cache.js';
 import { normalizeEditorialInput } from './editorial.js';
@@ -425,6 +426,9 @@ export async function getFeaturedRoomWithFallback() {
         const pipeline = [
           { $match: publiclyVisibleBlockMatch({ createdAt: { $gte: cutoff } }) },
           { $group: { _id: '$roomId', totalRoomVotes: { $sum: '$voteCount' }, blockCount: { $sum: 1 } } },
+          { $lookup: { from: Room.collection.name, localField: '_id', foreignField: '_id', as: 'room' } },
+          { $match: { 'room.0': { $exists: true }, 'room.archived': { $ne: true } } },
+          { $unset: 'room' },
           { $sort: { totalRoomVotes: -1 } },
           { $limit: 1 },
         ];

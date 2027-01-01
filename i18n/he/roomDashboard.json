@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "החדר הועבר לארכיון ואינו פתוח לפרסומים חדשים.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "חקור פוסטים אחרונים ומתקדמים ב-{roomName}."

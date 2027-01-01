@@ -1,0 +1,862 @@
+{
+  "version": 1,
+  "completeInventory": true,
+  "rooms": {
+    "film-and-theatre": {
+      "action": "add",
+      "topic": "arts-music"
+    },
+    "korn": {
+      "action": "update",
+      "topic": "arts-music",
+      "expected": "a233ac35e582ef20cae65abc30457353a15d497a56688dde843ba3fa9131dafe",
+      "baseline": {
+        "blocks": 1,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "making-music": {
+      "action": "update",
+      "topic": "arts-music",
+      "expected": "4584221cf7888f8fa2b48889ed9cc22e788dc9fd4b26eaa112d6ad59f7224d4b",
+      "baseline": {
+        "blocks": 1,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "music-and-culture": {
+      "action": "update",
+      "topic": "arts-music",
+      "expected": "d4b9f89c1a336de5275fe51addf44e4a1fd8f178446c2bf4a8e23807de4ec5bd",
+      "baseline": {
+        "blocks": 6,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "visual-arts": {
+      "action": "add",
+      "topic": "arts-music"
+    },
+    "daily-page": {
+      "action": "update",
+      "topic": "community",
+      "expected": "97e1b5ea7877422becfc0e0c55345aab8a1c7ce24ad6ae7e6e07d7a31532bdaf",
+      "baseline": {
+        "blocks": 75,
+        "stars": 1,
+        "pages": 74,
+        "writing": 13,
+        "quests": 0
+      }
+    },
+    "inside-daily-page": {
+      "action": "update",
+      "topic": "community",
+      "expected": "28e948b2f0732bb2d2107319728e0d6e262a572942359742d4014e08925cccce",
+      "baseline": {
+        "blocks": 8,
+        "stars": 1,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "food-stories": {
+      "action": "update",
+      "topic": "everyday-life",
+      "expected": "7fad10020715d8ae24d352f712736b81a3360b4b5d31fb3cbec0092a88f98c88",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 7,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "home-and-garden": {
+      "action": "add",
+      "topic": "everyday-life"
+    },
+    "money-and-life": {
+      "action": "update",
+      "topic": "everyday-life",
+      "expected": "d9a1e0b803f4632cb9950769dc131b93070730a0474b2620efa1accf837449e3",
+      "baseline": {
+        "blocks": 3,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "relationships": {
+      "action": "add",
+      "topic": "everyday-life"
+    },
+    "game-design": {
+      "action": "update",
+      "topic": "games-sports",
+      "expected": "960476f9c52c6e3131d05210a3a1a2cbb83212c8f671b2854fc43cef77cf2586",
+      "baseline": {
+        "blocks": 3,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "games": {
+      "action": "add",
+      "topic": "games-sports"
+    },
+    "sports": {
+      "action": "add",
+      "topic": "games-sports"
+    },
+    "world-of-warcraft": {
+      "action": "update",
+      "topic": "games-sports",
+      "expected": "43f696733029b7650dc7a84ee141625526b98eec39097b846d96ff796f839270",
+      "baseline": {
+        "blocks": 2,
+        "stars": 1,
+        "pages": 4,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "history": {
+      "action": "add",
+      "topic": "history-society"
+    },
+    "market-signals": {
+      "action": "update",
+      "topic": "history-society",
+      "expected": "46f096db19ac3aa7e5015cedd05d2039d726464ed7f55c897883d6f636375ecd",
+      "baseline": {
+        "blocks": 10,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "philosophy-corner": {
+      "action": "update",
+      "topic": "history-society",
+      "expected": "ab570f3d1c8f49386cc303028521de14ab346dc51327a20f29c955e4c170f5ab",
+      "baseline": {
+        "blocks": 11,
+        "stars": 0,
+        "pages": 8,
+        "writing": 1,
+        "quests": 0
+      }
+    },
+    "social-psychology": {
+      "action": "update",
+      "topic": "history-society",
+      "expected": "7837abf6401f5628d4df3c274f9811f40df9dcbf5a9f1c0379720fa95fecae19",
+      "baseline": {
+        "blocks": 7,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "society-power-and-economy": {
+      "action": "update",
+      "topic": "history-society",
+      "expected": "ba85fb8232bb625e250c24f0620ea62e851581c3f097144eab5d06a5c81aff12",
+      "baseline": {
+        "blocks": 17,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "the-future": {
+      "action": "update",
+      "topic": "history-society",
+      "expected": "d861bb8eee91a3c586ff79129bf379f92d5b9a51f0579b5d8a61eef7916a356f",
+      "baseline": {
+        "blocks": 2,
+        "stars": 0,
+        "pages": 6,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "tales-of-the-unexpected": {
+      "action": "update",
+      "topic": "language-writing",
+      "expected": "49b59cfc103f2830ffd765370c7ebf45744bb8058968445a015ec13b9761e8b7",
+      "baseline": {
+        "blocks": 2,
+        "stars": 0,
+        "pages": 10,
+        "writing": 1,
+        "quests": 0
+      }
+    },
+    "languages": {
+      "action": "add",
+      "topic": "language-writing"
+    },
+    "literature": {
+      "action": "add",
+      "topic": "language-writing"
+    },
+    "poetry": {
+      "action": "add",
+      "topic": "language-writing"
+    },
+    "portraits-in-words": {
+      "action": "update",
+      "topic": "language-writing",
+      "expected": "9a2e4faa4fda0b0bb5461787138b383929ac01166f1d615a1647d79863081668",
+      "baseline": {
+        "blocks": 9,
+        "stars": 0,
+        "pages": 5,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "satirical-americana": {
+      "action": "update",
+      "topic": "language-writing",
+      "expected": "c7c50d406e066f64931b784095c6e308ca5999ee402d374eccbefd80e6a11fb5",
+      "baseline": {
+        "blocks": 1,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "afghanistan": {
+      "action": "update",
+      "topic": "places-cultures",
+      "expected": "b20907346d6d1608839471753d4e87960a5b4f01dedcd2429f41b396847885cf",
+      "baseline": {
+        "blocks": 2,
+        "stars": 1,
+        "pages": 5,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "andorra": {
+      "action": "update",
+      "topic": "places-cultures",
+      "expected": "e93c26c9a7ead415db08bb184d4d4c6248fb78837f23725f35b98a003f43fd18",
+      "baseline": {
+        "blocks": 2,
+        "stars": 1,
+        "pages": 3,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "cities-of-the-world": {
+      "action": "update",
+      "topic": "places-cultures",
+      "expected": "fc4f67d7f0a5562bbd3c246a7e9708530c32542322db71739bb8d936c619b28f",
+      "baseline": {
+        "blocks": 3,
+        "stars": 1,
+        "pages": 7,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "dominican-republic": {
+      "action": "update",
+      "topic": "places-cultures",
+      "expected": "0d1bd97805c22f43c747544bfc28d6221c25cad884a87820a7b839da853ed2e8",
+      "baseline": {
+        "blocks": 2,
+        "stars": 1,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "geography-and-travel": {
+      "action": "add",
+      "topic": "places-cultures"
+    },
+    "iraq": {
+      "action": "update",
+      "topic": "places-cultures",
+      "expected": "25118104d528a12c985ac4251aaed71eeb87b741918565f568d6dd4ffeb7c5b8",
+      "baseline": {
+        "blocks": 2,
+        "stars": 1,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "somalia": {
+      "action": "update",
+      "topic": "places-cultures",
+      "expected": "2e56c3738efb36bd060cd968cf3250a48b002e06cdb8c8f7795454c7089ad12f",
+      "baseline": {
+        "blocks": 2,
+        "stars": 1,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "united-states": {
+      "action": "update",
+      "topic": "places-cultures",
+      "expected": "bbd4dd5413de7e82f98ead904b1b2db32d76b48eb73d43ef02f653442a1497f5",
+      "baseline": {
+        "blocks": 27,
+        "stars": 1,
+        "pages": 1,
+        "writing": 0,
+        "quests": 1
+      }
+    },
+    "daily-gratitude": {
+      "action": "update",
+      "topic": "reflection-journaling",
+      "expected": "8600c123284437e285deffc8dfc97552b92d6f066d5aa929019555ea8851bb64",
+      "baseline": {
+        "blocks": 2,
+        "stars": 1,
+        "pages": 5,
+        "writing": 1,
+        "quests": 0
+      }
+    },
+    "dreamscapes": {
+      "action": "update",
+      "topic": "reflection-journaling",
+      "expected": "149fc5177f4e43e8e2bb86149f840b76d6521495e0f45cb81e7dc5e9c235b598",
+      "baseline": {
+        "blocks": 1,
+        "stars": 0,
+        "pages": 10,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "found-worlds": {
+      "action": "update",
+      "topic": "reflection-journaling",
+      "expected": "e8a97780463dd95a706909239a04053d3609220c826e8a8e73a7e56d5c75b430",
+      "baseline": {
+        "blocks": 2,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "letters-unsent": {
+      "action": "update",
+      "topic": "reflection-journaling",
+      "expected": "4254ad0b28526934f8a8c9ec24e8460e0d87bb7d442fea2baf1f039c3cfb8c4f",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 9,
+        "writing": 1,
+        "quests": 0
+      }
+    },
+    "moments-of-joy": {
+      "action": "update",
+      "topic": "reflection-journaling",
+      "expected": "3f4668aee95f14dd5eaca0c928da2ec9fc4f31aca2281b648984f1659ce2123e",
+      "baseline": {
+        "blocks": 2,
+        "stars": 0,
+        "pages": 5,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "astronomy": {
+      "action": "add",
+      "topic": "science-nature"
+    },
+    "biology": {
+      "action": "update",
+      "topic": "science-nature",
+      "expected": "21bbf1315ac3befd492f39e5d49b704852e9cacbeab8b72680b44712edcc17ba",
+      "baseline": {
+        "blocks": 1,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "chemistry": {
+      "action": "add",
+      "topic": "science-nature"
+    },
+    "earth-science": {
+      "action": "add",
+      "topic": "science-nature"
+    },
+    "mathematics": {
+      "action": "add",
+      "topic": "science-nature"
+    },
+    "nature-chronicles": {
+      "action": "update",
+      "topic": "science-nature",
+      "expected": "fe61fb42a85c3a9a0a9404f84e2cd4ffb52593229b2c3c796b4aadf12555179c",
+      "baseline": {
+        "blocks": 1,
+        "stars": 1,
+        "pages": 4,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "neuroscience": {
+      "action": "update",
+      "topic": "science-nature",
+      "expected": "2d581da89a01f085843e5a18f0dd1ad729b194b4d539adf52ca24f1c748c66d1",
+      "baseline": {
+        "blocks": 2,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "physics": {
+      "action": "update",
+      "topic": "science-nature",
+      "expected": "bd8d0195f6b4b72d5250ca6129b49b6fb7de6f494ee36003626f5077bd51863d",
+      "baseline": {
+        "blocks": 81,
+        "stars": 1,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "computing": {
+      "action": "update",
+      "topic": "technology-engineering",
+      "expected": "6ba3ad210acef055043d79ab5abac6e648cb07e1e07fe9f682575faf718685a1",
+      "baseline": {
+        "blocks": 1,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "design-and-industry": {
+      "action": "update",
+      "topic": "technology-engineering",
+      "expected": "27ed94b803d30cea4594fe1901953cf4da0bf621edfbaa9deac09092b4bae5d7",
+      "baseline": {
+        "blocks": 1,
+        "stars": 0,
+        "pages": 0,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "making-and-repair": {
+      "action": "add",
+      "topic": "technology-engineering"
+    },
+    "albania": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "9fb5cab11c8b8f9567acc26321d58f9ba7e1fe6ff727ebdca25a2d4aabf798ca",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 5,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "algeria": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "ad652d138f68464138e0e0a6ff321e7132bbcc57267e315435a1c6d233e4dd31",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 6,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "angola": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "77c6837c02b2f8d251136c33090f6c4490a8fa65af3819069490c59b6f7196fb",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 11,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "antigua-and-barbuda": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "f079ba02058b5562904da9cb4fa9c53e280b64ff05dfa9a9c86ac338c07aae92",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 3,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "canada": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "3c99edcc282f68166e1f2e6449eb9686a8808c24a6b1162364ff7ed252a72b10",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 5,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "czechia": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "b9bdc33285d35ac49df5f283f366bd35037b7547092edeed1f47ca67c1e826e0",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 3,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "egypt": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "8a9da6016f3b5a60de99486909e7865c1f96ec4b3c9266c2bff7ae0682b44ce7",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 1,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "france": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "65f275bb8af6cdbeebf09b482f7dd1336f964ffaa3bc92f78a7a1dc9ecfece20",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 5,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "italy": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "ba865d94fd17c8cdde032aae31b6e878301aad7417188702803b41aaea100c3a",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 4,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "japan": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "5b354446e6701c5b36dd211828f5d015fd6ae4f9f5fa00dd2021a7261b28f0a2",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 4,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "mexico": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "e59378dca141e734dc864530a320b411544de69010a868a9309c258bd7d8d0e7",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 4,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "russia": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "ff9202c8b8956dac95ecbda6323df91997bc673c778f8e68325e34d15891a999",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 12,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "the-netherlands": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "5af7d74aeb01da264d06a1b4f74c517cb965d9a3fd1cb3a7cf8058af0747939e",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 8,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "zimbabwe": {
+      "action": "archive",
+      "suggest": "geography-and-travel",
+      "expected": "e7be210c1362895b74d17c4907d4c2d72280266617024b951b7c26203bc6e496",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 3,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "animal-crossing-new-horizons": {
+      "action": "archive",
+      "suggest": "games",
+      "expected": "8567e2f6cba22b488952399dbc231b19377a346d4abb527e8f2785e6faf3d42b",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 5,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "elden-ring": {
+      "action": "archive",
+      "suggest": "games",
+      "expected": "3cdcb1feed22a227db65181d096d5f75203b5dc6f472e28772ccb52545fe2c46",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 5,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "legend-of-zelda-breath-of-the-wild": {
+      "action": "archive",
+      "suggest": "games",
+      "expected": "13a418d8b931a0cfe85608af8a0783f26f4462bc3d4097384b8a0bb78bf7ba6f",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 7,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "legend-of-zelda-tears-of-the-kingdom": {
+      "action": "archive",
+      "suggest": "games",
+      "expected": "a0d9b0355f0664cc07d55f6f3647326e484e5713402cf9bede0d2c2be449aca3",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 32,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "minecraft": {
+      "action": "archive",
+      "suggest": "games",
+      "expected": "6a8ca16db1509ea88419e8a1713a240f16d2350a95b402cd61eb8a4821471188",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 4,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "pokemon-go": {
+      "action": "archive",
+      "suggest": "games",
+      "expected": "6fffc67dbcc0e2c82e5daf3e1ed5cd89570c723c960b1806e0a88ed1a285aea5",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 4,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "pokemon-red-blue-yellow": {
+      "action": "archive",
+      "suggest": "games",
+      "expected": "853d6596f86a700d6aab4e333bc882415b3c26ee1c295bfa6c37ca98eafbaeb5",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 6,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "stardew-valley": {
+      "action": "archive",
+      "suggest": "games",
+      "expected": "c05813f3f8bb78b09eddbe9d4523eadffc649788ae7d95e97c99df42965f65f7",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 5,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "the-sims": {
+      "action": "archive",
+      "suggest": "games",
+      "expected": "2b53783dc9614e49744a18297354781e1ded1653a46c43e1430ca0de234caf81",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 3,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "ariana-grande": {
+      "action": "archive",
+      "suggest": "music-and-culture",
+      "expected": "c9e33c3de288fda78bf307716d45fbb51270f1841790ac79dde3d37ef91ebd24",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 5,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "billie-eilish": {
+      "action": "archive",
+      "suggest": "music-and-culture",
+      "expected": "8fc20a83618f339654a5972bc32ca1d949f6a1f1efa0995a1897926666762857",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 9,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "bruno-mars": {
+      "action": "archive",
+      "suggest": "music-and-culture",
+      "expected": "e2f5fbaae46ba6a64987ef07fd81f01528fe3ef89b7e30149338c14f5fd48a30",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 5,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "lady-gaga": {
+      "action": "archive",
+      "suggest": "music-and-culture",
+      "expected": "2784a59a65579c8995aecc9d1e121c4e82c70a510ae1be12a10c5416ac75e94e",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 4,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "the-weeknd": {
+      "action": "archive",
+      "suggest": "music-and-culture",
+      "expected": "9e11c5b4a4a0f86b674d292d5f6c69a2743293d6774741c48916971ce35ce179",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 6,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "overheard": {
+      "action": "archive",
+      "suggest": "daily-page",
+      "expected": "4fa26a417d92b04fa22d1a06719a76c7534f216a81509f8ea5ad19db28b415a7",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 2,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "haunted": {
+      "action": "archive",
+      "suggest": "tales-of-the-unexpected",
+      "expected": "657fbc4b2dc021ab7c04e2db4db70f9b7b399dfb6eaebc2e87f44cb7462c8750",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 7,
+        "writing": 0,
+        "quests": 0
+      }
+    },
+    "rewrite-history": {
+      "action": "archive",
+      "suggest": "tales-of-the-unexpected",
+      "expected": "3fc421c5194b75920e5df1d15f43b3905c7e83d482d7c4f401db3ca23f363fc6",
+      "baseline": {
+        "blocks": 0,
+        "stars": 0,
+        "pages": 4,
+        "writing": 0,
+        "quests": 0
+      }
+    }
+  }
+}

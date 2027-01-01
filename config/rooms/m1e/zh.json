@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "艺术与音乐",
+    "community": "社区",
+    "everyday-life": "日常生活",
+    "games-sports": "游戏与运动",
+    "history-society": "历史与社会",
+    "language-writing": "语言与写作",
+    "places-cultures": "地域与文化",
+    "reflection-journaling": "随想与日记",
+    "science-nature": "科学与自然",
+    "technology-engineering": "技术与工程"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "电影与戏剧",
+      "description": "镜头、表演，以及在银幕和舞台上讲故事的艺术。"
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "乐队的唱片、现场演出及其在金属乐中的地位。"
+    },
+    "making-music": {
+      "name": "音乐创作",
+      "description": "写一首歌，练一段旋律，寻找恰到好处的声音。"
+    },
+    "music-and-culture": {
+      "name": "音乐与文化",
+      "description": "歌曲、唱片和因音乐而相聚的人们。"
+    },
+    "visual-arts": {
+      "name": "视觉艺术",
+      "description": "素描、绘画、摄影、雕塑与观看的方式。"
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "留一页空白，写下今天的所思所想。"
+    },
+    "inside-daily-page": {
+      "name": "走进 Daily Page",
+      "description": "关于 Daily Page 的消息、问题和想法。"
+    },
+    "food-stories": {
+      "name": "饮食与烹饪",
+      "description": "食谱、烹饪技巧和一餐饭背后的故事。"
+    },
+    "home-and-garden": {
+      "name": "家与园艺",
+      "description": "起居空间、播种时节和窗台上生长的植物。"
+    },
+    "money-and-life": {
+      "name": "金钱与生活",
+      "description": "挣钱、储蓄、消费，以及怎样才算足够。"
+    },
+    "relationships": {
+      "name": "人与人之间",
+      "description": "友情、亲情、爱情和日常的彼此照料。"
+    },
+    "game-design": {
+      "name": "游戏设计",
+      "description": "规则、选择，以及一款游戏如何逐渐成形。"
+    },
+    "games": {
+      "name": "游戏",
+      "description": "桌游、纸牌、电子游戏和一起玩的人。"
+    },
+    "sports": {
+      "name": "体育",
+      "description": "赛场上、看台边和训练场里的见闻。"
+    },
+    "world-of-warcraft": {
+      "name": "魔兽世界",
+      "description": "从第一个任务到公会岁月，记录艾泽拉斯的生活。"
+    },
+    "history": {
+      "name": "历史",
+      "description": "塑造世界的人与事，以及他们留下的痕迹。"
+    },
+    "market-signals": {
+      "name": "市场",
+      "description": "价格、贸易与推动金融市场变化的力量。"
+    },
+    "philosophy-corner": {
+      "name": "哲学",
+      "description": "关于知识、存在和应该如何生活的追问。"
+    },
+    "social-psychology": {
+      "name": "社会心理学",
+      "description": "他人如何影响我们的关注、信念和行为。"
+    },
+    "society-power-and-economy": {
+      "name": "社会、权力与经济",
+      "description": "谁制定规则，谁承担劳动，资源如何分配。"
+    },
+    "the-future": {
+      "name": "未来",
+      "description": "工作、技术与生活方式的种种可能。"
+    },
+    "tales-of-the-unexpected": {
+      "name": "小说",
+      "description": "平凡人生、虚构世界与意外转折。"
+    },
+    "languages": {
+      "name": "语言",
+      "description": "词语、表达，以及语言学习和翻译的艺术。"
+    },
+    "literature": {
+      "name": "文学",
+      "description": "细细读过或多年后仍会想起的书、诗和戏剧。"
+    },
+    "poetry": {
+      "name": "诗歌",
+      "description": "原创诗作、诗体尝试和一行诗的韵律。"
+    },
+    "portraits-in-words": {
+      "name": "文字肖像",
+      "description": "用文字勾勒真实或虚构的人物。"
+    },
+    "satirical-americana": {
+      "name": "美国讽刺作品",
+      "description": "以讽刺的眼光看美国生活、政治与民间传说。"
+    },
+    "afghanistan": {
+      "name": "阿富汗",
+      "description": "阿富汗的历史、文化与海内外阿富汗人的日常。"
+    },
+    "andorra": {
+      "name": "安道尔",
+      "description": "安道尔的历史与比利牛斯山谷里的生活。"
+    },
+    "cities-of-the-world": {
+      "name": "城市",
+      "description": "街道、社区和身边城市的变迁。"
+    },
+    "dominican-republic": {
+      "name": "多米尼加共和国",
+      "description": "岛内外多米尼加人的生活、历史和文化。"
+    },
+    "geography-and-travel": {
+      "name": "地理与旅行",
+      "description": "世界各地的风景、旅途与寻常生活。"
+    },
+    "iraq": {
+      "name": "伊拉克",
+      "description": "伊拉克的城市、河流和人们今昔的生活。"
+    },
+    "somalia": {
+      "name": "索马里",
+      "description": "索马里的历史、沿海生活和海内外社群。"
+    },
+    "united-states": {
+      "name": "美国",
+      "description": "从一片地区、一座小镇、一条公路看美国的生活与历史。"
+    },
+    "daily-gratitude": {
+      "name": "每日感恩",
+      "description": "那些让你心怀感激的人、举动与日常小事。"
+    },
+    "dreamscapes": {
+      "name": "梦境",
+      "description": "醒来时记得的梦和久久不散的画面。"
+    },
+    "found-worlds": {
+      "name": "偶遇的世界",
+      "description": "有那么一刻，日常的地方仿佛属于另一个世界。"
+    },
+    "letters-unsent": {
+      "name": "未寄出的信",
+      "description": "写给老友、某个地方或年少时的自己。"
+    },
+    "moments-of-joy": {
+      "name": "欢乐时刻",
+      "description": "小小的乐趣、意外的笑声和值得记住的日子。"
+    },
+    "astronomy": {
+      "name": "天文学",
+      "description": "从近处的行星到遥远的星系，仰望夜空。"
+    },
+    "biology": {
+      "name": "生物学",
+      "description": "从微小的细胞到完整的生态系统。"
+    },
+    "chemistry": {
+      "name": "化学",
+      "description": "物质由什么构成，又如何变化。"
+    },
+    "earth-science": {
+      "name": "地球科学",
+      "description": "岩石、海洋、天气与地球的历史。"
+    },
+    "mathematics": {
+      "name": "数学",
+      "description": "规律、谜题与证明。"
+    },
+    "nature-chronicles": {
+      "name": "自然笔记",
+      "description": "鸟鸣、季节更替和其他户外观察。"
+    },
+    "neuroscience": {
+      "name": "神经科学",
+      "description": "大脑和神经如何让我们感知、记忆和行动。"
+    },
+    "physics": {
+      "name": "物理学",
+      "description": "关于物质、能量与自然界各种力的问题。"
+    },
+    "computing": {
+      "name": "计算机科学",
+      "description": "代码、硬件与计算机工作方式的演变。"
+    },
+    "design-and-industry": {
+      "name": "设计与工业",
+      "description": "日常物品如何设计、生产和使用。"
+    },
+    "making-and-repair": {
+      "name": "制作与维修",
+      "description": "动手制作和修理所需的工具、材料与技巧。"
+    }
+  }
+}

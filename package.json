@@ -20,6 +20,7 @@
     "staging:seed": "node scripts/staging/seed.js",
     "perform": "babel-node performance/script.js",
     "perform-linear": "babel-node performance/scriptLinear.js",
+    "rooms:manage": "node scripts/rooms/manageRooms.js",
     "room-i18n:export": "node scripts/migrations/exportRoomI18nSource.js",
     "room-i18n:migrate": "node scripts/migrations/populateRoomI18n.js",
     "collaborators:cleanup": "node scripts/migrations/cleanBlockCollaborators.js",

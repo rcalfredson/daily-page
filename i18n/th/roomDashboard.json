@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "ห้องนี้เก็บเข้าคลังแล้ว ไม่เปิดรับโพสต์ใหม่",
     "meta": {
       "title": "เดลีเพจ — {roomName}",
       "description": "สํารวจเมื่อเร็ว ๆ นี้และเพิ่มกําลังใน {roomName}."

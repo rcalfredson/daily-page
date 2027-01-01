@@ -36,24 +36,27 @@ block append head
 
 prepend content
   -
+    const archived = roomMetadata && roomMetadata.archived === true;
     const roomName = (roomMetadata && (roomMetadata.displayName || roomMetadata.name)) || room_id;
     const editorialClusters = Array.isArray(roomEditorialClusters) ? roomEditorialClusters : [];
   .room-header
     .room-header-row
       .title-line
-        button.star-btn(
-          data-room-id=room_id
-          data-logged-in=user ? "true" : "false"
-          class=isStarred ? "starred" : ""
-          title=isStarred ? t('roomDashboard.actions.unstarTitle') : t('roomDashboard.actions.starTitle')
-          aria-label=isStarred ? t('roomDashboard.actions.unstarTitle') : t('roomDashboard.actions.starTitle')
-        )
-          if isStarred
-            // For Font Awesome 4, star is .fa .fa-star when starred
-            i.fa.fa-star
-          else
-            // Outline star is .fa .fa-star-o
-            i.fa.fa-star-o
+        if !archived || isStarred
+          button.star-btn(
+            data-archived=String(archived)
+            data-room-id=room_id
+            data-logged-in=user ? "true" : "false"
+            class=isStarred ? "starred" : ""
+            title=isStarred ? t('roomDashboard.actions.unstarTitle') : t('roomDashboard.actions.starTitle')
+            aria-label=isStarred ? t('roomDashboard.actions.unstarTitle') : t('roomDashboard.actions.starTitle')
+          )
+            if isStarred
+              // For Font Awesome 4, star is .fa .fa-star when starred
+              i.fa.fa-star
+            else
+              // Outline star is .fa .fa-star-o
+              i.fa.fa-star-o
 
         h1.room-name(lang=(uiLang || 'en'))= roomName
 
@@ -91,8 +94,15 @@ prepend content
 append content
   include ../partials/_login_modal
   
-  p
-    a.btn(href=uiPath(`/rooms/${room_id}/blocks/new`))= t('roomDashboard.actions.createBlock')
+  if archived
+    p.room-archived
+      = t('roomDashboard.archived')
+      if suggestedRoom
+        a.room-suggestion(href=uiPath('/rooms/' + suggestedRoom._id))
+          bdi= suggestedRoom.displayName || suggestedRoom.name
+  else
+    p
+      a.btn(href=uiPath(`/rooms/${room_id}/blocks/new`))= t('roomDashboard.actions.createBlock')
 
   //- Tab links
   if useTabs
@@ -129,6 +139,6 @@ append content
         #inprogress-tab.active
           +blockList(inProgressBlocks, inProgressPeriod, t('roomDashboard.sections.inProgressHeader'), room_id)
 
-    else
+    else if !archived
       p= t('roomDashboard.empty.noBlocks')
   #toast-container

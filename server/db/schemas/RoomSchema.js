@@ -2,6 +2,9 @@ import { Schema } from 'mongoose';
 
 const roomSchema = new Schema({
   _id: String,
+  archived: Boolean,
+  suggestedRoomId: String,
+  aliases_i18n: { type: Map, of: [String], default: undefined },
   topic: String,
   name: String,
   description: String,

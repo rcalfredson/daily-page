@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Det här rummet är arkiverat och tar inte emot nya inlägg.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "Utforska senaste och pågående inlägg i {roomName}."

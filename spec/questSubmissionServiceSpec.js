@@ -101,7 +101,7 @@ function makeCollection(initial = [], prefix = 'id') {
   };
 }
 
-function makeHarness({ targetItemCount = 1 } = {}) {
+function makeHarness({ targetItemCount = 1, roomAvailable = true } = {}) {
   const quests = makeCollection([{
     _id: 'quest-1',
     type: 'set',
@@ -166,6 +166,7 @@ function makeHarness({ targetItemCount = 1 } = {}) {
     QuestModel: quests,
     QuestItemModel: questItems,
     QuestSubmissionModel: submissions,
+    RoomModel: { exists: async () => roomAvailable },
     BlockModel: blocks,
     UserModel: users,
     transactionRunner
@@ -184,6 +185,15 @@ async function expectQuestError(promise, code) {
 }
 
 describe('transactional quest submission service', () => {
+  it('rejects a new submission in an archived room without attaching it to the claim', async () => {
+    const harness = makeHarness({ roomAvailable: false });
+    await expectQuestError(harness.service.createQuestSubmission({
+      questId: 'quest-1', itemId: 'item-1', blockId: 'block-1', ownerUserId: 'owner-1', now: NOW
+    }), QUEST_ERROR_CODES.SUBMISSION_BLOCK_INELIGIBLE);
+    expect(harness.submissions.documents).toEqual([]);
+    expect(harness.questItems.documents[0].activeSubmissionId).toBeFalsy();
+  });
+
   it('creates a set submission and conditionally attaches it to its live claim', async () => {
     const harness = makeHarness();
     const created = await harness.service.createQuestSubmission({

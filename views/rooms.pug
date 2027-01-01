@@ -1,4 +1,5 @@
 extends layout
+include partials/_room_icon
 
 block append head
   link(rel='stylesheet' href='/css/rooms.css')
@@ -61,7 +62,9 @@ block content
               )
                 a.room-link(href=uiPath(`/rooms/${room._id}`) title=(room.displayName || room.name))
                   .room-card-head
-                    span.room-title= room.displayName || room.name
+                    span.room-title
+                      +roomIcon(room._id, 24)
+                      bdi= room.displayName || room.name
                     if room.activeUsers > 0
                       span.room-activity= t('roomsDirectory.activeUsers', { count: room.activeUsers })
                     else
@@ -95,7 +98,9 @@ block content
               )
                 a.room-link(href=uiPath(`/rooms/${room._id}`) title=(room.displayName || room.name))
                   .room-card-head
-                    span.room-title= room.displayName || room.name
+                    span.room-title
+                      +roomIcon(room._id, 24)
+                      bdi= room.displayName || room.name
                     span.room-activity
                   span.room-description= room.displayDescription || room.description
                   span.room-cta

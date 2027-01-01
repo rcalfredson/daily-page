@@ -55,6 +55,13 @@ describe('central indexing policy', () => {
     expect(pipeline[2].$group.postCount).toEqual({ $sum: 1 });
   });
 
+  it('excludes archived room landings even when they meet the public post threshold', () => {
+    const result = seo({ path: '/rooms/science', locale: 'en', room: { _id: 'science', archived: true },
+      roomStats: { postCount: 12, availableLocales: ['en'] } });
+    expect(result.indexable).toBeFalse();
+    expect(result.sitemapEligible).toBeFalse();
+  });
+
   it('applies the same global room threshold in every locale', () => {
     const room = { _id: 'science' };
     for (const locale of ['en', 'nl', 'ja']) {
