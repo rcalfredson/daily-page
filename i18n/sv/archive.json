@@ -54,6 +54,9 @@
         "allBlocks": "— Alla inlägg"
       },
       "sort": {
+        "order": "Sorteringsordning",
+        "asc": "Stigande",
+        "desc": "Fallande",
         "label": "Sortera efter",
         "options": {
           "date": "Datum",

@@ -21,7 +21,7 @@ export async function rememberPreferredUiLang(
   return true;
 }
 
-async function optionalAuth(req, res, next) {
+async function resolveViewer(req, res, next, rememberLanguage) {
   try {
     const auth = await authenticateRequest(req, res);
     if (auth) {
@@ -29,7 +29,7 @@ async function optionalAuth(req, res, next) {
       req.authSession = auth.session;
       req.dbUser = auth.dbUser;
 
-      await rememberPreferredUiLang(auth, res.locals.uiLang);
+      if (rememberLanguage) await rememberPreferredUiLang(auth, res.locals.uiLang);
     }
   } catch (error) {
     console.error('Optional auth error:', error);
@@ -38,4 +38,10 @@ async function optionalAuth(req, res, next) {
   next();
 }
 
-export default optionalAuth;
+export function optionalViewer(req, res, next) {
+  return resolveViewer(req, res, next, false);
+}
+
+export default function optionalAuth(req, res, next) {
+  return resolveViewer(req, res, next, true);
+}

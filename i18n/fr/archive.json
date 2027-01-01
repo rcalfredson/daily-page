@@ -54,6 +54,9 @@
         "allBlocks": "— Toutes les publications"
       },
       "sort": {
+        "order": "Ordre de tri",
+        "asc": "Croissant",
+        "desc": "Décroissant",
         "label": "Trier par",
         "options": {
           "date": "Date",

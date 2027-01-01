@@ -54,6 +54,9 @@
         "allBlocks": "— Tüm Gönderiler"
       },
       "sort": {
+        "order": "Sıralama yönü",
+        "asc": "Artan",
+        "desc": "Azalan",
         "label": "Göre sırala",
         "options": {
           "date": "Tarih",

@@ -98,7 +98,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     modalMessage.textContent = msg;
-    modal.classList.remove('hidden');
+    if (modal.showModal) modal.showModal();
+    else modal.classList.remove('hidden');
   }
 
   window.showLoginModal = showLoginModal;

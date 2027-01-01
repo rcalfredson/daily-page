@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Questa stanza è archiviata. Non è più possibile pubblicare nuovi testi.",
     "meta": {
-      "title": "Daily Page - {roomName}",
-      "description": "Esplora i post recenti e in corso in {roomName}."
+      "title": "Daily Page - {roomName}"
+    },
+    "archived": "Questa stanza è archiviata. Non è più possibile pubblicare nuovi testi.",
+    "write": "Scrivi un post",
+    "star": "Aggiungi ai preferiti",
+    "starred": "Nei preferiti",
+    "remove": "Rimuovi dai preferiti",
+    "removed": "Stanza rimossa dai preferiti.",
+    "posts": "Post",
+    "progress": "In corso",
+    "browse": "Esplora",
+    "related": "Sullo stesso argomento",
+    "earlier": "Pagine precedenti",
+    "read": "Continua a leggere",
+    "close": "Chiudi",
+    "first": "Scrivi il primo post",
+    "invitation": "Qui non ci sono ancora post. Una domanda o una piccola osservazione può essere un buon inizio.",
+    "legacy": "Qui puoi leggere una pagina precedente o iniziare un nuovo post.",
+    "prompts": {
+      "arts-music": "Che cosa hai notato la seconda volta?",
+      "community": "A cosa pensi oggi?",
+      "everyday-life": "Quale piccolo cambiamento ha migliorato le tue giornate?",
+      "games-sports": "Quando è cambiata la partita per te?",
+      "history-society": "Quale domanda ti riporta a questo argomento?",
+      "language-writing": "C’è una frase che ti gira in testa?",
+      "places-cultures": "Che cosa ricordi più nitidamente di un luogo familiare?",
+      "reflection-journaling": "Che cosa vorresti ricordare di oggi?",
+      "science-nature": "Che cosa hai osservato senza riuscire a spiegartelo?",
+      "technology-engineering": "Che cosa hai imparato smontando un oggetto?"
     },
     "links": {
-      "exploreLabel": "Esplora:",
-      "allBlocks": "🗂️ Tutti i post",
-      "browseByDate": "🗓️ Per data",
-      "bestOf": "🏅 Il meglio",
-      "searchInRoom": "🔎 Cerca"
-    },
-    "actions": {
-      "createBlock": "Crea un post",
-      "starTitle": "Aggiungi questa stanza ai preferiti",
-      "unstarTitle": "Rimuovi questa stanza dai preferiti"
-    },
-    "tabs": {
-      "locked": "Post bloccati",
-      "inProgress": "Post in corso"
-    },
-    "sections": {
-      "lockedHeader": "Post bloccati",
-      "inProgressHeader": "Post in corso"
+      "allBlocks": "Tutti i post",
+      "browseByDate": "Per data",
+      "bestOf": "Il meglio"
     },
     "editorial": {
       "heading": "Guide in evidenza",
-      "description": "Inizia da qui con le guide in evidenza curate per questa stanza.",
       "roleNames": {
         "pillar": "Guida principale",
         "companion": "Guida alla lettura",
         "texture": "Guida di contesto"
       }
     },
-    "empty": {
-      "noDescription": "Nessuna descrizione disponibile.",
-      "noLocked": "Ancora nessun post bloccato! I post si bloccano automaticamente dopo 1 ora di inattivita.",
-      "noInProgress": "Ancora nessun post in corso! E ora di iniziarne uno.",
-      "noBlocks": "Ancora nessun post! Crea il primo e lascia il segno. 😎"
-    }
+    "idea": "Cerchi un’idea?"
   }
 }

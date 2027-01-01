@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Deze kamer is gearchiveerd. Nieuwe bijdragen zijn niet meer mogelijk.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "Ontdek recente en lopende berichten in {roomName}."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "Deze kamer is gearchiveerd. Nieuwe bijdragen zijn niet meer mogelijk.",
+    "write": "Bericht schrijven",
+    "star": "Kamer bewaren",
+    "starred": "Bewaard",
+    "remove": "Uit favorieten verwijderen",
+    "removed": "Kamer uit favorieten verwijderd.",
+    "posts": "Berichten",
+    "progress": "In de maak",
+    "browse": "Bladeren",
+    "related": "Meer over dit onderwerp",
+    "earlier": "Eerdere pagina’s",
+    "read": "Verder lezen",
+    "close": "Sluiten",
+    "first": "Schrijf het eerste bericht",
+    "invitation": "Er zijn hier nog geen berichten. Een vraag of een kleine observatie is een mooi begin.",
+    "legacy": "Je kunt hier een eerdere pagina lezen of een nieuw bericht schrijven.",
+    "prompts": {
+      "arts-music": "Wat viel je de tweede keer op?",
+      "community": "Wat houdt je vandaag bezig?",
+      "everyday-life": "Welke kleine verandering maakte je dag beter?",
+      "games-sports": "Wanneer kantelde het spel voor jou?",
+      "history-society": "Welke vraag brengt je steeds terug bij dit onderwerp?",
+      "language-writing": "Is er een zin die door je hoofd blijft gaan?",
+      "places-cultures": "Wat herinner je je het best van een vertrouwde plek?",
+      "reflection-journaling": "Wat zou je van vandaag willen onthouden?",
+      "science-nature": "Wat heb je opgemerkt dat je nog niet kunt verklaren?",
+      "technology-engineering": "Wat heb je geleerd door iets uit elkaar te halen?"
     },
     "links": {
-      "exploreLabel": "Ontdekken:",
-      "allBlocks": "🗂️Alle berichten",
-      "browseByDate": "🗓️ Op datum",
-      "bestOf": "🏅 Het beste van",
-      "searchInRoom": "🔎 Zoeken"
-    },
-    "actions": {
-      "createBlock": "Maak een bericht",
-      "starTitle": "Geef deze kamer een ster",
-      "unstarTitle": "Verwijder de ster van deze kamer"
-    },
-    "tabs": {
-      "locked": "Vergrendelde berichten",
-      "inProgress": "Berichten in uitvoering"
-    },
-    "sections": {
-      "lockedHeader": "Vergrendelde berichten",
-      "inProgressHeader": "Berichten in uitvoering"
+      "allBlocks": "Alle berichten",
+      "browseByDate": "Op datum",
+      "bestOf": "Beste berichten"
     },
     "editorial": {
       "heading": "Aanbevolen gidsen",
-      "description": "Begin hier met de aanbevolen gidsen die voor deze kamer zijn samengesteld.",
       "roleNames": {
         "pillar": "Kern gids",
         "companion": "Leesgids",
         "texture": "Achtergrondgids"
       }
     },
-    "empty": {
-      "noDescription": "Geen beschrijving beschikbaar.",
-      "noLocked": "Nog geen vergrendelde berichten! Berichten worden automatisch vergrendeld na 1 uur inactiviteit.",
-      "noInProgress": "Nog geen lopende berichten! Tijd om er een te beginnen.",
-      "noBlocks": "Nog geen berichten! Creëer de eerste en laat uw stempel achter. 😎"
-    }
+    "idea": "Idee nodig?"
   }
 }

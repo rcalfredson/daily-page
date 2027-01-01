@@ -1,5 +1,5 @@
 (function () {
-  const selector = 'details.ui-lang-switcher, details.block-lang-switcher, details.notifications-menu, details.nav-disclosure';
+  const selector = 'details.ui-lang-switcher, details.block-lang-switcher, details.notifications-menu, details.nav-disclosure, details.room-browse';
 
   function closeAll(except = null) {
     document.querySelectorAll(selector).forEach(d => {

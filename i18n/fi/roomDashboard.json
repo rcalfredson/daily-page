@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Huone on arkistoitu. Uusia kirjoituksia ei voi enää julkaista.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "Tutustu huoneen {roomName} viimeaikaisiin ja keskeneräisiin julkaisuihin."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "Huone on arkistoitu. Uusia kirjoituksia ei voi enää julkaista.",
+    "write": "Kirjoita julkaisu",
+    "star": "Lisää suosikkeihin",
+    "starred": "Suosikeissa",
+    "remove": "Poista suosikeista",
+    "removed": "Huone poistettiin suosikeista.",
+    "posts": "Julkaisut",
+    "progress": "Työn alla",
+    "browse": "Selaa",
+    "related": "Lisää samasta aiheesta",
+    "earlier": "Aiemmat sivut",
+    "read": "Lue lisää",
+    "close": "Sulje",
+    "first": "Kirjoita ensimmäinen julkaisu",
+    "invitation": "Täällä ei vielä ole julkaisuja. Kysymys tai pieni havainto on hyvä alku.",
+    "legacy": "Voit lukea aiemman sivun tai aloittaa uuden julkaisun.",
+    "prompts": {
+      "arts-music": "Mitä huomasit toisella kerralla?",
+      "community": "Mitä olet tänään miettinyt?",
+      "everyday-life": "Mikä pieni muutos on vaikuttanut arkeesi?",
+      "games-sports": "Milloin peli kääntyi kannaltasi?",
+      "history-society": "Mikä kysymys saa sinut palaamaan tähän aiheeseen?",
+      "language-writing": "Onko jokin lause jäänyt pyörimään mieleesi?",
+      "places-cultures": "Mitä muistat selvimmin jostakin tutusta paikasta?",
+      "reflection-journaling": "Mitä haluaisit muistaa tästä päivästä?",
+      "science-nature": "Mitä sellaista olet huomannut, mitä et vielä osaa selittää?",
+      "technology-engineering": "Mitä opit purkamalla jonkin esineen osiin?"
     },
     "links": {
-      "exploreLabel": "Tutki:",
-      "allBlocks": "🗂️ Kaikki julkaisut",
-      "browseByDate": "🗓️ Päivämäärän mukaan",
-      "bestOf": "🏅 Parhaat",
-      "searchInRoom": "🔎 Haku"
-    },
-    "actions": {
-      "createBlock": "Luo julkaisu",
-      "starTitle": "Merkitse tämä huone tähdellä",
-      "unstarTitle": "Poista tähti tästä huoneesta"
-    },
-    "tabs": {
-      "locked": "Lukitut julkaisut",
-      "inProgress": "Keskeneräiset julkaisut"
-    },
-    "sections": {
-      "lockedHeader": "Lukitut julkaisut",
-      "inProgressHeader": "Keskeneräiset julkaisut"
+      "allBlocks": "Kaikki julkaisut",
+      "browseByDate": "Päivämäärän mukaan",
+      "bestOf": "Parhaat"
     },
     "editorial": {
       "heading": "Esittelyssä olevat oppaat",
-      "description": "Aloita tästä tähän huoneeseen kuratoiduilla oppailla.",
       "roleNames": {
         "pillar": "Ydinopas",
         "companion": "Lukuopas",
         "texture": "Taustaopas"
       }
     },
-    "empty": {
-      "noDescription": "Kuvausta ei ole saatavilla.",
-      "noLocked": "Ei lukittuja julkaisuja vielä! Julkaisut lukittuvat automaattisesti 1 tunnin käyttämättömyyden jälkeen.",
-      "noInProgress": "Ei keskeneräisiä julkaisuja vielä! Aika aloittaa yksi.",
-      "noBlocks": "Ei julkaisuja vielä! Luo ensimmäinen ja jätä jälkesi. 😎"
-    }
+    "idea": "Kaipaatko ideaa?"
   }
 }

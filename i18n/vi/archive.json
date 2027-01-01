@@ -54,6 +54,9 @@
         "allBlocks": "— Tất cả bài viết"
       },
       "sort": {
+        "order": "Thứ tự sắp xếp",
+        "asc": "Tăng dần",
+        "desc": "Giảm dần",
         "label": "Sắp xếp theo",
         "options": {
           "date": "Ngày",

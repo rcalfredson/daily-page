@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Ruang ini sudah diarsipkan dan tidak menerima tulisan baru.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "Jelajahi postingan terbaru dan yang sedang dikerjakan di {roomName}."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "Ruang ini sudah diarsipkan dan tidak menerima tulisan baru.",
+    "write": "Tulis postingan",
+    "star": "Beri bintang",
+    "starred": "Berbintang",
+    "remove": "Hapus bintang",
+    "removed": "Bintang dihapus.",
+    "posts": "Postingan",
+    "progress": "Sedang ditulis",
+    "browse": "Telusuri",
+    "related": "Topik serupa",
+    "earlier": "Halaman terdahulu",
+    "read": "Baca selengkapnya",
+    "close": "Tutup",
+    "first": "Tulis postingan pertama",
+    "invitation": "Belum ada postingan di sini. Kamu bisa mulai dengan sebuah pertanyaan atau pengamatan sederhana.",
+    "legacy": "Kamu bisa membaca halaman terdahulu atau mulai menulis postingan baru.",
+    "prompts": {
+      "arts-music": "Apa yang kamu perhatikan saat kedua kalinya?",
+      "community": "Apa yang kamu pikirkan hari ini?",
+      "everyday-life": "Perubahan kecil apa yang memengaruhi keseharianmu?",
+      "games-sports": "Kapan permainan itu berubah bagimu?",
+      "history-society": "Pertanyaan apa yang membuatmu kembali ke topik ini?",
+      "language-writing": "Adakah kalimat yang terus terngiang di benakmu?",
+      "places-cultures": "Apa yang paling kamu ingat dari tempat yang kamu kenal baik?",
+      "reflection-journaling": "Apa yang ingin kamu ingat dari hari ini?",
+      "science-nature": "Apa yang kamu amati tetapi belum bisa kamu jelaskan?",
+      "technology-engineering": "Apa yang kamu pelajari saat membongkar sesuatu?"
     },
     "links": {
-      "exploreLabel": "Jelajahi:",
-      "allBlocks": "🗂️ Semua postingan",
-      "browseByDate": "🗓️ Berdasarkan tanggal",
-      "bestOf": "🏅 Terbaik",
-      "searchInRoom": "🔎 Cari"
-    },
-    "actions": {
-      "createBlock": "Buat Postingan",
-      "starTitle": "Beri bintang pada ruang ini",
-      "unstarTitle": "Hapus bintang dari ruang ini"
-    },
-    "tabs": {
-      "locked": "Postingan terkunci",
-      "inProgress": "Postingan sedang dikerjakan"
-    },
-    "sections": {
-      "lockedHeader": "Postingan terkunci",
-      "inProgressHeader": "Postingan sedang dikerjakan"
+      "allBlocks": "Semua postingan",
+      "browseByDate": "Berdasarkan tanggal",
+      "bestOf": "Terbaik"
     },
     "editorial": {
       "heading": "Panduan unggulan",
-      "description": "Mulai di sini dengan panduan unggulan yang dikurasi untuk ruang ini.",
       "roleNames": {
         "pillar": "Panduan inti",
         "companion": "Panduan membaca",
         "texture": "Panduan latar belakang"
       }
     },
-    "empty": {
-      "noDescription": "Tidak ada deskripsi.",
-      "noLocked": "Belum ada postingan terkunci! Postingan terkunci otomatis setelah 1 jam tidak aktif.",
-      "noInProgress": "Belum ada postingan yang sedang dikerjakan! Saatnya memulai satu.",
-      "noBlocks": "Belum ada postingan! Buat yang pertama dan tinggalkan jejakmu. 😎"
-    }
+    "idea": "Perlu ide?"
   }
 }

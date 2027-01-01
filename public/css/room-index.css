@@ -156,3 +156,7 @@ html[data-theme="dark"] .block-toc .meta {
     gap: 0.25rem;
   }
 }
+
+.room-index-container .pagination { flex-wrap: wrap; align-items: center; }
+.room-index-container .block-toc li { flex-wrap: wrap; gap: .5rem; overflow-wrap: anywhere; }
+.room-index-container .sort-bar select { max-width: 100%; }

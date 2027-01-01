@@ -1,0 +1,208 @@
+{
+  "roomInvitations": {
+    "film-and-theatre": {
+      "question": "Which scene stayed with you?",
+      "support": "It might come down to a pause in the dialogue, a change of light or a single look."
+    },
+    "korn": {
+      "question": "Which Korn song would you play for someone first?",
+      "support": "Pick the moment you’d want them to hear. Maybe it’s the way the bass comes in."
+    },
+    "making-music": {
+      "question": "Which part are you still trying to get right?",
+      "support": "It might be the space between two notes or the way the last chord fades out."
+    },
+    "music-and-culture": {
+      "question": "Who introduced you to a sound you love?",
+      "support": "Take us back to the record they put on or the show they persuaded you to see."
+    },
+    "visual-arts": {
+      "question": "Where does your eye go first?",
+      "support": "Choose a painting or a photograph and follow one color through it."
+    },
+    "daily-page": {
+      "question": "What would you put on today’s page?",
+      "support": "A line you overheard on the way home might be enough."
+    },
+    "inside-daily-page": {
+      "question": "What would you change about Daily Page?",
+      "support": "Walk us through something you tried to do here and the part that could have gone more smoothly."
+    },
+    "food-stories": {
+      "question": "Which recipe do you know by heart?",
+      "support": "Maybe someone taught you to make it, or you’ve changed it so many times that it’s become your own."
+    },
+    "home-and-garden": {
+      "question": "Which corner of your home gets the best light?",
+      "support": "Tell us what grows there, or who likes to sit there in the afternoon."
+    },
+    "money-and-life": {
+      "question": "What turned out to be worth saving for?",
+      "support": "Think back to the decision to set a little aside and how you feel about it now."
+    },
+    "relationships": {
+      "question": "How do you and an old friend pick up where you left off?",
+      "support": "It might start with the same joke every time, even after years apart."
+    },
+    "game-design": {
+      "question": "What happens if you change just one rule?",
+      "support": "Give a character a second jump or a player one fewer card. How does the game change?"
+    },
+    "games": {
+      "question": "Which game does your family play its own way?",
+      "support": "Tell us when you found out that everyone else played by different rules."
+    },
+    "sports": {
+      "question": "Which play would you like to see again?",
+      "support": "Describe the few seconds before it happened, from the field or from your seat."
+    },
+    "world-of-warcraft": {
+      "question": "Where in Azeroth do you still know the way by heart?",
+      "support": "Take us along the route from a familiar inn to a place your group used to meet."
+    },
+    "history": {
+      "question": "Whose name is on a street sign near you?",
+      "support": "Find out how it got there and what people called the street before."
+    },
+    "market-signals": {
+      "question": "Which stock caught your eye this week?",
+      "support": "Pick a day when a stock moved sharply. What news were people reacting to?"
+    },
+    "philosophy-corner": {
+      "question": "When is it fair to break a promise?",
+      "support": "Imagine the person you made it to is sitting across from you. What would you say?"
+    },
+    "social-psychology": {
+      "question": "Have you ever changed your answer after hearing everyone else’s?",
+      "support": "Think back to the moment you began to doubt your first choice."
+    },
+    "society-power-and-economy": {
+      "question": "Who gets a say in a local decision?",
+      "support": "If a bus stop moves, who saves time, who walks farther and who gets to decide?"
+    },
+    "the-future": {
+      "question": "What might disappear from a working day in twenty years?",
+      "support": "Picture an ordinary Tuesday and write about the task nobody has to do anymore."
+    },
+    "tales-of-the-unexpected": {
+      "question": "Why is there a second key in the envelope?",
+      "support": "Begin with the person who opens it. They were expecting just one."
+    },
+    "languages": {
+      "question": "Which expression loses something in translation?",
+      "support": "Give us the words as you first heard them and the closest you’ve come to saying them in another language."
+    },
+    "literature": {
+      "question": "Which character do you see differently now?",
+      "support": "Return to a passage you remember and read it with a few more years behind you."
+    },
+    "poetry": {
+      "question": "What can you hear through the window?",
+      "support": "Let one sound set the rhythm of the first line. See where the next line breaks."
+    },
+    "portraits-in-words": {
+      "question": "How would you recognize someone from across the street?",
+      "support": "Try a sketch in words, beginning with a walk, a gesture or the way they carry a bag."
+    },
+    "satirical-americana": {
+      "question": "What would your town put on a commemorative stamp?",
+      "support": "Write the official announcement for an American landmark as modest as a much-loved pothole."
+    },
+    "afghanistan": {
+      "question": "What lies just outside the frame of a photograph of Afghanistan?",
+      "support": "Start with a family picture or a street scene and tell us what the camera missed."
+    },
+    "andorra": {
+      "question": "How do you get from one Andorran valley to the next?",
+      "support": "Follow a footpath or a road on the map and see where the terrain makes it turn."
+    },
+    "cities-of-the-world": {
+      "question": "What used to be on that corner?",
+      "support": "Describe a block you know well and one change you still notice every time you pass."
+    },
+    "dominican-republic": {
+      "question": "What sound brings a place in the Dominican Republic to mind?",
+      "support": "It might be a voice on the radio or the particular way a street wakes up."
+    },
+    "geography-and-travel": {
+      "question": "Where did the landscape change on your journey?",
+      "support": "Take us to the bend in the road or the stretch of track where you first noticed."
+    },
+    "iraq": {
+      "question": "How has a river shaped an Iraqi city?",
+      "support": "Choose a crossing on the Tigris or Euphrates and look at the neighborhoods on either bank."
+    },
+    "somalia": {
+      "question": "What connects a Somali family across two continents?",
+      "support": "Follow a family recipe, a recording or a piece of news from one home to another."
+    },
+    "united-states": {
+      "question": "Which stretch of road tells you where you are in the United States?",
+      "support": "Give us a few clues from the roadside and see if we can guess the region."
+    },
+    "daily-gratitude": {
+      "question": "Who made today a little easier?",
+      "support": "Write down what they did, especially if it was small enough to pass unnoticed."
+    },
+    "dreamscapes": {
+      "question": "What made perfect sense until you woke up?",
+      "support": "Perhaps your house had an extra room, or two people who’d never met were old friends."
+    },
+    "found-worlds": {
+      "question": "Where did you feel you’d stepped into another world?",
+      "support": "An empty station in the fog or a shop after closing can be enough. What made it feel different?"
+    },
+    "letters-unsent": {
+      "question": "What would you write if you never had to send it?",
+      "support": "Begin with a thank-you that comes a little late, or something you wish you’d said at the time."
+    },
+    "moments-of-joy": {
+      "question": "What made you laugh today?",
+      "support": "Start a few seconds earlier, while everyone still had a straight face."
+    },
+    "astronomy": {
+      "question": "What was the first thing you learned to find in the night sky?",
+      "support": "Tell us where you stood and how you picked it out again the next night."
+    },
+    "biology": {
+      "question": "How does a living thing make a home in an unlikely place?",
+      "support": "Start with a fern in a stone wall and ask where it gets the water it needs."
+    },
+    "chemistry": {
+      "question": "Why does toast smell so different from bread?",
+      "support": "Follow a slice from pale to golden and explore what changes as it heats up."
+    },
+    "earth-science": {
+      "question": "What clues has water left on the land near you?",
+      "support": "Look for a line of pebbles, a channel in the soil or a mark high on a riverbank."
+    },
+    "mathematics": {
+      "question": "Which idea finally made sense when you drew it?",
+      "support": "Show us the sketch that helped you see why a pattern holds."
+    },
+    "nature-chronicles": {
+      "question": "What did you notice on your last walk?",
+      "support": "Maybe you heard a bird before you saw it, or spotted the first buds on a familiar tree."
+    },
+    "neuroscience": {
+      "question": "How can a smell bring back a whole scene?",
+      "support": "Start with the memory, then explore how the brain connects it to a scent."
+    },
+    "physics": {
+      "question": "Why does one pendulum swing more slowly than another?",
+      "support": "Start with two strings of different lengths and a small weight on the end of each."
+    },
+    "computing": {
+      "question": "Which bug took the longest to find?",
+      "support": "Show us the smallest example that went wrong and the clue that gave it away."
+    },
+    "design-and-industry": {
+      "question": "Why is that handle shaped the way it is?",
+      "support": "Pick up a familiar tool. Where does your thumb naturally come to rest?"
+    },
+    "making-and-repair": {
+      "question": "What’s the last thing you managed to fix?",
+      "support": "Tell us how you found the fault and what finally did the trick."
+    }
+  }
+}

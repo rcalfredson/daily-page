@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Dette rommet er arkivert og tar ikke imot nye innlegg.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "Utforsk nylige og pågående innlegg i {roomName}."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "Dette rommet er arkivert og tar ikke imot nye innlegg.",
+    "write": "Skriv et innlegg",
+    "star": "Merk med stjerne",
+    "starred": "Stjernemerket",
+    "remove": "Fjern stjernen",
+    "removed": "Stjernen er fjernet.",
+    "posts": "Innlegg",
+    "progress": "Under arbeid",
+    "browse": "Bla",
+    "related": "Mer om samme emne",
+    "earlier": "Tidligere sider",
+    "read": "Les videre",
+    "close": "Lukk",
+    "first": "Skriv det første innlegget",
+    "invitation": "Her er det ingen innlegg ennå. Et spørsmål eller en liten observasjon kan være en god start.",
+    "legacy": "Her kan du lese en tidligere side eller begynne på et nytt innlegg.",
+    "prompts": {
+      "arts-music": "Hva la du merke til andre gang?",
+      "community": "Hva tenker du på i dag?",
+      "everyday-life": "Hvilken liten endring har gjort en forskjell i hverdagen din?",
+      "games-sports": "Når snudde spillet for deg?",
+      "history-society": "Hvilket spørsmål får deg til å vende tilbake til dette emnet?",
+      "language-writing": "Er det en setning du stadig tenker på?",
+      "places-cultures": "Hva husker du klarest fra et sted du kjenner godt?",
+      "reflection-journaling": "Hva vil du huske fra i dag?",
+      "science-nature": "Hva har du lagt merke til som du ennå ikke kan forklare?",
+      "technology-engineering": "Hva lærte du av å ta noe fra hverandre?"
     },
     "links": {
-      "exploreLabel": "Utforske:",
-      "allBlocks": "🗂️ Alle innlegg",
-      "browseByDate": "🗓️ Etter dato",
-      "bestOf": "🏅 Best av",
-      "searchInRoom": "🔎 Søk"
-    },
-    "actions": {
-      "createBlock": "Opprett et innlegg",
-      "starTitle": "Stjernemerke dette rommet",
-      "unstarTitle": "Fjern stjerne i dette rommet"
-    },
-    "tabs": {
-      "locked": "Låste innlegg",
-      "inProgress": "Pågående innlegg"
-    },
-    "sections": {
-      "lockedHeader": "Låste innlegg",
-      "inProgressHeader": "Pågående innlegg"
+      "allBlocks": "Alle innlegg",
+      "browseByDate": "Etter dato",
+      "bestOf": "Beste innlegg"
     },
     "editorial": {
       "heading": "Utvalgte guider",
-      "description": "Start her med de fremhevede guidene som er kuratert for dette rommet.",
       "roleNames": {
         "pillar": "Kjerneguide",
         "companion": "Leseveiledning",
         "texture": "Bakgrunnsguide"
       }
     },
-    "empty": {
-      "noDescription": "Ingen beskrivelse tilgjengelig.",
-      "noLocked": "Ingen låste innlegg ennå! Poster automatisk låsing etter 1 time med inaktivitet.",
-      "noInProgress": "Ingen pågående innlegg ennå! På tide å starte en.",
-      "noBlocks": "Ingen innlegg ennå! Lag den første og sett spor etter deg. 😎"
-    }
+    "idea": "Trenger du en idé?"
   }
 }

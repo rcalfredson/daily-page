@@ -2,143 +2,182 @@ extends ../layout
 
 include ../partials/_translation_attribution
 include ../partials/_block_list
-include ../partials/_read_more
 include ../partials/_banner_image
-
-block nav
-  include ../navLinks
+include ../partials/_room_icon
+include ../partials/_room_art
 
 block append scripts
   script(src='/js/toast-utils.js')
-  script(src="/js/vote-controls.js")
+  script(src='/js/vote-controls.js')
   script(src='/js/reaction-counts-hydrate.js')
-  script(src='/js/modal.js')
-  script(src="/js/block-tabs.js")
-  script(src="/js/star-room.js")
-  script(src='/js/adjust-date-margin.js')
-  script(src='/js/table-scroll-fade.js')
-  script(src='/js/sortable-tables.js')
+  script(src='/js/room-reading.js')
+  script(src='/js/star-room.js')
   script(src='/js/banner-images.js')
 
 block append head
   link(rel='stylesheet' href='/css/block-common.css')
-  link(rel='stylesheet' href='/css/blocks-dashboard.css')
-  link(rel="stylesheet" href="/css/blocks-tabs.css")
-  link(rel="stylesheet" href="/css/vote-controls.css")
+  link(rel='stylesheet' href='/css/vote-controls.css')
   link(rel='stylesheet' href='/css/reaction-counts.css')
   link(rel='stylesheet' href='/css/toast.css')
-  link(rel="stylesheet" href="/css/modal.css")
-  link(rel="stylesheet" href="/css/star-room.css")
   link(rel='stylesheet' href='/css/translation-attribution.css')
-  link(rel='stylesheet' href='/css/table-scroll-fade.css')
-  link(rel='stylesheet' href='/css/sortable-tables.css')
   link(rel='stylesheet' href='/css/banner-images.css')
+  link(rel='stylesheet' href='/css/room-common.css')
+  link(rel='stylesheet' href='/css/room-landing.css')
 
-prepend content
+block content
   -
-    const archived = roomMetadata && roomMetadata.archived === true;
-    const roomName = (roomMetadata && (roomMetadata.displayName || roomMetadata.name)) || room_id;
-    const editorialClusters = Array.isArray(roomEditorialClusters) ? roomEditorialClusters : [];
-  .room-header
-    .room-header-row
-      .title-line
-        if !archived || isStarred
-          button.star-btn(
-            data-archived=String(archived)
-            data-room-id=room_id
-            data-logged-in=user ? "true" : "false"
-            class=isStarred ? "starred" : ""
-            title=isStarred ? t('roomDashboard.actions.unstarTitle') : t('roomDashboard.actions.starTitle')
-            aria-label=isStarred ? t('roomDashboard.actions.unstarTitle') : t('roomDashboard.actions.starTitle')
-          )
-            if isStarred
-              // For Font Awesome 4, star is .fa .fa-star when starred
-              i.fa.fa-star
-            else
-              // Outline star is .fa .fa-star-o
-              i.fa.fa-star-o
-
-        h1.room-name(lang=(uiLang || 'en'))= roomName
-
-      // Smaller date text below
-      if date
-        p.room-date= date
-
-  if roomMetadata && (roomMetadata.displayDescription || roomMetadata.description)
-    p#room-description(lang=(uiLang || 'en'))= roomMetadata.displayDescription || roomMetadata.description
-  else
-    p#room-description(lang=(uiLang || 'en'))= t('roomDashboard.empty.noDescription')
-  .room-explore
-    span.room-explore-label= t('roomDashboard.links.exploreLabel')
-    a(href=uiPath(`/rooms/${room_id}/index`))= t('roomDashboard.links.allBlocks')
-    a(href=uiPath(`/rooms/${room_id}/archive`))= t('roomDashboard.links.browseByDate')
-    a(href=uiPath(`/rooms/${room_id}/archive/best-of`))= t('roomDashboard.links.bestOf')
-    a(href=uiPath(`/search?roomId=${encodeURIComponent(room_id)}`))= t('roomDashboard.links.searchInRoom')
-
-  if editorialClusters.length
-    section.room-editorial-guides(lang=(uiLang || 'en'))
-      .room-editorial-guides__header
-        h2.room-editorial-guides__title= t('roomDashboard.editorial.heading')
-        p.room-editorial-guides__description= t('roomDashboard.editorial.description')
-      ul.room-editorial-guides__list
-        each cluster in editorialClusters
-          - const entryPoint = cluster.entryPoint;
-          li.room-editorial-guides__item
-            a.room-editorial-guides__link(href=uiPath(`/rooms/${entryPoint.roomId}/blocks/${entryPoint.id}`) lang=(entryPoint.lang || 'en'))
-              if cluster.label && cluster.label !== entryPoint.title
-                span.room-editorial-guides__eyebrow= cluster.label
-              span.room-editorial-guides__entry-title= entryPoint.title
-              if entryPoint.role
-                span.room-editorial-guides__meta= t(`roomDashboard.editorial.roleNames.${entryPoint.role}`)
-
-append content
-  include ../partials/_login_modal
-  
-  if archived
-    p.room-archived
-      = t('roomDashboard.archived')
-      if suggestedRoom
-        a.room-suggestion(href=uiPath('/rooms/' + suggestedRoom._id))
-          bdi= suggestedRoom.displayName || suggestedRoom.name
-  else
-    p
-      a.btn(href=uiPath(`/rooms/${room_id}/blocks/new`))= t('roomDashboard.actions.createBlock')
-
-  //- Tab links
-  if useTabs
-    .tabs
-      ul.tab-links
-        li(class="active")
-          a(href="#locked-tab")= t('roomDashboard.tabs.locked')
-        li
-          a(href="#inprogress-tab")= t('roomDashboard.tabs.inProgress')
-
-      //- Tab content for Locked Blocks
-      .tab-content
-        #locked-tab(class="active")
-          if lockedBlocks.length
-            +blockList(lockedBlocks, lockedPeriod, t('roomDashboard.sections.lockedHeader'), room_id)
+    const archived = roomMetadata.archived === true;
+    const name = roomMetadata.displayName || roomMetadata.name || room_id;
+    const path = '/rooms/' + encodeURIComponent(room_id);
+    const write = uiPath(path + '/blocks/new');
+    const guides = roomEditorialClusters || [];
+    const posts = lockedBlocks && lockedBlocks.length;
+    const working = inProgressBlocks && inProgressBlocks.length;
+    const empty = !archived && !posts && !working && !guides.length && !hasKnownPosts;
+    const hasInvitation = !archived && illustrated;
+    const invitationKey = 'roomInvitations.' + room_id;
+    const fallbackQuestion = topicKey ? 'roomDashboard.prompts.' + topicKey : 'roomDashboard.write';
+    const question = t(hasInvitation ? invitationKey + '.question' : fallbackQuestion);
+    const fallbackSupport = earlierDate ? 'roomDashboard.legacy' : 'roomDashboard.invitation';
+    const support = t(hasInvitation ? invitationKey + '.support' : fallbackSupport);
+  main.room-surface.room-landing
+    nav.room-crumbs(aria-label=t('nav.rooms'))
+      a(href=uiPath('/rooms'))= t('nav.rooms')
+      if archived || roomMetadata.displayTopic
+        span(aria-hidden='true') /
+        if archived
+          span= t('nav.archive')
+        else if topicKey
+          a(href=uiPath('/rooms') + '#topic-' + topicKey)= roomMetadata.displayTopic
+        else
+          bdi= roomMetadata.displayTopic
+    header.room-identity(data-topic=archived ? 'archive' : topicKey)
+      if hasInvitation && !empty
+        +illustratedRoom(room_id)
+      else
+        span.room-mark
+          if archived
+            +navIcon('archive', 38)
           else
-            p= t('roomDashboard.empty.noLocked')
+            +roomIcon(room_id, 39)
+      h1(tabindex='-1')= name
+      if roomMetadata.displayDescription || roomMetadata.description
+        p(dir='auto')= roomMetadata.displayDescription || roomMetadata.description
 
-        //- Tab content for In-Progress Blocks
-        #inprogress-tab
-          if inProgressBlocks.length
-            +blockList(inProgressBlocks, inProgressPeriod, t('roomDashboard.sections.inProgressHeader'), room_id)
-          else
-            p= t('roomDashboard.empty.noInProgress')
-  else
-    if showLockedTab
-      // Título/periodo sin UI de tabs
-      .tab-content
-        #locked-tab.active
-          +blockList(lockedBlocks, lockedPeriod, t('roomDashboard.sections.lockedHeader'), room_id)
+    if archived
+      section.room-closed
+        p= t('roomDashboard.archived')
+        if suggestedRoom && !suggestedRoom.archived
+          +roomChip(suggestedRoom._id, suggestedRoom.displayName || suggestedRoom.name)
 
-    else if showInProgressTab
-      .tab-content
-        #inprogress-tab.active
-          +blockList(inProgressBlocks, inProgressPeriod, t('roomDashboard.sections.inProgressHeader'), room_id)
+    if !archived || isStarred
+      .room-actions
+        unless archived
+          a.btn.room-button.room-write(href=write)
+            span(aria-hidden='true') +
+            = t('roomDashboard.write')
+        button.room-button.star-btn(type='button' hidden
+          data-archived=String(archived) data-room-id=room_id
+          data-on=t('roomDashboard.starred') data-off=t('roomDashboard.star')
+          data-remove=t('roomDashboard.remove') data-removed=t('roomDashboard.removed') data-error=t('modals.errors.starToggleFail')
+          aria-pressed=String(!!isStarred))
+          +roomStar
+          span= archived ? t('roomDashboard.remove') : isStarred ? t('roomDashboard.starred') : t('roomDashboard.star')
+        if hasInvitation && !empty
+          button.room-idea(type='button' hidden aria-expanded='false' aria-controls='room-invitation')
+            svg.room-bulb(width=19 height=19 viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' aria-hidden='true')
+              path(d='M9 16c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8zM9 19h6m-5 3h4')
+            span= t('roomDashboard.idea')
+            +navIcon('chevron', 14)
+      p.room-star-status(role='status' aria-atomic='true')
+      if hasInvitation && !empty
+        section#room-invitation.room-invitation(hidden data-topic=topicKey data-nosnippet='')
+          h2= question
+          p= support
 
-    else if !archived
-      p= t('roomDashboard.empty.noBlocks')
+    nav.room-reading(aria-label=name)
+      if posts || empty
+        a(href='#locked-tab' data-reading)= t('roomDashboard.posts')
+      if working
+        a(href='#inprogress-tab' data-reading)= t('roomDashboard.progress')
+      details.room-browse
+        summary
+          = t('roomDashboard.browse')
+          +navIcon('chevron', 16)
+        div
+          a(href=uiPath(path + '/index'))
+            +navIcon('rooms')
+            = t('roomDashboard.links.allBlocks')
+          a(href=uiPath(path + '/archive'))
+            +navIcon('archive')
+            = t('roomDashboard.links.browseByDate')
+          a(href=uiPath(path + '/archive/best-of'))
+            +navIcon('bestOf')
+            = t('roomDashboard.links.bestOf')
+      a(href=uiPath('/search?roomId=' + encodeURIComponent(room_id)))
+        +navIcon('search')
+        = t('nav.search')
+
+    if guides.length
+      aside.room-guides(aria-labelledby='room-guides-title')
+        h2#room-guides-title
+          +navIcon('trails', 19)
+          = t('roomDashboard.editorial.heading')
+        ul
+          each cluster in guides
+            - const entry = cluster.entryPoint;
+            - const label = cluster.label && cluster.label !== entry.title ? cluster.label : null;
+            li
+              a(href='/rooms/' + entry.roomId + '/blocks/' + entry.id)
+                if label || entry.role
+                  small
+                    if label
+                      bdi= label
+                    if label && entry.role
+                      = ' · '
+                    if entry.role
+                      = t('roomDashboard.editorial.roleNames.' + entry.role)
+                bdi.room-guide-title(lang=entry.lang || 'en')= entry.title
+                +roomArrow
+
+    if posts
+      section#locked-tab.room-list(aria-label=t('roomDashboard.posts'))
+        +blockList(lockedBlocks, lockedPeriod, t('roomDashboard.posts'), room_id)
+    if working
+      section#inprogress-tab.room-list(aria-label=t('roomDashboard.progress'))
+        +blockList(inProgressBlocks, inProgressPeriod, t('roomDashboard.progress'), room_id)
+    if posts || working || hasKnownPosts
+      a.room-action.room-all(href=uiPath(path + '/index'))
+        = t('roomDashboard.links.allBlocks')
+        +roomArrow
+    if earlierDate
+      a.room-history(href=path + '/' + earlierDate)
+        +navIcon('trails', 22)
+        = t('roomDashboard.earlier')
+        time(datetime=earlierDate)= new Date(earlierDate).toLocaleDateString(uiLang, { dateStyle: 'medium', timeZone: 'UTC' })
+        +roomArrow
+
+    if empty
+      section.room-empty#locked-tab(data-topic=topicKey)
+        if hasInvitation
+          +illustratedRoom(room_id)
+        else
+          +roomIllustration(room_id)
+        h2= question
+        p= support
+        a.room-button(href=write)
+          = t(earlierDate ? 'roomDashboard.write' : 'roomDashboard.first')
+          +roomArrow
+    if !archived && related && related.length
+      section.room-related
+        h2= t('roomDashboard.related')
+        .room-chips
+          each other in related
+            +roomChip(other._id, other.displayName || other.name)
+  dialog#login-modal.room-login(aria-labelledby='login-title')
+    h2#login-title= t('modals.login.title')
+    p#login-modal-message= t('modals.login.message')
+    a(href=uiPath('/login'))= t('modals.login.cta')
+    form(method='dialog')
+      button(type='submit' aria-label=t('roomDashboard.close')) ×
   #toast-container

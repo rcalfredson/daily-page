@@ -54,6 +54,9 @@
         "allBlocks": "— Alle berichten"
       },
       "sort": {
+        "order": "Sorteervolgorde",
+        "asc": "Oplopend",
+        "desc": "Aflopend",
         "label": "Sorteer op",
         "options": {
           "date": "Datum",

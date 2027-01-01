@@ -1,0 +1,1961 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- The original room icon sits between these two layers on the landing page. -->
+  <symbol id="afghanistan-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="afghanistan-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(38 47) rotate(-19) scale(1)">
+        <path d="M0-22L17-4L0 23L-17-4Z" fill="var(--mint)" />
+        <path d="M0-22V23L17-4H-17L0-22Z" fill="var(--sun)" />
+      </g>
+      <path d="M46 69C48 88 17 80 27 100T67 98" fill="none" />
+      <path d="M41 78L35 70L44 72ZM26 86L15 86L20 92Z" fill="var(--lilac)" />
+      <g transform="translate(157 104) rotate(28) scale(0.92)">
+        <path d="M0 0Q-12-19 0-48" fill="none" />
+        <g transform="translate(-4 -10) rotate(44) scale(0.72)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-5 -15) rotate(-49) scale(0.72)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-5 -29) rotate(25) scale(0.7)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-3 -35) rotate(-37) scale(0.64)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+      </g>
+      <g transform="translate(173 51) rotate(0) scale(0.75)">
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(72) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(144) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(216) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(288) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <circle cx="0" cy="0" r="4" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(157 66) rotate(0) scale(0.75)">
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(72) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(144) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(216) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(288) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <circle cx="0" cy="0" r="4" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(185 74) rotate(0) scale(0.75)">
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(72) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(144) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(216) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(288) scale(1)">
+          <circle cx="0" cy="-7" r="5" fill="var(--paper)"/>
+        </g>
+        <circle cx="0" cy="0" r="4" fill="var(--sun)"/>
+      </g>
+      <path d="M56 48Q62 37 72 35M12 64L22 57" fill="none" stroke-width="1.25" opacity=".68"/>
+      <path transform="translate(148 36) scale(0.8)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+    </g>
+  </symbol>
+  <symbol id="andorra-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="andorra-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(37 79) rotate(0) scale(1)">
+        <path d="M-25 16V-7Q0-16 25-7V16H15Q15-3 0-3Q-15-3-15 16Z" fill="var(--sky)" />
+        <path d="M-20 16Q-20-7 0-7Q20-7 20 16M-24 3H-15M15 3H24M-24 10H-16M16 10H24" fill="none" />
+      </g>
+      <g transform="translate(37 99) rotate(0) scale(0.82)">
+        <path d="M-24 0Q-18-6-12 0T0 0T12 0T24 0" fill="none" />
+        <path d="M-14 9Q-8 3-2 9T10 9" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(41 46) rotate(0) scale(0.74)">
+        <path d="M-24 6Q-26-3-15-3C-11-19 8-19 12-6Q23-7 24 6Z" fill="var(--sky)" />
+        <path d="M-16 11h20m4 0h4" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(167 76) rotate(0) scale(1)">
+        <path d="M0-35L-13-10H-7L-18 10H18L7-10H13Z" fill="var(--mint)" />
+        <path d="M0 10V23" fill="none" />
+      </g>
+      <g transform="translate(187 86) rotate(0) scale(0.66)">
+        <path d="M0-35L-13-10H-7L-18 10H18L7-10H13Z" fill="var(--leaf)" />
+        <path d="M0 10V23" fill="none" />
+      </g>
+      <path d="M145 102Q170 95 198 102" fill="none" />
+      <path transform="translate(148 32) scale(0.97)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+    </g>
+  </symbol>
+  <symbol id="astronomy-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g stroke-width="1.25" opacity=".55">
+        <ellipse cx="105" cy="68" rx="96" ry="29" transform="rotate(-20 105 68)" stroke-dasharray="42 6 5 6 126 6"/>
+        <path d="M16 56L35 35L57 41L62 21L78 17"/>
+      </g>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="astronomy-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M37 100Q114 108 183 56" stroke-width="1.25" opacity=".56" stroke-dasharray="38 7 5 7 61"/>
+      <circle cx="16" cy="56" r="2.3" fill="var(--ink)" stroke="none"/>
+      <path transform="translate(35 35) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="57" cy="41" r="2.6" fill="var(--ink)" stroke="none"/>
+      <circle cx="62" cy="21" r="3.3" fill="var(--sun)" stroke="none"/>
+      <circle cx="78" cy="17" r="1.8" fill="var(--ink)" stroke="none"/>
+      <g transform="translate(42 93) rotate(-22)">
+        <ellipse rx="30" ry="6.6" fill="var(--paper)"/>
+        <circle r="16" fill="var(--mint)"/>
+        <path d="M-15-5Q-23-4-23-1C-23 4 23 4 23-1Q23-4 15-5L16-8Q32-6 30 1C29 10-29 10-30 1Q-32-5-15-7Z" fill="var(--paper)"/>
+        <path d="M-9-7q3-4 9-4" stroke="var(--paper)" stroke-width="2.3"/>
+      </g>
+      <path d="M154 38Q163 34 190 15M162 40Q177 34 187 25" opacity=".58"/>
+      <path transform="translate(153 41) scale(1.21)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(178 85) scale(0.85)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(150 102) scale(0.53)" fill="var(--ink)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="191" cy="68" r="2.1" fill="var(--sun)" stroke="none"/>
+      <circle cx="29" cy="18" r="1.4" fill="var(--ink)" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="biology-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 82Q17 37 69 49T152 53Q193 34 200 84Q186 103 136 94T11 82" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="biology-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M12 95Q31 84 69 98M35 90Q32 78 23 74" fill="none" />
+      <g transform="translate(40 92) rotate(132) scale(0.76)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <circle cx="19" cy="81" r="6" fill="var(--mint)"/>
+      <circle cx="28" cy="76" r="6" fill="var(--mint)"/>
+      <circle cx="37" cy="77" r="6" fill="var(--mint)"/>
+      <circle cx="46" cy="81" r="6" fill="var(--mint)"/>
+      <circle cx="55" cy="78" r="8" fill="var(--sun)"/>
+      <circle cx="58" cy="77" r="1.5" fill="currentColor" stroke="none"/>
+      <path d="M53 70L50 64M58 70L62 65" fill="none" />
+      <g transform="translate(168 60) rotate(22) scale(1)">
+        <path d="M0 1C-28-42-32 7-13 2C-26 24-1 26 0 5C1 26 26 24 13 2C32 7 28-42 0 1Z" fill="var(--mint)" />
+        <path d="M0-4L-5-12M0-4L5-12M0-3V10" fill="none" />
+        <circle cx="-13" cy="-6" r="4" fill="var(--sun)"/>
+        <circle cx="13" cy="-6" r="4" fill="var(--sun)"/>
+      </g>
+      <path d="M169 79Q182 105 154 97T133 104" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+      <path transform="translate(40 40) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(175 25) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="53" cy="30" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="163" cy="34" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="chemistry-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g fill="var(--mint)" stroke-width="1.2">
+        <circle cx="52" cy="66" r="25" opacity=".45"/>
+        <circle cx="164" cy="85" r="18" opacity=".4"/>
+      </g>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+    <path d="M89.6 74.5H120.4L132.75 89.7Q132.75 92.75 126.6 92.75H83.4Q77.25 92.75 77.25 89.7Z" fill="var(--mint)"/>
+  </symbol>
+  <symbol id="chemistry-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g fill="var(--paper)">
+        <circle cx="103" cy="26" r="4"/>
+        <circle cx="115" cy="17" r="6.2"/>
+        <circle cx="95" cy="13" r="2.7"/>
+        <circle cx="98" cy="83.5" r="3.4"/>
+        <circle cx="108" cy="79.2" r="1.85"/>
+        <path d="M18 56L36 72L56 50M152 69L171 86L189 65" stroke-width="2.5"/>
+        <circle cx="17" cy="55" r="5.5" fill="var(--sun)"/>
+        <circle cx="36" cy="72" r="10" fill="var(--mint)"/>
+        <circle cx="56" cy="50" r="6.5"/>
+        <circle cx="152" cy="69" r="5"/>
+        <circle cx="171" cy="86" r="8.5" fill="var(--sun)"/>
+        <circle cx="189" cy="65" r="7.3" fill="var(--mint)"/>
+      </g>
+      <path d="M31 70q1-3 4-3m132 18q0-2 3-3" stroke="var(--paper)" stroke-width="2"/>
+      <path transform="translate(38 28) scale(0.93)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(61 98) scale(0.65)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(171 34) scale(1.02)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="151" cy="46" r="3.1" fill="var(--ink)" stroke="none"/>
+      <circle cx="24" cy="98" r="2.4" fill="var(--sun)" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="cities-of-the-world-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="cities-of-the-world-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M14 103H63M31 103V43Q32 28 47 36L51 41M36 103L32 87L26 103Z" fill="var(--sky)" />
+      <path d="M38 43H59L54 56H43Z" fill="var(--sun)" />
+      <path d="M25 63H60V75H25Z" fill="var(--paper)" />
+      <path d="M34 69H51M46 66L51 69L46 72" fill="none" />
+      <rect x="150" y="68" width="40" height="33" rx="1" fill="var(--paper)"/>
+      <rect x="156" y="77" width="12" height="24" rx="0" fill="var(--sky)"/>
+      <rect x="173" y="78" width="11" height="12" rx="1" fill="var(--mint)"/>
+      <g transform="translate(150 60) rotate(0) scale(1)">
+        <path d="M0 0H8V10Q4 18 0 10Z" fill="var(--sun)" />
+      </g>
+      <g transform="translate(158 60) rotate(0) scale(1)">
+        <path d="M0 0H8V10Q4 18 0 10Z" fill="var(--paper)" />
+      </g>
+      <g transform="translate(166 60) rotate(0) scale(1)">
+        <path d="M0 0H8V10Q4 18 0 10Z" fill="var(--sun)" />
+      </g>
+      <g transform="translate(174 60) rotate(0) scale(1)">
+        <path d="M0 0H8V10Q4 18 0 10Z" fill="var(--paper)" />
+      </g>
+      <g transform="translate(182 60) rotate(0) scale(1)">
+        <path d="M0 0H8V10Q4 18 0 10Z" fill="var(--sun)" />
+      </g>
+      <path d="M144 101H198" fill="none" />
+      <g transform="translate(157 37) rotate(0) scale(0.88)">
+        <path d="M-11 0Q-5-1 0 6Q4 0 11 0M9-11Q13-11 16-7Q19-12 24-12" fill="none" />
+      </g>
+      <path transform="translate(78 26) scale(0.59)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+    </g>
+  </symbol>
+  <symbol id="computing-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M10 55L26 39H61M33 102H58L68 92H85M142 87H198M145 92H198" fill="none" stroke-width="1.25" opacity=".68"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="computing-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(36 72) rotate(-9) scale(1)">
+        <rect x="-15" y="-15" width="30" height="30" rx="3" fill="var(--mint)"/>
+        <rect x="-8" y="-8" width="16" height="16" rx="2" fill="var(--paper)"/>
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <path d="M-8-15V-21M0-15V-21M8-15V-21" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(90) scale(1)">
+          <path d="M-8-15V-21M0-15V-21M8-15V-21" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(180) scale(1)">
+          <path d="M-8-15V-21M0-15V-21M8-15V-21" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(270) scale(1)">
+          <path d="M-8-15V-21M0-15V-21M8-15V-21" fill="none" />
+        </g>
+      </g>
+      <g transform="translate(172 81) rotate(14) scale(1)">
+        <rect x="-13" y="-20" width="26" height="40" rx="13" fill="var(--sky)"/>
+        <path d="M-13-3H13M0-20V-3" fill="none" />
+        <rect x="-2" y="-14" width="4" height="8" rx="2" fill="var(--sun)"/>
+      </g>
+      <path d="M177 62C205 22 141 21 156 41Q166 53 147 55" fill="none" />
+      <path transform="translate(47 32) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(147 102) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="60" cy="22" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="135" cy="111" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="daily-gratitude-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="daily-gratitude-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(44 102) rotate(-12) scale(0.82)">
+        <path d="M0 0Q-12-19 0-48" fill="none" />
+        <g transform="translate(-4 -10) rotate(44) scale(0.72)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-5 -15) rotate(-49) scale(0.72)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-5 -29) rotate(25) scale(0.7)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-3 -35) rotate(-37) scale(0.64)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+      </g>
+      <g transform="translate(159 102) rotate(33) scale(0.71)">
+        <path d="M0 0Q-12-19 0-48" fill="none" />
+        <g transform="translate(-4 -10) rotate(44) scale(0.72)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-5 -15) rotate(-49) scale(0.72)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-5 -29) rotate(25) scale(0.7)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-3 -35) rotate(-37) scale(0.64)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+      </g>
+      <path d="M15 103Q39 97 64 103M142 103Q164 98 191 103" fill="none" />
+      <g transform="translate(41 36) rotate(0) scale(0.72)">
+        <path d="M-24 6Q-26-3-15-3C-11-19 8-19 12-6Q23-7 24 6Z" fill="var(--sky)" />
+        <path d="M-16 11h20m4 0h4" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <path d="M23 48L20 54M34 49L31 55M44 49L41 55" fill="none" stroke-width="1.25" opacity=".68"/>
+      <circle cx="174" cy="43" r="11" fill="var(--sun)"/>
+      <g transform="translate(174 43) rotate(0) scale(1.1)">
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(45) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(90) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(135) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(180) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(225) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(270) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(315) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+      </g>
+      <g transform="translate(150 66) rotate(0) scale(0.53)">
+        <path d="M0 10L-9 1C-16-8-5-13 0-6C6-13 16-7 9 1Z" fill="var(--sun)" />
+      </g>
+    </g>
+  </symbol>
+  <symbol id="daily-page-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="daily-page-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="38" cy="67" r="12" fill="var(--sun)"/>
+      <g transform="translate(38 67) rotate(0) scale(1)">
+        <path d="M0-17V-21" fill="none" />
+      </g>
+      <g transform="translate(38 67) rotate(45) scale(1)">
+        <path d="M0-17V-21" fill="none" />
+      </g>
+      <g transform="translate(38 67) rotate(90) scale(1)">
+        <path d="M0-17V-21" fill="none" />
+      </g>
+      <g transform="translate(38 67) rotate(135) scale(1)">
+        <path d="M0-17V-21" fill="none" />
+      </g>
+      <g transform="translate(38 67) rotate(180) scale(1)">
+        <path d="M0-17V-21" fill="none" />
+      </g>
+      <g transform="translate(38 67) rotate(225) scale(1)">
+        <path d="M0-17V-21" fill="none" />
+      </g>
+      <g transform="translate(38 67) rotate(270) scale(1)">
+        <path d="M0-17V-21" fill="none" />
+      </g>
+      <g transform="translate(38 67) rotate(315) scale(1)">
+        <path d="M0-17V-21" fill="none" />
+      </g>
+      <path d="M10 73H61M21 81H46M32 88H52" fill="var(--paper)" />
+      <g transform="translate(172 68) rotate(29) scale(1.14)">
+        <path d="M-5-24Q0-29 5-24V17L0 28L-5 17Z" fill="var(--sun)" />
+        <path d="M-5 17H5L0 28Z" fill="var(--paper)" />
+        <path d="M-5-18H5M0 17V-17M-1 25H1" fill="none" />
+      </g>
+      <path d="M157 97C142 108 119 92 129 100S161 108 174 104" fill="none" />
+      <path transform="translate(49 28) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(190 96) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="62" cy="18" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="178" cy="105" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="design-and-industry-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 82Q17 37 69 49T152 53Q193 34 200 84Q186 103 136 94T11 82" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="design-and-industry-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(32 80) rotate(-4) scale(0.99)">
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <g transform="translate(0 0) rotate(0) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(45) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(90) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(135) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(180) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(225) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(270) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(315) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <circle cx="0" cy="0" r="16" fill="var(--mint)"/>
+          <circle cx="0" cy="0" r="7" fill="var(--paper)"/>
+        </g>
+      </g>
+      <g transform="translate(52 54) rotate(18) scale(0.65)">
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <g transform="translate(0 0) rotate(0) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(45) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(90) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(135) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(180) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(225) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(270) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <g transform="translate(0 0) rotate(315) scale(1)">
+            <rect x="-4" y="-21" width="8" height="9" rx="1" fill="var(--mint)"/>
+          </g>
+          <circle cx="0" cy="0" r="16" fill="var(--mint)"/>
+          <circle cx="0" cy="0" r="7" fill="var(--paper)"/>
+        </g>
+      </g>
+      <g transform="translate(168 74) rotate(18) scale(1)">
+        <rect x="-8" y="-28" width="16" height="56" rx="1" fill="var(--sun)"/>
+        <path d="M-8 -24h8" fill="none" />
+        <path d="M-8 -18h4" fill="none" />
+        <path d="M-8 -12h8" fill="none" />
+        <path d="M-8 -6h4" fill="none" />
+        <path d="M-8 0h8" fill="none" />
+        <path d="M-8 6h4" fill="none" />
+        <path d="M-8 12h8" fill="none" />
+        <path d="M-8 18h4" fill="none" />
+        <path d="M-8 24h8" fill="none" />
+      </g>
+      <g transform="translate(181 79) rotate(24) scale(0.78)">
+        <path d="M-5-24Q0-29 5-24V17L0 28L-5 17Z" fill="var(--sun)" />
+        <path d="M-5 17H5L0 28Z" fill="var(--paper)" />
+        <path d="M-5-18H5M0 17V-17M-1 25H1" fill="none" />
+      </g>
+      <path d="M16 106H58M148 106H191" fill="none" stroke-width="1.25" opacity=".68"/>
+      <path transform="translate(25 34) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(164 32) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="38" cy="24" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="152" cy="41" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="dominican-republic-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 91Q37 80 78 95T142 94Q167 86 202 96M20 99Q37 90 76 104T141 103Q169 96 189 102" fill="none" opacity=".62"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="dominican-republic-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(38 78) rotate(-7) scale(1)">
+        <path d="M-13-12L-22-36M-12-14V-20H8V-14" fill="none" />
+        <rect x="-21" y="-13" width="42" height="28" rx="4" fill="var(--mint)"/>
+        <circle cx="-8" cy="1" r="9" fill="var(--paper)"/>
+        <path d="M6-6H15M6-1H15" fill="none" />
+        <circle cx="10" cy="7" r="3" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(51 49) rotate(6) scale(0.92)" stroke-width="2.2">
+        <ellipse cx="0" cy="0" rx="4.7" ry="3.1" transform="rotate(-18)" fill="var(--lilac)"/>
+        <path d="M4-1V-19Q13-13 10-9"/>
+      </g>
+      <g transform="translate(171 69) rotate(0) scale(1)">
+        <rect x="-11" y="-21" width="22" height="42" rx="1" fill="var(--sky)"/>
+        <path d="M0-21V21M-11 0H11" fill="none" />
+        <path d="M-11-21L-22-15V26L-11 21ZM11-21L22-15V26L11 21Z" fill="var(--mint)" />
+        <g transform="translate(0 -9) rotate(0) scale(1)">
+          <path d="M-19 0L-15-2M15-2L19 0" fill="none" />
+        </g>
+        <g transform="translate(0 -1) rotate(0) scale(1)">
+          <path d="M-19 0L-15-2M15-2L19 0" fill="none" />
+        </g>
+        <g transform="translate(0 7) rotate(0) scale(1)">
+          <path d="M-19 0L-15-2M15-2L19 0" fill="none" />
+        </g>
+        <g transform="translate(0 15) rotate(0) scale(1)">
+          <path d="M-19 0L-15-2M15-2L19 0" fill="none" />
+        </g>
+      </g>
+      <g transform="translate(48 102) rotate(0) scale(0.82)">
+        <path d="M-24 0Q-18-6-12 0T0 0T12 0T24 0" fill="none" />
+        <path d="M-14 9Q-8 3-2 9T10 9" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(166 102) rotate(0) scale(0.88)">
+        <path d="M-24 0Q-18-6-12 0T0 0T12 0T24 0" fill="none" />
+        <path d="M-14 9Q-8 3-2 9T10 9" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <path transform="translate(68 33) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(160 29) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="81" cy="23" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="148" cy="38" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="dreamscapes-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M16 72Q29 66 46 47T78 23M30 76Q40 71 57 51" opacity=".25"/>
+      <path d="M41 77H15Q7 71 16 66Q18 58 27 60Q35 48 43 62Q56 63 52 74Z" fill="var(--lilac)" stroke="none" opacity=".6"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="dreamscapes-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g fill="var(--lilac)" stroke-width="1.65">
+        <path d="M133 96Q128 83 142 83C142 63 165 61 171 79Q183 75 186 87Q201 86 199 97Z"/>
+        <path d="M18 106Q12 96 25 93Q26 82 38 82C42 64 65 63 71 85Q83 82 85 94Q102 92 99 106Z"/>
+      </g>
+      <path d="M37 84q8-1 11 4m117-3q1-5 7-6M31 113h36m82-10h28m6 0h4" opacity=".6"/>
+      <path d="M14 50Q19 38 45 32M22 51Q29 43 44 40" opacity=".48"/>
+      <path transform="translate(50 33) scale(1.13)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(157 23) scale(0.75)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(180 43) scale(1.18)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(112 105) scale(0.56)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="136" cy="14" r="2.2" fill="var(--sun)" stroke="none"/>
+      <circle cx="165" cy="51" r="2.7" fill="var(--ink)" stroke="none"/>
+      <circle cx="25" cy="62" r="1.6" fill="var(--sun)" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="earth-science-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 91Q37 80 78 95T142 94Q167 86 202 96M20 99Q37 90 76 104T141 103Q169 96 189 102" fill="none" opacity=".62"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="earth-science-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(40 45) rotate(0) scale(0.9)">
+        <path d="M-24 6Q-26-3-15-3C-11-19 8-19 12-6Q23-7 24 6Z" fill="var(--sky)" />
+        <path d="M-16 11h20m4 0h4" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <path d="M24 59L20 68M36 59L32 68M48 59L44 68" fill="none" />
+      <g transform="translate(36 85) rotate(0) scale(0.97)">
+        <path d="M-24 0Q-18-6-12 0T0 0T12 0T24 0" fill="none" />
+        <path d="M-14 9Q-8 3-2 9T10 9" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <path d="M144 94V62L165 42L196 53V95L173 89Z" fill="var(--sun)" />
+      <path d="M144 70L164 59L196 68V83L168 75L144 83Z" fill="var(--mint)" />
+      <g transform="translate(170 77) rotate(0) scale(1)">
+        <circle cx="0" cy="0" r="14" fill="var(--paper)"/>
+        <path d="M-3 11C17 10 10-15-3-10S-10 9 0 6S4-4 0-3Q-3-3-2 1" fill="none" />
+      </g>
+      <path transform="translate(62 29) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(154 30) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="75" cy="19" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="142" cy="39" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="film-and-theatre-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M18 77Q18 104 52 96T104 100Q138 107 156 92L157 103Q130 119 94 109T51 107Q15 113 12 79Z" fill="var(--paper)" />
+      <path d="M17 85Q21 107 49 102T103 105Q138 113 156 98" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="film-and-theatre-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(36 73) rotate(-12) scale(1)">
+        <circle cx="0" cy="0" r="19" fill="var(--lilac)"/>
+        <circle cx="0" cy="0" r="2" fill="var(--paper)"/>
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <circle cx="0" cy="-11" r="4" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(72) scale(1)">
+          <circle cx="0" cy="-11" r="4" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(144) scale(1)">
+          <circle cx="0" cy="-11" r="4" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(216) scale(1)">
+          <circle cx="0" cy="-11" r="4" fill="var(--paper)"/>
+        </g>
+        <g transform="translate(0 0) rotate(288) scale(1)">
+          <circle cx="0" cy="-11" r="4" fill="var(--paper)"/>
+        </g>
+      </g>
+      <g transform="translate(170 65) rotate(28) scale(1)">
+        <path d="M-13-23H13V-5Q5 0 13 5V23H-13V5Q-5 0-13-5Z" fill="var(--lilac)" />
+        <path transform="translate(0 -10) scale(0.82)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+        <path d="M-11 8H11M-6 15H6" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <path transform="translate(43 33) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(165 103) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="56" cy="23" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="153" cy="112" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="food-stories-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="food-stories-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 78H61Q59 96 41 98H30Q14 95 11 78Z" fill="var(--mint)" />
+      <path d="M24 98H48M16 85H57M26 70C15 59 35 58 25 47M39 68C30 61 47 56 39 50" fill="none" />
+      <g transform="translate(166 89) rotate(40) scale(0.87)">
+        <path d="M0 0Q-12-19 0-48" fill="none" />
+        <g transform="translate(-4 -10) rotate(44) scale(0.72)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-5 -15) rotate(-49) scale(0.72)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-5 -29) rotate(25) scale(0.7)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-3 -35) rotate(-37) scale(0.64)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+      </g>
+      <path d="M166 70C139 60 140 100 167 97C191 99 193 62 166 70Z" fill="var(--sun)" />
+      <path d="M166 70L154 64L164 65L168 58L170 66L180 63L168 73Z" fill="var(--leaf)" />
+      <path d="M152 79Q154 75 158 75M12 103H61M141 103H192" fill="none" stroke-width="1.25" opacity=".68"/>
+      <path transform="translate(54 35) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(153 38) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="67" cy="25" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="141" cy="47" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="found-worlds-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="found-worlds-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(36 73) rotate(-12) scale(1)">
+        <path d="M-13-10H13L10 16H-10Z" fill="var(--sun)" />
+        <path d="M-15-10L-6-20H6L15-10ZM-10 16H10L14 21H-14Z" fill="var(--mint)" />
+        <circle cx="0" cy="-24" r="5" fill="var(--paper)"/>
+        <path d="M-8-10L-6 16M8-10L6 16" fill="none" />
+      </g>
+      <path d="M155 94V62A16 16 0 0 1 187 62V94Z" fill="var(--sun)" />
+      <path d="M155 94V62Q155 49 169 46V106Z" fill="var(--mint)" />
+      <circle cx="164" cy="79" r="2" fill="var(--paper)"/>
+      <path d="M143 94H155M170 94H195" fill="none" />
+      <path d="M177 95Q112 110 146 116Q151 119 112 120" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+      <path transform="translate(46 33) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(163 26) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="59" cy="23" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="151" cy="35" r="2" fill="currentColor" stroke="none"/>
+      <g transform="translate(187 94) rotate(30) scale(0.74)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="game-design-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M18 90C4 62 21 35 61 48S169 84 193 41" stroke-dasharray="3 5" opacity=".43"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="game-design-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M26 99C29 118 79 114 81 106C84 94 49 108 52 91S71 89 81 90" stroke-width="2" stroke-dasharray="4 5"/>
+      <g transform="translate(31 87)">
+        <path d="M-14 8Q-11 3-9 2Q-3-3-5-14H5Q3-3 9 2Q12 3 14 8Z" fill="var(--mint)"/>
+        <rect x="-15" y="7" width="30" height="5" rx="2.5" fill="var(--leaf)"/>
+        <circle cy="-20" r="9" fill="var(--mint)"/>
+        <path d="M-4-22q1-3 4-3" stroke="var(--paper)"/>
+      </g>
+      <g transform="translate(175 87) rotate(12)">
+        <path d="M-12-14H12Q20-14 22-4L25 11C26 18 20 20 15 15L8 8H-8L-15 15C-20 20-26 18-25 11L-22-4Q-20-14-12-14Z" fill="var(--paper)" stroke-width="2.4"/>
+        <path d="M-17-3h11m-5.5-5.5v11" stroke-width="3.5"/>
+        <circle cx="8" cy="0" r="2.8" fill="currentColor" stroke="none"/>
+        <circle cx="15" cy="-6" r="2.8" fill="currentColor" stroke="none"/>
+      </g>
+      <path d="M157 63l-5-5M174 62l2-8M190 68l6-5" opacity=".72"/>
+      <path transform="translate(41 29) scale(0.93)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(160 32) scale(1.02)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(142 105) scale(0.66)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="60" cy="46" r="2.2" fill="var(--sun)" stroke="none"/>
+      <circle cx="185" cy="29" r="2.1" fill="var(--sun)" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="games-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 82Q17 37 69 49T152 53Q193 34 200 84Q186 103 136 94T11 82" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="games-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(34 79) rotate(-19) scale(1)">
+        <rect x="-14" y="-20" width="28" height="40" rx="3" fill="var(--mint)"/>
+        <path d="M0-10L8 0L0 10L-8 0Z" fill="var(--sun)" />
+      </g>
+      <g transform="translate(49 78) rotate(8) scale(1)">
+        <rect x="-14" y="-20" width="28" height="40" rx="3" fill="var(--paper)"/>
+        <g transform="translate(0 0) rotate(0) scale(0.72)">
+          <path d="M0 10L-9 1C-16-8-5-13 0-6C6-13 16-7 9 1Z" fill="var(--sun)" />
+        </g>
+        <g transform="translate(-8 -14) rotate(0) scale(0.22)">
+          <path d="M0 10L-9 1C-16-8-5-13 0-6C6-13 16-7 9 1Z" fill="var(--sun)" />
+        </g>
+      </g>
+      <g transform="translate(170 68) rotate(0) scale(1)">
+        <path d="M0 16H-5V11H-10V6H-15V1H-20V-12H-15V-17H-5V-12H5V-17H15V-12H20V1H15V6H10V11H5V16Z" fill="var(--mint)" />
+        <path d="M-14-6V-11H-9" fill="none" />
+      </g>
+      <rect x="154" y="93" width="6" height="6" rx="0" fill="var(--sun)"/>
+      <rect x="166" y="93" width="6" height="6" rx="0" fill="var(--sun)"/>
+      <rect x="178" y="93" width="6" height="6" rx="0" fill="var(--paper)"/>
+      <path transform="translate(39 36) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(164 29) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="52" cy="26" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="152" cy="38" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="geography-and-travel-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 56Q42 3 102 55T194 39M23 93Q51 118 80 95T186 100" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="geography-and-travel-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(38 75) rotate(-14) scale(1)">
+        <path d="M-21-16L-7-21L7-16L21-21V16L7 21L-7 16L-21 21Z" fill="var(--mint)" />
+        <path d="M-7-21V16M7-16V21" fill="none" />
+        <path d="M-17 9C-16-11 7 13 13-8" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+        <circle cx="13" cy="-8" r="3" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(171 75) rotate(24) scale(1)">
+        <circle cx="0" cy="-24" r="4" fill="var(--paper)"/>
+        <circle cx="0" cy="0" r="20" fill="var(--sky)"/>
+        <circle cx="0" cy="0" r="16" fill="var(--paper)"/>
+        <path d="M0-14L5 0L0 13L-5 0Z" fill="var(--paper)" />
+        <path d="M0-14L5 0H-5Z" fill="var(--sun)" />
+      </g>
+      <path transform="translate(40 36) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(166 32) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="53" cy="26" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="154" cy="41" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="history-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 82Q17 37 69 49T152 53Q193 34 200 84Q186 103 136 94T11 82" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="history-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(39 74) rotate(-15) scale(1)">
+        <path d="M-17-22H14V22H-13Q-23 18-17 12Z" fill="var(--paper)" />
+        <path d="M-18-14Q-26-14-22-22H10Q17-22 14-14ZM-14 22Q-6 22-9 14H19Q22 22 14 22Z" fill="var(--sun)" />
+        <path d="M-10-7H6M-10-1H3M-10 5H7" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(170 75) rotate(0) scale(1)">
+        <path d="M-8-15C-29-31-22 4-11 6M8-15C29-31 22 4 11 6" fill="none" />
+        <path d="M-10-26H10Q5-14 14-9Q22-1 7 19L10 24H-10L-7 19Q-22-1-14-9Q-5-14-10-26Z" fill="var(--mint)" />
+        <path d="M-15-7H15L14 5H-14Z" fill="var(--paper)" />
+        <path d="M-14 1L-8-4L0 2L7-4L14 1M-11-26H11" fill="none" />
+      </g>
+      <path d="M12 105H63M146 105H196" fill="none" stroke-width="1.25" opacity=".68"/>
+      <path transform="translate(31 35) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(146 38) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="44" cy="25" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="134" cy="47" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="home-and-garden-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g stroke="none" fill="var(--wash)">
+        <path d="M9 96Q18 56 51 54T89 96ZM128 95Q138 46 178 73T200 95Z"/>
+      </g>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="home-and-garden-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M55 111Q28 79 41 48M150 109Q178 93 175 68M16 111H70M144 111H191" stroke-width="2"/>
+      <g transform="translate(41 89) rotate(-54) scale(0.99)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(39 78) rotate(38) scale(0.94)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(38 67) rotate(-45) scale(0.81)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(47 99) rotate(42) scale(0.69)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(173 84) rotate(44) scale(0.9)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(175 77) rotate(-43) scale(0.84)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(42 39)" fill="var(--paper)">
+        <path d="M-4-4C-12-17 8-19 4-6C17-15 20 4 7 2C19 14-2 20 0 7C-9 21-20 2-7 2C-22-1-10-17-4-4Z"/>
+        <circle r="4.4" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(156 101)">
+        <path d="M10-4C28-17 25 3 12 3M-11-5L-20-15L-24-12L-11 6" fill="var(--mint)"/>
+        <path d="M-12-8H11V8Q11 10 9 10H-10Q-12 10-12 8Z" fill="var(--mint)"/>
+        <path d="M-5-8C-8-20 11-21 9-8M-20-17l-6 6"/>
+      </g>
+      <path transform="translate(162 31) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(183 48) scale(0.53)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="65" cy="23" r="2.45" fill="var(--sun)" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="inside-daily-page-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M13 67Q7 113 63 96T179 106Q204 99 195 65" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="inside-daily-page-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(40 77) rotate(-12) scale(1)">
+        <rect x="-17" y="-19" width="34" height="38" rx="3" fill="var(--sky)"/>
+        <circle cx="0" cy="-19" r="4" fill="var(--sun)"/>
+        <path d="M-10-7H8M-10 0H10M-10 7H1" fill="none" />
+      </g>
+      <g transform="translate(146 57) rotate(0) scale(1)">
+        <path d="M0 0h11M-2-6l8-5M-2 6l8 5" fill="none" />
+      </g>
+      <g transform="translate(172 86) rotate(5) scale(1)">
+        <path d="M-18-5Q-18-14-9-14H10Q19-14 19-5V5Q19 12 11 12H2L-8 20L-7 12H-11Q-18 12-18 5Z" fill="var(--paper)" />
+        <circle cx="-8" cy="0" r="2.2" fill="currentColor" stroke="none"/>
+        <circle cx="0" cy="0" r="2.2" fill="currentColor" stroke="none"/>
+        <circle cx="8" cy="0" r="2.2" fill="currentColor" stroke="none"/>
+      </g>
+      <path transform="translate(35 36) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(174 33) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="48" cy="26" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="162" cy="42" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="iraq-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 91Q37 80 78 95T142 94Q167 86 202 96M20 99Q37 90 76 104T141 103Q169 96 189 102" fill="none" opacity=".62"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="iraq-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M22 93Q34 73 36 48L42 47Q41 78 32 92Z" fill="var(--sun)" />
+      <path d="M39 48Q18 30 11 53Q28 44 39 48Q9 46 16 71Q23 54 39 48Q62 47 63 68Q52 54 39 48Q54 36 64 43Q56 25 39 48Q23 32 31 25Z" fill="var(--mint)" />
+      <circle cx="42" cy="58" r="3" fill="var(--sun)"/>
+      <circle cx="48" cy="56" r="3" fill="var(--sun)"/>
+      <path d="M147 74Q171 91 198 70Q189 98 158 91Z" fill="var(--sun)" />
+      <path d="M161 86L156 52M167 84L176 56" fill="none" />
+      <circle cx="180" cy="34" r="9" fill="var(--sun)"/>
+      <g transform="translate(180 34) rotate(0) scale(0.9)">
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(45) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(90) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(135) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(180) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(225) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(270) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(315) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+      </g>
+      <g transform="translate(34 98) rotate(0) scale(0.95)">
+        <path d="M-24 0Q-18-6-12 0T0 0T12 0T24 0" fill="none" />
+        <path d="M-14 9Q-8 3-2 9T10 9" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(174 99) rotate(0) scale(0.9)">
+        <path d="M-24 0Q-18-6-12 0T0 0T12 0T24 0" fill="none" />
+        <path d="M-14 9Q-8 3-2 9T10 9" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="korn-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 82Q17 37 69 49T152 53Q193 34 200 84Q186 103 136 94T11 82" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="korn-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(36 75) rotate(28) scale(1)">
+        <circle cx="0" cy="-15" r="14" fill="var(--lilac)"/>
+        <path d="M-8-3L-5 22H5L8-3Z" fill="var(--paper)" />
+        <path d="M-13-15H13M-5 16H5" fill="none" />
+        <path d="M-8-20H8M-8-10H8" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <path d="M21 95C13 113 52 117 62 101S31 102 54 108Q69 114 81 105" fill="none" />
+      <g transform="translate(172 71) rotate(8) scale(1)">
+        <rect x="-16" y="-26" width="32" height="52" rx="4" fill="var(--lilac)"/>
+        <circle cx="0" cy="-14" r="6" fill="var(--paper)"/>
+        <circle cx="0" cy="9" r="11" fill="var(--paper)"/>
+        <circle cx="0" cy="9" r="4" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(191 51) rotate(-20) scale(1)">
+        <path d="M0 0h11M-2-6l8-5M-2 6l8 5" fill="none" />
+      </g>
+      <path transform="translate(48 28) scale(1)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(146 97) scale(0.64)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+    </g>
+  </symbol>
+  <symbol id="languages-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 82Q17 37 69 49T152 53Q193 34 200 84Q186 103 136 94T11 82" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="languages-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(36 65) rotate(-10) scale(1)">
+        <path d="M-18-5Q-18-14-9-14H10Q19-14 19-5V5Q19 12 11 12H2L-8 20L-7 12H-11Q-18 12-18 5Z" fill="var(--mint)" />
+        <path d="M-10 5V-1Q-10-6-4-6M-10 0H-4V6H-10ZM2 5V-1Q2-6 8-6M2 0H8V6H2Z" fill="currentColor" />
+      </g>
+      <g transform="translate(173 71) rotate(9) scale(1)">
+        <path d="M-18-5Q-18-14-9-14H10Q19-14 19-5V5Q19 12 11 12H2L-8 20L-7 12H-11Q-18 12-18 5Z" fill="var(--lilac)" />
+        <circle cx="-8" cy="0" r="2.2" fill="currentColor" stroke="none"/>
+        <circle cx="0" cy="0" r="2.2" fill="currentColor" stroke="none"/>
+        <circle cx="8" cy="0" r="2.2" fill="currentColor" stroke="none"/>
+      </g>
+      <path d="M26 36Q43 19 64 34L54 35M64 34L61 25M184 97Q164 112 145 97L154 96M145 97L149 106" fill="none" />
+      <path transform="translate(48 102) scale(0.82)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(169 33) scale(0.84)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+    </g>
+  </symbol>
+  <symbol id="letters-unsent-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M17 83C-8 42 50 5 104 32S174 86 197 67" stroke-width="1.35" stroke-dasharray="3 5" opacity=".62"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="letters-unsent-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(26 63) rotate(-14)">
+        <path d="M0 0H27L36 10V45H0Z" fill="var(--paper)"/>
+        <path d="M27 0V10H36" fill="var(--lilac)"/>
+        <path d="M7 12h12M7 19h22M7 26h16" opacity=".62" stroke-width="1.3"/>
+      </g>
+      <path d="M27 101C42 87 54 81 51 87S33 109 43 101S51 97 52 99S59 92 60 97S63 95 72 98C84 102 72 106 68 103" stroke-width="1.65"/>
+      <path d="M72 104C103 122 158 103 153 89C146 72 127 98 161 85Q185 77 179 49" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <g transform="translate(141 17) rotate(-6)">
+        <path d="M0 15L50 2L31 37L22 24L12 30L13 21Z" fill="var(--paper)"/>
+        <path d="M12 30L13 21L50 2L21 24Z" fill="var(--sun)"/>
+        <path d="M21 24L31 37L50 2Z" fill="var(--lilac)"/>
+      </g>
+      <path transform="translate(44 35) scale(0.9)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(68 17) scale(0.48)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(174 100) scale(0.96)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="185" cy="91" r="2.1" fill="var(--ink)" stroke="none"/>
+      <circle cx="25" cy="51" r="2.35" fill="var(--sun)" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="literature-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M165 64L121 103H161Z" fill="var(--sun)" opacity=".22" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="literature-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(36 94) rotate(0) scale(1)">
+        <path d="M18-6H-13Q-22 0-13 6H18Q14 0 18-6Z" fill="var(--paper)" />
+        <path d="M18-6H-13Q-22 0-13 6H-4V-6Z" fill="var(--lilac)" />
+        <path d="M1 0H13" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(43 81) rotate(0) scale(1)">
+        <path d="M18-6H-13Q-22 0-13 6H18Q14 0 18-6Z" fill="var(--paper)" />
+        <path d="M18-6H-13Q-22 0-13 6H-4V-6Z" fill="var(--mint)" />
+        <path d="M1 0H13" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(38 68) rotate(-5) scale(1)">
+        <path d="M18-6H-13Q-22 0-13 6H18Q14 0 18-6Z" fill="var(--paper)" />
+        <path d="M18-6H-13Q-22 0-13 6H-4V-6Z" fill="var(--sun)" />
+        <path d="M1 0H13" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <path d="M113 43L113 66L119 61L125 66V41Z" fill="var(--sun)" />
+      <g transform="translate(170 75) rotate(0) scale(1)">
+        <path d="M1 22L14-3L0-22M-9 24H13" fill="none" />
+        <circle cx="14" cy="-3" r="3" fill="var(--paper)"/>
+        <circle cx="-12" cy="-7" r="6" fill="var(--sun)"/>
+        <path d="M-19-24L-4-31L4-11L-23 0Z" fill="var(--lilac)" />
+      </g>
+      <path transform="translate(43 36) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(145 98) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="56" cy="26" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="133" cy="107" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="making-and-repair-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="making-and-repair-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(39 68) rotate(-32) scale(1)">
+        <rect x="-11" y="-19" width="22" height="8" rx="2" fill="var(--sky)"/>
+        <rect x="-5" y="-11" width="10" height="30" rx="1" fill="var(--paper)"/>
+        <path d="M-6 -5l12-5" fill="none" />
+        <path d="M-6 1l12-5" fill="none" />
+        <path d="M-6 7l12-5" fill="none" />
+        <path d="M-6 13l12-5" fill="none" />
+      </g>
+      <g transform="translate(166 65) rotate(28) scale(1)">
+        <rect x="-7" y="-31" width="14" height="28" rx="5" fill="var(--sun)"/>
+        <path d="M-3-3V20L-5 28H5L3 20V-3ZM0-26V-8" fill="var(--paper)" />
+      </g>
+      <path d="M139 94H195V106H139ZM16 94H57V106H16Z" fill="var(--mint)" />
+      <path d="M145 100H165M172 100H188M24 100H48" fill="none" stroke-width="1.25" opacity=".68"/>
+      <path d="M182 94L184 86L177 78M173 81L181 75" fill="none" />
+      <path transform="translate(54 34) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(147 37) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="67" cy="24" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="135" cy="46" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="making-music-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g opacity=".46" stroke-width="1.2">
+        <path transform="translate(0 0)" d="M11 58 Q28 93 70 61T135 50Q177 71 200 38"/>
+        <path transform="translate(0 6)" d="M11 58 Q28 93 70 61T135 50Q177 71 200 38"/>
+        <path transform="translate(0 12)" d="M11 58 Q28 93 70 61T135 50Q177 71 200 38"/>
+        <path transform="translate(0 18)" d="M11 58 Q28 93 70 61T135 50Q177 71 200 38"/>
+        <path transform="translate(0 24)" d="M11 58 Q28 93 70 61T135 50Q177 71 200 38"/>
+      </g>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="making-music-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(37 61) rotate(-13) scale(1.1)" stroke-width="2.2">
+        <ellipse cx="0" cy="0" rx="4.7" ry="3.1" transform="rotate(-18)" fill="var(--lilac)"/>
+        <path d="M4-1V-19Q13-13 10-9"/>
+      </g>
+      <g transform="translate(180 37) rotate(13) scale(0.8)" stroke-width="2.2">
+        <ellipse cx="0" cy="0" rx="4.7" ry="3.1" transform="rotate(-18)" fill="var(--lilac)"/>
+        <path d="M4-1V-19Q13-13 10-9"/>
+      </g>
+      <g transform="translate(155 91) rotate(9)" stroke-width="2.2">
+        <path d="M3 0V-18L23-25V-7M4-13L22-19"/>
+        <ellipse cx="-.4" cy=".6" rx="4.6" ry="3.4" transform="rotate(-22)" fill="var(--lilac)"/>
+        <ellipse cx="19.6" cy="-6" rx="4.6" ry="3.4" transform="rotate(-22 19.6 -6)" fill="var(--lilac)"/>
+      </g>
+      <g transform="translate(46 103) rotate(-23)">
+        <path d="M-8-6C-5-12 7-11 9-6Q12-1 2 12Q0 14-3 10Q-12-1-8-6Z" fill="var(--sun)"/>
+        <path d="M-4-4q2-2 5-2" stroke-width="1.2"/>
+      </g>
+      <path d="M60 95Q85 114 118 91T168 76" stroke-dasharray="3 5" opacity=".48" stroke-width="1.2"/>
+      <path transform="translate(57 25) scale(0.88)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(144 18) scale(0.53)" fill="var(--ink)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(141 108) scale(0.91)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="187" cy="78" r="2.5" fill="var(--sun)" stroke="none"/>
+      <circle cx="22" cy="35" r="2" fill="var(--sun)" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="market-signals-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M10 87L46 56L67 71L141 48L184 58L199 31" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="market-signals-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(19 74) rotate(0) scale(1)">
+        <path d="M0-17V18" fill="none" />
+        <rect x="-3.5" y="-9" width="7" height="18" rx="1" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(31 55) rotate(0) scale(1)">
+        <path d="M0-17V18" fill="none" />
+        <rect x="-3.5" y="-9" width="7" height="18" rx="1" fill="var(--mint)"/>
+      </g>
+      <g transform="translate(43 67) rotate(0) scale(1)">
+        <path d="M0-17V18" fill="none" />
+        <rect x="-3.5" y="-9" width="7" height="18" rx="1" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(55 49) rotate(0) scale(1)">
+        <path d="M0-17V18" fill="none" />
+        <rect x="-3.5" y="-9" width="7" height="18" rx="1" fill="var(--mint)"/>
+      </g>
+      <g transform="translate(166 69) rotate(-40) scale(1)">
+        <rect x="-3" y="15" width="6" height="28" rx="3" fill="var(--sun)"/>
+        <circle cx="0" cy="0" r="18" fill="var(--paper)"/>
+        <circle cx="0" cy="0" r="13" fill="var(--sky)"/>
+        <path d="M-10 4L-4-3L1 3L9-6" fill="none" />
+      </g>
+      <path d="M12 98H61M142 98H162" fill="none" stroke-width="1.25" opacity=".68"/>
+      <path transform="translate(160 31) scale(1)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(54 105) scale(0.58)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+    </g>
+  </symbol>
+  <symbol id="mathematics-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M12 44H61M12 44V99" fill="none" stroke-width="1.25" opacity=".19"/>
+      <path d="M12 55H61M22 44V99" fill="none" stroke-width="1.25" opacity=".19"/>
+      <path d="M12 66H61M32 44V99" fill="none" stroke-width="1.25" opacity=".19"/>
+      <path d="M12 77H61M42 44V99" fill="none" stroke-width="1.25" opacity=".19"/>
+      <path d="M12 88H61M52 44V99" fill="none" stroke-width="1.25" opacity=".19"/>
+      <path d="M12 99H61M62 44V99" fill="none" stroke-width="1.25" opacity=".19"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="mathematics-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(39 77) rotate(-9) scale(1)">
+        <path d="M-20 17V-22L21 17Z" fill="var(--mint)" />
+        <path d="M-20 9H-12V17" fill="none" />
+        <circle cx="-20" cy="-22" r="3" fill="var(--sun)"/>
+        <circle cx="21" cy="17" r="3" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(170 65) rotate(11) scale(1)">
+        <path d="M0-14L-17 29L-12 26L1-8L14 27L18 30L1-14M0-25V-14M-12 9Q0 14 12 9" fill="var(--mint)" />
+        <circle cx="0" cy="-14" r="6" fill="var(--sun)"/>
+      </g>
+      <path d="M146 97Q169 87 193 95" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+      <path transform="translate(44 33) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(154 32) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="57" cy="23" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="142" cy="41" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="moments-of-joy-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 82Q17 37 69 49T152 53Q193 34 200 84Q186 103 136 94T11 82" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="moments-of-joy-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(37 56) rotate(-17) scale(1)">
+        <path d="M0 21C-24 2-18-19 0-19S24 2 0 21L3 26H-3Z" fill="var(--sun)" />
+        <path d="M0 26Q-14 38-3 50T-10 66" fill="none" />
+        <path d="M-9-5Q-10-10-4-12" fill="none" stroke="var(--paper)" stroke-width="3"/>
+      </g>
+      <g transform="translate(172 57) rotate(16) scale(0.85)">
+        <path d="M0 21C-24 2-18-19 0-19S24 2 0 21L3 26H-3Z" fill="var(--lilac)" />
+        <path d="M0 26Q-9 37 3 52T-10 66" fill="none" />
+      </g>
+      <g transform="translate(21 91) rotate(20) scale(1)">
+        <rect x="-2" y="-4" width="5" height="9" rx="1" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(58 38) rotate(95) scale(1)">
+        <rect x="-2" y="-4" width="5" height="9" rx="1" fill="var(--mint)"/>
+      </g>
+      <g transform="translate(152 77) rotate(170) scale(1)">
+        <rect x="-2" y="-4" width="5" height="9" rx="1" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(184 99) rotate(245) scale(1)">
+        <rect x="-2" y="-4" width="5" height="9" rx="1" fill="var(--mint)"/>
+      </g>
+      <g transform="translate(142 39) rotate(320) scale(1)">
+        <rect x="-2" y="-4" width="5" height="9" rx="1" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(65 103) rotate(395) scale(1)">
+        <rect x="-2" y="-4" width="5" height="9" rx="1" fill="var(--mint)"/>
+      </g>
+      <path transform="translate(26 26) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(176 28) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="39" cy="16" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="164" cy="37" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="money-and-life-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 82Q17 37 69 49T152 53Q193 34 200 84Q186 103 136 94T11 82" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="money-and-life-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="22" y="91" width="34" height="7" rx="3" fill="var(--sun)"/>
+      <rect x="26" y="84" width="34" height="7" rx="3" fill="var(--sun)"/>
+      <rect x="22" y="77" width="34" height="7" rx="3" fill="var(--sun)"/>
+      <g transform="translate(41 77) rotate(8) scale(0.82)">
+        <path d="M0 0Q-12-19 0-48" fill="none" />
+        <g transform="translate(-4 -10) rotate(44) scale(0.72)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-5 -15) rotate(-49) scale(0.72)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-5 -29) rotate(25) scale(0.7)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+        <g transform="translate(-3 -35) rotate(-37) scale(0.64)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+      </g>
+      <rect x="155" y="66" width="32" height="33" rx="7" fill="var(--sky)"/>
+      <rect x="154" y="61" width="34" height="6" rx="3" fill="var(--paper)"/>
+      <g transform="translate(171 84) rotate(0) scale(1)">
+        <circle cx="0" cy="0" r="13" fill="var(--sun)"/>
+        <circle cx="0" cy="0" r="8" fill="var(--sun)"/>
+        <path transform="translate(0 0) scale(0.52)" fill="var(--paper)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      </g>
+      <g transform="translate(171 41) rotate(0) scale(1)">
+        <circle cx="0" cy="0" r="13" fill="var(--sun)"/>
+        <circle cx="0" cy="0" r="8" fill="var(--sun)"/>
+        <path transform="translate(0 0) scale(0.52)" fill="var(--paper)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      </g>
+      <path d="M161 25V18M181 24V14M13 103H62M151 103H193" fill="none" stroke-width="1.25" opacity=".68"/>
+      <path transform="translate(60 40) scale(0.7)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(145 53) scale(0.62)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+    </g>
+  </symbol>
+  <symbol id="music-and-culture-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M9 80C14 130 93 103 121 79S175 24 198 52" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="music-and-culture-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(37 76) rotate(-20) scale(1)">
+        <circle cx="0" cy="0" r="21" fill="var(--lilac)"/>
+        <circle cx="0" cy="0" r="9" fill="var(--sun)"/>
+        <circle cx="0" cy="0" r="2" fill="var(--paper)"/>
+        <path d="M-16 0A16 16 0 0 1 0-16M-11 0A11 11 0 0 1 0-11M16 0A16 16 0 0 1 0 16" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(167 78) rotate(13) scale(1)">
+        <rect x="-23" y="-16" width="46" height="32" rx="3" fill="var(--paper)"/>
+        <rect x="-18" y="-11" width="36" height="17" rx="3" fill="var(--lilac)"/>
+        <circle cx="-9" cy="-2" r="4" fill="var(--paper)"/>
+        <circle cx="9" cy="-2" r="4" fill="var(--paper)"/>
+        <path d="M-5-2H5M-14 16L-10 10H10L14 16" fill="var(--sun)" />
+      </g>
+      <g transform="translate(165 42) rotate(12) scale(0.78)" stroke-width="2.2">
+        <ellipse cx="0" cy="0" rx="4.7" ry="3.1" transform="rotate(-18)" fill="var(--lilac)"/>
+        <path d="M4-1V-19Q13-13 10-9"/>
+      </g>
+      <path transform="translate(37 38) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(148 106) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="50" cy="28" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="136" cy="115" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="nature-chronicles-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M17 87Q16 76 25 77T33 60Q34 54 47 55T58 35Q67 74 55 98Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="nature-chronicles-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M21 95Q49 109 94 99T164 96Q175 97 190 84M65 103Q41 95 43 74M136 93Q157 86 165 67M166 95Q168 108 186 111" stroke-width="2.35"/>
+      <g transform="translate(47 91) rotate(-27) scale(0.95)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(45 87) rotate(35) scale(0.8)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(50 103) rotate(-113) scale(0.93)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(154 81) rotate(-8) scale(0.76)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(161 76) rotate(49) scale(1.02)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--leaf)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(176 107) rotate(93) scale(0.69)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <path d="M46 94Q36 87 25 88M160 95Q169 79 181 81"/>
+      <g fill="var(--sun)">
+        <circle cx="25" cy="87" r="4"/>
+        <circle cx="181" cy="81" r="4"/>
+        <circle cx="171.5" cy="84" r="3.4"/>
+      </g>
+      <g transform="translate(144 28) rotate(40)" stroke-width="1.25">
+        <g transform="translate(12 4) rotate(24) scale(0.65)">
+          <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--mint)"/>
+          <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+        </g>
+      </g>
+      <path transform="translate(47 34) scale(0.94)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(65 18) scale(0.51)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(185 42) scale(0.51)" fill="var(--ink)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="33" cy="52" r="2.1" fill="var(--sun)" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="neuroscience-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M21 48Q86-7 126 36T194 53" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="neuroscience-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(39 70) rotate(-11) scale(1)">
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <path d="M0-6L-3-21L-12-27M-3-21L4-30M-5-2L-19-9L-22-17M-19-9L-26-5M-6 5L-16 17L-26 18M-16 17L-16 26M4 5L9 23L4 31M9 23L16 27M6-1L21-3L29-8M21-3L27 4" fill="none" />
+          <circle cx="0" cy="0" r="9" fill="var(--mint)"/>
+          <circle cx="0" cy="0" r="4" fill="var(--sun)"/>
+        </g>
+      </g>
+      <g transform="translate(173 65) rotate(170) scale(0.86)">
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <path d="M0-6L-3-21L-12-27M-3-21L4-30M-5-2L-19-9L-22-17M-19-9L-26-5M-6 5L-16 17L-26 18M-16 17L-16 26M4 5L9 23L4 31M9 23L16 27M6-1L21-3L29-8M21-3L27 4" fill="none" />
+          <circle cx="0" cy="0" r="9" fill="var(--mint)"/>
+          <circle cx="0" cy="0" r="4" fill="var(--sun)"/>
+        </g>
+      </g>
+      <path d="M52 100H67L71 95L77 112L84 96L88 101H98" fill="none" />
+      <path transform="translate(55 29) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(163 105) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="68" cy="19" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="151" cy="114" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="philosophy-corner-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 82Q17 37 69 49T152 53Q193 34 200 84Q186 103 136 94T11 82" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="philosophy-corner-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(37 95) rotate(0) scale(1)">
+        <path d="M18-6H-13Q-22 0-13 6H18Q14 0 18-6Z" fill="var(--paper)" />
+        <path d="M18-6H-13Q-22 0-13 6H-4V-6Z" fill="var(--mint)" />
+        <path d="M1 0H13" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(42 82) rotate(0) scale(1)">
+        <path d="M18-6H-13Q-22 0-13 6H18Q14 0 18-6Z" fill="var(--paper)" />
+        <path d="M18-6H-13Q-22 0-13 6H-4V-6Z" fill="var(--sun)" />
+        <path d="M1 0H13" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(37 68) rotate(-6) scale(1)">
+        <path d="M18-6H-13Q-22 0-13 6H18Q14 0 18-6Z" fill="var(--paper)" />
+        <path d="M18-6H-13Q-22 0-13 6H-4V-6Z" fill="var(--lilac)" />
+        <path d="M1 0H13" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(171 68) rotate(11) scale(0.91)">
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <path d="M-6 12C-6 3-15 3-15-8A15 15 0 1 1 15-8C15 3 6 3 6 12Z" fill="var(--sun)" />
+          <path d="M-6 16H6M-3 21H3M0 12V-1L-5-6M0-1L5-6M-21-8H-26M21-8H26M-16-23L-19-27M16-23L19-27" fill="none" />
+        </g>
+      </g>
+      <circle cx="149" cy="96" r="4" fill="var(--paper)"/>
+      <circle cx="137" cy="100" r="2" fill="var(--paper)"/>
+      <path transform="translate(39 38) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(178 101) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="52" cy="28" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="166" cy="110" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="physics-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 65Q22 36 36 65T64 65T92 65T120 65T148 65T176 65T204 65" fill="none" stroke-width="1.25" opacity=".68"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="physics-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M16 39H61M39 39L20 86" fill="none" />
+      <path d="M39 39V90M39 39L59 86M16 85Q39 96 62 85" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+      <circle cx="20" cy="86" r="8" fill="var(--sun)"/>
+      <circle cx="59" cy="86" r="6" fill="var(--mint)"/>
+      <path d="M155 34H189M172 34V42L163 46L181 52L163 58L181 64L163 70L172 74V82" fill="none" />
+      <rect x="160" y="82" width="24" height="15" rx="3" fill="var(--mint)"/>
+      <path transform="translate(53 23) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(152 107) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="66" cy="13" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="140" cy="116" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="poetry-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 71Q26 15 73 39M138 39Q185 6 200 61" fill="none" stroke-width="1.25" opacity=".68"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="poetry-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M78 92C28 85 12 106 28 95S27 104 41 98S43 103 58 98S58 107 78 101Q95 94 91 100T107 103" fill="none" />
+      <g transform="translate(169 81) rotate(0) scale(1)">
+        <path d="M-10-13H10Q20-6 17 15H-17Q-20-6-10-13Z" fill="var(--paper)" />
+        <path d="M-17-1Q-8-6 0-1T17-1V15H-17Z" fill="var(--lilac)" />
+        <rect x="-10" y="-20" width="20" height="7" rx="2" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(32 67) rotate(36) scale(0.91)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--lilac)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(47 81) rotate(69) scale(0.53)">
+        <path d="M0 0Q-15-19-1-31Q11-13 0 0Z" fill="var(--sun)"/>
+        <path d="M0 0Q-3-8-2-18" stroke-width="1.1"/>
+      </g>
+      <path transform="translate(29 38) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(166 35) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="42" cy="28" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="154" cy="44" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="portraits-in-words-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 82Q17 37 69 49T152 53Q193 34 200 84Q186 103 136 94T11 82" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="portraits-in-words-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(36 72) rotate(-8) scale(1)">
+        <path d="M-11 25Q-4 19-9 11C-30-21 11-30 13-10L13-6L19 2H13Q15 15 5 14L3 25" fill="var(--lilac)" />
+        <path d="M-17-4Q-6-1 1-15Q8-9 14-11M7-4H9M4 14H-1" fill="none" />
+      </g>
+      <g transform="translate(171 67) rotate(32) scale(1.14)">
+        <path d="M-5-24Q0-29 5-24V17L0 28L-5 17Z" fill="var(--sun)" />
+        <path d="M-5 17H5L0 28Z" fill="var(--paper)" />
+        <path d="M-5-18H5M0 17V-17M-1 25H1" fill="none" />
+      </g>
+      <path d="M155 94Q131 114 153 103T167 102T186 103" fill="none" />
+      <path transform="translate(49 32) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(185 33) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="62" cy="22" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="173" cy="42" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="relationships-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M28 69C6 30 54 15 102 33S193 22 180 65" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="relationships-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(36 85) rotate(-5) scale(1)">
+        <path d="M-14-5C-37-12-27 9-13 6M-17-10H17Q17 13 0 13Q-17 13-17-10Z" fill="var(--mint)" />
+        <path d="M-20 14H20" fill="none" />
+      </g>
+      <g transform="translate(172 84) rotate(5) scale(1)">
+        <path d="M14-5C37-12 27 9 13 6M-17-10H17Q17 13 0 13Q-17 13-17-10Z" fill="var(--lilac)" />
+        <path d="M-20 14H20" fill="none" />
+      </g>
+      <path d="M38 68C16 44 55 23 76 34M170 68C188 42 157 27 136 34" fill="none" stroke-width="1.25" opacity=".68"/>
+      <g transform="translate(53 41) rotate(0) scale(0.68)">
+        <path d="M0 10L-9 1C-16-8-5-13 0-6C6-13 16-7 9 1Z" fill="var(--sun)" />
+      </g>
+      <g transform="translate(157 52) rotate(0) scale(0.56)">
+        <path d="M0 10L-9 1C-16-8-5-13 0-6C6-13 16-7 9 1Z" fill="var(--sun)" />
+      </g>
+      <path transform="translate(30 32) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(175 29) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="43" cy="22" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="163" cy="38" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="satirical-americana-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 92Q24 111 64 89T147 96Q173 112 200 89" fill="none" stroke="var(--lilac)" stroke-width="7"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="satirical-americana-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(37 69) rotate(-13) scale(1)">
+        <path d="M-11 7L-16 33L-5 27L0 35L4 12L13 31L15 23L23 25L12 3Z" fill="var(--lilac)" />
+        <circle cx="0" cy="0" r="17" fill="var(--paper)"/>
+        <circle cx="0" cy="0" r="12" fill="var(--sun)"/>
+        <path transform="translate(0 0) scale(0.86)" fill="var(--paper)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      </g>
+      <g transform="translate(171 73) rotate(19) scale(1)">
+        <path d="M-16-24H16L12 9H-12Z" fill="var(--sky)" />
+        <path d="M-13 0H13V9H-13Z" fill="var(--sun)" />
+        <rect x="-23" y="9" width="46" height="6" rx="3" fill="var(--paper)"/>
+      </g>
+      <path transform="translate(44 33) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(158 98) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="57" cy="23" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="146" cy="107" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="social-psychology-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M12 66C14 110 47 119 85 95T157 107Q186 112 197 76" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="social-psychology-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(25 81) rotate(0) scale(1)">
+        <circle cx="0" cy="-6" r="6" fill="var(--mint)"/>
+        <path d="M-11 14Q-11 1 0 1T11 14Z" fill="var(--mint)" />
+      </g>
+      <g transform="translate(52 81) rotate(0) scale(1)">
+        <circle cx="0" cy="-6" r="6" fill="var(--paper)"/>
+        <path d="M-11 14Q-11 1 0 1T11 14Z" fill="var(--paper)" />
+      </g>
+      <g transform="translate(157 81) rotate(0) scale(1)">
+        <circle cx="0" cy="-6" r="6" fill="var(--paper)"/>
+        <path d="M-11 14Q-11 1 0 1T11 14Z" fill="var(--paper)" />
+      </g>
+      <g transform="translate(184 81) rotate(0) scale(1)">
+        <circle cx="0" cy="-6" r="6" fill="var(--sun)"/>
+        <path d="M-11 14Q-11 1 0 1T11 14Z" fill="var(--sun)" />
+      </g>
+      <g transform="translate(40 47) rotate(-5) scale(0.86)">
+        <path d="M-18-5Q-18-14-9-14H10Q19-14 19-5V5Q19 12 11 12H2L-8 20L-7 12H-11Q-18 12-18 5Z" fill="var(--paper)" />
+        <circle cx="-8" cy="0" r="2.2" fill="currentColor" stroke="none"/>
+        <circle cx="0" cy="0" r="2.2" fill="currentColor" stroke="none"/>
+        <circle cx="8" cy="0" r="2.2" fill="currentColor" stroke="none"/>
+      </g>
+      <g transform="translate(169 46) rotate(7) scale(0.86)">
+        <path d="M-18-5Q-18-14-9-14H10Q19-14 19-5V5Q19 12 11 12H2L-8 20L-7 12H-11Q-18 12-18 5Z" fill="var(--mint)" />
+        <path d="M-7 0L-2 5L8-6" fill="none" />
+      </g>
+      <path transform="translate(64 28) scale(0.64)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(144 32) scale(0.55)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+    </g>
+  </symbol>
+  <symbol id="society-power-and-economy-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="society-power-and-economy-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(36 80) rotate(0) scale(1)">
+        <rect x="-18" y="-8" width="36" height="26" rx="2" fill="var(--mint)"/>
+        <rect x="-21" y="-13" width="42" height="7" rx="2" fill="var(--paper)"/>
+        <path d="M-10-13H11" fill="none" />
+        <g transform="translate(-1 -25) rotate(-15) scale(1)">
+          <rect x="-10" y="-11" width="20" height="21" rx="1" fill="var(--paper)"/>
+          <path d="M-5-2L-1 2L5-5" fill="none" />
+        </g>
+      </g>
+      <path d="M147 98V69L159 59L171 69V98ZM170 98V77L182 67L194 77V98Z" fill="var(--sky)" />
+      <path d="M155 98V84H163V98M156 73H162M178 83H186M141 98H199M11 98H60" fill="none" />
+      <path transform="translate(63 42) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(165 37) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="76" cy="32" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="153" cy="46" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="somalia-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 91Q37 80 78 95T142 94Q167 86 202 96M20 99Q37 90 76 104T141 103Q169 96 189 102" fill="none" opacity=".62"/>
+      <path d="M46 45L93 21L73 54L46 50Z" fill="var(--sun)" opacity=".25" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="somalia-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M22 92L27 52H43L49 92Z" fill="var(--paper)" />
+      <path d="M26 61H45L47 73H24Z" fill="var(--mint)" />
+      <rect x="25" y="41" width="20" height="11" rx="1" fill="var(--sun)"/>
+      <path d="M22 41L35 30L48 41ZM35 30V25M19 53H51M32 91V80H39V91" fill="var(--sky)" />
+      <g transform="translate(36 98) rotate(0) scale(0.99)">
+        <path d="M-24 0Q-18-6-12 0T0 0T12 0T24 0" fill="none" />
+        <path d="M-14 9Q-8 3-2 9T10 9" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(174 92) rotate(0) scale(0.98)">
+        <path d="M-24 0Q-18-6-12 0T0 0T12 0T24 0" fill="none" />
+        <path d="M-14 9Q-8 3-2 9T10 9" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(150 109) rotate(0) scale(0.6)">
+        <path d="M-24 0Q-18-6-12 0T0 0T12 0T24 0" fill="none" />
+        <path d="M-14 9Q-8 3-2 9T10 9" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <g transform="translate(164 55) rotate(0) scale(1.15)">
+        <path d="M-11 0Q-5-1 0 6Q4 0 11 0M9-11Q13-11 16-7Q19-12 24-12" fill="none" />
+      </g>
+      <g transform="translate(172 72) rotate(0) scale(0.6)">
+        <path d="M-11 0Q-5-1 0 6Q4 0 11 0M9-11Q13-11 16-7Q19-12 24-12" fill="none" />
+      </g>
+      <path transform="translate(149 30) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+    </g>
+  </symbol>
+  <symbol id="sports-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M22 86C-3 38 24 22 52 43S14 59 17 36" fill="none" />
+      <path d="M125 48Q150 3 173 56" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="sports-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(34 83) rotate(-28) scale(1)">
+        <path d="M-3-10H26V0H10A13 13 0 1 1-3-10Z" fill="var(--sun)" />
+        <circle cx="-3" cy="3" r="6" fill="var(--paper)"/>
+        <path d="M12-10V-5H17V-10" fill="none" />
+      </g>
+      <g transform="translate(61 57) rotate(-30) scale(1)">
+        <path d="M0 0h11M-2-6l8-5M-2 6l8 5" fill="none" />
+      </g>
+      <path d="M153 66L160 96H181L188 66M156 78L172 96L185 78M159 66L183 89M183 66L159 89M168 66L186 83M175 66L156 84" fill="none" />
+      <rect x="149" y="61" width="43" height="6" rx="3" fill="var(--mint)"/>
+      <path d="M192 63H198V31M13 108H54M156 102H186" fill="none" stroke-width="1.25" opacity=".68"/>
+      <path transform="translate(35 37) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(170 37) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="48" cy="27" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="158" cy="46" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="tales-of-the-unexpected-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="tales-of-the-unexpected-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M105 113Q77 101 46 110L56 93Q86 91 105 108Q127 90 156 93L165 110Q134 102 105 113Z" fill="var(--lilac)" />
+      <path d="M105 110Q83 96 52 104L62 86Q79 87 105 105Q128 86 149 86L158 104Q128 96 105 110Z" fill="var(--paper)" />
+      <path d="M105 106V112M65 94Q79 94 87 98M122 98Q136 93 144 94" fill="none" stroke-width="1.25" opacity=".68"/>
+      <g transform="translate(36 62) rotate(0) scale(0.89)">
+        <path d="M-24 6Q-26-3-15-3C-11-19 8-19 12-6Q23-7 24 6Z" fill="var(--sky)" />
+        <path d="M-16 11h20m4 0h4" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <path d="M156 78C217 74 161 46 190 40Q178 39 174 50L164 44L167 55L157 54L164 63L150 64Z" fill="var(--mint)" />
+      <g transform="translate(173 82) rotate(0) scale(0.86)">
+        <path d="M-24 6Q-26-3-15-3C-11-19 8-19 12-6Q23-7 24 6Z" fill="var(--sky)" />
+        <path d="M-16 11h20m4 0h4" fill="none" stroke-width="1.25" opacity=".68"/>
+      </g>
+      <path transform="translate(45 34) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(151 32) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="58" cy="24" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="139" cy="41" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="the-future-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="the-future-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M13 96V71H25V51L38 44V66H52V96ZM25 71V96M38 66V96" fill="var(--sky)" />
+      <path d="M10 96H61M31 50V37M31 56V59M31 68V71M31 80V83M46 75V81" fill="none" />
+      <g transform="translate(169 53) rotate(34) scale(1)">
+        <path d="M-9 4Q-20 8-16 23L-5 16H5L16 23Q20 8 9 4Z" fill="var(--mint)" />
+        <path d="M-7 17Q-15-10 0-27Q15-10 7 17Z" fill="var(--paper)" />
+        <circle cx="0" cy="-4" r="5" fill="var(--sky)"/>
+        <path d="M-4 21L0 33L4 21Z" fill="var(--sun)" />
+      </g>
+      <path d="M149 83Q139 92 135 107M152 89L147 99" fill="none" stroke-width="1.25" opacity=".68"/>
+      <path transform="translate(51 35) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(183 96) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="64" cy="25" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="171" cy="105" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="united-states-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="united-states-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M37 103V38H42V103Z" fill="var(--sun)" />
+      <path d="M15 46H54L64 54L54 62H15ZM57 69H22L12 77L22 85H57Z" fill="var(--mint)" />
+      <path d="M23 54H53M23 77H49M17 103H58" fill="none" />
+      <circle cx="170" cy="50" r="12" fill="var(--sun)"/>
+      <g transform="translate(170 50) rotate(0) scale(1.2)">
+        <g transform="translate(0 0) rotate(0) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(45) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(90) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(135) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(180) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(225) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(270) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+        <g transform="translate(0 0) rotate(315) scale(1)">
+          <path d="M0-14V-17" fill="none" />
+        </g>
+      </g>
+      <path d="M143 86L163 65L174 79L187 66L202 86Z" fill="var(--sky)" />
+      <path d="M149 94H196M166 101H182" fill="none" stroke-width="1.25" opacity=".68"/>
+      <path transform="translate(58 27) scale(0.69)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+    </g>
+  </symbol>
+  <symbol id="visual-arts-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M13 86C31 129 78 55 108 73S158 120 194 86" fill="none" stroke="var(--lilac)" stroke-width="11"/>
+      <path d="M15 99Q27 115 59 95" fill="none" stroke-width="1.25" opacity=".68"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="visual-arts-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(39 73) rotate(29) scale(1)">
+        <path d="M-4 9Q-3-33 0-36Q4-35 4 9Z" fill="var(--lilac)" />
+        <path d="M-4 9H4L6 16H-6Z" fill="var(--paper)" />
+        <path d="M-6 16Q-13 25 0 34Q2 27 6 25Q10 20 6 16Z" fill="var(--sun)" />
+      </g>
+      <g transform="translate(161 95) rotate(-12) scale(1)">
+        <rect x="-7" y="-42" width="14" height="49" rx="3" fill="var(--lilac)"/>
+        <path d="M-7-9H7" fill="none" />
+        <circle cx="0" cy="0" r="2" fill="var(--paper)"/>
+      </g>
+      <g transform="translate(161 95) rotate(18) scale(1)">
+        <rect x="-7" y="-42" width="14" height="49" rx="3" fill="var(--mint)"/>
+        <path d="M-7-9H7" fill="none" />
+        <circle cx="0" cy="0" r="2" fill="var(--paper)"/>
+      </g>
+      <g transform="translate(161 95) rotate(48) scale(1)">
+        <rect x="-7" y="-42" width="14" height="49" rx="3" fill="var(--sun)"/>
+        <path d="M-7-9H7" fill="none" />
+        <circle cx="0" cy="0" r="2" fill="var(--paper)"/>
+      </g>
+      <path transform="translate(29 36) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(172 34) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="42" cy="26" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="160" cy="43" r="2" fill="currentColor" stroke="none"/>
+      <circle cx="154" cy="58" r="3" fill="var(--mint)" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="world-of-warcraft-back" viewBox="0 0 210 137">
+    <ellipse cx="105" cy="125" rx="61" ry="5" fill="currentColor" opacity=".1"/>
+    <circle cx="105" cy="65" r="58" fill="currentColor" opacity=".08"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 96Q36 54 72 86T134 79Q175 41 202 96Z" fill="var(--wash)" stroke="none"/>
+      <path d="M7 92L27 60L36 68L48 54L63 76M150 72L180 36L202 77" fill="none" stroke-width="1.25" opacity=".68"/>
+    </g>
+    <circle cx="105" cy="65" r="47" fill="var(--paper)" stroke="currentColor" stroke-opacity=".15"/>
+  </symbol>
+  <symbol id="world-of-warcraft-front" viewBox="0 0 210 137">
+    <g stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(38 69) rotate(23) scale(1)">
+        <path d="M-5 14V-23L0-34L5-23V14Z" fill="var(--mint)" />
+        <path d="M0-22V13M0 17V32" fill="none" />
+        <rect x="-14" y="12" width="28" height="5" rx="2" fill="var(--sun)"/>
+        <circle cx="0" cy="33" r="3" fill="var(--sun)"/>
+      </g>
+      <g transform="translate(168 77) rotate(14) scale(1)">
+        <path d="M-18-20H13L19 16H-11Z" fill="var(--paper)" />
+        <path d="M-15-13Q-24-13-20-22H9Q17-22 14-13ZM-9 21Q-16 21-14 12H16Q23 12 20 21Z" fill="var(--sun)" />
+        <path d="M-11 6Q-6-8 5-2" fill="none" stroke-dasharray="3 5" opacity=".65" stroke-width="1.5"/>
+        <path d="M5-7L12 0M12-7L5 0" fill="none" />
+      </g>
+      <path transform="translate(26 39) scale(0.92)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <path transform="translate(166 31) scale(0.68)" fill="var(--sun)" stroke="none" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+      <circle cx="39" cy="29" r="2" fill="var(--sun)" stroke="none"/>
+      <circle cx="154" cy="40" r="2" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+</svg>

@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Ten pokój jest w archiwum. Nie można już dodawać wpisów.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "Przeglądaj ostatnie i trwające posty w {roomName}."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "Ten pokój jest w archiwum. Nie można już dodawać wpisów.",
+    "write": "Napisz post",
+    "star": "Dodaj do ulubionych",
+    "starred": "W ulubionych",
+    "remove": "Usuń z ulubionych",
+    "removed": "Usunięto pokój z ulubionych.",
+    "posts": "Posty",
+    "progress": "W trakcie pisania",
+    "browse": "Przeglądaj",
+    "related": "Więcej na ten temat",
+    "earlier": "Wcześniejsze strony",
+    "read": "Czytaj dalej",
+    "close": "Zamknij",
+    "first": "Napisz pierwszy post",
+    "invitation": "Nie ma tu jeszcze postów. Na początek wystarczy pytanie albo drobna obserwacja.",
+    "legacy": "Możesz tu przeczytać wcześniejszą stronę lub zacząć nowy post.",
+    "prompts": {
+      "arts-music": "Co przykuło twoją uwagę za drugim razem?",
+      "community": "Co ci dziś chodzi po głowie?",
+      "everyday-life": "Jaka drobna zmiana wpłynęła na twoją codzienność?",
+      "games-sports": "Kiedy gra nabrała dla ciebie innego znaczenia?",
+      "history-society": "Jakie pytanie wciąż sprowadza cię do tego tematu?",
+      "language-writing": "Czy jest zdanie, które nie daje ci spokoju?",
+      "places-cultures": "Co najlepiej pamiętasz z dobrze znanego miejsca?",
+      "reflection-journaling": "Co z dzisiejszego dnia warto zapamiętać?",
+      "science-nature": "Co zwróciło twoją uwagę, choć wciąż trudno to wyjaśnić?",
+      "technology-engineering": "Czego nauczyło cię rozkładanie czegoś na części?"
     },
     "links": {
-      "exploreLabel": "Odkryj:",
-      "allBlocks": "🗂️ Wszystkie posty",
-      "browseByDate": "🗓️ Według daty",
-      "bestOf": "🏅 Najlepsze",
-      "searchInRoom": "🔎 Szukaj"
-    },
-    "actions": {
-      "createBlock": "Utwórz post",
-      "starTitle": "Wyróżnij ten pokój",
-      "unstarTitle": "Usuń wyróżnienie tego pokoju"
-    },
-    "tabs": {
-      "locked": "Zablokowane posty",
-      "inProgress": "Posty w toku"
-    },
-    "sections": {
-      "lockedHeader": "Zablokowane posty",
-      "inProgressHeader": "Posty w toku"
+      "allBlocks": "Wszystkie posty",
+      "browseByDate": "Według daty",
+      "bestOf": "Najlepsze"
     },
     "editorial": {
       "heading": "Wyróżnione przewodniki",
-      "description": "Zacznij od wyróżnionych przewodników przygotowanych dla tego pokoju.",
       "roleNames": {
         "pillar": "Główny przewodnik",
         "companion": "Przewodnik czytania",
         "texture": "Przewodnik tła"
       }
     },
-    "empty": {
-      "noDescription": "Brak opisu.",
-      "noLocked": "Brak zablokowanych postów. Posty blokują się automatycznie po 1 godzinie bezczynności.",
-      "noInProgress": "Brak postów w toku. Czas zacząć pierwszy.",
-      "noBlocks": "Brak postów. Utwórz pierwszy i zostaw swój ślad. 😎"
-    }
+    "idea": "Szukasz pomysłu?"
   }
 }

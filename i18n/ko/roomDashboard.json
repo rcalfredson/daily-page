@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "보관된 방입니다. 새 글은 올릴 수 없습니다.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "{roomName}의 최근 게시물과 진행 중인 게시물을 둘러보세요."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "보관된 방입니다. 새 글은 올릴 수 없습니다.",
+    "write": "글쓰기",
+    "star": "즐겨찾기에 추가",
+    "starred": "즐겨찾는 방",
+    "remove": "즐겨찾기에서 삭제",
+    "removed": "즐겨찾기에서 삭제했습니다.",
+    "posts": "게시글",
+    "progress": "작성 중",
+    "browse": "둘러보기",
+    "related": "같은 주제의 다른 방",
+    "earlier": "이전 페이지",
+    "read": "계속 읽기",
+    "close": "닫기",
+    "first": "첫 글 쓰기",
+    "invitation": "아직 글이 없습니다. 궁금한 점이나 사소한 발견부터 적어 보세요.",
+    "legacy": "여기에서 예전 페이지를 읽거나 새 글을 쓸 수 있습니다.",
+    "prompts": {
+      "arts-music": "두 번째에는 무엇이 눈에 들어왔나요?",
+      "community": "오늘은 어떤 생각을 하고 있나요?",
+      "everyday-life": "어떤 작은 변화가 일상을 바꿨나요?",
+      "games-sports": "언제부터 경기가 달라졌다고 느꼈나요?",
+      "history-society": "어떤 질문 때문에 이 주제를 다시 찾게 되나요?",
+      "language-writing": "머릿속에 맴도는 문장이 있나요?",
+      "places-cultures": "익숙한 장소에서 가장 또렷이 기억나는 것은 무엇인가요?",
+      "reflection-journaling": "오늘의 어떤 순간을 기억하고 싶나요?",
+      "science-nature": "눈여겨봤지만 아직 설명하기 어려운 일이 있나요?",
+      "technology-engineering": "무언가를 분해하면서 무엇을 배웠나요?"
     },
     "links": {
-      "exploreLabel": "둘러보기:",
-      "allBlocks": "🗂️ 모든 게시물",
-      "browseByDate": "🗓️ 날짜별",
-      "bestOf": "🏅 베스트",
-      "searchInRoom": "🔎 검색"
-    },
-    "actions": {
-      "createBlock": "게시물 만들기",
-      "starTitle": "이 방에 별표",
-      "unstarTitle": "이 방 별표 해제"
-    },
-    "tabs": {
-      "locked": "잠긴 게시물",
-      "inProgress": "진행 중인 게시물"
-    },
-    "sections": {
-      "lockedHeader": "잠긴 게시물",
-      "inProgressHeader": "진행 중인 게시물"
+      "allBlocks": "모든 게시글",
+      "browseByDate": "날짜별",
+      "bestOf": "인기 글"
     },
     "editorial": {
       "heading": "추천 가이드",
-      "description": "이 방을 위해 큐레이션된 추천 가이드부터 시작하세요.",
       "roleNames": {
         "pillar": "핵심 가이드",
         "companion": "읽기 가이드",
         "texture": "배경 가이드"
       }
     },
-    "empty": {
-      "noDescription": "설명이 없습니다.",
-      "noLocked": "아직 잠긴 게시물이 없습니다! 게시물은 1시간 동안 활동이 없으면 자동으로 잠깁니다.",
-      "noInProgress": "아직 진행 중인 게시물이 없습니다! 하나 시작해 보세요.",
-      "noBlocks": "아직 게시물이 없습니다! 첫 게시물을 만들고 흔적을 남겨 보세요. 😎"
-    }
+    "idea": "아이디어가 필요하세요?"
   }
 }

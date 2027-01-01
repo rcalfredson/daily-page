@@ -1,0 +1,208 @@
+{
+  "roomInvitations": {
+    "film-and-theatre": {
+      "question": "Cảnh nào còn đọng lại trong bạn?",
+      "support": "Có thể chỉ là một quãng lặng, ánh sáng đổi khác hay một ánh nhìn."
+    },
+    "korn": {
+      "question": "Bạn sẽ cho người khác nghe bài nào của Korn trước?",
+      "support": "Chọn khoảnh khắc bạn muốn họ nghe, có thể là lúc tiếng bass vang lên."
+    },
+    "making-music": {
+      "question": "Bạn vẫn đang tập đoạn nào?",
+      "support": "Có thể là khoảng lặng giữa hai nốt hoặc cách hợp âm cuối tan dần."
+    },
+    "music-and-culture": {
+      "question": "Ai đã giới thiệu cho bạn một âm thanh bạn yêu thích?",
+      "support": "Kể về đĩa nhạc họ mở hoặc buổi diễn họ rủ bạn đi xem."
+    },
+    "visual-arts": {
+      "question": "Ánh mắt bạn dừng ở đâu trước tiên?",
+      "support": "Hãy lần theo một màu trong tranh hoặc ảnh."
+    },
+    "daily-page": {
+      "question": "Bạn sẽ viết gì lên trang hôm nay?",
+      "support": "Có khi chỉ cần một câu tình cờ nghe trên đường về."
+    },
+    "inside-daily-page": {
+      "question": "Bạn muốn thay đổi điều gì ở Daily Page?",
+      "support": "Bạn đã thử làm gì ở đây và bước nào có thể đơn giản hơn?"
+    },
+    "food-stories": {
+      "question": "Bạn thuộc lòng công thức món nào?",
+      "support": "Có thể ai đó đã dạy bạn, hoặc bạn đã sửa nhiều lần thành cách riêng."
+    },
+    "home-and-garden": {
+      "question": "Góc nào trong nhà đón ánh sáng đẹp nhất?",
+      "support": "Ở đó có cây gì mọc, hay ai thích ngồi đó vào buổi chiều?"
+    },
+    "money-and-life": {
+      "question": "Bạn thấy dành dụm cho điều gì là xứng đáng?",
+      "support": "Giờ bạn nghĩ sao về quyết định để dành từng chút một ngày ấy?"
+    },
+    "relationships": {
+      "question": "Bạn nối lại câu chuyện với bạn cũ thế nào?",
+      "support": "Có khi sau bao năm vẫn bắt đầu bằng cùng một câu đùa."
+    },
+    "game-design": {
+      "question": "Nếu chỉ đổi một luật chơi thì sao?",
+      "support": "Thử cho nhân vật nhảy thêm một lần khi đang ở trên không hoặc chia cho một người chơi ít đi một lá bài. Trò chơi thay đổi thế nào?"
+    },
+    "games": {
+      "question": "Nhà bạn có cách chơi riêng với trò nào?",
+      "support": "Khi nào bạn nhận ra người khác chơi theo luật khác?"
+    },
+    "sports": {
+      "question": "Bạn muốn xem lại pha bóng hay tình huống nào?",
+      "support": "Tả vài giây trước đó từ sân đấu hay khán đài."
+    },
+    "world-of-warcraft": {
+      "question": "Bạn vẫn thuộc lòng đường nào ở Azeroth?",
+      "support": "Dẫn chúng tôi từ quán trọ quen tới chỗ nhóm bạn thường hẹn."
+    },
+    "history": {
+      "question": "Tên ai nằm trên biển đường gần nhà bạn?",
+      "support": "Tìm xem vì sao và trước kia đường tên gì."
+    },
+    "market-signals": {
+      "question": "Cổ phiếu nào khiến bạn chú ý tuần này?",
+      "support": "Khi giá biến động mạnh, thị trường phản ứng với tin gì?"
+    },
+    "philosophy-corner": {
+      "question": "Khi nào thất hứa là hợp lý?",
+      "support": "Nếu người ấy ngồi đối diện, bạn sẽ nói gì?"
+    },
+    "social-psychology": {
+      "question": "Bạn từng đổi câu trả lời sau khi nghe mọi người chưa?",
+      "support": "Nhớ lại lúc bạn bắt đầu nghi ngờ lựa chọn ban đầu."
+    },
+    "society-power-and-economy": {
+      "question": "Ai có tiếng nói trong quyết định ở khu phố?",
+      "support": "Nếu dời trạm xe buýt, ai tiết kiệm thời gian, ai đi bộ xa hơn và ai quyết định?"
+    },
+    "the-future": {
+      "question": "Việc gì có thể biến mất sau hai mươi năm nữa?",
+      "support": "Hình dung một ngày thứ Ba bình thường. Việc gì không ai còn phải làm?"
+    },
+    "tales-of-the-unexpected": {
+      "question": "Sao trong phong bì có chiếc chìa khóa thứ hai?",
+      "support": "Bắt đầu với người mở thư. Họ chỉ chờ một chiếc."
+    },
+    "languages": {
+      "question": "Cách nói nào mất đi chút ý vị khi dịch?",
+      "support": "Ghi lại lời bạn nghe lúc đầu và cách nói gần nhất trong tiếng khác."
+    },
+    "literature": {
+      "question": "Giờ bạn nhìn nhân vật nào bằng con mắt khác?",
+      "support": "Sau vài năm, thử đọc lại một đoạn bạn còn nhớ."
+    },
+    "poetry": {
+      "question": "Bạn nghe thấy gì qua cửa sổ?",
+      "support": "Để một âm thanh đặt nhịp cho dòng thơ đầu. Dòng tiếp ngắt ở đâu?"
+    },
+    "portraits-in-words": {
+      "question": "Bạn nhận ra ai đó bên kia đường bằng cách nào?",
+      "support": "Phác họa bằng lời một dáng đi, cử chỉ hay cách xách túi."
+    },
+    "satirical-americana": {
+      "question": "Thị trấn của bạn sẽ in gì lên tem kỷ niệm?",
+      "support": "Viết thông cáo chính thức về một địa danh Mỹ khiêm tốn như ổ gà được cả phố yêu mến."
+    },
+    "afghanistan": {
+      "question": "Ngay ngoài khung hình một bức ảnh Afghanistan có gì?",
+      "support": "Từ ảnh gia đình hay cảnh đường phố, kể điều ống kính bỏ lỡ."
+    },
+    "andorra": {
+      "question": "Ở Andorra, đi từ thung lũng này sang thung lũng khác thế nào?",
+      "support": "Theo một con đường trên bản đồ. Địa hình khiến nó rẽ ở đâu?"
+    },
+    "cities-of-the-world": {
+      "question": "Góc phố ấy ngày trước có gì?",
+      "support": "Kể một thay đổi trên khu phố quen mà lần nào đi qua bạn cũng để ý."
+    },
+    "dominican-republic": {
+      "question": "Âm thanh nào gợi bạn nhớ một nơi ở Cộng hòa Dominica?",
+      "support": "Có thể là giọng nói trên đài hay cách con phố thức giấc."
+    },
+    "geography-and-travel": {
+      "question": "Phong cảnh thay đổi ở đâu trong chuyến đi?",
+      "support": "Đưa chúng tôi tới khúc cua hay đoạn đường ray nơi bạn nhận ra điều đó."
+    },
+    "iraq": {
+      "question": "Dòng sông đã định hình một thành phố Iraq thế nào?",
+      "support": "Chọn một cây cầu trên sông Tigris hoặc Euphrates và nhìn hai khu phố hai bên bờ."
+    },
+    "somalia": {
+      "question": "Điều gì gắn kết một gia đình Somalia trên hai châu lục?",
+      "support": "Theo dấu một công thức, bản ghi âm hay mẩu tin từ nhà này sang nhà khác."
+    },
+    "united-states": {
+      "question": "Đoạn đường nào cho biết bạn đang ở vùng nào của Mỹ?",
+      "support": "Cho vài manh mối ven đường để mọi người đoán."
+    },
+    "daily-gratitude": {
+      "question": "Hôm nay ai đã giúp bạn nhẹ gánh một chút?",
+      "support": "Ghi lại điều họ làm, nhất là khi việc đó nhỏ đến mức dễ bỏ qua."
+    },
+    "dreamscapes": {
+      "question": "Điều gì hoàn toàn hợp lý cho tới lúc bạn tỉnh giấc?",
+      "support": "Có thể nhà bạn có thêm một phòng hoặc hai người xa lạ lại là bạn cũ."
+    },
+    "found-worlds": {
+      "question": "Ở đâu bạn thấy mình bước sang thế giới khác?",
+      "support": "Ga vắng trong sương hoặc cửa hàng sau giờ đóng cửa. Có gì khác lạ?"
+    },
+    "letters-unsent": {
+      "question": "Bạn sẽ viết gì nếu chẳng bao giờ phải gửi đi?",
+      "support": "Bắt đầu bằng lời cảm ơn muộn hoặc điều bạn ước đã nói khi ấy."
+    },
+    "moments-of-joy": {
+      "question": "Hôm nay điều gì khiến bạn bật cười?",
+      "support": "Bắt đầu vài giây trước đó, khi mọi người vẫn còn nghiêm mặt."
+    },
+    "astronomy": {
+      "question": "Bạn học cách tìm gì đầu tiên trên bầu trời đêm?",
+      "support": "Bạn đứng đâu và tìm lại nó thế nào vào đêm sau?"
+    },
+    "biology": {
+      "question": "Sinh vật làm tổ ấm ở nơi bất ngờ thế nào?",
+      "support": "Cây dương xỉ trên tường đá lấy nước từ đâu?"
+    },
+    "chemistry": {
+      "question": "Sao bánh mì nướng lại thơm khác bánh mì thường?",
+      "support": "Theo dõi một lát bánh dần vàng. Nhiệt làm thay đổi gì?"
+    },
+    "earth-science": {
+      "question": "Nước để lại dấu vết gì gần bạn?",
+      "support": "Tìm một hàng sỏi, rãnh đất hay vệt cao trên bờ sông."
+    },
+    "mathematics": {
+      "question": "Ý tưởng nào trở nên rõ ràng khi bạn vẽ ra?",
+      "support": "Cho xem bản phác giúp bạn hiểu quy luật."
+    },
+    "nature-chronicles": {
+      "question": "Lần đi dạo gần đây bạn để ý điều gì?",
+      "support": "Có thể bạn nghe chim trước khi thấy nó hoặc nhận ra chồi đầu trên cây quen."
+    },
+    "neuroscience": {
+      "question": "Vì sao một mùi hương gợi lại cả một khung cảnh?",
+      "support": "Bắt đầu từ ký ức rồi tìm hiểu cách não gắn nó với mùi hương."
+    },
+    "physics": {
+      "question": "Vì sao con lắc này dao động chậm hơn con lắc kia?",
+      "support": "Thử hai sợi dây dài khác nhau, mỗi dây treo một vật nặng nhỏ."
+    },
+    "computing": {
+      "question": "Bạn mất nhiều thời gian nhất để tìm lỗi nào?",
+      "support": "Cho xem ví dụ nhỏ nhất gây lỗi và manh mối làm lộ nó."
+    },
+    "design-and-industry": {
+      "question": "Vì sao tay cầm có hình dạng ấy?",
+      "support": "Cầm một dụng cụ quen thuộc. Ngón cái tự nhiên đặt ở đâu?"
+    },
+    "making-and-repair": {
+      "question": "Gần đây nhất bạn sửa được thứ gì?",
+      "support": "Bạn tìm ra chỗ hỏng thế nào và cuối cùng cách nào có tác dụng?"
+    }
+  }
+}

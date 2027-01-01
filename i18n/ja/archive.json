@@ -54,6 +54,9 @@
         "allBlocks": "— すべての投稿"
       },
       "sort": {
+        "order": "並び順",
+        "asc": "昇順",
+        "desc": "降順",
         "label": "並べ替え",
         "options": {
           "date": "日付",

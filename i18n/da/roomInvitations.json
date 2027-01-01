@@ -1,0 +1,208 @@
+{
+  "roomInvitations": {
+    "film-and-theatre": {
+      "question": "Hvilken scene blev hos dig?",
+      "support": "Måske var det en pause, et skift i lyset eller et enkelt blik."
+    },
+    "korn": {
+      "question": "Hvilket Korn-nummer ville du spille for en ny lytter først?",
+      "support": "Vælg det øjeblik, de skal høre. Måske der, hvor bassen kommer ind."
+    },
+    "making-music": {
+      "question": "Hvilket stykke øver du stadig på?",
+      "support": "Måske er det pausen mellem to toner eller den sidste akkord, der klinger ud."
+    },
+    "music-and-culture": {
+      "question": "Hvem viste dig en lyd, du holder af?",
+      "support": "Fortæl om pladen, de satte på, eller koncerten, de lokkede dig med til."
+    },
+    "visual-arts": {
+      "question": "Hvor falder blikket først?",
+      "support": "Følg én farve gennem et maleri eller et foto."
+    },
+    "daily-page": {
+      "question": "Hvad ville du sætte på dagens side?",
+      "support": "En sætning, du hørte på vej hjem, kan være nok."
+    },
+    "inside-daily-page": {
+      "question": "Hvad ville du ændre på Daily Page?",
+      "support": "Hvad prøvede du at gøre her, og hvor kunne det være lettere?"
+    },
+    "food-stories": {
+      "question": "Hvilken opskrift kan du udenad?",
+      "support": "Måske lærte du den af nogen eller ændrede den, til den blev din egen."
+    },
+    "home-and-garden": {
+      "question": "Hvor i dit hjem er lyset bedst?",
+      "support": "Hvad gror der, eller hvem sidder der gerne om eftermiddagen?"
+    },
+    "money-and-life": {
+      "question": "Hvad var værd at spare op til?",
+      "support": "Tænk tilbage på beslutningen om at lægge lidt til side. Hvad synes du nu?"
+    },
+    "relationships": {
+      "question": "Hvordan tager du tråden op med en gammel ven?",
+      "support": "Måske begynder det med samme vittighed selv efter flere år."
+    },
+    "game-design": {
+      "question": "Hvad sker der, hvis du ændrer én regel?",
+      "support": "Lad en figur lave et dobbelthop, eller giv en spiller ét kort mindre. Hvordan ændrer det spillet?"
+    },
+    "games": {
+      "question": "Hvilket spil spiller din familie på sin egen måde?",
+      "support": "Hvornår opdagede du, at andre fulgte andre regler?"
+    },
+    "sports": {
+      "question": "Hvilken sekvens vil du gerne gense?",
+      "support": "Beskriv sekunderne inden fra banen eller tribunen."
+    },
+    "world-of-warcraft": {
+      "question": "Hvilken vej i Azeroth kan du stadig udenad?",
+      "support": "Vis os vejen fra en velkendt kro til gruppens gamle mødested."
+    },
+    "history": {
+      "question": "Hvis navn står der på et vejskilt i nærheden?",
+      "support": "Find ud af hvorfor, og hvad vejen hed før."
+    },
+    "market-signals": {
+      "question": "Hvilken aktie lagde du mærke til i denne uge?",
+      "support": "Hvilken nyhed reagerede markedet på, da kursen tog et spring?"
+    },
+    "philosophy-corner": {
+      "question": "Hvornår er det rimeligt at bryde et løfte?",
+      "support": "Forestil dig, at den anden sidder overfor. Hvad ville du sige?"
+    },
+    "social-psychology": {
+      "question": "Har du ændret svar efter at have hørt de andres?",
+      "support": "Hvornår kom du i tvivl om dit første valg?"
+    },
+    "society-power-and-economy": {
+      "question": "Hvem bliver hørt i dit kvarter?",
+      "support": "Flytter et stoppested, hvem sparer tid, hvem går længere, og hvem bestemmer?"
+    },
+    "the-future": {
+      "question": "Hvad kan være væk fra arbejdsdagen om tyve år?",
+      "support": "Forestil dig en almindelig tirsdag. Hvilken opgave er forsvundet?"
+    },
+    "tales-of-the-unexpected": {
+      "question": "Hvorfor ligger der en nøgle mere i kuverten?",
+      "support": "Begynd med den, der åbner den og kun ventede én."
+    },
+    "languages": {
+      "question": "Hvilket udtryk taber noget i oversættelsen?",
+      "support": "Giv os ordene, som du hørte dem, og det nærmeste på et andet sprog."
+    },
+    "literature": {
+      "question": "Hvilken figur ser du anderledes på i dag?",
+      "support": "Læs et velkendt afsnit igen med nogle års afstand."
+    },
+    "poetry": {
+      "question": "Hvad hører du gennem vinduet?",
+      "support": "Lad en lyd give første linje rytme. Hvor bryder du den næste?"
+    },
+    "portraits-in-words": {
+      "question": "Hvordan genkender du nogen på den anden side af gaden?",
+      "support": "Tegn med ord en gangart, en gestus eller måden at bære en taske på."
+    },
+    "satirical-americana": {
+      "question": "Hvad ville din by sætte på et jubilæumsfrimærke?",
+      "support": "Skriv den officielle hyldest til et amerikansk vartegn så beskedent som et elsket hul i vejen."
+    },
+    "afghanistan": {
+      "question": "Hvad er lige uden for billedet på et foto fra Afghanistan?",
+      "support": "Vælg et familiefoto eller et gadebillede. Hvad gik kameraet glip af?"
+    },
+    "andorra": {
+      "question": "Hvordan kommer man fra dal til dal i Andorra?",
+      "support": "Følg en sti på kortet. Hvor tvinger terrænet den til at dreje?"
+    },
+    "cities-of-the-world": {
+      "question": "Hvad lå der før på hjørnet?",
+      "support": "Beskriv en forandring i en kendt gade, du stadig ser, hver gang du går forbi."
+    },
+    "dominican-republic": {
+      "question": "Hvilken lyd minder dig om et sted i Den Dominikanske Republik?",
+      "support": "Måske en radiostemme eller en gade, der vågner."
+    },
+    "geography-and-travel": {
+      "question": "Hvor skiftede landskabet på rejsen?",
+      "support": "Tag os med til svinget eller jernbanestrækningen, hvor du så det."
+    },
+    "iraq": {
+      "question": "Hvordan har en flod formet en irakisk by?",
+      "support": "Se på kvartererne på hver side af en bro over Tigris eller Eufrat."
+    },
+    "somalia": {
+      "question": "Hvad binder en somalisk familie sammen på to kontinenter?",
+      "support": "Følg en opskrift, en optagelse eller en nyhed fra hjem til hjem."
+    },
+    "united-states": {
+      "question": "Hvilken vej røber, hvor i USA du er?",
+      "support": "Giv os spor fra vejkanten og lad os gætte egnen."
+    },
+    "daily-gratitude": {
+      "question": "Hvem gjorde dagen lidt lettere?",
+      "support": "Skriv, hvad de gjorde, især hvis det næsten gik ubemærket hen."
+    },
+    "dreamscapes": {
+      "question": "Hvad gav mening, lige til du vågnede?",
+      "support": "Måske havde huset et ekstra rum, eller to fremmede var gamle venner."
+    },
+    "found-worlds": {
+      "question": "Hvor følte du dig i en anden verden?",
+      "support": "En tom station i tågen eller en butik efter lukketid. Hvad var anderledes?"
+    },
+    "letters-unsent": {
+      "question": "Hvad ville du skrive, hvis brevet aldrig skulle sendes?",
+      "support": "Begynd med en forsinket tak eller noget, du ville ønske, du havde sagt."
+    },
+    "moments-of-joy": {
+      "question": "Hvad fik dig til at le i dag?",
+      "support": "Begynd sekunderne før, mens alle stadig så alvorlige ud."
+    },
+    "astronomy": {
+      "question": "Hvad lærte du først at finde på nattehimlen?",
+      "support": "Hvor stod du, og hvordan fandt du det igen aftenen efter?"
+    },
+    "biology": {
+      "question": "Hvordan klarer livet sig et usandsynligt sted?",
+      "support": "Hvor får en bregne i en stenmur sit vand fra?"
+    },
+    "chemistry": {
+      "question": "Hvorfor dufter ristet brød så anderledes?",
+      "support": "Se en skive blive gylden. Hvad ændrer varmen?"
+    },
+    "earth-science": {
+      "question": "Hvilke spor har vandet sat i nærheden?",
+      "support": "Se efter en række småsten, en rende eller et mærke højt på bredden."
+    },
+    "mathematics": {
+      "question": "Hvilken idé forstod du først, da du tegnede den?",
+      "support": "Vis skitsen, der forklarede mønstret."
+    },
+    "nature-chronicles": {
+      "question": "Hvad så du på din sidste gåtur?",
+      "support": "Måske hørte du en fugl, før du så den, eller fandt de første knopper på et kendt træ."
+    },
+    "neuroscience": {
+      "question": "Hvordan kan en duft vække en hel scene til live?",
+      "support": "Tag udgangspunkt i mindet. Hvordan knytter hjernen det til duften?"
+    },
+    "physics": {
+      "question": "Hvorfor svinger ét pendul langsommere end et andet?",
+      "support": "Prøv to snore af forskellig længde med et lille lod i hver."
+    },
+    "computing": {
+      "question": "Hvilken fejl tog længst tid at finde?",
+      "support": "Vis det mindste eksempel, der slog fejl, og sporet, der afslørede den."
+    },
+    "design-and-industry": {
+      "question": "Hvorfor har håndtaget den form?",
+      "support": "Grib et velkendt redskab. Hvor hviler tommelfingeren?"
+    },
+    "making-and-repair": {
+      "question": "Hvad har du sidst fået repareret selv?",
+      "support": "Hvordan fandt du fejlen, og hvad virkede til sidst?"
+    }
+  }
+}

@@ -14,14 +14,14 @@ block content
     form.sort-bar(method='get' action=uiPath(`/rooms/${roomId}/index`))
       input(type='hidden' name='page' value='1')
       | #{t('archive.index.sort.label')} 
-      select(name='sort')
+      select(name='sort' aria-label=t('archive.index.sort.label'))
         option(value='createdAt' selected=sortKey=='createdAt')= t('archive.index.sort.options.date')
         option(value='title' selected=sortKey=='title')= t('archive.index.sort.options.title')
         option(value='voteCount' selected=sortKey=='voteCount')= t('archive.index.sort.options.votes')
       |  
-      select(name='dir')
-        option(value='desc' selected=dir=='desc') ↓
-        option(value='asc'  selected=dir=='asc') ↑
+      select(name='dir' aria-label=t('archive.index.sort.order'))
+        option(value='desc' selected=dir=='desc')= t('archive.index.sort.desc')
+        option(value='asc'  selected=dir=='asc')= t('archive.index.sort.asc')
       button(type='submit')= t('archive.index.sort.submit')
     ul.block-toc
       each b in blocks
@@ -42,5 +42,5 @@ block content
       currentPage,
       totalPages,
       `${basePath}?sort=${sortKey}&dir=${dir}`,
-      { prev: t('archive.pagination.prev'), next: t('archive.pagination.next') }
+      { compact: true, prev: t('archive.pagination.prev'), next: t('archive.pagination.next') }
     )

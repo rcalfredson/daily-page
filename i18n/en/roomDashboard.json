@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "This room is archived. New posts are closed.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "Explore recent and in-progress posts in {roomName}."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "This room is archived. New posts are closed.",
+    "write": "Write a post",
+    "star": "Star room",
+    "starred": "Starred",
+    "remove": "Remove star",
+    "removed": "Star removed.",
+    "posts": "Posts",
+    "progress": "In progress",
+    "browse": "Browse",
+    "related": "More in this topic",
+    "earlier": "Earlier pages",
+    "read": "Read more",
+    "close": "Close",
+    "first": "Write the first post",
+    "invitation": "There are no posts here yet. A question or a small observation is a good place to begin.",
+    "legacy": "There’s an earlier page to read here. You can also start a new post.",
+    "prompts": {
+      "arts-music": "What did you notice the second time around?",
+      "community": "What’s been on your mind today?",
+      "everyday-life": "What small change has made a difference to your day?",
+      "games-sports": "When did the game change for you?",
+      "history-society": "Which question keeps bringing you back to this subject?",
+      "language-writing": "Is there a sentence you’ve been carrying around?",
+      "places-cultures": "What do you remember most clearly about a place you know?",
+      "reflection-journaling": "What would you like to remember about today?",
+      "science-nature": "What have you noticed that you can’t quite explain?",
+      "technology-engineering": "What have you learned by taking something apart?"
     },
     "links": {
-      "exploreLabel": "Explore:",
-      "allBlocks": "🗂️ All posts",
-      "browseByDate": "🗓️ By date",
-      "bestOf": "🏅 Best of",
-      "searchInRoom": "🔎 Search"
-    },
-    "actions": {
-      "createBlock": "Create a Post",
-      "starTitle": "Star this room",
-      "unstarTitle": "Unstar this room"
-    },
-    "tabs": {
-      "locked": "Locked Posts",
-      "inProgress": "In-Progress Posts"
-    },
-    "sections": {
-      "lockedHeader": "Locked posts",
-      "inProgressHeader": "In-progress posts"
+      "allBlocks": "All posts",
+      "browseByDate": "By date",
+      "bestOf": "Best of"
     },
     "editorial": {
       "heading": "Featured guides",
-      "description": "Start here with the featured guides curated for this room.",
       "roleNames": {
         "pillar": "Core guide",
         "companion": "Reading guide",
         "texture": "Background guide"
       }
     },
-    "empty": {
-      "noDescription": "No description available.",
-      "noLocked": "No locked posts yet! Posts auto-lock after 1 hour of inactivity.",
-      "noInProgress": "No in-progress posts yet! Time to start one.",
-      "noBlocks": "No posts yet! Create the first and leave your mark. 😎"
-    }
+    "idea": "Need an idea?"
   }
 }

@@ -54,6 +54,9 @@
         "allBlocks": "— 全部帖子"
       },
       "sort": {
+        "order": "排序顺序",
+        "asc": "升序",
+        "desc": "降序",
         "label": "排序方式",
         "options": {
           "date": "日期",

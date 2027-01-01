@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "本房间已归档，不再接收新文章。",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "探索 {roomName} 中最近和进行中的帖子。"
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "本房间已归档，不再接收新文章。",
+    "write": "写帖子",
+    "star": "收藏房间",
+    "starred": "已收藏",
+    "remove": "取消收藏",
+    "removed": "已取消收藏。",
+    "posts": "帖子",
+    "progress": "撰写中",
+    "browse": "浏览",
+    "related": "同一主题的其他房间",
+    "earlier": "往日页面",
+    "read": "继续阅读",
+    "close": "关闭",
+    "first": "写第一篇帖子",
+    "invitation": "这里还没有帖子。可以从一个问题或一点观察写起。",
+    "legacy": "你可以在这里读一读过去的页面，也可以开始写一篇新帖子。",
+    "prompts": {
+      "arts-music": "第二次时，你注意到了什么？",
+      "community": "今天你在想些什么？",
+      "everyday-life": "哪个小变化让你的日常生活有所不同？",
+      "games-sports": "对你来说，游戏是从什么时候开始变得不一样的？",
+      "history-society": "是什么问题让你一再回到这个话题？",
+      "language-writing": "有没有一句话一直萦绕在你心头？",
+      "places-cultures": "说起一个熟悉的地方，你记得最清楚的是什么？",
+      "reflection-journaling": "今天有什么是你想记住的？",
+      "science-nature": "你观察到了什么还无法解释的现象？",
+      "technology-engineering": "拆开一件东西后，你学到了什么？"
     },
     "links": {
-      "exploreLabel": "探索：",
-      "allBlocks": "🗂️ 全部帖子",
-      "browseByDate": "🗓️ 按日期",
-      "bestOf": "🏅 精选",
-      "searchInRoom": "🔎 搜索"
-    },
-    "actions": {
-      "createBlock": "创建帖子",
-      "starTitle": "收藏这个房间",
-      "unstarTitle": "取消收藏这个房间"
-    },
-    "tabs": {
-      "locked": "已锁定帖子",
-      "inProgress": "进行中的帖子"
-    },
-    "sections": {
-      "lockedHeader": "已锁定帖子",
-      "inProgressHeader": "进行中的帖子"
+      "allBlocks": "全部帖子",
+      "browseByDate": "按日期",
+      "bestOf": "精选"
     },
     "editorial": {
       "heading": "精选指南",
-      "description": "从为这个房间精选的指南开始。",
       "roleNames": {
         "pillar": "核心指南",
         "companion": "阅读指南",
         "texture": "背景指南"
       }
     },
-    "empty": {
-      "noDescription": "暂无描述。",
-      "noLocked": "还没有已锁定帖子！帖子在 1 小时无活动后会自动锁定。",
-      "noInProgress": "还没有进行中的帖子！是时候开始一个了。",
-      "noBlocks": "还没有帖子！创建第一个，留下你的印记。😎"
-    }
+    "idea": "找点灵感？"
   }
 }

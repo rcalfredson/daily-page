@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Dieser Raum ist archiviert. Neue Beiträge sind hier nicht mehr möglich.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "Entdecke neue und laufende Beitrage in {roomName}."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "Dieser Raum ist archiviert. Neue Beiträge sind hier nicht mehr möglich.",
+    "write": "Beitrag schreiben",
+    "star": "Raum merken",
+    "starred": "Gemerkt",
+    "remove": "Aus Favoriten entfernen",
+    "removed": "Raum aus den Favoriten entfernt.",
+    "posts": "Beiträge",
+    "progress": "In Arbeit",
+    "browse": "Stöbern",
+    "related": "Zum selben Thema",
+    "earlier": "Frühere Seiten",
+    "read": "Weiterlesen",
+    "close": "Schließen",
+    "first": "Ersten Beitrag schreiben",
+    "invitation": "Hier gibt es noch keine Beiträge. Eine Frage oder eine kleine Beobachtung wäre ein guter Anfang.",
+    "legacy": "Hier kannst du eine frühere Seite lesen oder einen neuen Beitrag schreiben.",
+    "prompts": {
+      "arts-music": "Was ist dir beim zweiten Mal aufgefallen?",
+      "community": "Was beschäftigt dich heute?",
+      "everyday-life": "Welche kleine Veränderung hat deinen Alltag verbessert?",
+      "games-sports": "Wann hat sich das Spiel für dich gewendet?",
+      "history-society": "Welche Frage führt dich immer wieder zu diesem Thema?",
+      "language-writing": "Geht dir ein Satz nicht mehr aus dem Kopf?",
+      "places-cultures": "Woran erinnerst du dich besonders gut, wenn du an einen vertrauten Ort denkst?",
+      "reflection-journaling": "Was möchtest du von heute in Erinnerung behalten?",
+      "science-nature": "Was hast du beobachtet, das du dir noch nicht erklären kannst?",
+      "technology-engineering": "Was hast du beim Zerlegen eines Gegenstands gelernt?"
     },
     "links": {
-      "exploreLabel": "Entdecken:",
-      "allBlocks": "🗂️ Alle Beitrage",
-      "browseByDate": "🗓️ Nach Datum",
-      "bestOf": "🏅 Das Beste",
-      "searchInRoom": "🔎 Suche"
-    },
-    "actions": {
-      "createBlock": "Beitrag erstellen",
-      "starTitle": "Diesen Raum markieren",
-      "unstarTitle": "Markierung fur diesen Raum entfernen"
-    },
-    "tabs": {
-      "locked": "Gesperrte Beitrage",
-      "inProgress": "Beitrage in Arbeit"
-    },
-    "sections": {
-      "lockedHeader": "Gesperrte Beitrage",
-      "inProgressHeader": "Beitrage in Arbeit"
+      "allBlocks": "Alle Beiträge",
+      "browseByDate": "Nach Datum",
+      "bestOf": "Beste Beiträge"
     },
     "editorial": {
       "heading": "Hervorgehobene Leitfaden",
-      "description": "Beginne hier mit den hervorgehobenen Leitfaden, die fur diesen Raum kuratiert wurden.",
       "roleNames": {
         "pillar": "Kernleitfaden",
         "companion": "Leseleitfaden",
         "texture": "Hintergrundleitfaden"
       }
     },
-    "empty": {
-      "noDescription": "Keine Beschreibung verfugbar.",
-      "noLocked": "Noch keine gesperrten Beitrage! Beitrage werden nach 1 Stunde Inaktivitat automatisch gesperrt.",
-      "noInProgress": "Noch keine Beitrage in Arbeit! Zeit, einen zu starten.",
-      "noBlocks": "Noch keine Beitrage! Erstelle den ersten und hinterlasse deine Spur. 😎"
-    }
+    "idea": "Idee gesucht?"
   }
 }

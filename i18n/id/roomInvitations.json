@@ -1,0 +1,208 @@
+{
+  "roomInvitations": {
+    "film-and-theatre": {
+      "question": "Adegan mana yang masih terbayang?",
+      "support": "Mungkin jeda dalam percakapan, perubahan cahaya, atau seulas tatapan."
+    },
+    "korn": {
+      "question": "Lagu Korn mana yang akan kamu putar pertama kali untuk seseorang?",
+      "support": "Pilih bagian yang perlu ia dengar, mungkin saat bas masuk."
+    },
+    "making-music": {
+      "question": "Bagian mana yang masih kamu latih?",
+      "support": "Bisa jadi jeda antara dua nada atau cara akor terakhir memudar."
+    },
+    "music-and-culture": {
+      "question": "Siapa yang mengenalkanmu pada bunyi yang kamu sukai?",
+      "support": "Ceritakan rekaman yang ia putar atau konser yang ia ajak kamu tonton."
+    },
+    "visual-arts": {
+      "question": "Ke mana matamu tertuju lebih dulu?",
+      "support": "Ikuti satu warna dalam lukisan atau foto."
+    },
+    "daily-page": {
+      "question": "Apa yang akan kamu tulis di halaman hari ini?",
+      "support": "Sepotong kalimat yang terdengar saat pulang mungkin cukup."
+    },
+    "inside-daily-page": {
+      "question": "Apa yang ingin kamu ubah di Daily Page?",
+      "support": "Ceritakan apa yang kamu coba di sini dan langkah mana yang bisa dipermudah."
+    },
+    "food-stories": {
+      "question": "Resep apa yang kamu hafal?",
+      "support": "Mungkin ada yang mengajarimu atau kamu terus mengubahnya hingga jadi resep sendiri."
+    },
+    "home-and-garden": {
+      "question": "Sudut rumah mana yang cahayanya paling bagus?",
+      "support": "Apa yang tumbuh di sana atau siapa yang suka duduk di situ sore hari?"
+    },
+    "money-and-life": {
+      "question": "Untuk apa kamu merasa menabung itu sepadan?",
+      "support": "Ingat saat kamu mulai menyisihkan uang. Bagaimana rasanya sekarang?"
+    },
+    "relationships": {
+      "question": "Bagaimana kamu menyambung obrolan dengan teman lama?",
+      "support": "Mungkin selalu dengan lelucon yang sama meski sudah bertahun-tahun."
+    },
+    "game-design": {
+      "question": "Apa jadinya jika satu aturan diubah?",
+      "support": "Coba beri karakter kemampuan melompat dua kali di udara atau bagikan satu kartu lebih sedikit kepada salah satu pemain. Apa yang berubah dalam permainan?"
+    },
+    "games": {
+      "question": "Permainan apa yang keluargamu mainkan dengan cara sendiri?",
+      "support": "Kapan kamu tahu orang lain memakai aturan berbeda?"
+    },
+    "sports": {
+      "question": "Aksi mana yang ingin kamu lihat lagi?",
+      "support": "Gambarkan detik-detik sebelumnya dari lapangan atau bangku penonton."
+    },
+    "world-of-warcraft": {
+      "question": "Jalan mana di Azeroth yang masih kamu hafal?",
+      "support": "Ajak kami dari penginapan yang akrab ke tempat kelompokmu biasa berkumpul."
+    },
+    "history": {
+      "question": "Nama siapa yang tertera di papan jalan dekatmu?",
+      "support": "Cari tahu alasannya dan nama jalan itu dulu."
+    },
+    "market-signals": {
+      "question": "Saham apa yang menarik perhatianmu minggu ini?",
+      "support": "Berita apa yang ditanggapi pasar saat harganya berubah tajam?"
+    },
+    "philosophy-corner": {
+      "question": "Kapan mengingkari janji bisa dibenarkan?",
+      "support": "Bayangkan orang itu duduk di hadapanmu. Apa yang akan kamu katakan?"
+    },
+    "social-psychology": {
+      "question": "Pernah mengubah jawaban setelah mendengar jawaban orang lain?",
+      "support": "Ingat kapan kamu mulai meragukan pilihan pertama."
+    },
+    "society-power-and-economy": {
+      "question": "Siapa yang ikut menentukan keputusan di lingkunganmu?",
+      "support": "Jika halte pindah, siapa yang hemat waktu, siapa yang berjalan lebih jauh, dan siapa yang memutuskan?"
+    },
+    "the-future": {
+      "question": "Apa yang mungkin hilang dari hari kerja dua puluh tahun lagi?",
+      "support": "Bayangkan Selasa biasa. Tugas apa yang tak perlu lagi dikerjakan?"
+    },
+    "tales-of-the-unexpected": {
+      "question": "Kenapa ada kunci kedua di amplop itu?",
+      "support": "Mulai dari orang yang membukanya. Ia hanya menunggu satu kunci."
+    },
+    "languages": {
+      "question": "Ungkapan apa yang kehilangan makna saat diterjemahkan?",
+      "support": "Tulis kata aslinya dan padanan terdekat dalam bahasa lain."
+    },
+    "literature": {
+      "question": "Tokoh mana yang kini kamu pandang berbeda?",
+      "support": "Baca lagi kutipan yang kamu ingat setelah beberapa tahun berlalu."
+    },
+    "poetry": {
+      "question": "Apa yang terdengar lewat jendela?",
+      "support": "Biarkan satu bunyi menentukan irama baris pertama. Di mana baris berikutnya berakhir?"
+    },
+    "portraits-in-words": {
+      "question": "Bagaimana kamu mengenali seseorang di seberang jalan?",
+      "support": "Lukiskan dengan kata-kata cara berjalan, gerakan tangan, atau caranya membawa tas."
+    },
+    "satirical-americana": {
+      "question": "Apa yang akan kotamu tampilkan pada perangko peringatan?",
+      "support": "Tulis pengumuman resmi untuk ikon Amerika sesederhana lubang jalan kesayangan warga."
+    },
+    "afghanistan": {
+      "question": "Apa yang ada di luar bingkai foto Afganistan?",
+      "support": "Pilih foto keluarga atau suasana jalan. Apa yang luput dari kamera?"
+    },
+    "andorra": {
+      "question": "Bagaimana cara berpindah lembah di Andorra?",
+      "support": "Ikuti jalan di peta. Di mana medan memaksanya berbelok?"
+    },
+    "cities-of-the-world": {
+      "question": "Dulu ada apa di sudut itu?",
+      "support": "Ceritakan satu perubahan di jalan yang kamu kenal dan masih kamu sadari setiap lewat."
+    },
+    "dominican-republic": {
+      "question": "Bunyi apa yang mengingatkanmu pada suatu tempat di Republik Dominika?",
+      "support": "Mungkin suara di radio atau suasana jalan saat mulai ramai."
+    },
+    "geography-and-travel": {
+      "question": "Di mana pemandangan berubah selama perjalananmu?",
+      "support": "Bawa kami ke tikungan atau ruas rel tempat kamu menyadarinya."
+    },
+    "iraq": {
+      "question": "Bagaimana sungai membentuk kota di Irak?",
+      "support": "Amati permukiman di kedua sisi jembatan di Sungai Tigris atau Efrat."
+    },
+    "somalia": {
+      "question": "Apa yang menyatukan keluarga Somalia di dua benua?",
+      "support": "Ikuti perjalanan resep, rekaman, atau kabar dari rumah ke rumah."
+    },
+    "united-states": {
+      "question": "Ruas jalan mana yang menunjukkan letakmu di Amerika Serikat?",
+      "support": "Beri petunjuk dari tepi jalan agar kami bisa menebak wilayahnya."
+    },
+    "daily-gratitude": {
+      "question": "Siapa yang meringankan harimu?",
+      "support": "Catat tindakannya, terutama bila begitu kecil hingga nyaris luput."
+    },
+    "dreamscapes": {
+      "question": "Apa yang terasa masuk akal sampai kamu terbangun?",
+      "support": "Mungkin rumahmu punya kamar tambahan atau dua orang asing ternyata teman lama."
+    },
+    "found-worlds": {
+      "question": "Di mana kamu merasa memasuki dunia lain?",
+      "support": "Stasiun kosong berkabut atau toko setelah tutup. Apa yang terasa berbeda?"
+    },
+    "letters-unsent": {
+      "question": "Apa yang akan kamu tulis jika tak perlu mengirimkannya?",
+      "support": "Mulai dengan ucapan terima kasih yang terlambat atau kata yang dulu tak terucap."
+    },
+    "moments-of-joy": {
+      "question": "Apa yang membuatmu tertawa hari ini?",
+      "support": "Mulai beberapa detik sebelumnya, saat semua masih serius."
+    },
+    "astronomy": {
+      "question": "Apa yang pertama kali bisa kamu temukan di langit malam?",
+      "support": "Di mana kamu berdiri dan bagaimana kamu menemukannya lagi malam berikutnya?"
+    },
+    "biology": {
+      "question": "Bagaimana makhluk hidup tinggal di tempat tak terduga?",
+      "support": "Dari mana pakis di dinding batu mendapatkan air?"
+    },
+    "chemistry": {
+      "question": "Mengapa aroma roti panggang begitu berbeda?",
+      "support": "Amati sepotong roti hingga kecokelatan. Apa yang berubah saat dipanaskan?"
+    },
+    "earth-science": {
+      "question": "Jejak apa yang ditinggalkan air di dekatmu?",
+      "support": "Cari deretan kerikil, alur tanah, atau bekas air di tebing sungai."
+    },
+    "mathematics": {
+      "question": "Gagasan apa yang baru kamu pahami setelah menggambarnya?",
+      "support": "Tunjukkan sketsa yang menjelaskan pola itu."
+    },
+    "nature-chronicles": {
+      "question": "Apa yang kamu perhatikan saat terakhir berjalan-jalan?",
+      "support": "Mungkin kamu mendengar burung sebelum melihatnya atau melihat tunas pertama di pohon yang kamu kenal."
+    },
+    "neuroscience": {
+      "question": "Bagaimana aroma bisa menghidupkan kembali satu adegan utuh?",
+      "support": "Mulai dari ingatan itu. Bagaimana otak mengaitkannya dengan aroma?"
+    },
+    "physics": {
+      "question": "Mengapa satu bandul berayun lebih lambat dari yang lain?",
+      "support": "Coba dua tali berbeda panjang dengan beban kecil di ujung masing-masing."
+    },
+    "computing": {
+      "question": "Bug mana yang paling lama kamu cari?",
+      "support": "Tunjukkan contoh terkecil yang gagal dan petunjuk yang mengungkapnya."
+    },
+    "design-and-industry": {
+      "question": "Mengapa gagangnya berbentuk begitu?",
+      "support": "Pegang alat yang sering kamu pakai. Di mana ibu jarimu bertumpu?"
+    },
+    "making-and-repair": {
+      "question": "Apa yang terakhir berhasil kamu perbaiki?",
+      "support": "Bagaimana kamu menemukan kerusakannya dan apa yang akhirnya berhasil?"
+    }
+  }
+}

@@ -277,3 +277,96 @@ export function markdownToPlainText(content) {
 
   return parts.join(' ').replace(/\s+/g, ' ').trim();
 }
+
+// Keep TeX intact before Markdown can consume its escapes or emphasis markers.
+// Only the compact room excerpt asks for these tokens. The site's MathJax
+// configuration accepts both dollar and backslash delimiters.
+const mathOpeners = ['$$', '$', '\\[', '\\(', '\\\\[', '\\\\('];
+md.inline.ruler.before('escape', 'room_math', (state, silent) => {
+  if (!state.env.roomExcerpt) return false;
+  const { src, pos, posMax } = state;
+  if (src[pos] !== '\\' && src[pos] !== '$') return false;
+  const open = mathOpeners.find(marker => src.startsWith(marker, pos));
+  if (!open) return false;
+  const close = open.replace('(', ')').replace('[', ']');
+  const start = pos + open.length;
+  let end = src.indexOf(close, start);
+  if (open === '$') {
+    // Keep prices, escaped dollar signs and unmatched currency in the prose.
+    while (end >= 0 && src[end - 1] === '\\') end = src.indexOf('$', end + 1);
+    if (end < 0 || end >= posMax) {
+      if (!state.env.clipped || /[\s\d]/.test(src[start])) return false;
+    } else {
+      if (src.slice(start, end).includes('`')) return false;
+      if (/\s/.test(src[end - 1]) && !/\s/.test(src[start])) return false;
+      if (/\d/.test(src[start]) && /\d/.test(src[end + 1])) return false;
+    }
+  }
+  const complete = end >= 0 && end + close.length <= posMax;
+  if (!silent) {
+    const token = state.push('room_math', '', 0);
+    if (complete) {
+      // Some posts double the delimiters and spacing escapes to survive
+      // Markdown. We bypass its escape rule here, so undo that extra slash
+      // only for spacing punctuation. TeX also uses \\ for actual row breaks.
+      const body = src.slice(start, end).replace(/(?<!\\)\\\\(?=[,;:!])/g, '\\');
+      token.content = open.slice(-2) + body + close.slice(-2);
+    }
+  }
+  state.pos = complete ? end + close.length : posMax;
+  return true;
+});
+
+// Preserve spacing within a paragraph, including punctuation against a formula.
+// Code examples and currency stay in the plain text spans ignored by MathJax.
+function* excerptSegments(tokens) {
+  let text = '';
+  for (const token of tokens) {
+    if (token.type === 'inline') {
+      for (const part of token.children) {
+        if (part.type === 'room_math') {
+          if (text) yield { math: false, text: text.replace(/\s+/g, ' ') };
+          text = '';
+          yield { math: true, text: part.content };
+        } else if (['text', 'code_inline', 'image'].includes(part.type)) {
+          text += part.content;
+        } else if (['softbreak', 'hardbreak'].includes(part.type)) {
+          text += ' ';
+        }
+      }
+      text += ' ';
+    } else if (['fence', 'code_block'].includes(token.type)) {
+      text += token.content + ' ';
+    }
+  }
+  if (text.trim()) yield { math: false, text: text.replace(/\s+/g, ' ').trimEnd() };
+}
+
+export function roomExcerpt(content, limit) {
+  const source = (content || '').slice(0, 4096);
+  let truncated = source.length < (content?.length || 0);
+  const tokens = md.parse(source.replace(/\u200B/g, ''), {
+    roomExcerpt: true, clipped: truncated, allowStreetViewEmbeds: false
+  });
+  const excerptParts = [];
+  let remaining = limit;
+
+  // Finish a formula crossing the cutoff within a small allowance. Otherwise
+  // stop before it, including when the source itself was clipped.
+  for (const { math, text } of excerptSegments(tokens)) {
+    const chars = Array.from(text);
+    if (remaining <= 0 || (math && (!text || chars.length > remaining + 160))) {
+      truncated = true;
+      break;
+    }
+    excerptParts.push({ math, text: math ? text : chars.slice(0, remaining).join('') });
+    remaining -= chars.length;
+    if (!math && remaining < 0) {
+      truncated = true;
+      break;
+    }
+  }
+  const last = excerptParts.at(-1);
+  if (truncated && last && !last.math) last.text = last.text.trimEnd() + '…';
+  return { excerptParts, truncated };
+}

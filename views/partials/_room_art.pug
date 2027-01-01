@@ -1,0 +1,42 @@
+mixin roomSpark(x, y, scale)
+  path(transform='translate(' + x + ' ' + y + ') scale(' + scale + ')' fill='#f6ad44' d='M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11')
+
+mixin illustratedRoom(id)
+  - const sprite = '/assets/img/room-illustrations.svg#' + encodeURIComponent(id);
+  svg.room-illustration(viewBox='0 0 210 137' aria-hidden='true' focusable='false')
+    use(href=sprite + '-back' width=210 height=137)
+    use(href='/assets/img/room-icons.svg#' + encodeURIComponent(id) x=68 y=28 width=74 height=74
+      fill='none' stroke='currentColor' stroke-width='1.15' stroke-linejoin='round' stroke-linecap='round')
+    use(href=sprite + '-front' width=210 height=137)
+
+mixin roomIllustration(id)
+  svg.room-illustration(viewBox='0 0 210 137' aria-hidden='true' focusable='false')
+    ellipse(cx=105 cy=125 rx=61 ry=5 fill='currentColor' opacity='.1')
+    circle(cx=105 cy=65 r=58 fill='currentColor' opacity='.08')
+    ellipse(cx=105 cy=68 rx=91 ry=28 fill='none' stroke='currentColor' stroke-width='1.1' opacity='.32' transform='rotate(-18 105 68)' stroke-dasharray='30 5 7 5 120 6')
+    circle(cx=105 cy=65 r=47 fill='var(--primary-bg)' stroke='currentColor' stroke-opacity='.15')
+    g(fill='none' stroke='currentColor' stroke-width='1.15' stroke-linejoin='round' stroke-linecap='round')
+      use(href='/assets/img/room-icons.svg#' + encodeURIComponent(id) x=68 y=28 width=74 height=74)
+    +roomSpark(44,32,.95)
+    +roomSpark(161,95,.8)
+    +roomSpark(139,13,.53)
+    path(stroke='currentColor' opacity='.65' stroke-width='2' stroke-linecap='round' d='M26 67h8m-4-4v8m145-15h10m-5-5v10')
+    circle(cx=43 cy=102 r=3.2 fill='currentColor')
+    circle(cx=165 cy=28 r=3 fill='#f6ad44')
+
+mixin roomCard(id, position, ink, edge, paper)
+  g(transform=position stroke=ink stroke-linejoin='round' stroke-linecap='round' stroke-width='1.9')
+    rect(y=3 width=51 height=63 rx=8 fill=edge)
+    rect(width=51 height=63 rx=8 fill=paper)
+    use(href='/assets/img/room-icons.svg#' + id x=10 y=9 width=31 height=31 fill='none' stroke-width='1.6')
+    path(d='M12 47h27m-27 6h17' opacity='.6')
+
+mixin directoryIllustration
+  svg(viewBox='0 0 180 96' aria-hidden='true' focusable='false')
+    ellipse(cx=90 cy=82 rx=76 ry=6 fill='#8795df' opacity='.16')
+    +roomCard('nature-chronicles', 'translate(21 23) rotate(-17 25 30)', '#397a73', '#8dd6c1', '#def7ee')
+    +roomCard('physics', 'translate(111 22) rotate(16 25 30)', '#925a34', '#f7c375', '#fff0d8')
+    +roomCard('tales-of-the-unexpected', 'translate(65 8) rotate(-3 25 30)', '#4c5993', '#a2afff', '#e6ebff')
+    +roomSpark(47,12,.74)
+    +roomSpark(169,49,.7)
+    +roomSpark(12,65,.54)

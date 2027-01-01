@@ -1,0 +1,208 @@
+{
+  "roomInvitations": {
+    "film-and-theatre": {
+      "question": "哪一幕让你久久难忘？",
+      "support": "也许是对白里的一次停顿、光线的一点变化，或一个眼神。"
+    },
+    "korn": {
+      "question": "你会先放哪首 Korn 的歌给别人听？",
+      "support": "挑出你最想让对方听到的那一刻，比如贝斯刚进来的时候。"
+    },
+    "making-music": {
+      "question": "你还在反复练习哪一段？",
+      "support": "也许是两个音之间的留白，或最后一个和弦渐渐消散的方式。"
+    },
+    "music-and-culture": {
+      "question": "是谁带你认识了你喜欢的声音？",
+      "support": "说说对方放的那张唱片，或劝你去看的那场演出。"
+    },
+    "visual-arts": {
+      "question": "你的目光最先落在哪里？",
+      "support": "在一幅画或一张照片中，沿着一种颜色看下去。"
+    },
+    "daily-page": {
+      "question": "今天这一页，你想写下什么？",
+      "support": "也许回家路上偶然听见的一句话就够了。"
+    },
+    "inside-daily-page": {
+      "question": "你想改改 Daily Page 的哪个地方？",
+      "support": "说说你在这里试着做了什么，哪一步还可以更顺手。"
+    },
+    "food-stories": {
+      "question": "哪道菜的做法你倒背如流？",
+      "support": "也许有人教过你，也许改着改着就成了自己的做法。"
+    },
+    "home-and-garden": {
+      "question": "家里哪个角落的光线最好？",
+      "support": "那里种着什么？下午谁喜欢坐在那里？"
+    },
+    "money-and-life": {
+      "question": "攒钱做的哪件事让你觉得很值？",
+      "support": "回想当初决定存下一点钱的时候。现在你怎么看？"
+    },
+    "relationships": {
+      "question": "你和老朋友怎么接上从前的话头？",
+      "support": "也许隔了好几年，开场还是同一个笑话。"
+    },
+    "game-design": {
+      "question": "只改一条规则会怎样？",
+      "support": "让角色学会二段跳，或是给一名玩家少发一张牌。游戏会有什么变化？"
+    },
+    "games": {
+      "question": "哪种游戏在你家有自己的玩法？",
+      "support": "你什么时候发现别人遵守的规则不一样？"
+    },
+    "sports": {
+      "question": "你想重看比赛中的哪个瞬间？",
+      "support": "从场上或看台的角度，描述此前几秒发生的事。"
+    },
+    "world-of-warcraft": {
+      "question": "艾泽拉斯的哪条路你还记得清清楚楚？",
+      "support": "从一家熟悉的旅店出发，带我们去从前小队集合的地方。"
+    },
+    "history": {
+      "question": "你家附近哪条路用了人名？",
+      "support": "查查为什么取这个名字，以前又叫什么。"
+    },
+    "market-signals": {
+      "question": "这周哪只股票引起了你的注意？",
+      "support": "选一个股价大幅波动的日子。市场在回应什么消息？"
+    },
+    "philosophy-corner": {
+      "question": "什么时候不守承诺也合乎情理？",
+      "support": "想象对方就坐在面前。你会怎么说？"
+    },
+    "social-psychology": {
+      "question": "听了别人的回答，你改过自己的答案吗？",
+      "support": "回想一下你从何时开始怀疑最初的选择。"
+    },
+    "society-power-and-economy": {
+      "question": "社区的事谁有发言权？",
+      "support": "公交站一挪，谁省了时间，谁得多走路，又由谁决定？"
+    },
+    "the-future": {
+      "question": "二十年后，工作日里可能少了哪件事？",
+      "support": "想象一个普通的星期二，有什么工作已经不用人做了？"
+    },
+    "tales-of-the-unexpected": {
+      "question": "信封里为什么还有第二把钥匙？",
+      "support": "从拆信的人写起。原本只该有一把。"
+    },
+    "languages": {
+      "question": "哪个说法翻译过来总少了点味道？",
+      "support": "写下你最初听到的原话，以及另一种语言里最接近的说法。"
+    },
+    "literature": {
+      "question": "如今你对哪个人物有了不同的看法？",
+      "support": "带着这几年的经历，重读一段你还记得的文字。"
+    },
+    "poetry": {
+      "question": "透过窗户，你听见了什么？",
+      "support": "让一种声音定下第一行的节奏。下一行在哪里断开？"
+    },
+    "portraits-in-words": {
+      "question": "隔着一条街，你怎么认出一个人？",
+      "support": "从步态、手势或拎包的样子入手，用文字勾勒这个人。"
+    },
+    "satirical-americana": {
+      "question": "你的城市会把什么印在纪念邮票上？",
+      "support": "为一处不起眼的美国地标写份官方公告，比如人人喜爱的路面坑洞。"
+    },
+    "afghanistan": {
+      "question": "一张阿富汗照片的画框外有什么？",
+      "support": "从一张全家福或街景照说起，讲讲镜头没拍到的事。"
+    },
+    "andorra": {
+      "question": "在安道尔，怎么从一个山谷去另一个山谷？",
+      "support": "沿着地图上的小径或公路，看看哪里因地势而转弯。"
+    },
+    "cities-of-the-world": {
+      "question": "那个街角以前有什么？",
+      "support": "在熟悉的街区，哪处变化至今每次经过都会让你留意？"
+    },
+    "dominican-republic": {
+      "question": "什么声音让你想起多米尼加共和国的某个地方？",
+      "support": "也许是收音机里的说话声，或一条街清晨醒来的动静。"
+    },
+    "geography-and-travel": {
+      "question": "旅途中，风景从哪里开始变了？",
+      "support": "带我们去你发现变化的那个弯道或那段铁路。"
+    },
+    "iraq": {
+      "question": "一条河如何塑造了伊拉克的一座城？",
+      "support": "选底格里斯河或幼发拉底河上的一处渡口，看看两岸的街区。"
+    },
+    "somalia": {
+      "question": "什么把分居两洲的索马里一家人联系起来？",
+      "support": "跟着一份家传食谱、一段录音或一则消息，从一家走到另一家。"
+    },
+    "united-states": {
+      "question": "哪段公路会让你一眼认出身在美国的哪个地方？",
+      "support": "给几条路边的线索，让我们猜猜是哪个地区。"
+    },
+    "daily-gratitude": {
+      "question": "今天谁让你轻松了一点？",
+      "support": "记下对方的举动，尤其是那些小到差点被忽略的事。"
+    },
+    "dreamscapes": {
+      "question": "有什么事在醒来前完全合情合理？",
+      "support": "也许家里多了间屋子，或两个素未谋面的人竟是老朋友。"
+    },
+    "found-worlds": {
+      "question": "在哪里，你仿佛踏进了另一个世界？",
+      "support": "雾里空荡的车站，打烊后的商店。是什么让它显得不同？"
+    },
+    "letters-unsent": {
+      "question": "如果永远不用寄出，你会写些什么？",
+      "support": "从一句迟来的谢谢，或当时想说却没说的话写起。"
+    },
+    "moments-of-joy": {
+      "question": "今天什么事把你逗笑了？",
+      "support": "从几秒钟前写起，那时大家还一本正经。"
+    },
+    "astronomy": {
+      "question": "夜空里你最先学会找的是什么？",
+      "support": "当时你站在哪里？第二天夜里又是怎样找到它的？"
+    },
+    "biology": {
+      "question": "生物怎样在意想不到的地方安家？",
+      "support": "看看石墙缝里的一株蕨，它从哪里得到所需的水？"
+    },
+    "chemistry": {
+      "question": "面包烤过之后，为什么闻起来这么不一样？",
+      "support": "看一片面包从浅色变成金黄，探究加热带来的变化。"
+    },
+    "earth-science": {
+      "question": "你附近的地面上有哪些流水的痕迹？",
+      "support": "找找一排卵石、一道沟，或河岸高处的一条水痕。"
+    },
+    "mathematics": {
+      "question": "哪个想法是画出来才懂的？",
+      "support": "给我们看看那张帮你理解规律的草图。"
+    },
+    "nature-chronicles": {
+      "question": "上次散步，你留意到了什么？",
+      "support": "也许还没见到鸟就先听见了叫声，或是熟悉的树上冒出了第一批嫩芽。"
+    },
+    "neuroscience": {
+      "question": "一种气味怎么能唤回整个场景？",
+      "support": "先从那段记忆说起，再看看大脑怎样把它和气味联系起来。"
+    },
+    "physics": {
+      "question": "为什么一个摆比另一个摆得慢？",
+      "support": "取两根长短不同的细线，末端各挂一个小重物。"
+    },
+    "computing": {
+      "question": "哪个程序错误花了最长时间才找到？",
+      "support": "展示能重现问题的最小例子，以及暴露原因的那条线索。"
+    },
+    "design-and-industry": {
+      "question": "这个手柄为什么做成这样？",
+      "support": "拿起一件常用的工具。拇指自然落在哪里？"
+    },
+    "making-and-repair": {
+      "question": "你最近修好了什么？",
+      "support": "说说你怎么找到故障，最后哪一招管用。"
+    }
+  }
+}

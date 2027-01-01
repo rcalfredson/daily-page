@@ -1,0 +1,208 @@
+{
+  "roomInvitations": {
+    "film-and-theatre": {
+      "question": "Mikä kohtaus jäi mieleesi?",
+      "support": "Ehkä tauko puheessa, valon muutos tai yksi katse."
+    },
+    "korn": {
+      "question": "Minkä Kornin kappaleen soittaisit toiselle ensin?",
+      "support": "Valitse kohta, joka kannattaa kuulla. Ehkä basso tulee juuri mukaan."
+    },
+    "making-music": {
+      "question": "Mitä kohtaa harjoittelet yhä?",
+      "support": "Ehkä etsit sopivaa taukoa kahden sävelen väliin tai tapaa antaa loppusoinnun hiipua."
+    },
+    "music-and-culture": {
+      "question": "Kuka tutustutti sinut rakkaaseen soundiin?",
+      "support": "Kerro levystä, jonka hän soitti, tai keikasta, jolle hän houkutteli sinut."
+    },
+    "visual-arts": {
+      "question": "Mihin katseesi osuu ensin?",
+      "support": "Seuraa yhtä väriä maalauksessa tai valokuvassa."
+    },
+    "daily-page": {
+      "question": "Mitä kirjoittaisit tämän päivän sivulle?",
+      "support": "Kotimatkalla kuultu lause voi riittää."
+    },
+    "inside-daily-page": {
+      "question": "Mitä muuttaisit Daily Pagessa?",
+      "support": "Mitä yritit tehdä täällä ja missä kohtaa se voisi sujua helpommin?"
+    },
+    "food-stories": {
+      "question": "Minkä reseptin osaat ulkoa?",
+      "support": "Ehkä joku opetti sen sinulle tai olet muokannut siitä omasi."
+    },
+    "home-and-garden": {
+      "question": "Missä kotisi nurkassa on paras valo?",
+      "support": "Mitä siellä kasvaa tai kuka siellä istuu iltapäivisin?"
+    },
+    "money-and-life": {
+      "question": "Mitä varten kannatti säästää?",
+      "support": "Miltä päätös panna rahaa sivuun tuntuu nyt?"
+    },
+    "relationships": {
+      "question": "Miten jatkat juttua vanhan ystävän kanssa?",
+      "support": "Ehkä sama vitsi toimii vielä vuosienkin jälkeen."
+    },
+    "game-design": {
+      "question": "Mitä tapahtuu, jos muutat yhtä sääntöä?",
+      "support": "Anna hahmolle mahdollisuus tuplahyppyyn tai jaa yhdelle pelaajalle yksi kortti vähemmän. Miten peli muuttuu?"
+    },
+    "games": {
+      "question": "Mitä peliä perheesi pelaa omalla tavallaan?",
+      "support": "Milloin huomasit muiden pelaavan eri säännöillä?"
+    },
+    "sports": {
+      "question": "Minkä pelitilanteen haluaisit nähdä uudestaan?",
+      "support": "Kuvaile edeltävät sekunnit kentältä tai katsomosta."
+    },
+    "world-of-warcraft": {
+      "question": "Minkä reitin Azerothissa muistat vielä ulkoa?",
+      "support": "Johdata meidät tutusta majatalosta ryhmäsi vanhalle tapaamispaikalle."
+    },
+    "history": {
+      "question": "Kenen nimi on lähikadun kyltissä?",
+      "support": "Selvitä miksi ja mikä oli kadun entinen nimi."
+    },
+    "market-signals": {
+      "question": "Mikä osake kiinnitti huomiosi tällä viikolla?",
+      "support": "Mihin uutiseen markkinat reagoivat kurssin heilahtaessa?"
+    },
+    "philosophy-corner": {
+      "question": "Milloin on oikein rikkoa lupaus?",
+      "support": "Kuvittele toinen istumaan vastapäätäsi. Mitä sanoisit?"
+    },
+    "social-psychology": {
+      "question": "Oletko muuttanut vastaustasi kuultuasi muiden vastaukset?",
+      "support": "Milloin aloit epäillä ensimmäistä valintaasi?"
+    },
+    "society-power-and-economy": {
+      "question": "Kenen ääni kuuluu paikallisissa päätöksissä?",
+      "support": "Jos pysäkki siirtyy, kuka säästää aikaa, kuka kävelee kauemmas ja kuka päättää?"
+    },
+    "the-future": {
+      "question": "Mitä työpäivästä voi kadota 20 vuodessa?",
+      "support": "Kuvittele tavallinen tiistai. Mitä kenenkään ei enää tarvitse tehdä?"
+    },
+    "tales-of-the-unexpected": {
+      "question": "Miksi kuoressa on toinenkin avain?",
+      "support": "Aloita avaajasta. Hän odotti vain yhtä."
+    },
+    "languages": {
+      "question": "Mikä ilmaus menettää jotain käännöksessä?",
+      "support": "Kerro alkuperäiset sanat ja lähin vastine toisella kielellä."
+    },
+    "literature": {
+      "question": "Minkä hahmon näet nyt toisin?",
+      "support": "Lue tuttu kohta uudelleen muutama vuosi vanhempana."
+    },
+    "poetry": {
+      "question": "Mitä ikkunasta kuuluu?",
+      "support": "Anna yhden äänen rytmittää ensimmäinen säe. Mihin seuraava päättyy?"
+    },
+    "portraits-in-words": {
+      "question": "Mistä tunnistaisit jonkun kadun toiselta puolelta?",
+      "support": "Piirrä sanoin askel, ele tai tapa kantaa laukkua."
+    },
+    "satirical-americana": {
+      "question": "Mitä kotikaupunkisi kuvaisi juhlapostimerkissä?",
+      "support": "Laadi virallinen tiedote vaatimattomasta amerikkalaisesta maamerkistä, vaikkapa rakkaasta kuopasta kadussa."
+    },
+    "afghanistan": {
+      "question": "Mitä jää afganistanilaisen valokuvan rajauksen ulkopuolelle?",
+      "support": "Valitse perhekuva tai katunäkymä. Mitä kamera ei tavoittanut?"
+    },
+    "andorra": {
+      "question": "Miten Andorrassa kuljetaan laaksosta toiseen?",
+      "support": "Seuraa polkua kartalla. Missä maasto pakottaa sen kaartamaan?"
+    },
+    "cities-of-the-world": {
+      "question": "Mitä tuossa kulmassa oli ennen?",
+      "support": "Kerro tutun korttelin muutoksesta, jonka huomaat yhä ohi kulkiessasi."
+    },
+    "dominican-republic": {
+      "question": "Mikä ääni tuo mieleesi paikan Dominikaanisessa tasavallassa?",
+      "support": "Ehkä ääni radiossa tai kadun herääminen aamuun."
+    },
+    "geography-and-travel": {
+      "question": "Missä maisema muuttui matkallasi?",
+      "support": "Vie meidät mutkaan tai rataosuudelle, jossa huomasit muutoksen."
+    },
+    "iraq": {
+      "question": "Miten joki on muovannut irakilaista kaupunkia?",
+      "support": "Katso kaupunginosia Tigrisin tai Eufratin sillan molemmin puolin."
+    },
+    "somalia": {
+      "question": "Mikä yhdistää somaliperhettä kahdella mantereella?",
+      "support": "Seuraa reseptin, tallenteen tai uutisen matkaa kodista toiseen."
+    },
+    "united-states": {
+      "question": "Mikä tieosuus kertoo, missä päin Yhdysvaltoja olet?",
+      "support": "Anna tienvarrelta vihjeitä ja anna meidän arvata seutu."
+    },
+    "daily-gratitude": {
+      "question": "Kuka helpotti päivääsi tänään?",
+      "support": "Kirjaa teko muistiin, etenkin jos se melkein jäi huomaamatta."
+    },
+    "dreamscapes": {
+      "question": "Mikä oli aivan loogista heräämiseen asti?",
+      "support": "Ehkä kodissasi oli lisähuone tai kaksi tuntematonta olivat vanhoja ystäviä."
+    },
+    "found-worlds": {
+      "question": "Missä tunsit astuvasi toiseen maailmaan?",
+      "support": "Tyhjä asema sumussa tai kauppa sulkemisen jälkeen. Mikä tuntui erilaiselta?"
+    },
+    "letters-unsent": {
+      "question": "Mitä kirjoittaisit, jos kirjettä ei tarvitsisi lähettää?",
+      "support": "Aloita myöhästyneestä kiitoksesta tai sanoista, jotka jäivät sanomatta."
+    },
+    "moments-of-joy": {
+      "question": "Mikä nauratti sinua tänään?",
+      "support": "Aloita pari sekuntia aiemmin, kun kaikilla oli vielä vakava ilme."
+    },
+    "astronomy": {
+      "question": "Mitä opit ensin löytämään yötaivaalta?",
+      "support": "Missä seisoit ja miten löysit sen uudestaan seuraavana iltana?"
+    },
+    "biology": {
+      "question": "Miten elämä löytää sijansa oudossa paikassa?",
+      "support": "Mistä kivimuurin saniainen saa vettä?"
+    },
+    "chemistry": {
+      "question": "Miksi paahtoleipä tuoksuu erilaiselta kuin tavallinen leipä?",
+      "support": "Seuraa viipaleen ruskistumista. Mitä lämpö muuttaa?"
+    },
+    "earth-science": {
+      "question": "Mitä jälkiä vesi on jättänyt lähellesi?",
+      "support": "Etsi kivirivi, uoma tai jälki korkealla rantatörmällä."
+    },
+    "mathematics": {
+      "question": "Minkä ajatuksen ymmärsit vasta piirtämällä?",
+      "support": "Näytä luonnos, joka auttoi näkemään säännön."
+    },
+    "nature-chronicles": {
+      "question": "Mitä huomasit viime kävelylläsi?",
+      "support": "Ehkä kuulit linnun ennen kuin näit sen tai huomasit tutun puun ensimmäiset silmut."
+    },
+    "neuroscience": {
+      "question": "Miten tuoksu palauttaa mieleen kokonaisen tilanteen?",
+      "support": "Aloita muistosta. Miten aivot yhdistävät sen tuoksuun?"
+    },
+    "physics": {
+      "question": "Miksi yksi heiluri heilahtaa hitaammin kuin toinen?",
+      "support": "Kokeile kahta eripituista lankaa ja pientä painoa kummankin päässä."
+    },
+    "computing": {
+      "question": "Minkä virheen löytäminen kesti pisimpään?",
+      "support": "Näytä pienin epäonnistunut esimerkki ja ratkaiseva vihje."
+    },
+    "design-and-industry": {
+      "question": "Miksi kahva on tuon muotoinen?",
+      "support": "Ota tuttu työkalu käteesi. Mihin peukalo asettuu?"
+    },
+    "making-and-repair": {
+      "question": "Mitä sait viimeksi korjattua?",
+      "support": "Miten löysit vian ja mikä lopulta auttoi?"
+    }
+  }
+}

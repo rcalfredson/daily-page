@@ -1,4 +1,4 @@
-import { renderMarkdownPreview } from "./markdownHelper.js"
+import { roomExcerpt, renderMarkdownPreview } from "./markdownHelper.js"
 import { titleOnlyMeta } from './unfinished.js';
 
 function idsMatch(left, right) {
@@ -81,6 +81,7 @@ export function blockAuthorDisplayName(block, {
 export function toBlockPreviewDTO(block, {
   userId = null,
   previewChars = 1400,
+  plainText = false,
   includeUserVote = true,
   allowImages = true,
   includeTranslation = true
@@ -116,7 +117,7 @@ export function toBlockPreviewDTO(block, {
     };
   }
 
-  const { html, truncated } = renderMarkdownPreview(block.content, {
+  const { html, truncated, excerptParts } = plainText ? roomExcerpt(block.description || block.content, previewChars) : renderMarkdownPreview(block.content, {
     maxChars: previewChars,
     includeWholeTables: true,
     allowImages,
@@ -143,6 +144,6 @@ export function toBlockPreviewDTO(block, {
     voteCount: block.voteCount,
     ...(includeTranslation && block.translation ? { translation: block.translation } : {}),
     truncated,
-    contentHTML: html
+    ...(plainText ? { excerptParts } : { contentHTML: html })
   };
 }
