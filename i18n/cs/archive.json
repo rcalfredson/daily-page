@@ -29,7 +29,10 @@
     "index": {
       "meta": { "titleRoom": "{roomName} — Všechny příspěvky", "descriptionRoom": "Procházejte všechny příspěvky, které kdy byly publikovány v místnosti {roomName}. Seřaďte je podle data, názvu nebo hlasů a prozkoumejte její historii." },
       "header": { "allBlocks": "— Všechny příspěvky" },
-      "sort": { "label": "Seřadit podle", "options": { "date": "Data", "title": "Názvu", "votes": "Hlasů" }, "submit": "Použít" }
+      "sort": {
+        "order": "Směr řazení",
+        "asc": "Vzestupně",
+        "desc": "Sestupně", "label": "Seřadit podle", "options": { "date": "Data", "title": "Názvu", "votes": "Hlasů" }, "submit": "Použít" }
     },
     "pagination": { "prev": "← Předchozí", "next": "Další →" },
     "yearMonth": { "meta": { "title": "Stránky Daily Page pro {time}" }, "empty": "V tomto období jsme žádné stránky nenašli." }

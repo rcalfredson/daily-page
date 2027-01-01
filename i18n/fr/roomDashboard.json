@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Cette salle est archivée. On ne peut plus y publier de nouveaux textes.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "Explorez les publications récentes et en cours dans {roomName}."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "Ce salon est archivé. On ne peut plus y publier de nouveaux textes.",
+    "write": "Écrire un billet",
+    "star": "Ajouter aux favoris",
+    "starred": "Dans les favoris",
+    "remove": "Retirer des favoris",
+    "removed": "Salon retiré des favoris.",
+    "posts": "Billets",
+    "progress": "En cours",
+    "browse": "Parcourir",
+    "related": "Sur le même thème",
+    "earlier": "Pages précédentes",
+    "read": "Lire la suite",
+    "close": "Fermer",
+    "first": "Écrire le premier billet",
+    "invitation": "Il n’y a pas encore de billet ici. Une question ou une petite observation suffit pour commencer.",
+    "legacy": "Vous pouvez lire une ancienne page ou commencer un nouveau billet.",
+    "prompts": {
+      "arts-music": "Qu’avez-vous remarqué la deuxième fois ?",
+      "community": "À quoi pensez-vous aujourd’hui ?",
+      "everyday-life": "Quel petit changement a amélioré votre quotidien ?",
+      "games-sports": "À quel moment le jeu a-t-il basculé pour vous ?",
+      "history-society": "Quelle question vous ramène à ce sujet ?",
+      "language-writing": "Une phrase vous trotte-t-elle dans la tête ?",
+      "places-cultures": "Quel souvenir précis gardez-vous d’un lieu familier ?",
+      "reflection-journaling": "Que voudriez-vous retenir de cette journée ?",
+      "science-nature": "Qu’avez-vous observé sans pouvoir encore l’expliquer ?",
+      "technology-engineering": "Qu’avez-vous appris en démontant un objet ?"
     },
     "links": {
-      "exploreLabel": "Explorer :",
-      "allBlocks": "🗂️ Toutes les publications",
-      "browseByDate": "🗓️ Par date",
-      "bestOf": "🏅 Le meilleur",
-      "searchInRoom": "🔎 Recherche"
-    },
-    "actions": {
-      "createBlock": "Créer une publication",
-      "starTitle": "Ajouter ce salon aux favoris",
-      "unstarTitle": "Retirer ce salon des favoris"
-    },
-    "tabs": {
-      "locked": "Publications verrouillées",
-      "inProgress": "Publications en cours"
-    },
-    "sections": {
-      "lockedHeader": "Publications verrouillées",
-      "inProgressHeader": "Publications en cours"
+      "allBlocks": "Tous les billets",
+      "browseByDate": "Par date",
+      "bestOf": "Le meilleur"
     },
     "editorial": {
       "heading": "Guides à la une",
-      "description": "Commencez ici avec les guides à la une sélectionnés pour ce salon.",
       "roleNames": {
         "pillar": "Guide principal",
         "companion": "Guide de lecture",
         "texture": "Guide de contexte"
       }
     },
-    "empty": {
-      "noDescription": "Aucune description disponible.",
-      "noLocked": "Aucune publication verrouillée pour le moment ! Les publications se verrouillent automatiquement après 1 heure d’inactivité.",
-      "noInProgress": "Aucune publication en cours pour le moment ! Il est temps d’en commencer une.",
-      "noBlocks": "Aucune publication pour le moment ! Créez la première et laissez votre marque. 😎"
-    }
+    "idea": "Besoin d’une idée ?"
   }
 }

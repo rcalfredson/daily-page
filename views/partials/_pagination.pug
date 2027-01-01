@@ -10,9 +10,17 @@ mixin pagination(currentPage, totalPages, urlPrefix, labels)
       else
         span.page-link.disabled= prevLabel
 
-      each n in [...Array(totalPages)].map((_,i)=>i+1)
+      -
+        const start = labels?.compact ? Math.max(1, currentPage - 2) : 1;
+        const end = labels?.compact ? Math.min(totalPages, currentPage + 2) : totalPages;
+        const numbers = Array.from({ length: end - start + 1 }, (_, i) => start + i);
+        if (start > 1) numbers.unshift(1);
+        if (end < totalPages) numbers.push(totalPages);
+      each n, i in numbers
+        if i && numbers[i-1] + 1 < n
+          span(aria-hidden='true') …
         if n === currentPage
-          span.page-link.active= n
+          span.page-link.active(aria-current="page")= n
         else
           a.page-link(href=`${urlPrefix}${sep}page=${n}`)= n
 

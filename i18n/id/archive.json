@@ -54,6 +54,9 @@
         "allBlocks": "— Semua Postingan"
       },
       "sort": {
+        "order": "Urutan",
+        "asc": "Menaik",
+        "desc": "Menurun",
         "label": "Urutkan berdasarkan",
         "options": {
           "date": "Tanggal",

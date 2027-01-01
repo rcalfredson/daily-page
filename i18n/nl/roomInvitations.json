@@ -1,0 +1,208 @@
+{
+  "roomInvitations": {
+    "film-and-theatre": {
+      "question": "Welke scène is je bijgebleven?",
+      "support": "Misschien was het een stilte, ander licht of één blik."
+    },
+    "korn": {
+      "question": "Welk nummer van Korn zou je iemand eerst laten horen?",
+      "support": "Kies het moment dat je wilt delen, bijvoorbeeld wanneer de bas invalt."
+    },
+    "making-music": {
+      "question": "Op welk stukje oefen je nog?",
+      "support": "Misschien gaat het om de stilte tussen twee noten of de laatste klank van een akkoord."
+    },
+    "music-and-culture": {
+      "question": "Wie liet je een geluid horen waar je nu van houdt?",
+      "support": "Vertel over die plaat of het concert waar je mee naartoe ging."
+    },
+    "visual-arts": {
+      "question": "Waar valt je oog het eerst op?",
+      "support": "Volg één kleur door een schilderij of foto."
+    },
+    "daily-page": {
+      "question": "Wat zou jij op de pagina van vandaag zetten?",
+      "support": "Een zin die je onderweg naar huis opving kan genoeg zijn."
+    },
+    "inside-daily-page": {
+      "question": "Wat zou je aan Daily Page veranderen?",
+      "support": "Wat probeerde je hier te doen en welke stap kon makkelijker?"
+    },
+    "food-stories": {
+      "question": "Welk recept ken je uit je hoofd?",
+      "support": "Misschien leerde iemand het je of heb je er gaandeweg je eigen recept van gemaakt."
+    },
+    "home-and-garden": {
+      "question": "Waar in huis valt het mooiste licht?",
+      "support": "Wat groeit daar of wie zit er ’s middags graag?"
+    },
+    "money-and-life": {
+      "question": "Waarvoor was het de moeite waard om te sparen?",
+      "support": "Denk terug aan je besluit om iets opzij te leggen. Hoe zie je dat nu?"
+    },
+    "relationships": {
+      "question": "Hoe pak je met een oude vriend de draad weer op?",
+      "support": "Misschien begint het zelfs na jaren met dezelfde grap."
+    },
+    "game-design": {
+      "question": "Wat gebeurt er als je één regel verandert?",
+      "support": "Laat een personage een dubbele sprong maken of geef een speler één kaart minder. Hoe verandert het spel?"
+    },
+    "games": {
+      "question": "Welk spel speelt jouw familie op haar eigen manier?",
+      "support": "Wanneer ontdekte je dat de rest andere regels had?"
+    },
+    "sports": {
+      "question": "Welke actie wil je nog eens zien?",
+      "support": "Beschrijf de seconden ervoor vanaf het veld of de tribune."
+    },
+    "world-of-warcraft": {
+      "question": "Welke weg in Azeroth ken je nog uit je hoofd?",
+      "support": "Leid ons van een vertrouwde herberg naar de oude verzamelplek van je groep."
+    },
+    "history": {
+      "question": "Wiens naam staat er bij jou op een straatnaambord?",
+      "support": "Zoek uit waarom en hoe de straat vroeger heette."
+    },
+    "market-signals": {
+      "question": "Welk aandeel viel je deze week op?",
+      "support": "Op welk nieuws reageerde de markt toen de koers ineens versprong?"
+    },
+    "philosophy-corner": {
+      "question": "Wanneer mag je een belofte breken?",
+      "support": "Stel dat de ander tegenover je zit. Wat zou je zeggen?"
+    },
+    "social-psychology": {
+      "question": "Heb je ooit je antwoord veranderd nadat je de rest hoorde?",
+      "support": "Wanneer begon je te twijfelen aan je eerste keuze?"
+    },
+    "society-power-and-economy": {
+      "question": "Wie praat er mee in de buurt?",
+      "support": "Als een halte verhuist, wie wint er tijd, wie loopt verder en wie beslist?"
+    },
+    "the-future": {
+      "question": "Wat verdwijnt er over twintig jaar uit de werkdag?",
+      "support": "Stel je een gewone dinsdag voor. Welke klus hoeft niemand meer te doen?"
+    },
+    "tales-of-the-unexpected": {
+      "question": "Waarom zit er een tweede sleutel in de envelop?",
+      "support": "Begin bij degene die hem opent en maar één sleutel verwacht."
+    },
+    "languages": {
+      "question": "Welke uitdrukking verliest iets in de vertaling?",
+      "support": "Hoe hoorde je die voor het eerst en wat komt er in een andere taal het dichtst bij?"
+    },
+    "literature": {
+      "question": "Naar welk personage kijk je nu anders?",
+      "support": "Lees een vertrouwd fragment met een paar jaar extra levenservaring."
+    },
+    "poetry": {
+      "question": "Wat hoor je door het raam?",
+      "support": "Laat één geluid het ritme van de eerste regel bepalen. Waar breek je de volgende af?"
+    },
+    "portraits-in-words": {
+      "question": "Waaraan herken je iemand aan de overkant?",
+      "support": "Schets in woorden een manier van lopen, een gebaar of hoe iemand een tas draagt."
+    },
+    "satirical-americana": {
+      "question": "Wat zou je stad op een herdenkingspostzegel zetten?",
+      "support": "Schrijf de officiële aankondiging voor een Amerikaans monument zo bescheiden als een geliefd gat in de weg."
+    },
+    "afghanistan": {
+      "question": "Wat valt er net buiten beeld op een foto van Afghanistan?",
+      "support": "Vertel wat de camera bij een familiefoto of straatbeeld heeft gemist."
+    },
+    "andorra": {
+      "question": "Hoe kom je in Andorra van het ene dal in het andere?",
+      "support": "Volg een pad op de kaart. Waar dwingt het terrein een bocht af?"
+    },
+    "cities-of-the-world": {
+      "question": "Wat stond er vroeger op die hoek?",
+      "support": "Welke verandering in een vertrouwde straat valt je nog steeds op?"
+    },
+    "dominican-republic": {
+      "question": "Welk geluid doet je denken aan een plek in de Dominicaanse Republiek?",
+      "support": "Misschien een radiostem of het ontwaken van een straat."
+    },
+    "geography-and-travel": {
+      "question": "Waar veranderde onderweg het landschap?",
+      "support": "Breng ons naar de bocht of het stuk spoor waar je het merkte."
+    },
+    "iraq": {
+      "question": "Hoe gaf een rivier een Iraakse stad vorm?",
+      "support": "Bekijk de wijken aan weerszijden van een brug over de Tigris of de Eufraat."
+    },
+    "somalia": {
+      "question": "Wat verbindt een Somalische familie op twee continenten?",
+      "support": "Volg een recept, opname of nieuwtje van huis tot huis."
+    },
+    "united-states": {
+      "question": "Aan welk stuk weg herken je waar je in de VS bent?",
+      "support": "Geef aanwijzingen uit de berm en laat ons de streek raden."
+    },
+    "daily-gratitude": {
+      "question": "Wie maakte je dag wat makkelijker?",
+      "support": "Schrijf op wat diegene deed, vooral als het bijna onopgemerkt bleef."
+    },
+    "dreamscapes": {
+      "question": "Wat was volkomen logisch tot je wakker werd?",
+      "support": "Misschien had je huis een kamer extra of waren twee vreemden oude vrienden."
+    },
+    "found-worlds": {
+      "question": "Waar stapte je voor je gevoel een andere wereld in?",
+      "support": "Een leeg station in de mist of een winkel na sluitingstijd. Wat voelde anders?"
+    },
+    "letters-unsent": {
+      "question": "Wat zou je schrijven als de brief nooit op de post hoefde?",
+      "support": "Begin met een laat bedankje of iets wat je toen had willen zeggen."
+    },
+    "moments-of-joy": {
+      "question": "Waar moest je vandaag om lachen?",
+      "support": "Begin een paar tellen eerder, toen iedereen nog ernstig keek."
+    },
+    "astronomy": {
+      "question": "Wat vond je als eerste terug aan de nachtelijke hemel?",
+      "support": "Waar stond je en hoe vond je het de volgende avond weer?"
+    },
+    "biology": {
+      "question": "Hoe vindt iets levends een thuis op een vreemde plek?",
+      "support": "Waar haalt een varen in een stenen muur zijn water vandaan?"
+    },
+    "chemistry": {
+      "question": "Waarom ruikt geroosterd brood zo anders?",
+      "support": "Kijk hoe een snee goudbruin wordt. Wat verandert er door de hitte?"
+    },
+    "earth-science": {
+      "question": "Welke sporen liet water bij jou achter?",
+      "support": "Zoek een rij kiezels, een geul of een streep hoog op de oever."
+    },
+    "mathematics": {
+      "question": "Welk idee begreep je pas toen je het tekende?",
+      "support": "Laat de schets zien die het patroon verklaarde."
+    },
+    "nature-chronicles": {
+      "question": "Wat viel je op tijdens je laatste wandeling?",
+      "support": "Misschien hoorde je een vogel voor je hem zag of zag je de eerste knoppen aan een bekende boom."
+    },
+    "neuroscience": {
+      "question": "Hoe kan een geur een heel tafereel oproepen?",
+      "support": "Begin bij de herinnering. Hoe verbinden je hersenen die met de geur?"
+    },
+    "physics": {
+      "question": "Waarom slingert de ene slinger trager dan de andere?",
+      "support": "Probeer twee touwtjes van verschillende lengte met elk een gewichtje."
+    },
+    "computing": {
+      "question": "Naar welke fout heb je het langst gezocht?",
+      "support": "Laat het kleinste voorbeeld zien dat misging en de aanwijzing die de fout verried."
+    },
+    "design-and-industry": {
+      "question": "Waarom heeft dat handvat die vorm?",
+      "support": "Pak een vertrouwd stuk gereedschap. Waar rust je duim vanzelf?"
+    },
+    "making-and-repair": {
+      "question": "Wat heb je het laatst kunnen repareren?",
+      "support": "Hoe vond je het defect en wat werkte uiteindelijk?"
+    }
+  }
+}

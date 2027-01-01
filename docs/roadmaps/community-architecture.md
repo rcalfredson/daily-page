@@ -1,8 +1,8 @@
 # Daily Page — Community Architecture & Product Development Roadmap
 
-**Version** 1.3 · Updated December 31, 2026
+**Version** 1.4 · Updated December 31, 2026
 
-M0 through M1D are merged. [M1E, Room Taxonomy and Editorial Refresh](community-m1e-rooms.md), is in review before M2. Deployment and production writes await separate approval.
+M0 through [M1E, Room Taxonomy and Editorial Refresh](community-m1e-rooms.md), are merged and deployed. M1F is the final foundational refinement before M2. Its implementation is in review.
 
 **Scope:** The writing platform, community experience, and interfaces connecting them to the Activity Forest; subscription-aware architecture and a provisional commercial launch.
 
@@ -543,7 +543,8 @@ flowchart TD
   B1 --> B2[M1C Meridian and Orchard identities]
   B2 --> B3[M1D Activity Forest release gating]
   B3 --> B4[M1E Room taxonomy and editorial refresh]
-  B4 --> C[M2 public identity and profile]
+  B4 --> B5[M1F Room experience and discovery]
+  B5 --> C[M2 public identity and profile]
   A --> D[M4 authentication continuity]
   B --> E[M3 unified composer and article presentation]
   C --> E
@@ -623,9 +624,15 @@ The [release policy and deployment checklist](../forest/release-gating.md) recor
 
 ### M1E — Room taxonomy and editorial refresh (P0)
 
-The approved directory has 51 active rooms across ten topics in 25 languages. Revise 35 existing rooms in place, introduce 16 and reversibly archive 31. Keep URLs, posts, dated pages, stars and quest bindings intact. Former names remain searchable in Create. Each active ID has a shared line icon.
+Shipped. The directory has 51 active rooms across ten topics in 25 languages. M1E revised 35 existing rooms in place, introduced 16 and reversibly archived 31, preserving URLs, posts, dated pages, stars and quest bindings. Former names remain searchable in Create. Each active ID has a shared line icon.
 
 **Ship criteria** include fresh server checks for every new selection, localized archive notices and destinations, and a rehearsed migration with drift checks, rollback and a coordinated refresh of every worker. The [implementation and rollout guide](community-m1e-rooms.md) separates code review from production authorization.
+
+### M1F — Room experience and discovery (P0)
+
+In review on `feat/community-m1f-room-experience`. This closes Milestone 1. The directory shares Create’s localized search and presents open topics, direct links, up to three active starred shortcuts and a short list of rooms with recent public writing. Each room leads with its icon, description and available actions. Ranked posts and visible work in progress retain their selection rules. Search stays in reach, with the index, calendar and Best of under Browse.
+
+**Ship criteria** include keyboard and mobile access, light and dark themes, all 25 languages, isolated member shortcuts, preserved search indexing and historical URLs, and a read-only dated-writing lookup. All 51 active rooms have individual illustrations and writing invitations. Empty rooms show both together. Populated rooms use the illustration in the header and keep the invitation behind an optional control. On narrow screens the star sits beside the breadcrumb. Archived rooms retain their notice, historical reading, valid active suggestion and removal of existing stars. No taxonomy migration or changes to publication, quests or Forest. After review and deployment, proceed to member identity and profiles.
 
 ### M2 — Public identity and profile (P0/P1, M)
 
@@ -874,7 +881,8 @@ Track milestone status separately from design approval: `Not started`, `Audited`
 - [x] M1B — Navigation and mobile drawer (#582)
 - [x] M1C — Meridian and Orchard visual identities (#583)
 - [x] M1D — Activity Forest release gating (#584)
-- [ ] M1E — [Room taxonomy and editorial refresh](community-m1e-rooms.md) (implementation in review, rollout pending)
+- [x] M1E — [Room taxonomy and editorial refresh](community-m1e-rooms.md) (deployed)
+- [ ] M1F — Room experience and discovery (final M1 refinement, implementation in review)
 - [ ] M2: Public identity and profiles
 - [ ] M3A: Unified creation/editing workspace
 - [ ] M3B: Editorial article reading experience

@@ -1122,6 +1122,7 @@ export async function findByRoomWithLangPref({
   sortDir = -1,
   skip = 0,
   limit = 20,
+  indexOnly = false,
   dedupeGroups = true
 }) {
   const matchStage = publiclyVisibleBlockMatch({ roomId });
@@ -1129,6 +1130,9 @@ export async function findByRoomWithLangPref({
   if (sortBy !== 'createdAt') {
     sortStage.createdAt = -1;
   }
+  // Only the paginated index needs a stable final tie-breaker. Preserve
+  // the existing ranked dashboard and Best Of ordering.
+  if (indexOnly) sortStage._id = 1;
   if (status) matchStage.status = status;
   if (startDate || endDate) matchStage.createdAt = {};
   if (startDate) matchStage.createdAt.$gte = new Date(startDate);
@@ -1136,6 +1140,10 @@ export async function findByRoomWithLangPref({
 
   const pipeline = [
     { $match: matchStage },
+    ...(indexOnly ? [{ $project: {
+      title: 1, lang: 1, groupId: 1, roomId: 1, createdAt: 1, voteCount: 1,
+      sourceLanguage: 1, originalBlock: 1, status: 1
+    } }] : []),
     { $sort: sortStage }
   ];
 
@@ -1151,7 +1159,7 @@ export async function findByRoomWithLangPref({
     // Agrupamos por groupId y metemos todos los docs en un array
     {
       $group: {
-        _id: '$groupId',
+        _id: indexOnly ? { $ifNull: ['$groupId', '$_id'] } : '$groupId',
         docs: { $push: '$$ROOT' }
       }
     },

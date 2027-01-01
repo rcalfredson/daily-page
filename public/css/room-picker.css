@@ -125,7 +125,7 @@
   margin: 0;
 }
 
-.room-picker__stars svg {
+.room-picker__stars .room-star {
   flex: none;
   fill: #ffc665;
   stroke: #a86b13;

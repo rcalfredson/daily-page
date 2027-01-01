@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Dette rum er arkiveret. Der kan ikke længere skrives nye indlæg.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "Udforsk seneste og igangværende indlæg i {roomName}."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "Dette rum er arkiveret. Der kan ikke længere skrives nye indlæg.",
+    "write": "Skriv et indlæg",
+    "star": "Giv rummet en stjerne",
+    "starred": "Stjernemarkeret",
+    "remove": "Fjern stjernen",
+    "removed": "Stjernen er fjernet.",
+    "posts": "Indlæg",
+    "progress": "Undervejs",
+    "browse": "Gennemse",
+    "related": "Mere om samme emne",
+    "earlier": "Tidligere sider",
+    "read": "Læs videre",
+    "close": "Luk",
+    "first": "Skriv det første indlæg",
+    "invitation": "Her er endnu ingen indlæg. Et spørgsmål eller en lille iagttagelse kan være en god begyndelse.",
+    "legacy": "Her kan du læse en tidligere side eller begynde på et nyt indlæg.",
+    "prompts": {
+      "arts-music": "Hvad lagde du mærke til anden gang?",
+      "community": "Hvad tænker du på i dag?",
+      "everyday-life": "Hvilken lille ændring har gjort en forskel i din hverdag?",
+      "games-sports": "Hvornår vendte spillet for dig?",
+      "history-society": "Hvilket spørgsmål får dig til at vende tilbage til emnet?",
+      "language-writing": "Er der en sætning, du bliver ved med at tænke på?",
+      "places-cultures": "Hvad husker du tydeligst fra et sted, du kender godt?",
+      "reflection-journaling": "Hvad vil du gerne huske fra i dag?",
+      "science-nature": "Hvad har du lagt mærke til, som du endnu ikke kan forklare?",
+      "technology-engineering": "Hvad lærte du af at skille noget ad?"
     },
     "links": {
-      "exploreLabel": "Udforske:",
-      "allBlocks": "🗂️ Alle indlæg",
-      "browseByDate": "🗓️ Efter dato",
-      "bestOf": "🏅 Bedst af",
-      "searchInRoom": "🔎 Søg"
-    },
-    "actions": {
-      "createBlock": "Opret et indlæg",
-      "starTitle": "Stjerne dette rum",
-      "unstarTitle": "Fjern stjerne i dette rum"
-    },
-    "tabs": {
-      "locked": "Låste indlæg",
-      "inProgress": "Igangværende indlæg"
-    },
-    "sections": {
-      "lockedHeader": "Låste indlæg",
-      "inProgressHeader": "Igangværende indlæg"
+      "allBlocks": "Alle indlæg",
+      "browseByDate": "Efter dato",
+      "bestOf": "Bedste indlæg"
     },
     "editorial": {
       "heading": "Udvalgte guider",
-      "description": "Start her med de udvalgte guider, der er udvalgt til dette rum.",
       "roleNames": {
         "pillar": "Kernevejledning",
         "companion": "Læsevejledning",
         "texture": "Baggrundsvejledning"
       }
     },
-    "empty": {
-      "noDescription": "Ingen beskrivelse tilgængelig.",
-      "noLocked": "Ingen låste indlæg endnu! Indlæg automatisk låsning efter 1 times inaktivitet.",
-      "noInProgress": "Ingen igangværende indlæg endnu! Tid til at starte en.",
-      "noBlocks": "Ingen indlæg endnu! Opret den første og efterlad dit præg. 😎"
-    }
+    "idea": "Brug for en idé?"
   }
 }

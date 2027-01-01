@@ -54,6 +54,9 @@
         "allBlocks": "— Alle indlæg"
       },
       "sort": {
+        "order": "Sorteringsrækkefølge",
+        "asc": "Stigende",
+        "desc": "Faldende",
         "label": "Sorter efter",
         "options": {
           "date": "Dato",

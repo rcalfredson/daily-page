@@ -54,6 +54,9 @@
         "allBlocks": "- Tutti i post"
       },
       "sort": {
+        "order": "Ordine",
+        "asc": "Crescente",
+        "desc": "Decrescente",
         "label": "Ordina per",
         "options": {
           "date": "Data",

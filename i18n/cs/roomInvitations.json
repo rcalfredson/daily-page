@@ -1,0 +1,208 @@
+{
+  "roomInvitations": {
+    "film-and-theatre": {
+      "question": "Která scéna vám utkvěla v paměti?",
+      "support": "Možná stačila odmlka, změna světla nebo jediný pohled."
+    },
+    "korn": {
+      "question": "Kterou skladbu od Korn byste někomu pustili jako první?",
+      "support": "Vyberte okamžik, který by měl slyšet. Třeba nástup basy."
+    },
+    "making-music": {
+      "question": "Kterou pasáž ještě cvičíte?",
+      "support": "Možná jde o mezeru mezi tóny nebo doznívání posledního akordu."
+    },
+    "music-and-culture": {
+      "question": "Kdo vám objevil zvuk, který máte rádi?",
+      "support": "Vzpomeňte na desku, kterou vám pustil, nebo na společný koncert."
+    },
+    "visual-arts": {
+      "question": "Kam se podíváte nejdřív?",
+      "support": "Sledujte jednu barvu na obraze nebo fotografii."
+    },
+    "daily-page": {
+      "question": "Co byste napsali na dnešní stránku?",
+      "support": "Stačí i věta zaslechnutá cestou domů."
+    },
+    "inside-daily-page": {
+      "question": "Co byste na Daily Page změnili?",
+      "support": "Co jste tu zkoušeli a který krok by mohl být snazší?"
+    },
+    "food-stories": {
+      "question": "Který recept znáte zpaměti?",
+      "support": "Možná vás ho někdo naučil nebo jste si ho postupně upravili po svém."
+    },
+    "home-and-garden": {
+      "question": "Kde máte doma nejlepší světlo?",
+      "support": "Co tam roste nebo kdo tam rád odpoledne sedává?"
+    },
+    "money-and-life": {
+      "question": "Na co se vyplatilo šetřit?",
+      "support": "Vzpomeňte na rozhodnutí dávat si něco stranou. Jak ho vidíte dnes?"
+    },
+    "relationships": {
+      "question": "Jak navážete rozhovor se starým přítelem?",
+      "support": "Třeba i po letech začíná stejným vtipem."
+    },
+    "game-design": {
+      "question": "Co se stane, když změníte jediné pravidlo?",
+      "support": "Umožněte postavě dvojitý skok nebo rozdejte jednomu hráči o kartu méně. Jak se hra změní?"
+    },
+    "games": {
+      "question": "Kterou hru hrajete doma po svém?",
+      "support": "Kdy jste zjistili, že ostatní mají jiná pravidla?"
+    },
+    "sports": {
+      "question": "Kterou akci byste chtěli vidět znovu?",
+      "support": "Popište chvíle před ní z hřiště nebo tribuny."
+    },
+    "world-of-warcraft": {
+      "question": "Kterou cestu v Azerothu ještě znáte zpaměti?",
+      "support": "Veďte nás od známého hostince na místo srazů vaší skupiny."
+    },
+    "history": {
+      "question": "Čí jméno nese ulice poblíž vás?",
+      "support": "Zjistěte proč a jak se jmenovala dřív."
+    },
+    "market-signals": {
+      "question": "Která akcie vás tento týden zaujala?",
+      "support": "Na jakou zprávu trh reagoval při prudké změně kurzu?"
+    },
+    "philosophy-corner": {
+      "question": "Kdy je správné porušit slib?",
+      "support": "Představte si, že ten druhý sedí naproti. Co mu řeknete?"
+    },
+    "social-psychology": {
+      "question": "Změnili jste někdy odpověď po vyslechnutí ostatních?",
+      "support": "Kdy jste začali o první volbě pochybovat?"
+    },
+    "society-power-and-economy": {
+      "question": "Kdo má slovo při místním rozhodování?",
+      "support": "Přesune se zastávka. Kdo ušetří čas, kdo půjde dál a kdo rozhodne?"
+    },
+    "the-future": {
+      "question": "Co může za dvacet let zmizet z pracovního dne?",
+      "support": "Představte si obyčejné úterý. Který úkol už nikdo nedělá?"
+    },
+    "tales-of-the-unexpected": {
+      "question": "Proč je v obálce druhý klíč?",
+      "support": "Začněte u člověka, který ji otevírá. Čekal jen jeden."
+    },
+    "languages": {
+      "question": "Který obrat překladem něco ztrácí?",
+      "support": "Uveďte původní slova a nejbližší výraz v jiném jazyce."
+    },
+    "literature": {
+      "question": "Na kterou postavu se dnes díváte jinak?",
+      "support": "Přečtěte si známou pasáž s odstupem několika let."
+    },
+    "poetry": {
+      "question": "Co slyšíte oknem?",
+      "support": "Nechte zvuk udávat rytmus prvního verše. Kde zalomíte další?"
+    },
+    "portraits-in-words": {
+      "question": "Jak poznáte někoho přes ulici?",
+      "support": "Načrtněte slovy chůzi, gesto nebo způsob nošení tašky."
+    },
+    "satirical-americana": {
+      "question": "Co by vaše město dalo na pamětní známku?",
+      "support": "Napište úřední oznámení o americké památce tak skromné jako oblíbený výmol."
+    },
+    "afghanistan": {
+      "question": "Co zůstalo za okrajem fotky z Afghánistánu?",
+      "support": "Co objektivu uniklo při rodinné fotografii nebo záběru z ulice?"
+    },
+    "andorra": {
+      "question": "Jak se v Andoře dostanete z údolí do údolí?",
+      "support": "Sledujte stezku na mapě. Kde ji terén nutí zatočit?"
+    },
+    "cities-of-the-world": {
+      "question": "Co bývalo na tom rohu?",
+      "support": "Které změny ve známé ulici si všimnete pokaždé, když jdete kolem?"
+    },
+    "dominican-republic": {
+      "question": "Který zvuk vám připomíná místo v Dominikánské republice?",
+      "support": "Třeba hlas v rádiu nebo probouzející se ulice."
+    },
+    "geography-and-travel": {
+      "question": "Kde se cestou změnila krajina?",
+      "support": "Zaveďte nás do zatáčky nebo na úsek trati, kde jste to postřehli."
+    },
+    "iraq": {
+      "question": "Jak řeka utvářela irácké město?",
+      "support": "Porovnejte čtvrti na obou stranách mostu přes Tigris nebo Eufrat."
+    },
+    "somalia": {
+      "question": "Co spojuje somálskou rodinu na dvou kontinentech?",
+      "support": "Sledujte cestu receptu, nahrávky či zprávy mezi domovy."
+    },
+    "united-states": {
+      "question": "Která silnice prozradí, kde v USA jste?",
+      "support": "Napovězte nám podle okolí silnice a nechte nás hádat kraj."
+    },
+    "daily-gratitude": {
+      "question": "Kdo vám dnes trochu usnadnil den?",
+      "support": "Zapište si i gesto, které málem uniklo pozornosti."
+    },
+    "dreamscapes": {
+      "question": "Co dávalo smysl až do probuzení?",
+      "support": "Možná měl dům pokoj navíc nebo byli dva cizí lidé staří přátelé."
+    },
+    "found-worlds": {
+      "question": "Kde jste si připadali jako v jiném světě?",
+      "support": "Prázdné nádraží v mlze či obchod po zavírací době. Co bylo jiné?"
+    },
+    "letters-unsent": {
+      "question": "Co byste napsali, kdybyste dopis nemuseli poslat?",
+      "support": "Začněte opožděným poděkováním nebo tehdy nevyřčenými slovy."
+    },
+    "moments-of-joy": {
+      "question": "Co vás dnes rozesmálo?",
+      "support": "Začněte o pár vteřin dřív, kdy se všichni ještě tvářili vážně."
+    },
+    "astronomy": {
+      "question": "Co jste se naučili najít na noční obloze jako první?",
+      "support": "Kde jste stáli a jak jste to další večer našli znovu?"
+    },
+    "biology": {
+      "question": "Jak se žije na nečekaném místě?",
+      "support": "Odkud bere kapradina v kamenné zdi vodu?"
+    },
+    "chemistry": {
+      "question": "Proč topinka voní jinak než chléb?",
+      "support": "Sledujte, jak krajíc zlátne. Co se teplem mění?"
+    },
+    "earth-science": {
+      "question": "Jaké stopy po sobě ve vašem okolí nechala voda?",
+      "support": "Hledejte řadu oblázků, rýhu nebo čáru vysoko na břehu."
+    },
+    "mathematics": {
+      "question": "Co jste pochopili až díky kresbě?",
+      "support": "Ukažte náčrt, který vám objasnil pravidelnost."
+    },
+    "nature-chronicles": {
+      "question": "Čeho jste si všimli na poslední procházce?",
+      "support": "Možná jste ptáka slyšeli dřív, než jste ho viděli, nebo zahlédli první pupeny."
+    },
+    "neuroscience": {
+      "question": "Jak může vůně vybavit celou scénu?",
+      "support": "Začněte vzpomínkou. Jak ji mozek spojuje s vůní?"
+    },
+    "physics": {
+      "question": "Proč se jedno kyvadlo kývá pomaleji než druhé?",
+      "support": "Zkuste dvě různě dlouhé nitě a na každé malé závaží."
+    },
+    "computing": {
+      "question": "Kterou chybu jste hledali nejdéle?",
+      "support": "Ukažte nejmenší příklad, který selhal, a stopu, jež chybu odhalila."
+    },
+    "design-and-industry": {
+      "question": "Proč má rukojeť zrovna tento tvar?",
+      "support": "Uchopte známý nástroj. Kam přirozeně položíte palec?"
+    },
+    "making-and-repair": {
+      "question": "Co se vám naposledy podařilo opravit?",
+      "support": "Jak jste závadu našli a co nakonec zabralo?"
+    }
+  }
+}

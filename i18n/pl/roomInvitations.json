@@ -1,0 +1,208 @@
+{
+  "roomInvitations": {
+    "film-and-theatre": {
+      "question": "Która scena została ci w pamięci?",
+      "support": "Może wystarczyła pauza, zmiana światła albo jedno spojrzenie."
+    },
+    "korn": {
+      "question": "Od którego utworu zacząć słuchanie zespołu Korn?",
+      "support": "Wskaż chwilę, którą warto usłyszeć. Może wejście basu?"
+    },
+    "making-music": {
+      "question": "Który fragment wciąż ćwiczysz?",
+      "support": "Może chodzi o odstęp między nutami lub wybrzmienie ostatniego akordu."
+    },
+    "music-and-culture": {
+      "question": "Kto pokazał ci brzmienie, które kochasz?",
+      "support": "Przypomnij sobie tamtą płytę albo wspólny koncert."
+    },
+    "visual-arts": {
+      "question": "Gdzie najpierw pada twój wzrok?",
+      "support": "Prześledź jeden kolor na obrazie lub zdjęciu."
+    },
+    "daily-page": {
+      "question": "Co wpiszesz na dzisiejszej stronie?",
+      "support": "Może wystarczy zdanie zasłyszane w drodze do domu."
+    },
+    "inside-daily-page": {
+      "question": "Co warto zmienić w Daily Page?",
+      "support": "Opisz, co chcesz tu zrobić i który krok można uprościć."
+    },
+    "food-stories": {
+      "question": "Który przepis znasz na pamięć?",
+      "support": "Może znasz go od kogoś bliskiego albo po wielu zmianach masz już własną wersję."
+    },
+    "home-and-garden": {
+      "question": "Gdzie w domu masz najlepsze światło?",
+      "support": "Co tam rośnie lub kto lubi tam siadać po południu?"
+    },
+    "money-and-life": {
+      "question": "Na co warto było oszczędzać?",
+      "support": "Jak dziś oceniasz decyzję o odkładaniu drobnych kwot?"
+    },
+    "relationships": {
+      "question": "Jak wracasz do rozmowy ze starym przyjacielem?",
+      "support": "Może nawet po latach zaczynacie od tego samego żartu."
+    },
+    "game-design": {
+      "question": "Co się stanie po zmianie jednej reguły?",
+      "support": "Pozwól postaci wykonać podwójny skok albo daj jednemu z graczy o jedną kartę mniej. Jak zmieni się gra?"
+    },
+    "games": {
+      "question": "W co twoja rodzina gra po swojemu?",
+      "support": "Kiedy wyszło na jaw, że inni grają według innych zasad?"
+    },
+    "sports": {
+      "question": "Którą akcję warto zobaczyć ponownie?",
+      "support": "Opisz sekundy przed nią z boiska albo trybun."
+    },
+    "world-of-warcraft": {
+      "question": "Którą drogę w Azeroth wciąż znasz na pamięć?",
+      "support": "Poprowadź nas ze znajomej gospody na dawne miejsce zbiórek drużyny."
+    },
+    "history": {
+      "question": "Czyje nazwisko nosi pobliska ulica?",
+      "support": "Sprawdź dlaczego i jak nazywała się dawniej."
+    },
+    "market-signals": {
+      "question": "Które akcje przykuły w tym tygodniu twoją uwagę?",
+      "support": "Na jaką wiadomość zareagował rynek w dniu gwałtownej zmiany kursu?"
+    },
+    "philosophy-corner": {
+      "question": "Kiedy wolno złamać obietnicę?",
+      "support": "Wyobraź sobie drugą osobę naprzeciwko. Co jej powiesz?"
+    },
+    "social-psychology": {
+      "question": "Czy zdarzyło ci się zmienić odpowiedź po wysłuchaniu innych?",
+      "support": "Przypomnij sobie pierwszą chwilę wahania."
+    },
+    "society-power-and-economy": {
+      "question": "Kto ma głos w sprawach okolicy?",
+      "support": "Gdy przystanek zmienia miejsce, kto zyskuje czas, kto idzie dalej i kto decyduje?"
+    },
+    "the-future": {
+      "question": "Co za dwadzieścia lat zniknie z dnia pracy?",
+      "support": "Wyobraź sobie zwykły wtorek. Czego nikt już nie musi robić?"
+    },
+    "tales-of-the-unexpected": {
+      "question": "Dlaczego w kopercie jest drugi klucz?",
+      "support": "Zacznij od osoby otwierającej kopertę. Spodziewała się tylko jednego."
+    },
+    "languages": {
+      "question": "Który zwrot traci coś w przekładzie?",
+      "support": "Podaj oryginalne słowa i najbliższy odpowiednik w innym języku."
+    },
+    "literature": {
+      "question": "Na którą postać patrzysz dziś inaczej?",
+      "support": "Przeczytaj znany fragment z perspektywy kilku lat."
+    },
+    "poetry": {
+      "question": "Co słyszysz przez okno?",
+      "support": "Niech dźwięk nada rytm pierwszemu wersowi. Gdzie skończy się kolejny?"
+    },
+    "portraits-in-words": {
+      "question": "Po czym poznasz kogoś po drugiej stronie ulicy?",
+      "support": "Naszkicuj słowami krok, gest lub sposób noszenia torby."
+    },
+    "satirical-americana": {
+      "question": "Co twoje miasto umieściłoby na pamiątkowym znaczku?",
+      "support": "Napisz oficjalny komunikat o amerykańskiej atrakcji tak skromnej jak ukochana dziura w jezdni."
+    },
+    "afghanistan": {
+      "question": "Co zostało poza kadrem zdjęcia z Afganistanu?",
+      "support": "Wybierz zdjęcie rodzinne lub uliczne. Co umknęło obiektywowi?"
+    },
+    "andorra": {
+      "question": "Jak w Andorze przejść z doliny do doliny?",
+      "support": "Śledź szlak na mapie. Gdzie teren wymusza zakręt?"
+    },
+    "cities-of-the-world": {
+      "question": "Co kiedyś było na tym rogu?",
+      "support": "Opisz zmianę w znajomej okolicy, którą wciąż zauważasz po drodze."
+    },
+    "dominican-republic": {
+      "question": "Jaki dźwięk przywołuje miejsce na Dominikanie?",
+      "support": "Może głos z radia albo odgłosy budzącej się ulicy."
+    },
+    "geography-and-travel": {
+      "question": "Gdzie po drodze zmienił się krajobraz?",
+      "support": "Zabierz nas na ten zakręt lub odcinek torów."
+    },
+    "iraq": {
+      "question": "Jak rzeka ukształtowała irackie miasto?",
+      "support": "Przyjrzyj się dzielnicom po obu stronach mostu na Tygrysie lub Eufracie."
+    },
+    "somalia": {
+      "question": "Co łączy somalijską rodzinę na dwóch kontynentach?",
+      "support": "Prześledź drogę przepisu, nagrania lub wiadomości z domu do domu."
+    },
+    "united-states": {
+      "question": "Po której drodze poznasz, gdzie jesteś w USA?",
+      "support": "Daj nam kilka wskazówek z pobocza. Spróbujemy odgadnąć region."
+    },
+    "daily-gratitude": {
+      "question": "Kto dziś ułatwił ci dzień?",
+      "support": "Zapisz ten gest, zwłaszcza jeśli łatwo go było przeoczyć."
+    },
+    "dreamscapes": {
+      "question": "Co było oczywiste aż do przebudzenia?",
+      "support": "Może dom miał dodatkowy pokój albo dwoje obcych ludzi przyjaźniło się od lat."
+    },
+    "found-worlds": {
+      "question": "Gdzie było ci jak w innym świecie?",
+      "support": "Pusta stacja we mgle lub sklep po zamknięciu. Co było inne?"
+    },
+    "letters-unsent": {
+      "question": "Co znalazłoby się w liście, którego nie trzeba wysyłać?",
+      "support": "Zacznij od spóźnionego podziękowania lub niewypowiedzianych wtedy słów."
+    },
+    "moments-of-joy": {
+      "question": "Co cię dziś rozśmieszyło?",
+      "support": "Zacznij kilka sekund wcześniej, gdy wszyscy mieli jeszcze poważne miny."
+    },
+    "astronomy": {
+      "question": "Co najpierw udało ci się odnaleźć na nocnym niebie?",
+      "support": "Opisz miejsce obserwacji i poszukiwania następnego wieczoru."
+    },
+    "biology": {
+      "question": "Jak życie radzi sobie w nietypowym miejscu?",
+      "support": "Skąd paproć w kamiennym murze czerpie wodę?"
+    },
+    "chemistry": {
+      "question": "Dlaczego grzanka pachnie inaczej niż chleb?",
+      "support": "Obserwuj rumieniącą się kromkę. Co zmienia ciepło?"
+    },
+    "earth-science": {
+      "question": "Jakie ślady zostawiła woda w twojej okolicy?",
+      "support": "Poszukaj rzędu kamyków, bruzdy lub linii wysoko na brzegu."
+    },
+    "mathematics": {
+      "question": "Co stało się jasne dzięki rysunkowi?",
+      "support": "Pokaż szkic, który pomógł ci dostrzec prawidłowość."
+    },
+    "nature-chronicles": {
+      "question": "Co zwróciło twoją uwagę na ostatnim spacerze?",
+      "support": "Może śpiew jeszcze niewidocznego ptaka albo pierwsze pąki na znajomym drzewie."
+    },
+    "neuroscience": {
+      "question": "Jak zapach przywołuje całą scenę?",
+      "support": "Zacznij od wspomnienia. Jak mózg łączy je z zapachem?"
+    },
+    "physics": {
+      "question": "Dlaczego jedno wahadło porusza się wolniej od drugiego?",
+      "support": "Weź dwie nitki różnej długości i zawieś na każdej ciężarek."
+    },
+    "computing": {
+      "question": "Który błąd najdłużej się ukrywał?",
+      "support": "Pokaż najprostszy niedziałający przykład i trop, który zdradził przyczynę."
+    },
+    "design-and-industry": {
+      "question": "Skąd taki kształt uchwytu?",
+      "support": "Chwyć znajome narzędzie. Gdzie naturalnie spoczywa kciuk?"
+    },
+    "making-and-repair": {
+      "question": "Co ostatnio udało ci się naprawić?",
+      "support": "Jak udało się znaleźć usterkę i co w końcu pomogło?"
+    }
+  }
+}

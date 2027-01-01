@@ -1,0 +1,208 @@
+{
+  "roomInvitations": {
+    "film-and-theatre": {
+      "question": "Welche Szene ist dir geblieben?",
+      "support": "Vielleicht war es eine Pause im Gespräch, ein Lichtwechsel oder ein einziger Blick."
+    },
+    "korn": {
+      "question": "Welchen Korn-Song würdest du jemandem zuerst vorspielen?",
+      "support": "Such die Stelle aus, die man hören sollte. Vielleicht setzt da gerade der Bass ein."
+    },
+    "making-music": {
+      "question": "An welcher Stelle übst du noch?",
+      "support": "Vielleicht geht es um die Pause zwischen zwei Tönen oder den Ausklang des letzten Akkords."
+    },
+    "music-and-culture": {
+      "question": "Wer hat dir einen Klang nahegebracht, den du liebst?",
+      "support": "Erzähl von der Platte oder dem Konzert, zu dem du dich hast überreden lassen."
+    },
+    "visual-arts": {
+      "question": "Wohin fällt dein Blick zuerst?",
+      "support": "Folge einer Farbe durch ein Gemälde oder Foto."
+    },
+    "daily-page": {
+      "question": "Was käme bei dir auf die heutige Seite?",
+      "support": "Ein Satz, den du auf dem Heimweg aufgeschnappt hast, kann genügen."
+    },
+    "inside-daily-page": {
+      "question": "Was würdest du an Daily Page ändern?",
+      "support": "Was hast du hier versucht, und an welcher Stelle hätte es leichter gehen können?"
+    },
+    "food-stories": {
+      "question": "Welches Rezept kannst du auswendig?",
+      "support": "Vielleicht hat es dir jemand gezeigt oder du hast es nach und nach zu deinem eigenen gemacht."
+    },
+    "home-and-garden": {
+      "question": "Wo ist das Licht bei dir zu Hause am schönsten?",
+      "support": "Was wächst dort, wer sitzt dort gern am Nachmittag?"
+    },
+    "money-and-life": {
+      "question": "Wofür hat sich das Sparen gelohnt?",
+      "support": "Denk an deinen Entschluss, etwas zurückzulegen. Wie siehst du ihn heute?"
+    },
+    "relationships": {
+      "question": "Wie nimmst du nach Jahren den Gesprächsfaden wieder auf?",
+      "support": "Vielleicht beginnt es auch nach Jahren mit demselben Witz."
+    },
+    "game-design": {
+      "question": "Was passiert, wenn du eine einzige Regel änderst?",
+      "support": "Lass eine Figur einen Doppelsprung machen oder gib einem Spieler eine Karte weniger. Wie verändert sich das Spiel?"
+    },
+    "games": {
+      "question": "Welches Spiel spielt deine Familie nach eigenen Regeln?",
+      "support": "Wann hast du gemerkt, dass alle anderen anders spielen?"
+    },
+    "sports": {
+      "question": "Welchen Spielzug würdest du gern noch einmal sehen?",
+      "support": "Beschreibe die Sekunden davor vom Feld oder von der Tribüne aus."
+    },
+    "world-of-warcraft": {
+      "question": "Welchen Weg durch Azeroth kennst du noch auswendig?",
+      "support": "Führ uns vom vertrauten Gasthaus zum früheren Treffpunkt deiner Gruppe."
+    },
+    "history": {
+      "question": "Wessen Name steht bei dir auf einem Straßenschild?",
+      "support": "Finde heraus, warum und wie die Straße vorher hieß."
+    },
+    "market-signals": {
+      "question": "Welche Aktie ist dir diese Woche aufgefallen?",
+      "support": "An welchem Tag sprang der Kurs und auf welche Nachricht reagierte der Markt?"
+    },
+    "philosophy-corner": {
+      "question": "Wann ist es gerechtfertigt, ein Versprechen zu brechen?",
+      "support": "Stell dir dein Gegenüber vor. Was würdest du sagen?"
+    },
+    "social-psychology": {
+      "question": "Hast du nach den Antworten der anderen deine eigene geändert?",
+      "support": "Wann kamen dir die ersten Zweifel?"
+    },
+    "society-power-and-economy": {
+      "question": "Wer darf bei euch mitentscheiden?",
+      "support": "Wenn eine Haltestelle umzieht, wer spart Zeit, wer läuft weiter und wer entscheidet?"
+    },
+    "the-future": {
+      "question": "Was könnte in zwanzig Jahren im Arbeitsalltag fehlen?",
+      "support": "Stell dir einen gewöhnlichen Dienstag vor. Welche Aufgabe entfällt?"
+    },
+    "tales-of-the-unexpected": {
+      "question": "Warum steckt ein zweiter Schlüssel im Umschlag?",
+      "support": "Beginne mit der Person, die ihn öffnet. Sie erwartet nur einen."
+    },
+    "languages": {
+      "question": "Welcher Ausdruck verliert beim Übersetzen etwas?",
+      "support": "Wie hast du ihn zuerst gehört und was kommt ihm in einer anderen Sprache am nächsten?"
+    },
+    "literature": {
+      "question": "Welche Figur siehst du heute anders?",
+      "support": "Lies eine vertraute Stelle mit ein paar Jahren Abstand noch einmal."
+    },
+    "poetry": {
+      "question": "Was hörst du durchs Fenster?",
+      "support": "Lass ein Geräusch den Takt der ersten Zeile vorgeben. Wo endet die nächste?"
+    },
+    "portraits-in-words": {
+      "question": "Woran erkennst du jemanden auf der anderen Straßenseite?",
+      "support": "Skizziere in Worten einen Gang, eine Geste oder die Art, eine Tasche zu tragen."
+    },
+    "satirical-americana": {
+      "question": "Was käme bei euch auf eine Sonderbriefmarke?",
+      "support": "Verfasse die amtliche Würdigung eines amerikanischen Wahrzeichens wie des allseits beliebten Schlaglochs."
+    },
+    "afghanistan": {
+      "question": "Was liegt knapp außerhalb eines Fotos aus Afghanistan?",
+      "support": "Erzähl, was die Kamera beim Familienfoto oder auf der Straße verpasst hat."
+    },
+    "andorra": {
+      "question": "Wie gelangt man in Andorra von Tal zu Tal?",
+      "support": "Folge einem Weg auf der Karte. Wo zwingt ihn das Gelände zur Kurve?"
+    },
+    "cities-of-the-world": {
+      "question": "Was stand früher an dieser Ecke?",
+      "support": "Welche Veränderung an einem vertrauten Häuserblock fällt dir noch immer auf?"
+    },
+    "dominican-republic": {
+      "question": "Welcher Klang erinnert dich an einen Ort in der Dominikanischen Republik?",
+      "support": "Vielleicht eine Radiostimme oder das Erwachen einer Straße."
+    },
+    "geography-and-travel": {
+      "question": "Wo hat sich unterwegs die Landschaft verändert?",
+      "support": "Zeig uns die Kurve oder den Gleisabschnitt, wo es dir auffiel."
+    },
+    "iraq": {
+      "question": "Wie hat ein Fluss eine irakische Stadt geprägt?",
+      "support": "Vergleiche die Viertel beiderseits einer Brücke über Euphrat oder Tigris."
+    },
+    "somalia": {
+      "question": "Was verbindet eine somalische Familie über zwei Kontinente hinweg?",
+      "support": "Folge einem Rezept, einer Aufnahme oder einer Nachricht von Haus zu Haus."
+    },
+    "united-states": {
+      "question": "Welcher Straßenabschnitt verrät dir, wo in den USA du bist?",
+      "support": "Gib uns Hinweise vom Straßenrand und lass uns die Region erraten."
+    },
+    "daily-gratitude": {
+      "question": "Wer hat dir heute den Tag erleichtert?",
+      "support": "Halte die Geste fest, gerade wenn sie fast unbemerkt blieb."
+    },
+    "dreamscapes": {
+      "question": "Was war bis zum Aufwachen völlig logisch?",
+      "support": "Vielleicht hatte dein Haus ein Zimmer mehr oder zwei Fremde waren alte Freunde."
+    },
+    "found-worlds": {
+      "question": "Wo warst du plötzlich wie in einer anderen Welt?",
+      "support": "Ein leerer Bahnhof im Nebel, ein Laden nach Schluss. Was war anders?"
+    },
+    "letters-unsent": {
+      "question": "Was würdest du schreiben, wenn du den Brief nie abschicken müsstest?",
+      "support": "Beginne mit einem späten Dank oder dem, was du damals gern gesagt hättest."
+    },
+    "moments-of-joy": {
+      "question": "Was hat dich heute zum Lachen gebracht?",
+      "support": "Fang ein paar Sekunden früher an, als noch alle ernst blieben."
+    },
+    "astronomy": {
+      "question": "Was hast du am Nachthimmel zuerst gefunden?",
+      "support": "Wo standest du und wie hast du es am nächsten Abend wiederentdeckt?"
+    },
+    "biology": {
+      "question": "Wie lebt es sich an einem ungewöhnlichen Ort?",
+      "support": "Woher bekommt etwa ein Farn in einer Steinmauer sein Wasser?"
+    },
+    "chemistry": {
+      "question": "Warum riecht Toast anders als Brot?",
+      "support": "Beobachte, wie eine Scheibe goldbraun wird. Was verändert die Hitze?"
+    },
+    "earth-science": {
+      "question": "Welche Spuren hat Wasser bei dir hinterlassen?",
+      "support": "Achte auf Kieselreihen, Rinnen im Boden oder eine Marke hoch am Ufer."
+    },
+    "mathematics": {
+      "question": "Welche Idee hast du erst beim Zeichnen verstanden?",
+      "support": "Zeig die Skizze, die dir das Muster erklärt hat."
+    },
+    "nature-chronicles": {
+      "question": "Was fiel dir beim letzten Spaziergang auf?",
+      "support": "Vielleicht hast du einen Vogel zuerst gehört oder die ersten Knospen am vertrauten Baum entdeckt."
+    },
+    "neuroscience": {
+      "question": "Wie ruft ein Duft eine ganze Szene wach?",
+      "support": "Geh von der Erinnerung aus. Wie verknüpft das Gehirn sie mit dem Duft?"
+    },
+    "physics": {
+      "question": "Warum schwingt ein Pendel langsamer als ein anderes?",
+      "support": "Nimm zwei unterschiedlich lange Fäden mit je einem kleinen Gewicht."
+    },
+    "computing": {
+      "question": "Welchen Fehler hast du am längsten gesucht?",
+      "support": "Zeig das kleinste Beispiel, das scheiterte, und den entscheidenden Hinweis."
+    },
+    "design-and-industry": {
+      "question": "Warum ist dieser Griff so geformt?",
+      "support": "Nimm ein vertrautes Werkzeug in die Hand. Wo liegt dein Daumen?"
+    },
+    "making-and-repair": {
+      "question": "Was hast du zuletzt repariert?",
+      "support": "Wie hast du den Fehler gefunden und was hat schließlich geholfen?"
+    }
+  }
+}

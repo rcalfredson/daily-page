@@ -9,9 +9,9 @@ function enhanceRoomPicker(root) {
   const starred = root.querySelector('.room-picker__stars');
   const browse = root.querySelector('[data-picker-browse]');
   const status = root.querySelector('[role="status"]');
-  const groups = Array.from(root.querySelectorAll('details'), group => ({
+  const groups = Array.from(root.querySelectorAll('[data-picker-group]'), group => ({
     group,
-    topic: normalize(group.querySelector('summary bdi').textContent),
+    topic: normalize(group.querySelector('[data-picker-topic]').textContent),
     rooms: Array.from(group.querySelectorAll('[data-room-id]'), link => ({
       link,
       name: normalize(link.querySelector('bdi').textContent),
@@ -29,7 +29,7 @@ function enhanceRoomPicker(root) {
     let count = 0;
     for (const item of groups) {
       const { group, topic, rooms } = item;
-      if (!searching) item.wasOpen = group.open;
+      if (!searching && group.matches('details')) item.wasOpen = group.open;
       let matches = 0;
       for (const { link, name, aliases, suggestions, hint } of rooms) {
         const direct = name.includes(query) || topic.includes(query) || aliases.includes(query);
@@ -44,7 +44,7 @@ function enhanceRoomPicker(root) {
         if (!link.hidden) matches++;
       }
       group.hidden = !matches;
-      group.open = query ? Boolean(matches) : item.wasOpen;
+      if (group.matches('details')) group.open = query ? Boolean(matches) : item.wasOpen;
       count += matches;
     }
     searching = Boolean(query);
@@ -70,6 +70,26 @@ function enhanceRoomPicker(root) {
     }
   });
   clear.addEventListener('click', reset);
+  if (root.hasAttribute('data-directory')) {
+    const jump = browse.querySelector('select');
+    jump.hidden = false;
+    jump.addEventListener('change', () => {
+      if (jump.value) location.hash = jump.value;
+      jump.value = '';
+    });
+
+    // Keep searches out of crawlable URLs. Restore on Back, including a
+    // full reload when personalized pages aren't kept in the browser cache.
+    input.value = history.state?.roomQuery || '';
+    input.addEventListener('input', remember);
+    clear.addEventListener('click', remember);
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.isComposing) remember();
+    });
+    function remember() {
+      history.replaceState({ ...history.state, roomQuery: input.value }, '');
+    }
+  }
   search.hidden = false;
   filter();
 }

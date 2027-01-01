@@ -1,3 +1,4 @@
+import * as cache from '../services/cache.js';
 import { activeRooms } from './roomPolicy.js';
 import Session from './models/Session.js';
 import Room from './models/Room.js';
@@ -268,4 +269,19 @@ export async function getActiveUsers(roomId) {
     console.error(`Error fetching active users for room ${roomId}:`, error.message);
     throw error;
   }
+}
+
+// Directory discovery needs evidence of public writing. Editor presence is
+// intentionally confined to the existing activity API.
+export function recentPublicRoomIds() {
+  return cache.get('directory-public-room-activity', async () => {
+    const cutoff = new Date(Date.now() - RECENT_ROOM_ACTIVITY_MS);
+    const rows = await Block.aggregate([
+      { $match: publiclyVisibleBlockMatch({ updatedAt: { $gte: cutoff } }) },
+      { $group: { _id: '$roomId', lastUpdate: { $max: '$updatedAt' } } },
+      { $sort: { lastUpdate: -1, _id: 1 } }
+    ]);
+    // Limit only after intersecting with the active, localized directory.
+    return rows.map(row => row._id);
+  }, [], 60_000);
 }

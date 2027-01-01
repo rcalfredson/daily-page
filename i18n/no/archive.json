@@ -54,6 +54,9 @@
         "allBlocks": "— Alle innlegg"
       },
       "sort": {
+        "order": "Sorteringsrekkefølge",
+        "asc": "Stigende",
+        "desc": "Synkende",
         "label": "Sorter etter",
         "options": {
           "date": "Dato",

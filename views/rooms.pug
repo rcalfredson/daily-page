@@ -1,117 +1,69 @@
 extends layout
-include partials/_room_icon
+include partials/_room_picker
+include partials/_room_art
 
 block append head
+  link(rel='stylesheet' href='/css/room-picker.css')
+  link(rel='stylesheet' href='/css/room-common.css')
   link(rel='stylesheet' href='/css/rooms.css')
 
-block nav
-  include navLinks
-
 block append scripts
-  script(src='/js/room-directory.js')
+  if directory && directory.groups.length
+    script(src='/js/room-picker.js' defer)
 
 block content
-  - const totalRooms = topics.reduce((sum, topicGroup) => sum + topicGroup.rooms.length, 0);
-  - const totalTopics = topics.length;
-  - const activeRoomCount = recentlyActiveRooms ? recentlyActiveRooms.length : 0;
-
-  .rooms-directory
-    .rooms-hero
-      .rooms-hero__content
-        p.rooms-hero__eyebrow= t('roomsDirectory.eyebrow')
-        h1.rooms-hero__title= t('roomsDirectory.heading')
-        p.rooms-hero__lede= t('roomsDirectory.intro')
-        .rooms-hero__actions
-          if activeRoomCount > 0
-            a.rooms-hero__action.rooms-hero__action--primary(href='#recently-active')= t('roomsDirectory.jumpToActive')
-          if totalTopics > 0
-            a.rooms-hero__action.rooms-hero__action--secondary(href='#browse-by-topic')= t('roomsDirectory.jumpToTopics')
-      if totalRooms > 0
-        .rooms-hero__stats(aria-label=t('roomsDirectory.statsLabel'))
-          .rooms-stat
-            span.rooms-stat__value= totalRooms
-            span.rooms-stat__label= t('roomsDirectory.stats.rooms')
-          .rooms-stat
-            span.rooms-stat__value= totalTopics
-            span.rooms-stat__label= t('roomsDirectory.stats.topics')
-          .rooms-stat
-            span.rooms-stat__value= activeRoomCount
-            span.rooms-stat__label= t('roomsDirectory.stats.active')
-
-    if topics.length === 0
-      .rooms-empty-state
-        p= t('roomsDirectory.empty')
+  - const roomHref = id => uiPath('/rooms/' + encodeURIComponent(id));
+  main.rooms-directory.room-surface#directory
+    header.directory-intro
+      div
+        h1= t('roomsDirectory.heading')
+        p= t('roomsDirectory.intro')
+      +directoryIllustration
+    if !directory || !directory.groups.length
+      p= t('roomsDirectory.empty')
     else
-      if recentlyActiveRooms && recentlyActiveRooms.length > 0
-        .topic-section.recently-active#recently-active
-          h2.topic-header(data-topic=t('roomsDirectory.recentlyActive') data-recently-active='true')
-            .topic-header__main
-              span.topic-title= t('roomsDirectory.recentlyActive')
-            .topic-header__meta
-              span.topic-count= t('roomsDirectory.roomCount', { count: recentlyActiveRooms.length })
-              span.expand-icon
-          .room-grid.collapsible
-            each room in recentlyActiveRooms
-              .room-tile.recently-active(
-                data-room-id=room._id
-                data-room-title=(room.displayName || room.name)
-                data-room-description=(room.displayDescription || room.description)
-                data-room-link=uiPath(`/rooms/${room._id}`)
-                data-room-active-users=(room.activeUsers || 0)
-                data-room-active-users-loaded=(room.activeUsers ? 'true' : 'false')
-              )
-                a.room-link(href=uiPath(`/rooms/${room._id}`) title=(room.displayName || room.name))
-                  .room-card-head
-                    span.room-title
-                      +roomIcon(room._id, 24)
-                      bdi= room.displayName || room.name
-                    if room.activeUsers > 0
-                      span.room-activity= t('roomsDirectory.activeUsers', { count: room.activeUsers })
-                    else
-                      span.room-activity
-                  span.room-description= room.displayDescription || room.description
-                  span.room-cta
-                    span.room-cta__label= t('roomsDirectory.visitRoom')
-                    span.room-cta__icon(aria-hidden='true') →
-
-      .section-anchor#browse-by-topic
-      .rooms-section-intro
-        p.section-label= t('roomsDirectory.browseByTopic')
-        p.rooms-section-intro__text= t('roomsDirectory.topicSubtitle')
-      each topicGroup in topics
-        .topic-section
-          h2.topic-header(data-topic=topicGroup.topic)
-            .topic-header__main
-              span.topic-title= topicGroup.topic
-            .topic-header__meta
-              span.topic-count= t('roomsDirectory.roomCount', { count: topicGroup.rooms.length })
-              span.expand-icon.collapsed
-          .room-grid.collapsible
-            each room in topicGroup.rooms
-              .room-tile(
-                data-room-id=room._id
-                data-room-title=(room.displayName || room.name)
-                data-room-description=(room.displayDescription || room.description)
-                data-room-link=uiPath(`/rooms/${room._id}`)
-                data-room-active-users=(room.activeUsers || 0)
-                data-room-active-users-loaded=(room.activeUsers ? 'true' : 'false')
-              )
-                a.room-link(href=uiPath(`/rooms/${room._id}`) title=(room.displayName || room.name))
-                  .room-card-head
-                    span.room-title
-                      +roomIcon(room._id, 24)
-                      bdi= room.displayName || room.name
-                    span.room-activity
-                  span.room-description= room.displayDescription || room.description
-                  span.room-cta
-                    span.room-cta__label= t('roomsDirectory.visitRoom')
-                    span.room-cta__icon(aria-hidden='true') →
-
-  // Modal overlay for room details
-  .room-modal
-    .room-modal-content
-      button.modal-close(type="button" aria-label=t('roomsDirectory.close')) ×
-      h2.modal-title
-      p.modal-description
-      p.modal-active-users
-      a.modal-link(href='#', target='_self')= t('roomsDirectory.visitRoom')
+      .room-picker(data-room-picker data-directory)
+        +roomSearch
+        +roomMatches
+        if directory.starred.length
+          section.room-picker__stars
+            h2
+              +roomStar
+              = t('roomPicker.starred')
+            .room-chips
+              each room in directory.starred
+                +roomChip(room.id, room.name)
+            a.room-action(href=uiPath('/dashboard/starred-rooms'))
+              = t('roomsDirectory.viewAll')
+              +roomArrow
+        .directory-layout
+          nav.directory-topics#browse-by-topic(data-picker-browse aria-label=t('roomsDirectory.browseByTopic'))
+            h2= t('roomsDirectory.browseByTopic')
+            select(hidden aria-label=t('roomsDirectory.browseByTopic'))
+              option(value='')= t('roomsDirectory.browseByTopic')
+              each group in directory.groups
+                option(value='topic-' + group.key)= group.topic + ' (' + group.rooms.length.toLocaleString(uiLang) + ')'
+            each group in directory.groups
+              a(href='#topic-' + group.key)
+                bdi= group.topic
+                span= group.rooms.length.toLocaleString(uiLang)
+          .directory-groups
+            each group in directory.groups
+              section(data-picker-group data-topic=group.key)
+                h2(id='topic-' + group.key tabindex='-1')
+                  bdi(data-picker-topic)= group.topic
+                  a(href='#directory' aria-label=t('roomsDirectory.top')) ↑
+                .directory-rows
+                  +roomChoices(group, roomHref, true)
+          if directory.recent.length
+            section.directory-recent#recently-active
+              h2
+                svg(width=18 height=18 viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width=2 aria-hidden='true')
+                  path(d='M2 12h5l3-9 4 18 3-9h5')
+                = t('roomsDirectory.recentlyActive')
+              each room in directory.recent
+                a(href=roomHref(room.id))
+                  +roomIcon(room.id, 18)
+                  bdi= room.name
+                  +roomArrow
+        a.room-action.directory-top(href='#directory')= t('roomsDirectory.top')

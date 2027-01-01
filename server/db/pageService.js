@@ -1,3 +1,4 @@
+import * as cache from '../services/cache.js';
 import sanitizeHtml from 'sanitize-html';
 import DateHelper from '../../lib/dateHelper.js';
 import Page from './models/Page.js';
@@ -185,4 +186,17 @@ export async function getLatestNonEmptyPage() {
     .sort({ date: -1 })
     .limit(1);
   return pages.map(doc => doc.toObject());
+}
+
+// Read the latest dated writing, never the create-on-miss path. Include
+// zero-width spaces in the blank test used by archiveContent.
+export function latestWrittenRoomDate(room) {
+  return cache.get('room-earlier-date:' + room, async () => {
+    const page = await Page.findOne({
+      room,
+      date: /^\d{4}-\d\d-\d\d$/,
+      content: new RegExp('[^\\s\u200B]')
+    }, { date: 1, _id: 0 }).sort({ date: -1 }).lean();
+    return page?.date || null;
+  }, [], 10 * 60_000);
 }

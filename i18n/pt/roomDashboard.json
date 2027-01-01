@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Esta sala foi arquivada e não recebe novas publicações.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "Explore posts recentes e em andamento em {roomName}."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "Esta sala foi arquivada e não recebe novas publicações.",
+    "write": "Escrever um post",
+    "star": "Favoritar sala",
+    "starred": "Nos favoritos",
+    "remove": "Remover dos favoritos",
+    "removed": "Sala removida dos favoritos.",
+    "posts": "Posts",
+    "progress": "Em andamento",
+    "browse": "Explorar",
+    "related": "Mais sobre este assunto",
+    "earlier": "Páginas anteriores",
+    "read": "Continuar lendo",
+    "close": "Fechar",
+    "first": "Escreva o primeiro post",
+    "invitation": "Ainda não há posts aqui. Uma pergunta ou uma pequena observação pode ser um bom começo.",
+    "legacy": "Você pode ler uma página anterior ou começar um novo post.",
+    "prompts": {
+      "arts-music": "O que você percebeu na segunda vez?",
+      "community": "O que tem passado pela sua cabeça hoje?",
+      "everyday-life": "Que pequena mudança fez diferença no seu dia a dia?",
+      "games-sports": "Em que momento o jogo mudou para você?",
+      "history-society": "Que pergunta faz você voltar a este assunto?",
+      "language-writing": "Há alguma frase que não sai da sua cabeça?",
+      "places-cultures": "Do que você se lembra com mais clareza em um lugar familiar?",
+      "reflection-journaling": "O que você gostaria de lembrar sobre o dia de hoje?",
+      "science-nature": "O que você observou que ainda não consegue explicar?",
+      "technology-engineering": "O que você aprendeu desmontando alguma coisa?"
     },
     "links": {
-      "exploreLabel": "Explorar:",
-      "allBlocks": "🗂️ Todos os posts",
-      "browseByDate": "🗓️ Por data",
-      "bestOf": "🏅 Melhores",
-      "searchInRoom": "🔎 Buscar"
-    },
-    "actions": {
-      "createBlock": "Criar um post",
-      "starTitle": "Favoritar esta sala",
-      "unstarTitle": "Remover esta sala dos favoritos"
-    },
-    "tabs": {
-      "locked": "Posts bloqueados",
-      "inProgress": "Posts em andamento"
-    },
-    "sections": {
-      "lockedHeader": "Posts bloqueados",
-      "inProgressHeader": "Posts em andamento"
+      "allBlocks": "Todos os posts",
+      "browseByDate": "Por data",
+      "bestOf": "Melhores"
     },
     "editorial": {
       "heading": "Guias em destaque",
-      "description": "Comece aqui com os guias em destaque selecionados para esta sala.",
       "roleNames": {
         "pillar": "Guia principal",
         "companion": "Guia de leitura",
         "texture": "Guia de contexto"
       }
     },
-    "empty": {
-      "noDescription": "Nenhuma descrição disponível.",
-      "noLocked": "Ainda não há posts bloqueados! Os posts são bloqueados automaticamente após 1 hora de inatividade.",
-      "noInProgress": "Ainda não há posts em andamento! Hora de começar um.",
-      "noBlocks": "Ainda não há posts! Crie o primeiro e deixe sua marca. 😎"
-    }
+    "idea": "Quer uma ideia?"
   }
 }

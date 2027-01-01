@@ -54,6 +54,9 @@
         "allBlocks": "— 모든 게시물"
       },
       "sort": {
+        "order": "정렬 순서",
+        "asc": "오름차순",
+        "desc": "내림차순",
         "label": "정렬 기준",
         "options": {
           "date": "날짜",

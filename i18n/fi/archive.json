@@ -54,6 +54,9 @@
         "allBlocks": "— Kaikki julkaisut"
       },
       "sort": {
+        "order": "Järjestys",
+        "asc": "Nouseva",
+        "desc": "Laskeva",
         "label": "Järjestä",
         "options": {
           "date": "Päivämäärä",

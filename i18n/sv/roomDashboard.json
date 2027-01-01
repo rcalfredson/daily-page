@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Det här rummet är arkiverat och tar inte emot nya inlägg.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "Utforska senaste och pågående inlägg i {roomName}."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "Det här rummet är arkiverat och tar inte emot nya inlägg.",
+    "write": "Skriv ett inlägg",
+    "star": "Stjärnmärk rum",
+    "starred": "Stjärnmärkt",
+    "remove": "Ta bort stjärnan",
+    "removed": "Stjärnan har tagits bort.",
+    "posts": "Inlägg",
+    "progress": "Pågående",
+    "browse": "Bläddra",
+    "related": "Mer om samma ämne",
+    "earlier": "Tidigare sidor",
+    "read": "Läs vidare",
+    "close": "Stäng",
+    "first": "Skriv det första inlägget",
+    "invitation": "Här finns inga inlägg än. En fråga eller en liten iakttagelse kan vara en bra början.",
+    "legacy": "Här kan du läsa en tidigare sida eller börja på ett nytt inlägg.",
+    "prompts": {
+      "arts-music": "Vad lade du märke till andra gången?",
+      "community": "Vad tänker du på i dag?",
+      "everyday-life": "Vilken liten förändring har gjort skillnad i din vardag?",
+      "games-sports": "När vände spelet för dig?",
+      "history-society": "Vilken fråga får dig att återvända till ämnet?",
+      "language-writing": "Är det någon mening som dröjer sig kvar?",
+      "places-cultures": "Vad minns du tydligast från en plats du känner väl?",
+      "reflection-journaling": "Vad vill du minnas från i dag?",
+      "science-nature": "Vad har du lagt märke till som du ännu inte kan förklara?",
+      "technology-engineering": "Vad lärde du dig av att plocka isär något?"
     },
     "links": {
-      "exploreLabel": "Utforska:",
-      "allBlocks": "🗂️ Alla inlägg",
-      "browseByDate": "🗓️ Efter datum",
-      "bestOf": "🏅 Bäst",
-      "searchInRoom": "🔎 Sök"
-    },
-    "actions": {
-      "createBlock": "Skapa ett inlägg",
-      "starTitle": "Stjärnmärk detta rum",
-      "unstarTitle": "Avstjärna detta rum"
-    },
-    "tabs": {
-      "locked": "Låsta inlägg",
-      "inProgress": "Pågående inlägg"
-    },
-    "sections": {
-      "lockedHeader": "Låsta inlägg",
-      "inProgressHeader": "Pågående inlägg"
+      "allBlocks": "Alla inlägg",
+      "browseByDate": "Efter datum",
+      "bestOf": "Bästa inlägg"
     },
     "editorial": {
       "heading": "Utvalda guider",
-      "description": "Börja här med de utvalda guiderna som tagits fram för det här rummet.",
       "roleNames": {
         "pillar": "Huvudguide",
         "companion": "Läsguide",
         "texture": "Bakgrundsguide"
       }
     },
-    "empty": {
-      "noDescription": "Ingen beskrivning tillgänglig.",
-      "noLocked": "Inga låsta inlägg ännu! Automatisk låsning av inlägg efter 1 timmes inaktivitet.",
-      "noInProgress": "Inga pågående inlägg ännu! Dags att börja en.",
-      "noBlocks": "Inga inlägg än! Skapa den första och lämna dina spår. 😎"
-    }
+    "idea": "Behöver du en idé?"
   }
 }

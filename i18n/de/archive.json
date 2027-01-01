@@ -54,6 +54,9 @@
         "allBlocks": "— Alle Beitrage"
       },
       "sort": {
+        "order": "Sortierreihenfolge",
+        "asc": "Aufsteigend",
+        "desc": "Absteigend",
         "label": "Sortieren nach",
         "options": {
           "date": "Datum",

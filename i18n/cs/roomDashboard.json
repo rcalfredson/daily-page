@@ -1,12 +1,49 @@
 {
   "roomDashboard": {
+    "meta": {
+      "title": "Daily Page — {roomName}"
+    },
     "archived": "Tato místnost je v archivu. Nové příspěvky už nelze přidávat.",
-    "meta": { "title": "Daily Page — {roomName}", "description": "Prozkoumejte nedávné a rozpracované příspěvky v místnosti {roomName}." },
-    "links": { "exploreLabel": "Prozkoumat:", "allBlocks": "🗂️ Všechny příspěvky", "browseByDate": "🗓️ Podle data", "bestOf": "🏅 To nejlepší", "searchInRoom": "🔎 Hledat" },
-    "actions": { "createBlock": "Vytvořit příspěvek", "starTitle": "Přidat místnost do oblíbených", "unstarTitle": "Odebrat místnost z oblíbených" },
-    "tabs": { "locked": "Uzamčené příspěvky", "inProgress": "Rozpracované příspěvky" },
-    "sections": { "lockedHeader": "Uzamčené příspěvky", "inProgressHeader": "Rozpracované příspěvky" },
-    "editorial": { "heading": "Doporučení průvodci", "description": "Začněte doporučenými průvodci vybranými pro tuto místnost.", "roleNames": { "pillar": "Hlavní průvodce", "companion": "Průvodce čtením", "texture": "Průvodce souvislostmi" } },
-    "empty": { "noDescription": "Popis není k dispozici.", "noLocked": "Zatím žádné uzamčené příspěvky! Příspěvky se automaticky uzamknou po 1 hodině nečinnosti.", "noInProgress": "Zatím žádné rozpracované příspěvky! Je čas jeden začít.", "noBlocks": "Zatím žádné příspěvky! Vytvořte první a zanechte svou stopu. 😎" }
+    "write": "Napsat příspěvek",
+    "star": "Přidat k oblíbeným",
+    "starred": "V oblíbených",
+    "remove": "Odebrat z oblíbených",
+    "removed": "Místnost byla odebrána z oblíbených.",
+    "posts": "Příspěvky",
+    "progress": "Rozepsané",
+    "browse": "Procházet",
+    "related": "Více na stejné téma",
+    "earlier": "Starší stránky",
+    "read": "Číst dál",
+    "close": "Zavřít",
+    "first": "Napsat první příspěvek",
+    "invitation": "Zatím tu nejsou žádné příspěvky. Na začátek stačí otázka nebo drobný postřeh.",
+    "legacy": "Můžete si tu přečíst starší stránku nebo začít psát nový příspěvek.",
+    "prompts": {
+      "arts-music": "Čeho jste si všimli napodruhé?",
+      "community": "Co vám dnes běží hlavou?",
+      "everyday-life": "Jaká drobná změna vám zpříjemnila den?",
+      "games-sports": "Kdy se pro vás hra změnila?",
+      "history-society": "Která otázka vás k tématu stále vrací?",
+      "language-writing": "Nosíte v hlavě nějakou větu?",
+      "places-cultures": "Co si nejživěji vybavujete z místa, které dobře znáte?",
+      "reflection-journaling": "Co si chcete z dneška zapamatovat?",
+      "science-nature": "Čeho jste si všimli, ale zatím to nedokážete vysvětlit?",
+      "technology-engineering": "Co jste se naučili, když jste něco rozebrali?"
+    },
+    "links": {
+      "allBlocks": "Všechny příspěvky",
+      "browseByDate": "Podle data",
+      "bestOf": "To nejlepší"
+    },
+    "editorial": {
+      "heading": "Doporučení průvodci",
+      "roleNames": {
+        "pillar": "Hlavní průvodce",
+        "companion": "Průvodce čtením",
+        "texture": "Průvodce souvislostmi"
+      }
+    },
+    "idea": "Hledáte nápad?"
   }
 }

@@ -43,7 +43,6 @@ import forestRoute from './server/routes/forest.js';
 import forestWritingRoute from './server/routes/forestWriting.js';
 import discoveryRoute from './server/routes/discovery.js';
 import seoRoute from './server/routes/seo.js';
-import { getRoomDiscoveryStats, roomSeoFacts } from './server/db/roomSeoService.js';
 
 import { handleRoomRequest } from './server/services/roomRequests.js';
 import * as cache from './server/services/cache.js';
@@ -72,13 +71,11 @@ import * as viewHelper from './server/utils/view.js'; // Utils
 import { initMongooseConnection, STAGING_DATABASE } from './server/db/mongoose.js';
 import { corsOptionsDelegate } from './server/services/corsPolicy.js';
 import {
-  getBlocksByRoomWithFallback,
-  getTopBlocksWithFallback, getTrendingTagsWithFallback,
+  getTrendingTagsWithFallback,
   getFeaturedBlockWithFallback, getFeaturedRoomWithFallback,
   getGlobalBlockStats,
   getTotalTags
 } from './server/db/blockService.js';
-import { getRoomEditorialClusters } from './server/db/roomEditorialClusterService.js';
 import {
   getRecentCommentActivity,
   getRecentReactionActivity
@@ -101,11 +98,7 @@ import { normalizeHtmlUrl, validateSeoUrl, validArchiveDate } from './server/mid
 import { stripLegacyLang } from './server/middleware/stripLegacyLang.js';
 import { uiLangFallbackNotice } from './server/middleware/uiLangFallbackNotice.js';
 import { uiPrefixAndLangContext } from './server/middleware/uiPrefix.js';
-import { findUserById } from './server/db/userService.js';
-import {
-  blockAuthorDisplayName,
-  toBlockPreviewDTO
-} from './server/utils/block.js';
+import { blockAuthorDisplayName } from './server/utils/block.js';
 
 if (!forestReleasePolicy().progressionOwnerIds.length) {
   console.warn('Forest gameplay and progression closed. Check release stage and development owner IDs.');
@@ -559,127 +552,6 @@ async function getSupportFundingViewModel() {
     });
 
     app.post('/request-room', handleRoomRequest);
-
-    app.get(
-      '/rooms/:room_id',
-      optionalAuth,
-      addI18n([
-        'roomDashboard', 'blockCommon', 'blockList', 'translation', 'readMore', 'voteControls', 'reactions'
-      ]),
-      stripLegacyLang({ canonicalPath: (req) => `/rooms/${encodeURIComponent(req.params.room_id)}` }),
-      async (req, res) => {
-        try {
-          const { room_id } = req.params;
-
-          const uiLang = getUiLang(res);
-          const preferredContentLang = getPreferredContentLang(res);
-          const userId = req.user?.id || null;
-
-          const roomMetadataRaw = await getRoomMetadata(room_id, uiLang);
-          if (!roomMetadataRaw) return res.sendStatus(404);
-
-          const [
-            { blocks: lockedBlocks, period: lockedPeriod },
-            { blocks: inProgressBlocks, period: inProgressPeriod },
-            roomEditorialClusters,
-            roomDiscoveryStats
-          ] = await Promise.all([
-            getTopBlocksWithFallback({
-              roomId: room_id,
-              status: 'locked',
-              lockedOnly: true,
-              limit: 20,
-              preferredLang: preferredContentLang,
-            }),
-            getBlocksByRoomWithFallback({
-              roomId: room_id,
-              userId,
-              status: 'in-progress',
-              limit: 20,
-              preferredLang: preferredContentLang,
-              dedupeGroups: false
-            }),
-            getRoomEditorialClusters({
-              roomId: room_id,
-              preferredLang: preferredContentLang
-            }),
-            getRoomDiscoveryStats()
-          ]);
-
-          res.locals.seoResource = { room: roomMetadataRaw, roomStats: roomSeoFacts(roomMetadataRaw, roomDiscoveryStats) };
-
-          const roomMetadata = roomMetadataRaw ? {
-            ...roomMetadataRaw,
-            displayName:
-              roomMetadataRaw?.name_i18n?.get?.(uiLang)
-              || roomMetadataRaw?.name_i18n?.[uiLang]
-              || roomMetadataRaw?.name,
-            displayDescription:
-              roomMetadataRaw?.description_i18n?.get?.(uiLang)
-              || roomMetadataRaw?.description_i18n?.[uiLang]
-              || roomMetadataRaw?.description
-          } : null;
-
-          let isStarred = false;
-          if (req.user) {
-            const dbUser = await findUserById(req.user.id);
-            isStarred = dbUser?.starredRooms?.includes(room_id);
-          }
-
-          // Render markdown…
-          const lightLocked = lockedBlocks.map(
-            b => toBlockPreviewDTO(b, {
-              userId
-            })
-          );
-          const lightInProg = inProgressBlocks.map(
-            b => toBlockPreviewDTO(b, {
-              userId
-            })
-          )
-
-          const date = DateHelper.currentDateI18n(uiLang || 'en', 'Europe/London');
-
-          const lockedPeriodLabel = lockedPeriod?.type === 'all'
-            ? 'all'
-            : (lockedPeriod?.value ?? lockedPeriod);
-          const showInProgressTab = (inProgressBlocks.length > 0);
-          const showLockedTab = (lockedBlocks.length > 0);
-          const useTabs = (showLockedTab ? 1 : 0) + (showInProgressTab ? 1 : 0) >= 2;
-
-          const suggestedRoom = roomMetadata.archived && roomMetadata.suggestedRoomId
-            ? await getRoomMetadata(roomMetadata.suggestedRoomId, uiLang) : null;
-          const roomName = roomMetadata?.displayName || roomMetadata?.name || '';
-
-          res.render('rooms/blocks-dashboard', {
-            room_id,
-            createRoomId: roomMetadata.archived ? null : room_id,
-            suggestedRoom: suggestedRoom?.archived ? null : suggestedRoom,
-            title: res.locals.t('roomDashboard.meta.title', { roomName }),
-            description: res.locals.t('roomDashboard.meta.description', { roomName }),
-
-            lockedBlocks: lightLocked,
-            inProgressBlocks: lightInProg,
-            lockedPeriod: lockedPeriodLabel,
-            inProgressPeriod,
-            showInProgressTab,
-            showLockedTab,
-            useTabs,
-
-            user: req.user || null,
-            roomMetadata,
-            isStarred,
-            roomEditorialClusters,
-            date,
-
-            uiLang,
-            preferredContentLang,
-          });
-        } catch (error) {
-          console.error('Error loading room dashboard:', error);
-          res.status(500).send('Error loading room dashboard.');
-        }
-      });
 
     app.get('/about', optionalAuth, addI18n(['about']), async (req, res) => {
       const { t } = res.locals;

@@ -2,3 +2,15 @@
 mixin roomIcon(id, size = 22)
   svg.room-icon(width=size height=size aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round")
     use(href='/assets/img/room-icons.svg#' + encodeURIComponent(id))
+
+mixin roomStar
+  svg.room-star(width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.65' aria-hidden='true')
+    path(d='M12 2l3.1 6.4 7 1-5.1 5 1.2 7L12 18l-6.2 3.4 1.2-7-5.1-5 7-1z' stroke-linejoin='round')
+
+mixin roomChip(id, name)
+  a.room-chip(href=uiPath('/rooms/' + encodeURIComponent(id)))
+    +roomIcon(id, 18)
+    bdi= name
+
+mixin roomArrow
+  span.room-arrow(aria-hidden='true') →

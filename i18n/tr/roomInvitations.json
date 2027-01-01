@@ -1,0 +1,208 @@
+{
+  "roomInvitations": {
+    "film-and-theatre": {
+      "question": "Aklında hangi sahne kaldı?",
+      "support": "Belki bir duraklama, ışığın değişmesi ya da tek bir bakıştı."
+    },
+    "korn": {
+      "question": "Birine ilk hangi Korn şarkısını dinletirdin?",
+      "support": "Duymasını istediğin anı seç. Belki basın girdiği yer."
+    },
+    "making-music": {
+      "question": "Hâlâ hangi bölüme çalışıyorsun?",
+      "support": "Belki iki nota arasındaki boşluk ya da son akorun sönüşü."
+    },
+    "music-and-culture": {
+      "question": "Sevdiğin bir sesi sana kim tanıttı?",
+      "support": "Çaldığı plağı ya da seni götürdüğü konseri anlat."
+    },
+    "visual-arts": {
+      "question": "Gözün önce nereye gidiyor?",
+      "support": "Bir tabloda ya da fotoğrafta tek bir rengin izini sür."
+    },
+    "daily-page": {
+      "question": "Bugünün sayfasına ne yazardın?",
+      "support": "Eve dönerken duyduğun bir cümle yetebilir."
+    },
+    "inside-daily-page": {
+      "question": "Daily Page’de neyi değiştirirdin?",
+      "support": "Burada ne yapmaya çalıştın, hangi adım daha kolay olabilirdi?"
+    },
+    "food-stories": {
+      "question": "Hangi tarifi ezbere biliyorsun?",
+      "support": "Belki biri öğretti ya da değiştire değiştire kendi tarifini yarattın."
+    },
+    "home-and-garden": {
+      "question": "Evinin hangi köşesi en güzel ışığı alıyor?",
+      "support": "Orada ne yetişiyor, öğleden sonra kim orada oturmayı seviyor?"
+    },
+    "money-and-life": {
+      "question": "Ne için para biriktirmeye değdi?",
+      "support": "Biraz para ayırmaya karar verdiğin günü düşün. Şimdi nasıl hissediyorsun?"
+    },
+    "relationships": {
+      "question": "Eski bir dostla sohbete nasıl kaldığın yerden devam edersin?",
+      "support": "Yıllar geçse de aynı şakayla başlıyor olabilir."
+    },
+    "game-design": {
+      "question": "Tek bir kuralı değiştirsen ne olur?",
+      "support": "Bir karaktere çift zıplama yeteneği ver ya da bir oyuncuya bir kart eksik dağıt. Oyun nasıl değişir?"
+    },
+    "games": {
+      "question": "Ailen hangi oyunu kendine göre oynar?",
+      "support": "Başkalarının farklı kurallarla oynadığını ne zaman anladın?"
+    },
+    "sports": {
+      "question": "Hangi pozisyonu tekrar izlemek isterdin?",
+      "support": "Hemen öncesini sahadan ya da tribünden anlat."
+    },
+    "world-of-warcraft": {
+      "question": "Azeroth’ta hangi yolu hâlâ ezbere biliyorsun?",
+      "support": "Tanıdık bir handan grubunun eski buluşma yerine götür bizi."
+    },
+    "history": {
+      "question": "Yakınındaki bir sokağa kimin adı verilmiş?",
+      "support": "Nedenini ve sokağın eski adını araştır."
+    },
+    "market-signals": {
+      "question": "Bu hafta hangi hisse dikkatini çekti?",
+      "support": "Fiyat aniden değiştiğinde piyasa hangi habere tepki veriyordu?"
+    },
+    "philosophy-corner": {
+      "question": "Ne zaman sözünden dönmek doğru olur?",
+      "support": "Söz verdiğin kişi karşında otursa ne söylerdin?"
+    },
+    "social-psychology": {
+      "question": "Başkalarını dinleyince cevabını değiştirdiğin oldu mu?",
+      "support": "İlk seçiminden kuşku duyduğun anı hatırla."
+    },
+    "society-power-and-economy": {
+      "question": "Mahallende kimin söz hakkı var?",
+      "support": "Durak taşınırsa kim zaman kazanır, kim daha çok yürür, kim karar verir?"
+    },
+    "the-future": {
+      "question": "Yirmi yıl sonra iş gününden ne eksilebilir?",
+      "support": "Sıradan bir salı düşün. Artık kimsenin yapmadığı iş ne?"
+    },
+    "tales-of-the-unexpected": {
+      "question": "Zarfta neden ikinci bir anahtar var?",
+      "support": "Zarfı açan kişiyle başla. Tek anahtar bekliyordu."
+    },
+    "languages": {
+      "question": "Çeviride hangi ifade bir şeyler kaybediyor?",
+      "support": "İlk duyduğun sözleri ve başka dildeki en yakın karşılığını yaz."
+    },
+    "literature": {
+      "question": "Artık hangi karaktere farklı bakıyorsun?",
+      "support": "Yıllar sonra tanıdık bir bölümü yeniden oku."
+    },
+    "poetry": {
+      "question": "Pencereden ne duyuyorsun?",
+      "support": "İlk dizenin ritmini bir ses belirlesin. Sonraki dize nerede bitsin?"
+    },
+    "portraits-in-words": {
+      "question": "Birini karşı kaldırımdan nasıl tanırsın?",
+      "support": "Yürüyüşünü, bir hareketini ya da çantasını tutuşunu sözcüklerle çiz."
+    },
+    "satirical-americana": {
+      "question": "Şehrin bir hatıra puluna ne koyardı?",
+      "support": "Herkesin sevdiği bir yol çukuru kadar mütevazı bir Amerikan simgesi için resmî duyuru yaz."
+    },
+    "afghanistan": {
+      "question": "Afganistan’dan bir fotoğrafın hemen dışında ne var?",
+      "support": "Bir aile ya da sokak fotoğrafında kameranın kaçırdığını anlat."
+    },
+    "andorra": {
+      "question": "Andorra’da bir vadiden diğerine nasıl geçilir?",
+      "support": "Haritada bir patikayı izle. Arazi nerede yönünü değiştiriyor?"
+    },
+    "cities-of-the-world": {
+      "question": "O köşede eskiden ne vardı?",
+      "support": "Bildiğin bir sokakta her geçişinde hâlâ fark ettiğin bir değişimi anlat."
+    },
+    "dominican-republic": {
+      "question": "Hangi ses Dominik Cumhuriyeti’nde bir yeri anımsatıyor?",
+      "support": "Belki radyodaki bir ses ya da bir sokağın uyanışı."
+    },
+    "geography-and-travel": {
+      "question": "Yolculukta manzara nerede değişti?",
+      "support": "Bizi bunu fark ettiğin viraja ya da rayların o bölümüne götür."
+    },
+    "iraq": {
+      "question": "Bir nehir Irak’ta bir şehri nasıl şekillendirdi?",
+      "support": "Dicle ya da Fırat üzerindeki bir köprünün iki yanındaki mahallelere bak."
+    },
+    "somalia": {
+      "question": "İki kıtadaki Somalili bir aileyi ne bağlıyor?",
+      "support": "Bir tarifin, kaydın ya da haberin evden eve yolculuğunu izle."
+    },
+    "united-states": {
+      "question": "ABD’nin neresinde olduğunu hangi yol belli ediyor?",
+      "support": "Yol kenarından ipuçları ver, bölgeyi tahmin edelim."
+    },
+    "daily-gratitude": {
+      "question": "Bugün kim işini biraz kolaylaştırdı?",
+      "support": "Özellikle gözden kaçacak kadar küçükse yaptığı şeyi yaz."
+    },
+    "dreamscapes": {
+      "question": "Uyanana kadar ne çok mantıklı geliyordu?",
+      "support": "Belki evinde fazladan bir oda vardı ya da iki yabancı eski dosttu."
+    },
+    "found-worlds": {
+      "question": "Nerede başka bir dünyaya girmiş gibi hissettin?",
+      "support": "Siste boş bir istasyon, kapanmış bir dükkân. Farklı olan neydi?"
+    },
+    "letters-unsent": {
+      "question": "Hiç göndermek zorunda olmasan ne yazardın?",
+      "support": "Gecikmiş bir teşekkürle ya da o an söylemek istediğin sözlerle başla."
+    },
+    "moments-of-joy": {
+      "question": "Bugün seni ne güldürdü?",
+      "support": "Birkaç saniye öncesinden, herkes hâlâ ciddiyken başla."
+    },
+    "astronomy": {
+      "question": "Gece göğünde ilk neyi bulmayı öğrendin?",
+      "support": "Nerede duruyordun, ertesi gece nasıl yeniden buldun?"
+    },
+    "biology": {
+      "question": "Bir canlı beklenmedik bir yere nasıl yerleşir?",
+      "support": "Taş duvardaki eğrelti otu suyu nereden bulur?"
+    },
+    "chemistry": {
+      "question": "Kızarmış ekmek neden farklı kokar?",
+      "support": "Bir dilimin kızarışını izle. Isı neyi değiştiriyor?"
+    },
+    "earth-science": {
+      "question": "Yakınında su nasıl izler bırakmış?",
+      "support": "Sıralı çakıllara, bir oluğa ya da kıyıda yüksekte kalan bir ize bak."
+    },
+    "mathematics": {
+      "question": "Hangi fikri çizince anladın?",
+      "support": "Örüntüyü anlamanı sağlayan taslağı göster."
+    },
+    "nature-chronicles": {
+      "question": "Son yürüyüşünde ne fark ettin?",
+      "support": "Belki bir kuşu görmeden duydun ya da tanıdık bir ağaçta ilk tomurcukları gördün."
+    },
+    "neuroscience": {
+      "question": "Bir koku bütün bir sahneyi nasıl hatırlatır?",
+      "support": "Anıyla başla. Beyin onu kokuyla nasıl ilişkilendiriyor?"
+    },
+    "physics": {
+      "question": "Bir sarkaç neden diğerinden yavaş salınır?",
+      "support": "Farklı uzunlukta iki ipin ucuna küçük birer ağırlık as."
+    },
+    "computing": {
+      "question": "Hangi hatayı bulman en uzun sürdü?",
+      "support": "Çalışmayan en küçük örneği ve hatayı ele veren ipucunu göster."
+    },
+    "design-and-industry": {
+      "question": "Bu sapın şekli neden böyle?",
+      "support": "Tanıdık bir aleti tut. Başparmağın nereye denk geliyor?"
+    },
+    "making-and-repair": {
+      "question": "En son neyi onarabildin?",
+      "support": "Arızayı nasıl bulduğunu ve sonunda neyin işe yaradığını anlat."
+    }
+  }
+}

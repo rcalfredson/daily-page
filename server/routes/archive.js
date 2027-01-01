@@ -313,7 +313,7 @@ router.get(
     const uiLang = getUiLang(res);
     const preferredContentLang = getPreferredContentLang(res);
 
-    const page = +req.query.page || 1;
+    const requestedPage = Number(req.query.page);
     const limit = 20;
 
     const sortKey = ['title', 'createdAt', 'voteCount'].includes(req.query.sort)
@@ -327,6 +327,15 @@ router.get(
     if (!roomMetadata) return res.sendStatus(404);
     const roomDisplayName = roomMetadata.displayName || roomMetadata.name;
 
+    const [count] = await Block.aggregate([
+      { $match: publiclyVisibleBlockMatch({ roomId }) },
+      { $group: { _id: { $ifNull: ['$groupId', '$_id'] } } },
+      { $count: 'total' }
+    ]);
+    const totalPages = Math.ceil((count?.total || 0) / limit);
+    const page = Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? Math.min(requestedPage, totalPages || 1) : 1;
+
     const blocks = await findByRoomWithLangPref({
       roomId,
       preferredLang: preferredContentLang,
@@ -334,13 +343,10 @@ router.get(
       sortDir,
       startDate: null,
       endDate: null,
+      indexOnly: true,
       skip: (page - 1) * limit,
       limit
     });
-
-    const total = await Block
-      .distinct('groupId', publiclyVisibleBlockMatch({ roomId }))
-      .then(arr => arr.length);
 
     const pageTitle = t('archive.index.meta.titleRoom', { roomName: roomDisplayName });
 
@@ -350,7 +356,7 @@ router.get(
       roomName: roomDisplayName,
       title: pageTitle,
       currentPage: page,
-      totalPages: Math.ceil(total / limit),
+      totalPages,
       sortKey,
       dir: dirStr,
       user: req.user || null,

@@ -1,44 +1,49 @@
 {
   "roomDashboard": {
-    "archived": "Bu oda arşivlendi. Yeni yazı gönderilemez.",
     "meta": {
-      "title": "Daily Page — {roomName}",
-      "description": "{roomName}'deki son ve devam eden gönderileri keşfedin."
+      "title": "Daily Page — {roomName}"
+    },
+    "archived": "Bu oda arşivlendi. Yeni yazı gönderilemez.",
+    "write": "Gönderi yaz",
+    "star": "Odaya yıldız ekle",
+    "starred": "Yıldızlı",
+    "remove": "Yıldızı kaldır",
+    "removed": "Yıldız kaldırıldı.",
+    "posts": "Gönderiler",
+    "progress": "Yazılıyor",
+    "browse": "Göz at",
+    "related": "Aynı konuda",
+    "earlier": "Önceki sayfalar",
+    "read": "Devamını oku",
+    "close": "Kapat",
+    "first": "İlk gönderiyi yaz",
+    "invitation": "Burada henüz gönderi yok. Bir soruyla ya da küçük bir gözlemle başlayabilirsin.",
+    "legacy": "Burada önceki bir sayfayı okuyabilir veya yeni bir gönderiye başlayabilirsin.",
+    "prompts": {
+      "arts-music": "İkinci seferde ne fark ettin?",
+      "community": "Bugün aklından neler geçiyor?",
+      "everyday-life": "Hangi küçük değişiklik günlük hayatında fark yarattı?",
+      "games-sports": "Oyun senin için ne zaman değişti?",
+      "history-society": "Hangi soru seni bu konuya geri getiriyor?",
+      "language-writing": "Aklından çıkmayan bir cümle var mı?",
+      "places-cultures": "Tanıdık bir yerle ilgili en net hatırladığın şey ne?",
+      "reflection-journaling": "Bugünden neyi hatırlamak istersin?",
+      "science-nature": "Fark ettiğin ama henüz açıklayamadığın bir şey var mı?",
+      "technology-engineering": "Bir şeyi parçalarına ayırırken ne öğrendin?"
     },
     "links": {
-      "exploreLabel": "Keşfetmek:",
-      "allBlocks": "🗂️ Tüm gönderiler",
-      "browseByDate": "🗓️ Tarihe göre",
-      "bestOf": "🏅 En iyileri",
-      "searchInRoom": "🔎 Ara"
-    },
-    "actions": {
-      "createBlock": "Gönderi Oluştur",
-      "starTitle": "Bu odaya yıldız ekleyin",
-      "unstarTitle": "Bu odanın yıldızını kaldır"
-    },
-    "tabs": {
-      "locked": "Kilitli Gönderiler",
-      "inProgress": "Devam Eden Gönderiler"
-    },
-    "sections": {
-      "lockedHeader": "Kilitli gönderiler",
-      "inProgressHeader": "Devam eden gönderiler"
+      "allBlocks": "Tüm gönderiler",
+      "browseByDate": "Tarihe göre",
+      "bestOf": "En iyiler"
     },
     "editorial": {
       "heading": "Öne çıkan kılavuzlar",
-      "description": "Bu oda için seçilmiş öne çıkan kılavuzlarla buradan başlayın.",
       "roleNames": {
         "pillar": "Temel kılavuz",
         "companion": "Okuma kılavuzu",
         "texture": "Arka plan kılavuzu"
       }
     },
-    "empty": {
-      "noDescription": "Açıklama mevcut değil.",
-      "noLocked": "Henüz kilitli gönderi yok! 1 saat işlem yapılmaması durumunda otomatik kilitlenir.",
-      "noInProgress": "Henüz devam eden gönderi yok! Bir tanesine başlama zamanı.",
-      "noBlocks": "Henüz gönderi yok! İlkini yaratın ve izinizi bırakın. 😎"
-    }
+    "idea": "Fikir ister misin?"
   }
 }

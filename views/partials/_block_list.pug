@@ -1,48 +1,42 @@
 mixin blockList(blocks, period, label, room_id)
-  .tab-period(lang=(uiLang || 'en'))
-    | #{label} 
+  h2.room-period
+    = label
+    span(aria-hidden='true')= ' · '
     if period === 'all'
-      |  · #{t('blockList.period.all')}
+      = t('blockList.period.all')
     else if period > 1
-      | #{t('blockList.period.days', { n: period })}
+      = t('blockList.period.days', { n: period.toLocaleString(uiLang) })
     else
-      | #{t('blockList.period.day')}
-
-  ul
-    each block in blocks
-      li.block-preview(lang=(block.lang || 'en'))
-        +blockBanner(block, 'card', room_id)
-        div.content
-          .title-row
-            a.block-title(
-              href=`/rooms/${room_id}/blocks/${block._id}`
-              lang=(block.lang || 'en')
-              dir=(textDirForLang ? textDirForLang(block.lang || 'en') : 'ltr')
-            )= block.title
-            include ../partials/_draft_badge
-
-          p(lang=(uiLang || 'en'))
-            | #{t('blockList.createdBy')} 
-            if block.authorProfilePath
-              a.user-profile-link(href=uiPath(block.authorProfilePath))= blockAuthorDisplayName(block)
+      = t('blockList.period.day')
+  each block in blocks
+    - const href = '/rooms/' + room_id + '/blocks/' + block._id;
+    - const created = new Date(block.createdAt);
+    article.room-post
+      +blockBanner(block, 'card', room_id)
+      .title-row
+        h3(lang=block.lang || 'en' dir='auto')
+          a.block-title(href=href)= block.title
+        include _draft_badge
+      .room-byline
+        if block.authorProfilePath
+          a(href=uiPath(block.authorProfilePath))
+            bdi= blockAuthorDisplayName(block)
+        else
+          bdi= blockAuthorDisplayName(block) || t('layout.anonymousAuthor')
+        if block.createdAt && !Number.isNaN(created.getTime())
+          span(aria-hidden='true') ·
+          time(datetime=created.toISOString() data-local-date-time data-date-style='medium')= created.toLocaleDateString(uiLang, { dateStyle: 'medium' })
+      +translationAttribution(block)
+      if block.excerptParts && block.excerptParts.length
+        p.room-excerpt(lang=block.lang || 'en' dir='auto')
+          each part in block.excerptParts
+            if part.math
+              span.room-math(dir='ltr')= part.text
             else
-              span= blockAuthorDisplayName(block)
-            |  #{t('blockList.on')} 
-            - const blockCreatedAt = new Date(block.createdAt)
-            time(
-              datetime=blockCreatedAt.toISOString()
-              data-local-date-time
-              data-date-style='medium'
-              data-time-style='short'
-            )= blockCreatedAt.toLocaleString(uiLang || undefined, { dateStyle: 'medium', timeStyle: 'short' })
-
-          +translationAttribution(block)
-
-          if block.contentHTML
-            div(class=['content-preview', {'fade-footer': block.truncated}], lang=(block.lang || 'en') dir=(textDirForLang ? textDirForLang(block.lang || 'en') : 'ltr'))!= block.contentHTML
-
-          +readMoreIfTruncated(block, room_id)
-
-          footer.block-footer
-            include ../partials/_reaction_counts
-            include ../partials/_vote_controls
+              span.mathjax_ignore= part.text
+      footer.room-post-footer
+        a.room-action(href=href aria-label=t('roomDashboard.read') + ' · ' + block.title)
+          = t('roomDashboard.read')
+          +roomArrow
+        include _reaction_counts
+        include _vote_controls
