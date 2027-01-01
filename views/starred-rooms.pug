@@ -1,4 +1,5 @@
 extends layout
+include partials/_room_icon
 
 block nav
   include navLinks
@@ -9,14 +10,16 @@ block append head
 block content
   .starred-rooms-container(lang=(uiLang || 'en'))
     a.btn(href=uiPath("/dashboard"))= t('starredRooms.nav.backToDashboard')
-    h2= t('starredRooms.header.title')
+    h2= t('starredRooms.meta.title')
 
     if starredRooms.length
       ul.starred-rooms-full-list
         each room in starredRooms
           li.starred-room-full-item
             a.card-link(href=uiPath(`/rooms/${room.id}`))
-              span.room-name= room.name
+              span.room-name
+                +roomIcon(room.id)
+                bdi= room.name
               p.starred-room-description= room.description
     else
       p= t('starredRooms.empty.message')

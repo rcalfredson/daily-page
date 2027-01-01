@@ -51,7 +51,8 @@
   font-size: 1.2rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
-  color: #007bff;
+  color: var(--highlight-hover);
+  overflow-wrap: anywhere;
 }
 
 .card-link:hover .room-name {
@@ -61,12 +62,6 @@
 .starred-room-description {
   font-size: 0.95rem;
   color: #555;
-}
-
-/* Optional Emoji styling */
-.starred-room-description::first-letter {
-  font-size: 1.2rem;
-  margin-right: 0.2rem;
 }
 
 .btn {
@@ -152,4 +147,9 @@ html[data-theme="dark"] .starred-rooms-container .btn:hover {
   .starred-rooms-container .btn {
     margin-left: 0;
   }
+}
+
+.starred-room-full-item .room-icon {
+  vertical-align: middle;
+  margin-inline-end: 0.5rem;
 }

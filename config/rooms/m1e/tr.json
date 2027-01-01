@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "Sanat ve müzik",
+    "community": "Topluluk",
+    "everyday-life": "Gündelik hayat",
+    "games-sports": "Oyun ve spor",
+    "history-society": "Tarih ve toplum",
+    "language-writing": "Dil ve yazı",
+    "places-cultures": "Yerler ve kültürler",
+    "reflection-journaling": "Düşünceler ve günlükler",
+    "science-nature": "Bilim ve doğa",
+    "technology-engineering": "Teknoloji ve mühendislik"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "Sinema ve tiyatro",
+      "description": "Sahneler, oyunculuk ve perdede ya da sahnede hikâye anlatma sanatı."
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "Grubun albümleri, konserleri ve metal müzikteki yeri."
+    },
+    "making-music": {
+      "name": "Müzik yapmak",
+      "description": "Şarkı yazmak, bir bölümü çalışmak ve doğru sesi bulmak."
+    },
+    "music-and-culture": {
+      "name": "Müzik ve kültür",
+      "description": "Şarkılar, albümler ve çevrelerinde oluşan topluluklar."
+    },
+    "visual-arts": {
+      "name": "Görsel sanatlar",
+      "description": "Çizim, resim, fotoğraf, heykel ve görme biçimleri."
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "Bugün aklından geçenler için boş bir sayfa."
+    },
+    "inside-daily-page": {
+      "name": "Daily Page’in perde arkası",
+      "description": "Daily Page hakkında haberler, sorular ve fikirler."
+    },
+    "food-stories": {
+      "name": "Yemek ve mutfak",
+      "description": "Tarifler, mutfak becerileri ve yemeklerin ardındaki hikâyeler."
+    },
+    "home-and-garden": {
+      "name": "Ev ve bahçe",
+      "description": "Yaşam alanları, ekim mevsimleri ve pencere önünde yetişenler."
+    },
+    "money-and-life": {
+      "name": "Para ve hayat",
+      "description": "Kazanmak, biriktirmek, harcamak ve ne kadarının yettiğine karar vermek."
+    },
+    "relationships": {
+      "name": "İlişkiler",
+      "description": "Dostluk, aile, sevgi ve her gün birbirimize gösterdiğimiz özen."
+    },
+    "game-design": {
+      "name": "Oyun tasarımı",
+      "description": "Kurallar, seçimler ve bir oyunun şekillenişi."
+    },
+    "games": {
+      "name": "Oyunlar",
+      "description": "Kutu oyunları, kartlar, video oyunları ve birlikte oynadığımız insanlar."
+    },
+    "sports": {
+      "name": "Spor",
+      "description": "Sahadan, tribünden ve antrenmandan izlenimler."
+    },
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "description": "İlk görevden loncada geçen yıllara kadar Azeroth’ta hayat."
+    },
+    "history": {
+      "name": "Tarih",
+      "description": "Dünyayı şekillendiren insanlar, olaylar ve bıraktıkları izler."
+    },
+    "market-signals": {
+      "name": "Piyasalar",
+      "description": "Fiyatlar, ticaret ve finans piyasalarını hareketlendiren etkenler."
+    },
+    "philosophy-corner": {
+      "name": "Felsefe",
+      "description": "Bilgi, varoluş ve nasıl yaşamamız gerektiği üzerine sorular."
+    },
+    "social-psychology": {
+      "name": "Sosyal psikoloji",
+      "description": "Başkaları algılarımızı, inançlarımızı ve davranışlarımızı nasıl etkiler?"
+    },
+    "society-power-and-economy": {
+      "name": "Toplum, güç ve ekonomi",
+      "description": "Kuralları kim koyar, işi kim yapar, kaynaklar nasıl paylaşılır?"
+    },
+    "the-future": {
+      "name": "Gelecek",
+      "description": "İş, teknoloji ve yaşam biçimimiz için olası gelecekler."
+    },
+    "tales-of-the-unexpected": {
+      "name": "Kurgu",
+      "description": "Sıradan hayatlar, hayalî dünyalar ve beklenmedik gelişmeler."
+    },
+    "languages": {
+      "name": "Diller",
+      "description": "Kelimeler, deyimler, dil öğrenmek ve çeviri sanatı."
+    },
+    "literature": {
+      "name": "Edebiyat",
+      "description": "Dikkatle okunan ya da yıllar sonra hatırlanan kitaplar, şiirler ve oyunlar."
+    },
+    "poetry": {
+      "name": "Şiir",
+      "description": "Kendi şiirlerimiz, biçim denemeleri ve bir dizenin sesi."
+    },
+    "portraits-in-words": {
+      "name": "Sözcüklerle portreler",
+      "description": "Gerçek ve hayalî kişilerin kısa tasvirleri."
+    },
+    "satirical-americana": {
+      "name": "Amerikan hicvi",
+      "description": "Hiciv yoluyla Amerikan hayatı, siyaseti ve halk kültürü."
+    },
+    "afghanistan": {
+      "name": "Afganistan",
+      "description": "Afganların tarihi, kültürü ve yurt içinde ve dışında gündelik hayatı."
+    },
+    "andorra": {
+      "name": "Andorra",
+      "description": "Andorra’nın tarihi ve Pirene vadilerinde gündelik hayat."
+    },
+    "cities-of-the-world": {
+      "name": "Şehirler",
+      "description": "Sokaklar, mahalleler ve çevremizde değişen şehirler."
+    },
+    "dominican-republic": {
+      "name": "Dominik Cumhuriyeti",
+      "description": "Dominiklilerin adada ve yurt dışında yaşamı, tarihi ve kültürü."
+    },
+    "geography-and-travel": {
+      "name": "Coğrafya ve seyahat",
+      "description": "Dünyanın dört bir yanından manzaralar, yolculuklar ve gündelik hayat."
+    },
+    "iraq": {
+      "name": "Irak",
+      "description": "Irak’ın şehirleri, nehirleri ve geçmişten bugüne insanları."
+    },
+    "somalia": {
+      "name": "Somali",
+      "description": "Somali tarihi, kıyıda yaşam ve dünyanın farklı yerlerindeki Somali toplulukları."
+    },
+    "united-states": {
+      "name": "Amerika Birleşik Devletleri",
+      "description": "Bölgeler, kasabalar ve yollar üzerinden Amerika’nın tarihi ve gündelik hayatı."
+    },
+    "daily-gratitude": {
+      "name": "Günlük şükran",
+      "description": "Minnet duyduğumuz insanlar, davranışlar ve küçük rahatlıklar."
+    },
+    "dreamscapes": {
+      "name": "Rüyalar",
+      "description": "Uyanınca hatırladığımız rüyalar ve akılda kalan görüntüler."
+    },
+    "found-worlds": {
+      "name": "Keşfedilen dünyalar",
+      "description": "Bir anlığına başka bir dünyaya ait görünen sıradan yerler."
+    },
+    "letters-unsent": {
+      "name": "Gönderilmemiş mektuplar",
+      "description": "Eski bir dosta, bir yere ya da gençliğine yazacakların."
+    },
+    "moments-of-joy": {
+      "name": "Sevinç anları",
+      "description": "Küçük mutluluklar, beklenmedik kahkahalar ve unutulmaz günler."
+    },
+    "astronomy": {
+      "name": "Astronomi",
+      "description": "Yakın gezegenlerden uzak galaksilere gece gökyüzü."
+    },
+    "biology": {
+      "name": "Biyoloji",
+      "description": "En küçük hücrelerden ekosistemlere kadar yaşam."
+    },
+    "chemistry": {
+      "name": "Kimya",
+      "description": "Maddelerin yapısı ve nasıl değiştikleri."
+    },
+    "earth-science": {
+      "name": "Yer bilimleri",
+      "description": "Kayaçlar, okyanuslar, hava olayları ve gezegenimizin tarihi."
+    },
+    "mathematics": {
+      "name": "Matematik",
+      "description": "Örüntüler, bulmacalar ve ispatlar."
+    },
+    "nature-chronicles": {
+      "name": "Doğa notları",
+      "description": "Kuş sesleri, mevsim geçişleri ve doğada gözlemler."
+    },
+    "neuroscience": {
+      "name": "Sinirbilim",
+      "description": "Beyin ve sinirler sayesinde nasıl hisseder, hatırlar ve hareket ederiz?"
+    },
+    "physics": {
+      "name": "Fizik",
+      "description": "Madde, enerji ve doğa kuvvetleri üzerine sorular."
+    },
+    "computing": {
+      "name": "Bilgisayar bilimi",
+      "description": "Kod, donanım ve bilgisayarların gelişimi."
+    },
+    "design-and-industry": {
+      "name": "Tasarım ve sanayi",
+      "description": "Gündelik eşyalar nasıl tasarlanır, üretilir ve kullanılır?"
+    },
+    "making-and-repair": {
+      "name": "Yapım ve onarım",
+      "description": "Bir şeyler yapmak ve onarmak için gereken aletler, malzemeler ve beceriler."
+    }
+  }
+}

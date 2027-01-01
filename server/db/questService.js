@@ -2,6 +2,8 @@ import Block from './models/Block.js';
 import Quest from './models/Quest.js';
 import QuestItem from './models/QuestItem.js';
 import QuestSubmission from './models/QuestSubmission.js';
+import { activeRooms } from './roomPolicy.js';
+import { canSelectRoom } from './roomService.js';
 import Room from './models/Room.js';
 import User from './models/User.js';
 import {
@@ -61,7 +63,7 @@ function assertAcceptsNewWork(quest) {
 export async function createQuest(data) {
   const [administratorExists, roomCount] = await Promise.all([
     User.exists({ _id: id(data.administratorUserId) }),
-    Room.countDocuments({ _id: { $in: data.allowedRoomIds || [] } })
+    Room.countDocuments({ ...activeRooms, _id: { $in: data.allowedRoomIds || [] } })
   ]);
 
   if (!administratorExists) {
@@ -229,7 +231,7 @@ export async function listQuestItems({
 }
 
 export function buildQuestContributionStartService({
-  QuestModel = Quest, QuestItemModel = QuestItem, UserModel = User
+  QuestModel = Quest, QuestItemModel = QuestItem, UserModel = User, selectable = canSelectRoom
 } = {}) {
   return async function getContributionStartContext({
     questId, itemId = null, userId, uiLang = 'en', now = new Date()
@@ -241,6 +243,9 @@ export function buildQuestContributionStartService({
     if (!quest) throw questError(QUEST_ERROR_CODES.NOT_FOUND, { status: 404 });
     if (!userExists) throw questError(QUEST_ERROR_CODES.FORBIDDEN, { status: 403 });
     assertAcceptsNewWork(quest);
+    if (!await selectable(quest.defaultRoomId)) {
+      throw questError(QUEST_ERROR_CODES.NOT_ACCEPTING_SUBMISSIONS, { status: 409 });
+    }
 
     let item = null;
     if (quest.type === 'set') {
@@ -346,6 +351,9 @@ export async function claimQuestItem({ questId, itemId, userId, now = new Date()
     throw questError(QUEST_ERROR_CODES.TYPE_MISMATCH, { status: 409 });
   }
   assertAcceptsNewWork(quest);
+  if (!await canSelectRoom(quest.defaultRoomId)) {
+    throw questError(QUEST_ERROR_CODES.NOT_ACCEPTING_SUBMISSIONS, { status: 409 });
+  }
 
   const current = await QuestItem.findOne({ _id: id(itemId), questId: id(quest._id) }).lean();
   if (!current) throw questError(QUEST_ERROR_CODES.ITEM_NOT_FOUND, { status: 404 });

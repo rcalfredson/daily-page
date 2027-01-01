@@ -11,6 +11,7 @@ import { addSeoLocals } from '../server/middleware/seo.js';
 import { initI18n, getTranslatorRuntime } from '../server/services/i18n.js';
 import { SUPPORTED_UI_LANGS } from '../server/services/localeContext.js';
 import { AUTH_COOKIE_NAME } from '../server/services/authSessions.js';
+import useUserAPI from '../server/api/v1/users.js';
 import blocksRouter from '../server/routes/blocks.js';
 import { prepareRoomPicker } from '../server/db/roomService.js';
 import AuthSession from '../server/db/models/AuthSession.js';
@@ -83,7 +84,10 @@ describe('Global Create routes', () => {
     expect(errorPage.querySelector('[role=alert]').textContent).toContain('salas');
     expect(errorPage.querySelector('main a').getAttribute('href')).toBe('/es/create');
 
-    lean.and.resolveTo(rooms);
+    lean.and.resolveTo([
+      { ...rooms[0], aliases_i18n: { es: ['Física antigua'] } }, rooms[1],
+      { _id: 'gone', archived: true, suggestedRoomId: 'physics', name: 'Gravity', name_i18n: { es: 'Gravedad' } }
+    ]);
     const result = await inject(app, '/es/create', { headers });
     expect(result.status).toBe(200);
     expect(result.headers['cache-control']).toContain('no-store');
@@ -99,11 +103,44 @@ describe('Global Create routes', () => {
     expect(doc.querySelector('.room-picker summary').textContent).toContain('Ciencia');
     expect(doc.querySelector('.room-picker__choice small').textContent).toBe('Materia y energía');
     expect(result.body).not.toContain('gone');
+    const choice = doc.querySelector('.room-picker__choice');
+    expect(choice.dataset.aliases).toContain('Física antigua');
+    expect(JSON.parse(choice.dataset.suggestions)).toEqual([{ name: 'Gravedad', english: 'Gravity' }]);
+    expect(choice.querySelector('svg[aria-hidden=true] use').getAttribute('href')).toContain('#physics');
 
     User.findById.and.resolveTo(User.hydrate({ ...member, _id: 'abcdef1234567890abcdef12', username: 'sam', starredRooms: [] }));
     const second = await inject(app, '/es/create', { headers });
     expect(new JSDOM(second.body).window.document.querySelector('.room-picker__stars')).toBeNull();
     expect(lean).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects an archived selection for members and guests even from a stale picker', async () => {
+    spyOn(Room, 'findOne').and.resolveTo(Room.hydrate({ ...rooms[0], archived: true }));
+    for (const options of [{}, { headers }]) {
+      const response = await inject(app, '/es/rooms/physics/blocks/new', options);
+      expect(response.status).toBe(404);
+      expect(response.body).not.toContain('id="block-form"');
+    }
+  });
+
+  it('refuses new stars on unavailable rooms and lets members remove an old star', async () => {
+    const api = express();
+    api.use(cookieParser());
+    api.use((req, res, next) => {
+      req.body = { action: req.query.action, roomId: 'gone' };
+      next();
+    });
+    useUserAPI(api);
+    spyOn(Room, 'exists').and.resolveTo(null);
+    spyOn(User.prototype, 'save').and.resolveTo();
+    const patch = action => inject(api, `/api/v1/users/${member._id}/starredRooms?action=${action}`,
+      { method: 'PATCH', headers });
+    expect((await patch('star')).status).toBe(404);
+    expect(User.prototype.save).not.toHaveBeenCalled();
+    const result = await patch('unstar');
+    expect(result.status).toBe(200);
+    expect(JSON.parse(result.body).starredRooms).not.toContain('gone');
+    expect(Room.exists).toHaveBeenCalledOnceWith({ _id: 'gone', archived: { $ne: true } });
   });
 
   it('keeps the editor and peer session open when starting another post', async () => {
@@ -146,7 +183,8 @@ describe('reusable room picker', () => {
   const script = fs.readFileSync('public/js/room-picker.js', 'utf8');
   const render = pug.compileFile('views/rooms/choose-room.pug');
   const groups = [
-    { topic: 'Ciencia', rooms: [{ ...rooms[0], displayName: 'Física' }, { _id: 'space', name: '宇宙' }] },
+    { topic: 'Ciencia', rooms: [{ ...rooms[0], displayName: 'Física', searchAliases: ['Física antigua'],
+      suggestions: [{ name: 'Gravedad', english: 'Gravity' }] }, { _id: 'space', name: '宇宙' }] },
     { topic: 'Naturaleza', rooms: [{ ...rooms[1], displayName: 'Jardín' }] }
   ];
   let t;
@@ -188,6 +226,11 @@ describe('reusable room picker', () => {
     }
     for (const query of [' fisica ', 'FÍSICA', 'physics']) expect(search(query)).toEqual(['physics']);
     expect(stars.hidden).toBeTrue();
+    expect(search('fisica antigua')).toEqual(['physics']);
+    for (const term of ['gravity', 'gravedad']) {
+      expect(search(term)).toEqual(['physics']);
+      expect(doc.querySelector('.room-picker__suggestion').textContent).toBe('Gravedad → Física');
+    }
     expect(search('ciencia')).toEqual(['physics', 'space']);
     expect(doc.querySelector('.room-picker [role=status]').textContent).toContain('2');
     expect(search('宇')).toEqual(['space']);

@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "Nghệ thuật và âm nhạc",
+    "community": "Cộng đồng",
+    "everyday-life": "Đời sống hằng ngày",
+    "games-sports": "Trò chơi và thể thao",
+    "history-society": "Lịch sử và xã hội",
+    "language-writing": "Ngôn ngữ và viết lách",
+    "places-cultures": "Vùng đất và văn hóa",
+    "reflection-journaling": "Suy ngẫm và nhật ký",
+    "science-nature": "Khoa học và thiên nhiên",
+    "technology-engineering": "Công nghệ và kỹ thuật"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "Điện ảnh và sân khấu",
+      "description": "Cảnh diễn, diễn xuất và nghệ thuật kể chuyện trên màn ảnh và sân khấu."
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "Album, buổi diễn và vị trí của ban nhạc trong dòng nhạc metal."
+    },
+    "making-music": {
+      "name": "Làm nhạc",
+      "description": "Viết một bài hát, tập một đoạn nhạc và tìm âm sắc phù hợp."
+    },
+    "music-and-culture": {
+      "name": "Âm nhạc và văn hóa",
+      "description": "Bài hát, đĩa nhạc và những cộng đồng hình thành quanh chúng."
+    },
+    "visual-arts": {
+      "name": "Mỹ thuật",
+      "description": "Vẽ, hội họa, nhiếp ảnh, điêu khắc và những cách nhìn."
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "Trang giấy dành cho những điều bạn đang nghĩ hôm nay."
+    },
+    "inside-daily-page": {
+      "name": "Bên trong Daily Page",
+      "description": "Tin tức, thắc mắc và ý tưởng về Daily Page."
+    },
+    "food-stories": {
+      "name": "Ẩm thực và nấu ăn",
+      "description": "Công thức, kỹ năng bếp núc và chuyện đằng sau mỗi bữa ăn."
+    },
+    "home-and-garden": {
+      "name": "Nhà và vườn",
+      "description": "Không gian sống, mùa gieo trồng và những cây hợp với bậu cửa sổ."
+    },
+    "money-and-life": {
+      "name": "Tiền và cuộc sống",
+      "description": "Kiếm tiền, tiết kiệm, chi tiêu và biết bao nhiêu là đủ."
+    },
+    "relationships": {
+      "name": "Các mối quan hệ",
+      "description": "Tình bạn, gia đình, tình yêu và cách ta chăm sóc nhau mỗi ngày."
+    },
+    "game-design": {
+      "name": "Thiết kế trò chơi",
+      "description": "Luật chơi, lựa chọn và cách một trò chơi dần thành hình."
+    },
+    "games": {
+      "name": "Trò chơi",
+      "description": "Trò chơi bàn cờ, bài, trò chơi điện tử và những người cùng chơi."
+    },
+    "sports": {
+      "name": "Thể thao",
+      "description": "Góc nhìn từ sân đấu, khán đài và sân tập."
+    },
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "description": "Cuộc sống ở Azeroth từ nhiệm vụ đầu tiên đến những năm gắn bó với bang hội."
+    },
+    "history": {
+      "name": "Lịch sử",
+      "description": "Những người và sự kiện đã định hình thế giới cùng dấu vết họ để lại."
+    },
+    "market-signals": {
+      "name": "Thị trường",
+      "description": "Giá cả, giao thương và động lực của thị trường tài chính."
+    },
+    "philosophy-corner": {
+      "name": "Triết học",
+      "description": "Câu hỏi về tri thức, sự tồn tại và cách chúng ta nên sống."
+    },
+    "social-psychology": {
+      "name": "Tâm lý học xã hội",
+      "description": "Người khác ảnh hưởng thế nào đến điều ta chú ý, tin tưởng và làm."
+    },
+    "society-power-and-economy": {
+      "name": "Xã hội, quyền lực và kinh tế",
+      "description": "Ai đặt luật, ai làm việc và nguồn lực được chia thế nào."
+    },
+    "the-future": {
+      "name": "Tương lai",
+      "description": "Những hướng đi có thể có của công việc, công nghệ và lối sống."
+    },
+    "tales-of-the-unexpected": {
+      "name": "Truyện hư cấu",
+      "description": "Những cuộc đời bình dị, thế giới tưởng tượng và bước ngoặt bất ngờ."
+    },
+    "languages": {
+      "name": "Ngôn ngữ",
+      "description": "Từ ngữ, cách diễn đạt, chuyện học tiếng và nghệ thuật dịch thuật."
+    },
+    "literature": {
+      "name": "Văn học",
+      "description": "Sách, thơ và kịch được đọc kỹ hay nhớ lại sau nhiều năm."
+    },
+    "poetry": {
+      "name": "Thơ",
+      "description": "Thơ tự sáng tác, thử nghiệm thể thơ và âm điệu của một dòng thơ."
+    },
+    "portraits-in-words": {
+      "name": "Chân dung bằng lời",
+      "description": "Phác họa nhân vật có thật hoặc tưởng tượng."
+    },
+    "satirical-americana": {
+      "name": "Châm biếm nước Mỹ",
+      "description": "Đời sống, chính trị và văn hóa dân gian Mỹ qua lăng kính châm biếm."
+    },
+    "afghanistan": {
+      "name": "Afghanistan",
+      "description": "Lịch sử, văn hóa và đời sống người Afghanistan trong và ngoài nước."
+    },
+    "andorra": {
+      "name": "Andorra",
+      "description": "Lịch sử Andorra và đời sống ở các thung lũng dãy Pyrénées."
+    },
+    "cities-of-the-world": {
+      "name": "Thành phố",
+      "description": "Đường phố, khu dân cư và những đổi thay của đô thị quanh ta."
+    },
+    "dominican-republic": {
+      "name": "Cộng hòa Dominica",
+      "description": "Đời sống, lịch sử và văn hóa người Dominica trên đảo và ở nước ngoài."
+    },
+    "geography-and-travel": {
+      "name": "Địa lý và du lịch",
+      "description": "Cảnh quan, hành trình và cuộc sống thường ngày ở khắp nơi trên thế giới."
+    },
+    "iraq": {
+      "name": "Iraq",
+      "description": "Thành phố, sông ngòi và đời sống người Iraq xưa và nay."
+    },
+    "somalia": {
+      "name": "Somalia",
+      "description": "Lịch sử Somalia, cuộc sống ven biển và cộng đồng người Somali khắp nơi."
+    },
+    "united-states": {
+      "name": "Hoa Kỳ",
+      "description": "Đời sống và lịch sử Mỹ qua từng vùng, thị trấn và con đường."
+    },
+    "daily-gratitude": {
+      "name": "Lòng biết ơn mỗi ngày",
+      "description": "Những người, cử chỉ và niềm an ủi nhỏ bé khiến bạn biết ơn."
+    },
+    "dreamscapes": {
+      "name": "Giấc mơ",
+      "description": "Giấc mơ còn nhớ lúc thức dậy và những hình ảnh đọng lại."
+    },
+    "found-worlds": {
+      "name": "Những thế giới tình cờ bắt gặp",
+      "description": "Nơi quen thuộc bỗng như thuộc về một thế giới khác."
+    },
+    "letters-unsent": {
+      "name": "Thư chưa gửi",
+      "description": "Điều bạn muốn viết cho bạn cũ, một nơi chốn hay chính mình thuở trước."
+    },
+    "moments-of-joy": {
+      "name": "Khoảnh khắc vui",
+      "description": "Niềm vui nhỏ, tiếng cười bất chợt và những ngày đáng nhớ."
+    },
+    "astronomy": {
+      "name": "Thiên văn học",
+      "description": "Bầu trời đêm từ các hành tinh gần đến những thiên hà xa."
+    },
+    "biology": {
+      "name": "Sinh học",
+      "description": "Sự sống từ tế bào nhỏ nhất đến cả hệ sinh thái."
+    },
+    "chemistry": {
+      "name": "Hóa học",
+      "description": "Các chất được tạo nên từ đâu và biến đổi thế nào."
+    },
+    "earth-science": {
+      "name": "Khoa học Trái Đất",
+      "description": "Đá, đại dương, thời tiết và lịch sử hành tinh chúng ta."
+    },
+    "mathematics": {
+      "name": "Toán học",
+      "description": "Quy luật, câu đố và chứng minh."
+    },
+    "nature-chronicles": {
+      "name": "Ghi chép thiên nhiên",
+      "description": "Tiếng chim, mùa thay và những quan sát ngoài trời."
+    },
+    "neuroscience": {
+      "name": "Khoa học thần kinh",
+      "description": "Não và dây thần kinh giúp ta cảm nhận, ghi nhớ và vận động thế nào."
+    },
+    "physics": {
+      "name": "Vật lý",
+      "description": "Câu hỏi về vật chất, năng lượng và các lực trong tự nhiên."
+    },
+    "computing": {
+      "name": "Tin học",
+      "description": "Mã lệnh, phần cứng và sự phát triển của máy tính."
+    },
+    "design-and-industry": {
+      "name": "Thiết kế và công nghiệp",
+      "description": "Cách thiết kế, sản xuất và sử dụng vật dụng hằng ngày."
+    },
+    "making-and-repair": {
+      "name": "Chế tác và sửa chữa",
+      "description": "Dụng cụ, vật liệu và kỹ năng để làm và sửa đồ."
+    }
+  }
+}

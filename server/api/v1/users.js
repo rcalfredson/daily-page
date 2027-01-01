@@ -1,3 +1,4 @@
+import { canSelectRoom } from '../../db/roomService.js';
 import { Router } from 'express';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
@@ -206,6 +207,9 @@ const useUserAPI = (app) => {
     try {
       let updatedUser;
       if (action === 'star') {
+        if (!await canSelectRoom(roomId)) {
+          return res.status(404).json({ code: 'ROOM_UNAVAILABLE' });
+        }
         updatedUser = await starRoom(userId, roomId);
       } else if (action === 'unstar') {
         updatedUser = await unstarRoom(userId, roomId);

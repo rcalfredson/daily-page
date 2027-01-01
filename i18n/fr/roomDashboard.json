@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Cette salle est archivée. On ne peut plus y publier de nouveaux textes.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "Explorez les publications récentes et en cours dans {roomName}."

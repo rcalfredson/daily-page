@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "Taide ja musiikki",
+    "community": "Yhteisö",
+    "everyday-life": "Arki",
+    "games-sports": "Pelit ja urheilu",
+    "history-society": "Historia ja yhteiskunta",
+    "language-writing": "Kieli ja kirjoittaminen",
+    "places-cultures": "Paikat ja kulttuurit",
+    "reflection-journaling": "Pohdintoja ja päiväkirjoja",
+    "science-nature": "Tiede ja luonto",
+    "technology-engineering": "Teknologia ja tekniikka"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "Elokuva ja teatteri",
+      "description": "Kohtauksia, roolitöitä ja tarinankerrontaa valkokankaalla ja näyttämöllä."
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "Yhtyeen levyt, keikat ja paikka metallimusiikissa."
+    },
+    "making-music": {
+      "name": "Musiikin tekeminen",
+      "description": "Laulun kirjoittamista, harjoittelua ja oikean soinnin etsimistä."
+    },
+    "music-and-culture": {
+      "name": "Musiikki ja kulttuuri",
+      "description": "Laulut, levyt ja niiden ympärille syntyvät yhteisöt."
+    },
+    "visual-arts": {
+      "name": "Kuvataide",
+      "description": "Piirustus, maalaus, valokuvaus, kuvanveisto ja näkemisen tavat."
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "Vapaa sivu sille, mitä tänään on mielessäsi."
+    },
+    "inside-daily-page": {
+      "name": "Daily Pagen kulisseissa",
+      "description": "Daily Pagen uutisia, kysymyksiä ja ideoita."
+    },
+    "food-stories": {
+      "name": "Ruoka ja ruoanlaitto",
+      "description": "Reseptejä, keittiötaitoja ja tarinoita aterioiden takaa."
+    },
+    "home-and-garden": {
+      "name": "Koti ja puutarha",
+      "description": "Asumista, kasvukausia ja ikkunalaudalla viihtyviä kasveja."
+    },
+    "money-and-life": {
+      "name": "Raha ja arki",
+      "description": "Ansaitseminen, säästäminen, kuluttaminen ja se, mikä riittää."
+    },
+    "relationships": {
+      "name": "Ihmissuhteet",
+      "description": "Ystävyys, perhe, rakkaus ja arjen huolenpito."
+    },
+    "game-design": {
+      "name": "Pelisuunnittelu",
+      "description": "Säännöt, valinnat ja pelin muotoutuminen."
+    },
+    "games": {
+      "name": "Pelit",
+      "description": "Lauta-, kortti- ja videopelit sekä pelikaverit."
+    },
+    "sports": {
+      "name": "Urheilu",
+      "description": "Näkymiä kentältä, katsomosta ja harjoituksista."
+    },
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "description": "Elämää Azerothissa ensimmäisestä tehtävästä kiltavuosiin."
+    },
+    "history": {
+      "name": "Historia",
+      "description": "Maailmaa muovanneet ihmiset ja tapahtumat sekä niiden jättämät jäljet."
+    },
+    "market-signals": {
+      "name": "Markkinat",
+      "description": "Hinnat, kauppa ja rahoitusmarkkinoita liikuttavat voimat."
+    },
+    "philosophy-corner": {
+      "name": "Filosofia",
+      "description": "Kysymyksiä tiedosta, olemassaolosta ja siitä, miten tulisi elää."
+    },
+    "social-psychology": {
+      "name": "Sosiaalipsykologia",
+      "description": "Miten muut vaikuttavat havaintoihimme, uskomuksiimme ja tekoihimme."
+    },
+    "society-power-and-economy": {
+      "name": "Yhteiskunta, valta ja talous",
+      "description": "Kuka laatii säännöt, kuka tekee työn ja miten varat jaetaan?"
+    },
+    "the-future": {
+      "name": "Tulevaisuus",
+      "description": "Työn, teknologian ja arkielämän mahdollisia tulevaisuuksia."
+    },
+    "tales-of-the-unexpected": {
+      "name": "Fiktio",
+      "description": "Tarinoita tavallisista elämistä, kuvitelluista maailmoista ja yllätyksistä."
+    },
+    "languages": {
+      "name": "Kielet",
+      "description": "Sanoja, ilmauksia, kielten oppimista ja kääntämistä."
+    },
+    "literature": {
+      "name": "Kirjallisuus",
+      "description": "Kirjoja, runoja ja näytelmiä, joita luemme tarkkaan tai muistamme vuosien päästä."
+    },
+    "poetry": {
+      "name": "Runous",
+      "description": "Omia runoja, säekokeiluja ja säkeiden sointia."
+    },
+    "portraits-in-words": {
+      "name": "Sanallisia muotokuvia",
+      "description": "Luonnoksia todellisista ja kuvitteellisista ihmisistä."
+    },
+    "satirical-americana": {
+      "name": "Amerikkalainen satiiri",
+      "description": "Yhdysvaltojen arki, politiikka ja kansanperinne satiirin silmin."
+    },
+    "afghanistan": {
+      "name": "Afganistan",
+      "description": "Afgaanien historiaa, kulttuuria ja arkea kotimaassa ja muualla."
+    },
+    "andorra": {
+      "name": "Andorra",
+      "description": "Andorran historiaa ja arkea Pyreneiden laaksoissa."
+    },
+    "cities-of-the-world": {
+      "name": "Kaupungit",
+      "description": "Kadut, korttelit ja ympärillämme muuttuvat kaupungit."
+    },
+    "dominican-republic": {
+      "name": "Dominikaaninen tasavalta",
+      "description": "Dominikaanien elämää, historiaa ja kulttuuria saarella ja muualla."
+    },
+    "geography-and-travel": {
+      "name": "Maantiede ja matkailu",
+      "description": "Maisemia, matkoja ja arkea eri puolilla maailmaa."
+    },
+    "iraq": {
+      "name": "Irak",
+      "description": "Irakin kaupungit, joet ja ihmisten elämä ennen ja nyt."
+    },
+    "somalia": {
+      "name": "Somalia",
+      "description": "Somalian historiaa, rannikon elämää ja somaliyhteisöjä eri maissa."
+    },
+    "united-states": {
+      "name": "Yhdysvallat",
+      "description": "Amerikkalaista elämää ja historiaa alue, kaupunki ja tie kerrallaan."
+    },
+    "daily-gratitude": {
+      "name": "Arjen kiitollisuus",
+      "description": "Ihmisiä, eleitä ja pieniä iloja, joista olet kiitollinen."
+    },
+    "dreamscapes": {
+      "name": "Unet",
+      "description": "Herätessä mieleen jääneet unet ja kuvat."
+    },
+    "found-worlds": {
+      "name": "Löydetyt maailmat",
+      "description": "Arkisia paikkoja, jotka näyttävät hetken kuuluvan toiseen maailmaan."
+    },
+    "letters-unsent": {
+      "name": "Lähettämättömät kirjeet",
+      "description": "Mitä kirjoittaisit vanhalle ystävälle, paikalle tai nuoremmalle itsellesi?"
+    },
+    "moments-of-joy": {
+      "name": "Ilon hetkiä",
+      "description": "Pieniä iloja, odottamatonta naurua ja ikimuistoisia päiviä."
+    },
+    "astronomy": {
+      "name": "Tähtitiede",
+      "description": "Yötaivas lähiplaneetoista kaukaisiin galakseihin."
+    },
+    "biology": {
+      "name": "Biologia",
+      "description": "Elämä pienimmistä soluista kokonaisiin ekosysteemeihin."
+    },
+    "chemistry": {
+      "name": "Kemia",
+      "description": "Mistä aineet koostuvat ja miten ne muuttuvat."
+    },
+    "earth-science": {
+      "name": "Geotieteet",
+      "description": "Kivilajit, valtameret, sää ja maapallon historia."
+    },
+    "mathematics": {
+      "name": "Matematiikka",
+      "description": "Säännönmukaisuuksia, pulmia ja todistuksia."
+    },
+    "nature-chronicles": {
+      "name": "Luontomuistiinpanoja",
+      "description": "Linnunlaulua, vuodenaikojen vaihtelua ja muita luontohavaintoja."
+    },
+    "neuroscience": {
+      "name": "Neurotiede",
+      "description": "Miten aivot ja hermot mahdollistavat aistimisen, muistamisen ja liikkumisen."
+    },
+    "physics": {
+      "name": "Fysiikka",
+      "description": "Kysymyksiä aineesta, energiasta ja luonnonvoimista."
+    },
+    "computing": {
+      "name": "Tietojenkäsittely",
+      "description": "Koodi, laitteistot ja tietokoneiden kehitys."
+    },
+    "design-and-industry": {
+      "name": "Muotoilu ja teollisuus",
+      "description": "Miten arkiesineitä suunnitellaan, valmistetaan ja käytetään."
+    },
+    "making-and-repair": {
+      "name": "Rakentaminen ja korjaaminen",
+      "description": "Työkaluja, materiaaleja ja taitoja rakentamiseen ja korjaamiseen."
+    }
+  }
+}

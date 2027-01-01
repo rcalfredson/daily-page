@@ -159,7 +159,7 @@ async function resolveDefinition(manifest, { session, models }) {
   if (!administrator) throw new Error(`Administrator user not found: ${manifest.administratorUsername}.`);
 
   const roomIds = [...new Set(manifest.allowedRoomIds || [])];
-  const rooms = await models.Room.find({ _id: { $in: roomIds } }, { _id: 1 }, { session }).lean();
+  const rooms = await models.Room.find({ archived: { $ne: true }, _id: { $in: roomIds } }, { _id: 1 }, { session }).lean();
   const foundRooms = new Set(rooms.map(room => String(room._id)));
   const missingRooms = roomIds.filter(roomId => !foundRooms.has(roomId));
   if (missingRooms.length) throw new Error(`Room(s) not found: ${missingRooms.join(', ')}.`);

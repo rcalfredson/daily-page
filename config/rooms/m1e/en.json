@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "Arts & Music",
+    "community": "Community",
+    "everyday-life": "Everyday Life",
+    "games-sports": "Games & Sports",
+    "history-society": "History & Society",
+    "language-writing": "Language & Writing",
+    "places-cultures": "Places & Cultures",
+    "reflection-journaling": "Reflection & Journaling",
+    "science-nature": "Science & Nature",
+    "technology-engineering": "Technology & Engineering"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "Film & Theatre",
+      "description": "Scenes, performances, and the craft of telling stories on screen and on stage."
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "The band’s records, live shows, and place in heavy music."
+    },
+    "making-music": {
+      "name": "Making Music",
+      "description": "Writing a song, practicing a part, and finding the right sound."
+    },
+    "music-and-culture": {
+      "name": "Music & Culture",
+      "description": "Songs, records, and the communities that grow around them."
+    },
+    "visual-arts": {
+      "name": "Visual Arts",
+      "description": "Drawing, painting, photography, sculpture, and ways of seeing."
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "An open page for whatever is on your mind today."
+    },
+    "inside-daily-page": {
+      "name": "Inside Daily Page",
+      "description": "News, questions, and ideas about Daily Page itself."
+    },
+    "food-stories": {
+      "name": "Food & Cooking",
+      "description": "Recipes, kitchen skills, and the stories behind a meal."
+    },
+    "home-and-garden": {
+      "name": "Home & Garden",
+      "description": "Living spaces, growing seasons, and what thrives on a windowsill."
+    },
+    "money-and-life": {
+      "name": "Money & Life",
+      "description": "Earning, saving, spending, and deciding what is enough."
+    },
+    "relationships": {
+      "name": "Relationships",
+      "description": "Friendship, family, love, and the daily work of caring for one another."
+    },
+    "game-design": {
+      "name": "Game Design",
+      "description": "Rules, choices, and how a game takes shape."
+    },
+    "games": {
+      "name": "Games",
+      "description": "Board games, card games, video games, and the people we play with."
+    },
+    "sports": {
+      "name": "Sports",
+      "description": "The view from the field, the stands, and the practice ground."
+    },
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "description": "Life in Azeroth, from a first quest to years in a guild."
+    },
+    "history": {
+      "name": "History",
+      "description": "The people and events that shaped our world, and the traces they left."
+    },
+    "market-signals": {
+      "name": "Markets",
+      "description": "Prices, trade, and the forces that move financial markets."
+    },
+    "philosophy-corner": {
+      "name": "Philosophy",
+      "description": "Questions about knowledge, existence, and how we ought to live."
+    },
+    "social-psychology": {
+      "name": "Social Psychology",
+      "description": "How other people shape what we notice, believe, and do."
+    },
+    "society-power-and-economy": {
+      "name": "Society, Power & Economy",
+      "description": "Who makes the rules, who does the work, and how resources are shared."
+    },
+    "the-future": {
+      "name": "The Future",
+      "description": "Possible futures for work, technology, and the way we live."
+    },
+    "tales-of-the-unexpected": {
+      "name": "Fiction",
+      "description": "Stories of ordinary lives, imagined worlds, and unexpected turns."
+    },
+    "languages": {
+      "name": "Languages",
+      "description": "Words, expressions, and the art of learning and translating languages."
+    },
+    "literature": {
+      "name": "Literature",
+      "description": "Books, poems, and plays, read closely or remembered years later."
+    },
+    "poetry": {
+      "name": "Poetry",
+      "description": "Original poems, experiments in verse, and the sound of a line."
+    },
+    "portraits-in-words": {
+      "name": "Portraits in Words",
+      "description": "Character sketches of people real and imagined."
+    },
+    "satirical-americana": {
+      "name": "Satirical Americana",
+      "description": "American life, politics, and folklore seen through satire."
+    },
+    "afghanistan": {
+      "name": "Afghanistan",
+      "description": "Afghan history, culture, and everyday life at home and abroad."
+    },
+    "andorra": {
+      "name": "Andorra",
+      "description": "Andorra’s history and daily life in the valleys of the Pyrenees."
+    },
+    "cities-of-the-world": {
+      "name": "Cities",
+      "description": "Streets, neighborhoods, and how cities change around us."
+    },
+    "dominican-republic": {
+      "name": "Dominican Republic",
+      "description": "Dominican life, history, and culture on the island and abroad."
+    },
+    "geography-and-travel": {
+      "name": "Geography & Travel",
+      "description": "Landscapes, journeys, and everyday life in places around the world."
+    },
+    "iraq": {
+      "name": "Iraq",
+      "description": "Iraq’s cities, rivers, and the lives of people past and present."
+    },
+    "somalia": {
+      "name": "Somalia",
+      "description": "Somali history, coastal life, and communities at home and abroad."
+    },
+    "united-states": {
+      "name": "United States",
+      "description": "American life and history, one region, town, or road at a time."
+    },
+    "daily-gratitude": {
+      "name": "Daily Gratitude",
+      "description": "People, gestures, and everyday comforts you’re grateful for."
+    },
+    "dreamscapes": {
+      "name": "Dreams",
+      "description": "Dreams recalled on waking and the images that linger."
+    },
+    "found-worlds": {
+      "name": "Found Worlds",
+      "description": "Ordinary places that briefly seem to belong to another world."
+    },
+    "letters-unsent": {
+      "name": "Letters Unsent",
+      "description": "What you’d write to an old friend, a place, or a younger self."
+    },
+    "moments-of-joy": {
+      "name": "Moments of Joy",
+      "description": "Small pleasures, unexpected laughter, and days worth remembering."
+    },
+    "astronomy": {
+      "name": "Astronomy",
+      "description": "Explore the night sky, from nearby planets to distant galaxies."
+    },
+    "biology": {
+      "name": "Biology",
+      "description": "Living things, from the smallest cells to entire ecosystems."
+    },
+    "chemistry": {
+      "name": "Chemistry",
+      "description": "What substances are made of and how they change."
+    },
+    "earth-science": {
+      "name": "Earth Science",
+      "description": "Rocks, oceans, weather, and the history of our planet."
+    },
+    "mathematics": {
+      "name": "Mathematics",
+      "description": "Patterns, puzzles, and proofs."
+    },
+    "nature-chronicles": {
+      "name": "Nature Notes",
+      "description": "Birdsong, changing seasons, and other observations from outdoors."
+    },
+    "neuroscience": {
+      "name": "Neuroscience",
+      "description": "How brains and nerves let us sense, remember, and move."
+    },
+    "physics": {
+      "name": "Physics",
+      "description": "Questions about matter, energy, and the forces of nature."
+    },
+    "computing": {
+      "name": "Computing",
+      "description": "Code, hardware, and how computers came to work the way they do."
+    },
+    "design-and-industry": {
+      "name": "Design & Industry",
+      "description": "How everyday objects are designed, manufactured, and put to use."
+    },
+    "making-and-repair": {
+      "name": "Making & Repair",
+      "description": "Tools, materials, and the skills behind building and fixing things."
+    }
+  }
+}

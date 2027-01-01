@@ -12,7 +12,7 @@ import {
   findByDateWithLangPref
 } from '../../db/blockService.js';
 import Block from '../../db/models/Block.js';
-import { roomExists } from '../../db/roomService.js';
+import { canSelectRoom } from '../../db/roomService.js';
 import { createFlag } from '../../db/flagService.js';
 import { updateUserStreak } from '../../db/userService.js';
 import optionalAuth from '../../middleware/optionalAuth.js';
@@ -237,7 +237,7 @@ const useBlockAPI = (app) => {
     }
 
     try {
-      if (!await roomExists(room_id)) {
+      if (!await canSelectRoom(room_id)) {
         return res.status(404).json({ code: 'ROOM_UNAVAILABLE', error: 'Room unavailable.' });
       }
       const { block: newBlock, questSubmission } = await createQuestAwareBlock({

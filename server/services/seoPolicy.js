@@ -90,7 +90,7 @@ export function resolveSeo({
     reason = indexable ? 'public-article' : 'nonpublic-article';
   }
   if (family === 'room') {
-    const enoughPosts = room && roomStats?.postCount >= ROOM_INDEX_MIN_POSTS;
+    const enoughPosts = room && !room.archived && roomStats?.postCount >= ROOM_INDEX_MIN_POSTS;
     indexable = Boolean(enoughPosts && roomStats?.availableLocales?.includes(locale));
     reason = indexable ? 'established-localized-room'
       : enoughPosts ? 'room-without-localized-content' : 'room-below-threshold';

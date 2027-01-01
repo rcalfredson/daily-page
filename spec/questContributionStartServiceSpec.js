@@ -5,7 +5,7 @@ function query(value) {
   return { lean: () => Promise.resolve(value) };
 }
 
-function harness({ quest = {}, item = {}, userExists = true } = {}) {
+function harness({ quest = {}, item = {}, userExists = true, selectable = async () => true } = {}) {
   const questDoc = {
     _id: 'quest-1',
     slug: 'road-trip',
@@ -33,7 +33,7 @@ function harness({ quest = {}, item = {}, userExists = true } = {}) {
   const QuestItemModel = { findOne: jasmine.createSpy('findOne').and.returnValue(query(itemDoc)) };
   const UserModel = { exists: jasmine.createSpy('exists').and.resolveTo(userExists) };
   return {
-    service: buildQuestContributionStartService({ QuestModel, QuestItemModel, UserModel }),
+    service: buildQuestContributionStartService({ QuestModel, QuestItemModel, UserModel, selectable }),
     QuestItemModel
   };
 }
@@ -49,6 +49,12 @@ async function expectCode(promise, code) {
 
 describe('quest contribution start service', () => {
   const now = new Date('2030-01-01T00:00:00Z');
+
+  it('rejects a retired default room', async () => {
+    const { service } = harness({ selectable: async () => false });
+    await expectCode(service({ questId: 'quest-1', itemId: 'item-1', userId: 'user-1', now }),
+      QUEST_ERROR_CODES.NOT_ACCEPTING_SUBMISSIONS);
+  });
 
   it('returns server-owned room, title, quest, and claimed item context', async () => {
     const { service } = harness();

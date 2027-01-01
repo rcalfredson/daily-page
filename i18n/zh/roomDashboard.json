@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "本房间已归档，不再接收新文章。",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "探索 {roomName} 中最近和进行中的帖子。"

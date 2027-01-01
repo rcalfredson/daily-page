@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "この部屋はアーカイブされました。新しい投稿はできません。",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "{roomName} の最近の投稿と進行中の投稿を探索しましょう。"

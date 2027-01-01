@@ -223,10 +223,10 @@ router.get(
 
       const starredRoomsPreview = await Promise.all(
         starredRooms.slice(0, 3).map(async (roomId) => {
-          const metadata = await getRoomMetadata(roomId);
+          const metadata = await getRoomMetadata(roomId, uiLang);
           return {
             id: roomId,
-            name: metadata?.name || t('dashboard.starredRooms.unnamedRoom'),
+            name: metadata?.displayName || metadata?.name || t('dashboard.starredRooms.unnamedRoom'),
           };
         })
       );

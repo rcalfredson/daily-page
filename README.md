@@ -164,7 +164,7 @@ runs the usual forest and profile cleanup. The command only operates on accounts
 
 The app does not currently ship with a one-command seed for a complete demo instance. An empty database can boot, but pages such as the rooms directory and room dashboards become useful after inserting room metadata and creating posts.
 
-At minimum, create documents in the `rooms` collection shaped like:
+The [room management guide](docs/roadmaps/community-m1e-rooms.md) covers changes to the existing catalog. For a minimal local setup, create documents like this in `room-metadata`.
 
 ```json
 {

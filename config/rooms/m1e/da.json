@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "Kunst og musik",
+    "community": "Fællesskab",
+    "everyday-life": "Hverdagsliv",
+    "games-sports": "Spil og sport",
+    "history-society": "Historie og samfund",
+    "language-writing": "Sprog og skrivning",
+    "places-cultures": "Steder og kulturer",
+    "reflection-journaling": "Refleksion og dagbog",
+    "science-nature": "Videnskab og natur",
+    "technology-engineering": "Teknologi og ingeniørfag"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "Film og teater",
+      "description": "Scener, skuespil og fortællinger på lærred og scene."
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "Bandets plader, koncerter og plads i metalmusikken."
+    },
+    "making-music": {
+      "name": "At lave musik",
+      "description": "At skrive en sang, øve en passage og finde den rette klang."
+    },
+    "music-and-culture": {
+      "name": "Musik og kultur",
+      "description": "Sange, plader og de fællesskaber, der opstår omkring dem."
+    },
+    "visual-arts": {
+      "name": "Billedkunst",
+      "description": "Tegning, maleri, fotografi, skulptur og måder at se på."
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "En åben side til det, der optager dig i dag."
+    },
+    "inside-daily-page": {
+      "name": "Bag om Daily Page",
+      "description": "Nyt, spørgsmål og idéer om Daily Page."
+    },
+    "food-stories": {
+      "name": "Mad og madlavning",
+      "description": "Opskrifter, køkkenteknikker og historierne bag et måltid."
+    },
+    "home-and-garden": {
+      "name": "Hus og have",
+      "description": "Bolig, vækstsæsoner og det, der trives i vindueskarmen."
+    },
+    "money-and-life": {
+      "name": "Penge og hverdagsliv",
+      "description": "At tjene, spare op, bruge penge og afgøre, hvad der er nok."
+    },
+    "relationships": {
+      "name": "Relationer",
+      "description": "Venskab, familie, kærlighed og daglig omsorg for hinanden."
+    },
+    "game-design": {
+      "name": "Spildesign",
+      "description": "Regler, valg og hvordan et spil tager form."
+    },
+    "games": {
+      "name": "Spil",
+      "description": "Brætspil, kortspil, computerspil og dem, vi spiller med."
+    },
+    "sports": {
+      "name": "Sport",
+      "description": "Set fra banen, tribunen og træningspladsen."
+    },
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "description": "Livet i Azeroth, fra første opgave til mange år i samme guild."
+    },
+    "history": {
+      "name": "Historie",
+      "description": "Mennesker og begivenheder, der formede verden, og sporene efter dem."
+    },
+    "market-signals": {
+      "name": "Markeder",
+      "description": "Priser, handel og kræfterne bag finansmarkederne."
+    },
+    "philosophy-corner": {
+      "name": "Filosofi",
+      "description": "Spørgsmål om viden, tilværelsen og hvordan vi bør leve."
+    },
+    "social-psychology": {
+      "name": "Socialpsykologi",
+      "description": "Hvordan andre påvirker det, vi bemærker, tror og gør."
+    },
+    "society-power-and-economy": {
+      "name": "Samfund, magt og økonomi",
+      "description": "Hvem sætter reglerne, hvem gør arbejdet, og hvordan fordeles ressourcerne?"
+    },
+    "the-future": {
+      "name": "Fremtiden",
+      "description": "Mulige fremtider for arbejde, teknologi og hverdagsliv."
+    },
+    "tales-of-the-unexpected": {
+      "name": "Fiktion",
+      "description": "Almindelige liv, opdigtede verdener og uventede drejninger."
+    },
+    "languages": {
+      "name": "Sprog",
+      "description": "Ord, udtryk og kunsten at lære sprog og oversætte."
+    },
+    "literature": {
+      "name": "Litteratur",
+      "description": "Bøger, digte og skuespil, vi nærlæser eller husker mange år senere."
+    },
+    "poetry": {
+      "name": "Poesi",
+      "description": "Egne digte, forsøg på vers og klangen af en linje."
+    },
+    "portraits-in-words": {
+      "name": "Portrætter i ord",
+      "description": "Skitser af virkelige og opdigtede mennesker."
+    },
+    "satirical-americana": {
+      "name": "Amerikansk satire",
+      "description": "Et satirisk blik på amerikansk hverdagsliv, politik og folketro."
+    },
+    "afghanistan": {
+      "name": "Afghanistan",
+      "description": "Afghansk historie, kultur og hverdag hjemme og i udlandet."
+    },
+    "andorra": {
+      "name": "Andorra",
+      "description": "Andorras historie og hverdagen i Pyrenæernes dale."
+    },
+    "cities-of-the-world": {
+      "name": "Byer",
+      "description": "Gader, kvarterer og byerne, der forandrer sig omkring os."
+    },
+    "dominican-republic": {
+      "name": "Den Dominikanske Republik",
+      "description": "Dominikansk liv, historie og kultur på øen og i udlandet."
+    },
+    "geography-and-travel": {
+      "name": "Geografi og rejser",
+      "description": "Landskaber, rejser og hverdag verden over."
+    },
+    "iraq": {
+      "name": "Irak",
+      "description": "Iraks byer og floder og menneskers liv før og nu."
+    },
+    "somalia": {
+      "name": "Somalia",
+      "description": "Somalisk historie, livet ved kysten og fællesskaber i ind- og udland."
+    },
+    "united-states": {
+      "name": "USA",
+      "description": "Amerikansk liv og historie fra egn til egn, by til by og vej til vej."
+    },
+    "daily-gratitude": {
+      "name": "Daglig taknemmelighed",
+      "description": "Mennesker, handlinger og små ting, du er taknemmelig for."
+    },
+    "dreamscapes": {
+      "name": "Drømme",
+      "description": "Drømme, du husker, når du vågner, og billeder, der bliver hængende."
+    },
+    "found-worlds": {
+      "name": "Fundne verdener",
+      "description": "Hverdagssteder, der et øjeblik virker som en anden verden."
+    },
+    "letters-unsent": {
+      "name": "Usendte breve",
+      "description": "Det, du ville skrive til en gammel ven, et sted eller dit yngre jeg."
+    },
+    "moments-of-joy": {
+      "name": "Glædesøjeblikke",
+      "description": "Små glæder, uventet latter og dage at huske."
+    },
+    "astronomy": {
+      "name": "Astronomi",
+      "description": "Nattehimlen fra nære planeter til fjerne galakser."
+    },
+    "biology": {
+      "name": "Biologi",
+      "description": "Livet fra de mindste celler til hele økosystemer."
+    },
+    "chemistry": {
+      "name": "Kemi",
+      "description": "Hvad stoffer består af, og hvordan de ændrer sig."
+    },
+    "earth-science": {
+      "name": "Geovidenskab",
+      "description": "Bjergarter, oceaner, vejr og Jordens historie."
+    },
+    "mathematics": {
+      "name": "Matematik",
+      "description": "Mønstre, gåder og beviser."
+    },
+    "nature-chronicles": {
+      "name": "Naturnoter",
+      "description": "Fuglesang, årstidernes skiften og andre iagttagelser i det fri."
+    },
+    "neuroscience": {
+      "name": "Neurovidenskab",
+      "description": "Hvordan hjernen og nerverne lader os mærke, huske og bevæge os."
+    },
+    "physics": {
+      "name": "Fysik",
+      "description": "Spørgsmål om stof, energi og naturens kræfter."
+    },
+    "computing": {
+      "name": "Datalogi",
+      "description": "Kode, hardware og computerens udvikling."
+    },
+    "design-and-industry": {
+      "name": "Design og industri",
+      "description": "Hvordan hverdagsting bliver designet, fremstillet og brugt."
+    },
+    "making-and-repair": {
+      "name": "Håndværk og reparation",
+      "description": "Værktøj, materialer og teknikker til at bygge og reparere."
+    }
+  }
+}

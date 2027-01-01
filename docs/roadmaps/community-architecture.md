@@ -1,8 +1,8 @@
 # Daily Page — Community Architecture & Product Development Roadmap
 
-**Version** 1.2 · Updated December 31, 2026
+**Version** 1.3 · Updated December 31, 2026
 
-M0 through M1C are merged. M1D is on its feature branch for review before M2.
+M0 through M1D are merged. [M1E, Room Taxonomy and Editorial Refresh](community-m1e-rooms.md), is in review before M2. Deployment and production writes await separate approval.
 
 **Scope:** The writing platform, community experience, and interfaces connecting them to the Activity Forest; subscription-aware architecture and a provisional commercial launch.
 
@@ -542,7 +542,8 @@ flowchart TD
   B --> B1[M1B navigation and mobile drawer]
   B1 --> B2[M1C Meridian and Orchard identities]
   B2 --> B3[M1D Activity Forest release gating]
-  B3 --> C[M2 public identity and profile]
+  B3 --> B4[M1E Room taxonomy and editorial refresh]
+  B4 --> C[M2 public identity and profile]
   A --> D[M4 authentication continuity]
   B --> E[M3 unified composer and article presentation]
   C --> E
@@ -614,11 +615,17 @@ Merged in #583. Meridian identifies Daily Page and Orchard identifies Activity F
 
 ### M1D — Activity Forest release gating (P0)
 
-Keep Forest visible while the community platform grows independently. Guests and ordinary members reach a localized illustrated introduction. Explicitly approved owners retain their direct route to experimental worlds. A folded letter connects Meridian with Orchard in the public artwork.
+Merged in #584. Keep Forest visible while the community platform grows independently. Guests and ordinary members reach a localized illustrated introduction. Explicitly approved owners retain their direct route to experimental worlds. A folded letter connects Meridian with Orchard in the public artwork.
 
 The [release policy and deployment checklist](../forest/release-gating.md) record the approved M1D-D1 through M1D-D5 decisions. These cover a dedicated server-side owner allowlist, deferred progression with historical reconciliation, preservation of paused worlds, separate public and private routes, and original concept artwork. Account deletion continues independently. Closed alpha invitations, opt-in preview and general availability require future decisions about participation and persistence. M10 remains separate.
 
 **Ship criteria** include server enforcement on private reads and writes, default denial for unknown configuration, isolated evidence of pause and recovery, and verified deployment settings for existing developers before the automatic deploy. Only the introduction belongs in search results.
+
+### M1E — Room taxonomy and editorial refresh (P0)
+
+The approved directory has 51 active rooms across ten topics in 25 languages. Revise 35 existing rooms in place, introduce 16 and reversibly archive 31. Keep URLs, posts, dated pages, stars and quest bindings intact. Former names remain searchable in Create. Each active ID has a shared line icon.
+
+**Ship criteria** include fresh server checks for every new selection, localized archive notices and destinations, and a rehearsed migration with drift checks, rollback and a coordinated refresh of every worker. The [implementation and rollout guide](community-m1e-rooms.md) separates code review from production authorization.
 
 ### M2 — Public identity and profile (P0/P1, M)
 
@@ -722,7 +729,7 @@ Do not silently settle these decisions while implementing a neighboring feature.
 | D16 | Progress/karma | Checklist initially; optional achievements; points/reputation/levels and seasonal/secret challenges uncommitted. | M9 |
 | D17 | Persistent projects | Standalone project vs post link, ownership/collaboration, portfolio visibility; require need before adding new model. | M8/M9 |
 | D18 | External links and media | Upload limits, accepted formats, remote URL fetching/preview security, storage retention, image accessibility and copyright/reporting processes. | M3/M8 |
-| D19 | Internationalized taxonomy | Reuse existing localization; decide whether interests map to rooms/tags and how aliases/search work across languages. | M2/M6 |
+| D19 | Internationalized taxonomy | M1E localizes room topics and picker aliases. Decide separately whether interests map to rooms or tags. | M2/M6 |
 | D20 | Metrics and privacy | Minimal event taxonomy, retention, deduplication, disclosure and opt-outs; no unnecessary precise location or raw private content. | M0/M7 |
 | D21 | Forest connections | Determine identity/access mapping, location visibility, tree mapping, symbolic rewards and fallback behavior. | M10 |
 | D22 | Private messaging and advanced collaboration | Defer until community need and moderation/privacy/abuse readiness. | M9/M10 |
@@ -866,7 +873,8 @@ Track milestone status separately from design approval: `Not started`, `Audited`
 - [x] M1A — Global Create and room selection (#579)
 - [x] M1B — Navigation and mobile drawer (#582)
 - [x] M1C — Meridian and Orchard visual identities (#583)
-- [ ] M1D — Activity Forest release gating (implemented on `feat/community-forest-release-gating`, awaiting review and deployment)
+- [x] M1D — Activity Forest release gating (#584)
+- [ ] M1E — [Room taxonomy and editorial refresh](community-m1e-rooms.md) (implementation in review, rollout pending)
 - [ ] M2: Public identity and profiles
 - [ ] M3A: Unified creation/editing workspace
 - [ ] M3B: Editorial article reading experience

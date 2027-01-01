@@ -1,4 +1,6 @@
 import mongoose from 'mongoose';
+import Room from './models/Room.js';
+import { activeRooms } from './roomPolicy.js';
 import Block from './models/Block.js';
 import Quest from './models/Quest.js';
 import QuestItem from './models/QuestItem.js';
@@ -243,6 +245,7 @@ export function buildQuestSubmissionService({
   QuestModel = Quest,
   QuestItemModel = QuestItem,
   QuestSubmissionModel = QuestSubmission,
+  RoomModel = Room,
   BlockModel = Block,
   UserModel = User,
   transactionRunner = runQuestTransaction
@@ -257,6 +260,9 @@ export function buildQuestSubmissionService({
       assertQuestAcceptsNewWork(quest);
       assertQuestTypeItemShape(quest, itemId);
       assertBlockCanStartSubmission(quest, block);
+      if (!await RoomModel.exists({ _id: block.roomId, ...activeRooms }, { session })) {
+        throw questError(QUEST_ERROR_CODES.SUBMISSION_BLOCK_INELIGIBLE, { status: 409 });
+      }
       assertSubmissionOwnerOwnsBlock(owner, block);
 
       const duplicate = await QuestSubmissionModel.findOne({

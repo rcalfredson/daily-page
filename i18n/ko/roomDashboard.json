@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "보관된 방입니다. 새 글은 올릴 수 없습니다.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "{roomName}의 최근 게시물과 진행 중인 게시물을 둘러보세요."

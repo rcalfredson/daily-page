@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "هذه الغرفة مؤرشفة ولا تستقبل منشورات جديدة.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "استكشف المنشورات الحديثة وقيد التقدم في {roomName}."

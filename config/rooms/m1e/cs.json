@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "Umění a hudba",
+    "community": "Komunita",
+    "everyday-life": "Každodenní život",
+    "games-sports": "Hry a sport",
+    "history-society": "Historie a společnost",
+    "language-writing": "Jazyk a psaní",
+    "places-cultures": "Místa a kultury",
+    "reflection-journaling": "Úvahy a deníky",
+    "science-nature": "Věda a příroda",
+    "technology-engineering": "Technologie a technika"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "Film a divadlo",
+      "description": "Scény, herecké výkony a umění vyprávět na plátně i na jevišti."
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "Desky, koncerty a místo kapely v metalu."
+    },
+    "making-music": {
+      "name": "Hudební tvorba",
+      "description": "Psaní písní, nácvik pasáží a hledání správného zvuku."
+    },
+    "music-and-culture": {
+      "name": "Hudba a kultura",
+      "description": "Písně, desky a společenství, která kolem nich vznikají."
+    },
+    "visual-arts": {
+      "name": "Výtvarné umění",
+      "description": "Kresba, malba, fotografie, sochařství a způsoby vidění."
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "Volná stránka pro to, co vám dnes běží hlavou."
+    },
+    "inside-daily-page": {
+      "name": "V zákulisí Daily Page",
+      "description": "Novinky, otázky a nápady kolem Daily Page."
+    },
+    "food-stories": {
+      "name": "Jídlo a vaření",
+      "description": "Recepty, kuchařské dovednosti a příběhy jednotlivých jídel."
+    },
+    "home-and-garden": {
+      "name": "Dům a zahrada",
+      "description": "Bydlení, pěstitelské sezóny a co se daří pěstovat na parapetu."
+    },
+    "money-and-life": {
+      "name": "Peníze a život",
+      "description": "Jak vydělávat, spořit, utrácet a poznat, kolik stačí."
+    },
+    "relationships": {
+      "name": "Vztahy",
+      "description": "Přátelství, rodina, láska a každodenní péče o druhé."
+    },
+    "game-design": {
+      "name": "Herní design",
+      "description": "Pravidla, rozhodování a jak hra dostává tvar."
+    },
+    "games": {
+      "name": "Hry",
+      "description": "Deskové hry, karty, videohry a ti, s nimiž hrajeme."
+    },
+    "sports": {
+      "name": "Sport",
+      "description": "Pohled z hřiště, tribuny i tréninku."
+    },
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "description": "Život v Azerothu od prvního úkolu po léta v gildě."
+    },
+    "history": {
+      "name": "Historie",
+      "description": "Lidé a události, které utvářely svět, a stopy, které zanechali."
+    },
+    "market-signals": {
+      "name": "Trhy",
+      "description": "Ceny, obchod a síly, které hýbou finančními trhy."
+    },
+    "philosophy-corner": {
+      "name": "Filozofie",
+      "description": "Otázky poznání, existence a toho, jak bychom měli žít."
+    },
+    "social-psychology": {
+      "name": "Sociální psychologie",
+      "description": "Jak druzí ovlivňují, čeho si všímáme, čemu věříme a co děláme."
+    },
+    "society-power-and-economy": {
+      "name": "Společnost, moc a ekonomika",
+      "description": "Kdo určuje pravidla, kdo pracuje a jak se dělí zdroje."
+    },
+    "the-future": {
+      "name": "Budoucnost",
+      "description": "Jak se může proměnit práce, technika a náš způsob života."
+    },
+    "tales-of-the-unexpected": {
+      "name": "Beletrie",
+      "description": "Příběhy obyčejných životů, smyšlené světy a nečekané zvraty."
+    },
+    "languages": {
+      "name": "Jazyky",
+      "description": "Slova, obraty, studium jazyků a umění překladu."
+    },
+    "literature": {
+      "name": "Literatura",
+      "description": "Knihy, básně a hry, které čteme pozorně nebo si vybavíme po letech."
+    },
+    "poetry": {
+      "name": "Poezie",
+      "description": "Vlastní básně, básnické pokusy a zvuk verše."
+    },
+    "portraits-in-words": {
+      "name": "Portréty slovy",
+      "description": "Črty skutečných i smyšlených postav."
+    },
+    "satirical-americana": {
+      "name": "Americká satira",
+      "description": "Americký život, politika a folklor očima satiry."
+    },
+    "afghanistan": {
+      "name": "Afghánistán",
+      "description": "Dějiny, kultura a všední život Afghánců doma i v zahraničí."
+    },
+    "andorra": {
+      "name": "Andorra",
+      "description": "Dějiny Andorry a život v údolích Pyrenejí."
+    },
+    "cities-of-the-world": {
+      "name": "Města",
+      "description": "Ulice, čtvrti a proměny měst kolem nás."
+    },
+    "dominican-republic": {
+      "name": "Dominikánská republika",
+      "description": "Život, dějiny a kultura Dominikánců na ostrově i mimo něj."
+    },
+    "geography-and-travel": {
+      "name": "Zeměpis a cestování",
+      "description": "Krajiny, cesty a všední život v různých koutech světa."
+    },
+    "iraq": {
+      "name": "Irák",
+      "description": "Irácká města, řeky a život lidí kdysi a dnes."
+    },
+    "somalia": {
+      "name": "Somálsko",
+      "description": "Somálské dějiny, život na pobřeží a komunity doma i v cizině."
+    },
+    "united-states": {
+      "name": "Spojené státy",
+      "description": "Americký život a dějiny na cestách mezi regiony a městy."
+    },
+    "daily-gratitude": {
+      "name": "Každodenní vděčnost",
+      "description": "Lidé, gesta a maličkosti, za které cítíme vděčnost."
+    },
+    "dreamscapes": {
+      "name": "Sny",
+      "description": "Sny po probuzení a obrazy, které v nás zůstávají."
+    },
+    "found-worlds": {
+      "name": "Nalezené světy",
+      "description": "Obyčejná místa, která na okamžik vypadají jako z jiného světa."
+    },
+    "letters-unsent": {
+      "name": "Neodeslané dopisy",
+      "description": "Co byste napsali starému příteli, nějakému místu nebo svému mladšímu já."
+    },
+    "moments-of-joy": {
+      "name": "Chvíle radosti",
+      "description": "Drobná potěšení, nečekaný smích a dny, na které se nezapomíná."
+    },
+    "astronomy": {
+      "name": "Astronomie",
+      "description": "Noční obloha od blízkých planet po vzdálené galaxie."
+    },
+    "biology": {
+      "name": "Biologie",
+      "description": "Život od nejmenších buněk po celé ekosystémy."
+    },
+    "chemistry": {
+      "name": "Chemie",
+      "description": "Z čeho se látky skládají a jak se mění."
+    },
+    "earth-science": {
+      "name": "Vědy o Zemi",
+      "description": "Horniny, oceány, počasí a dějiny naší planety."
+    },
+    "mathematics": {
+      "name": "Matematika",
+      "description": "Zákonitosti, hlavolamy a důkazy."
+    },
+    "nature-chronicles": {
+      "name": "Zápisky z přírody",
+      "description": "Zpěv ptáků, střídání ročních dob a další pozorování venku."
+    },
+    "neuroscience": {
+      "name": "Neurovědy",
+      "description": "Jak nám mozek a nervy umožňují vnímat, vzpomínat a pohybovat se."
+    },
+    "physics": {
+      "name": "Fyzika",
+      "description": "Otázky o hmotě, energii a přírodních silách."
+    },
+    "computing": {
+      "name": "Informatika",
+      "description": "Kód, hardware a vývoj počítačů."
+    },
+    "design-and-industry": {
+      "name": "Design a průmysl",
+      "description": "Jak se navrhují, vyrábějí a používají běžné předměty."
+    },
+    "making-and-repair": {
+      "name": "Výroba a opravy",
+      "description": "Nástroje, materiály a dovednosti pro výrobu a opravy."
+    }
+  }
+}

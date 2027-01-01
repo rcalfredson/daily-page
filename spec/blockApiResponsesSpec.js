@@ -199,7 +199,7 @@ describe('Block API response contracts', () => {
         const response = await request('/api/v1/rooms/gone/blocks', {
           method: 'POST', user, body: { title: 'New post', roomId: 'general', content: 'Text' }
         });
-        expect(Room.exists).toHaveBeenCalledOnceWith({ _id: 'gone' });
+        expect(Room.exists).toHaveBeenCalledOnceWith({ _id: 'gone', archived: { $ne: true } });
         expect(response.status).toBe(404);
         expect(response.json.code).toBe('ROOM_UNAVAILABLE');
         expect(Block.prototype.save).not.toHaveBeenCalled();

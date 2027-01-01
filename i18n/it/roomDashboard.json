@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Questa stanza è archiviata. Non è più possibile pubblicare nuovi testi.",
     "meta": {
       "title": "Daily Page - {roomName}",
       "description": "Esplora i post recenti e in corso in {roomName}."

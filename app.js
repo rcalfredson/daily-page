@@ -647,11 +647,14 @@ async function getSupportFundingViewModel() {
           const showLockedTab = (lockedBlocks.length > 0);
           const useTabs = (showLockedTab ? 1 : 0) + (showInProgressTab ? 1 : 0) >= 2;
 
+          const suggestedRoom = roomMetadata.archived && roomMetadata.suggestedRoomId
+            ? await getRoomMetadata(roomMetadata.suggestedRoomId, uiLang) : null;
           const roomName = roomMetadata?.displayName || roomMetadata?.name || '';
 
           res.render('rooms/blocks-dashboard', {
             room_id,
-            createRoomId: room_id,
+            createRoomId: roomMetadata.archived ? null : room_id,
+            suggestedRoom: suggestedRoom?.archived ? null : suggestedRoom,
             title: res.locals.t('roomDashboard.meta.title', { roomName }),
             description: res.locals.t('roomDashboard.meta.description', { roomName }),
 

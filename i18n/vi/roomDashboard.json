@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Phòng này đã được lưu trữ và không nhận bài mới.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "Khám phá các bài đăng gần đây và đang được thực hiện trong {roomName}."

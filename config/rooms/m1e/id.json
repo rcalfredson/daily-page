@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "Seni dan musik",
+    "community": "Komunitas",
+    "everyday-life": "Kehidupan sehari-hari",
+    "games-sports": "Permainan dan olahraga",
+    "history-society": "Sejarah dan masyarakat",
+    "language-writing": "Bahasa dan tulisan",
+    "places-cultures": "Tempat dan budaya",
+    "reflection-journaling": "Renungan dan catatan harian",
+    "science-nature": "Sains dan alam",
+    "technology-engineering": "Teknologi dan rekayasa"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "Film dan teater",
+      "description": "Adegan, akting, dan seni bercerita di layar dan panggung."
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "Album, konser, dan tempat Korn di dunia musik metal."
+    },
+    "making-music": {
+      "name": "Bermusik",
+      "description": "Menulis lagu, melatih satu bagian, dan mencari bunyi yang pas."
+    },
+    "music-and-culture": {
+      "name": "Musik dan budaya",
+      "description": "Lagu, album, dan komunitas yang tumbuh di sekitarnya."
+    },
+    "visual-arts": {
+      "name": "Seni rupa",
+      "description": "Gambar, lukisan, fotografi, patung, dan cara memandang."
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "Halaman kosong untuk apa pun yang kamu pikirkan hari ini."
+    },
+    "inside-daily-page": {
+      "name": "Di balik Daily Page",
+      "description": "Kabar, pertanyaan, dan gagasan seputar Daily Page."
+    },
+    "food-stories": {
+      "name": "Makanan dan memasak",
+      "description": "Resep, keterampilan di dapur, dan cerita di balik hidangan."
+    },
+    "home-and-garden": {
+      "name": "Rumah dan kebun",
+      "description": "Ruang tinggal, musim tanam, dan tanaman yang tumbuh di tepi jendela."
+    },
+    "money-and-life": {
+      "name": "Uang dan kehidupan",
+      "description": "Mencari nafkah, menabung, berbelanja, dan menentukan arti cukup."
+    },
+    "relationships": {
+      "name": "Hubungan",
+      "description": "Persahabatan, keluarga, cinta, dan cara kita saling menjaga."
+    },
+    "game-design": {
+      "name": "Desain permainan",
+      "description": "Aturan, pilihan, dan proses terbentuknya sebuah permainan."
+    },
+    "games": {
+      "name": "Permainan",
+      "description": "Permainan papan, kartu, gim video, dan teman bermain."
+    },
+    "sports": {
+      "name": "Olahraga",
+      "description": "Dari lapangan, bangku penonton, dan tempat latihan."
+    },
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "description": "Kehidupan di Azeroth, dari misi pertama hingga bertahun-tahun dalam satu guild."
+    },
+    "history": {
+      "name": "Sejarah",
+      "description": "Orang dan peristiwa yang membentuk dunia serta jejak yang ditinggalkan."
+    },
+    "market-signals": {
+      "name": "Pasar",
+      "description": "Harga, perdagangan, dan penggerak pasar keuangan."
+    },
+    "philosophy-corner": {
+      "name": "Filsafat",
+      "description": "Pertanyaan tentang pengetahuan, keberadaan, dan cara kita sebaiknya hidup."
+    },
+    "social-psychology": {
+      "name": "Psikologi sosial",
+      "description": "Pengaruh orang lain pada perhatian, keyakinan, dan tindakan kita."
+    },
+    "society-power-and-economy": {
+      "name": "Masyarakat, kekuasaan, dan ekonomi",
+      "description": "Siapa yang membuat aturan, siapa yang bekerja, dan bagaimana sumber daya dibagi."
+    },
+    "the-future": {
+      "name": "Masa depan",
+      "description": "Berbagai kemungkinan bagi pekerjaan, teknologi, dan cara hidup kita."
+    },
+    "tales-of-the-unexpected": {
+      "name": "Fiksi",
+      "description": "Kisah kehidupan biasa, dunia rekaan, dan kejutan dalam cerita."
+    },
+    "languages": {
+      "name": "Bahasa",
+      "description": "Kata, ungkapan, serta seni belajar bahasa dan menerjemahkan."
+    },
+    "literature": {
+      "name": "Sastra",
+      "description": "Buku, puisi, dan naskah drama yang dibaca saksama atau dikenang bertahun-tahun kemudian."
+    },
+    "poetry": {
+      "name": "Puisi",
+      "description": "Puisi karya sendiri, percobaan bentuk, dan bunyi sebaris sajak."
+    },
+    "portraits-in-words": {
+      "name": "Potret dalam kata",
+      "description": "Sketsa tokoh nyata dan rekaan."
+    },
+    "satirical-americana": {
+      "name": "Satire Amerika",
+      "description": "Kehidupan, politik, dan cerita rakyat Amerika dalam satire."
+    },
+    "afghanistan": {
+      "name": "Afganistan",
+      "description": "Sejarah, budaya, dan keseharian warga Afganistan di tanah air dan perantauan."
+    },
+    "andorra": {
+      "name": "Andorra",
+      "description": "Sejarah Andorra dan kehidupan di lembah Pegunungan Pirenia."
+    },
+    "cities-of-the-world": {
+      "name": "Kota",
+      "description": "Jalan, lingkungan, dan perubahan kota di sekitar kita."
+    },
+    "dominican-republic": {
+      "name": "Republik Dominika",
+      "description": "Kehidupan, sejarah, dan budaya masyarakat Dominika di pulau dan di luar negeri."
+    },
+    "geography-and-travel": {
+      "name": "Geografi dan perjalanan",
+      "description": "Bentang alam, perjalanan, dan keseharian di berbagai penjuru dunia."
+    },
+    "iraq": {
+      "name": "Irak",
+      "description": "Kota, sungai, dan kehidupan masyarakat Irak dahulu dan sekarang."
+    },
+    "somalia": {
+      "name": "Somalia",
+      "description": "Sejarah Somalia, kehidupan pesisir, dan komunitas di dalam dan luar negeri."
+    },
+    "united-states": {
+      "name": "Amerika Serikat",
+      "description": "Kehidupan dan sejarah Amerika lewat daerah, kota kecil, dan jalanannya."
+    },
+    "daily-gratitude": {
+      "name": "Syukur setiap hari",
+      "description": "Orang, tindakan, dan kenyamanan kecil yang kamu syukuri."
+    },
+    "dreamscapes": {
+      "name": "Mimpi",
+      "description": "Mimpi yang teringat saat bangun dan bayangan yang tersisa."
+    },
+    "found-worlds": {
+      "name": "Dunia yang ditemukan",
+      "description": "Tempat biasa yang sesaat terasa seperti bagian dari dunia lain."
+    },
+    "letters-unsent": {
+      "name": "Surat yang tak terkirim",
+      "description": "Surat untuk kawan lama, suatu tempat, atau dirimu di masa lalu."
+    },
+    "moments-of-joy": {
+      "name": "Saat bahagia",
+      "description": "Kesenangan kecil, tawa tak terduga, dan hari yang patut dikenang."
+    },
+    "astronomy": {
+      "name": "Astronomi",
+      "description": "Langit malam, dari planet terdekat hingga galaksi yang jauh."
+    },
+    "biology": {
+      "name": "Biologi",
+      "description": "Kehidupan, dari sel terkecil hingga seluruh ekosistem."
+    },
+    "chemistry": {
+      "name": "Kimia",
+      "description": "Penyusun zat dan cara zat berubah."
+    },
+    "earth-science": {
+      "name": "Ilmu bumi",
+      "description": "Batuan, samudra, cuaca, dan sejarah planet kita."
+    },
+    "mathematics": {
+      "name": "Matematika",
+      "description": "Pola, teka-teki, dan pembuktian."
+    },
+    "nature-chronicles": {
+      "name": "Catatan alam",
+      "description": "Kicau burung, pergantian musim, dan pengamatan di alam terbuka."
+    },
+    "neuroscience": {
+      "name": "Ilmu saraf",
+      "description": "Cara otak dan saraf membantu kita merasakan, mengingat, dan bergerak."
+    },
+    "physics": {
+      "name": "Fisika",
+      "description": "Pertanyaan tentang materi, energi, dan gaya di alam."
+    },
+    "computing": {
+      "name": "Komputasi",
+      "description": "Kode, perangkat keras, dan perkembangan cara kerja komputer."
+    },
+    "design-and-industry": {
+      "name": "Desain dan industri",
+      "description": "Cara benda sehari-hari dirancang, dibuat, dan digunakan."
+    },
+    "making-and-repair": {
+      "name": "Membuat dan memperbaiki",
+      "description": "Alat, bahan, dan keterampilan untuk membuat dan memperbaiki barang."
+    }
+  }
+}

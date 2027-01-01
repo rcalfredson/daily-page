@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "예술과 음악",
+    "community": "커뮤니티",
+    "everyday-life": "일상생활",
+    "games-sports": "게임과 스포츠",
+    "history-society": "역사와 사회",
+    "language-writing": "언어와 글쓰기",
+    "places-cultures": "장소와 문화",
+    "reflection-journaling": "사색과 일기",
+    "science-nature": "과학과 자연",
+    "technology-engineering": "기술과 공학"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "영화와 연극",
+      "description": "장면과 연기, 스크린과 무대에서 이야기를 풀어내는 기술."
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "밴드의 음반과 공연, 메탈 음악에서 차지하는 자리."
+    },
+    "making-music": {
+      "name": "음악 만들기",
+      "description": "곡을 쓰고 한 소절을 연습하며 원하는 소리를 찾는 과정."
+    },
+    "music-and-culture": {
+      "name": "음악과 문화",
+      "description": "노래와 음반, 그 주위에 모이는 사람들."
+    },
+    "visual-arts": {
+      "name": "시각 예술",
+      "description": "드로잉, 회화, 사진, 조각과 세상을 보는 방식."
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "오늘 떠오른 생각을 자유롭게 적는 한 페이지."
+    },
+    "inside-daily-page": {
+      "name": "Daily Page 이야기",
+      "description": "Daily Page에 관한 소식과 질문, 아이디어."
+    },
+    "food-stories": {
+      "name": "음식과 요리",
+      "description": "조리법과 주방 노하우, 한 끼에 담긴 이야기."
+    },
+    "home-and-garden": {
+      "name": "집과 정원",
+      "description": "사는 공간과 재배 철, 창가에서 잘 자라는 식물."
+    },
+    "money-and-life": {
+      "name": "돈과 생활",
+      "description": "벌고 모으고 쓰며 얼마면 충분할지 생각하는 일."
+    },
+    "relationships": {
+      "name": "관계",
+      "description": "우정과 가족, 사랑과 일상의 돌봄."
+    },
+    "game-design": {
+      "name": "게임 디자인",
+      "description": "규칙과 선택, 게임이 모습을 갖춰 가는 과정."
+    },
+    "games": {
+      "name": "게임",
+      "description": "보드게임, 카드 게임, 비디오 게임과 함께하는 사람들."
+    },
+    "sports": {
+      "name": "스포츠",
+      "description": "경기장과 관중석, 훈련장에서 본 스포츠."
+    },
+    "world-of-warcraft": {
+      "name": "월드 오브 워크래프트",
+      "description": "첫 퀘스트부터 길드와 보낸 세월까지, 아제로스의 일상."
+    },
+    "history": {
+      "name": "역사",
+      "description": "세상을 바꾼 사람과 사건, 그들이 남긴 흔적."
+    },
+    "market-signals": {
+      "name": "시장",
+      "description": "가격과 교역, 금융 시장을 움직이는 힘."
+    },
+    "philosophy-corner": {
+      "name": "철학",
+      "description": "앎과 존재, 어떻게 살아야 하는가에 관한 질문."
+    },
+    "social-psychology": {
+      "name": "사회심리학",
+      "description": "타인이 우리의 관심과 믿음, 행동에 미치는 영향."
+    },
+    "society-power-and-economy": {
+      "name": "사회와 권력, 경제",
+      "description": "누가 규칙을 정하고 일하며 자원은 어떻게 나뉘는가."
+    },
+    "the-future": {
+      "name": "미래",
+      "description": "일과 기술, 생활 방식이 달라질 여러 가능성."
+    },
+    "tales-of-the-unexpected": {
+      "name": "소설",
+      "description": "평범한 삶과 상상의 세계, 뜻밖의 반전."
+    },
+    "languages": {
+      "name": "언어",
+      "description": "낱말과 표현, 언어를 배우고 번역하는 일."
+    },
+    "literature": {
+      "name": "문학",
+      "description": "찬찬히 읽거나 여러 해 뒤에도 떠오르는 책과 시, 희곡."
+    },
+    "poetry": {
+      "name": "시",
+      "description": "직접 쓴 시와 형식 실험, 한 행의 울림."
+    },
+    "portraits-in-words": {
+      "name": "글로 그린 초상",
+      "description": "실제 인물과 상상 속 인물을 그린 짧은 글."
+    },
+    "satirical-americana": {
+      "name": "미국 풍자",
+      "description": "풍자로 보는 미국의 생활과 정치, 민간 설화."
+    },
+    "afghanistan": {
+      "name": "아프가니스탄",
+      "description": "아프가니스탄의 역사와 문화, 국내외 아프간 사람들의 일상."
+    },
+    "andorra": {
+      "name": "안도라",
+      "description": "안도라의 역사와 피레네산맥 골짜기의 일상."
+    },
+    "cities-of-the-world": {
+      "name": "도시",
+      "description": "거리와 동네, 우리 주변에서 달라지는 도시."
+    },
+    "dominican-republic": {
+      "name": "도미니카 공화국",
+      "description": "섬 안팎 도미니카 사람들의 생활과 역사, 문화."
+    },
+    "geography-and-travel": {
+      "name": "지리와 여행",
+      "description": "세계 곳곳의 풍경과 여정, 일상."
+    },
+    "iraq": {
+      "name": "이라크",
+      "description": "이라크의 도시와 강, 사람들의 어제와 오늘."
+    },
+    "somalia": {
+      "name": "소말리아",
+      "description": "소말리아의 역사와 해안 생활, 국내외 공동체."
+    },
+    "united-states": {
+      "name": "미국",
+      "description": "지역과 마을, 길을 따라 살펴보는 미국의 생활과 역사."
+    },
+    "daily-gratitude": {
+      "name": "매일의 감사",
+      "description": "고마운 사람과 몸짓, 일상의 작은 위안."
+    },
+    "dreamscapes": {
+      "name": "꿈",
+      "description": "잠에서 깰 때 기억나는 꿈과 오래 남는 장면."
+    },
+    "found-worlds": {
+      "name": "우연히 만난 세계",
+      "description": "잠시 다른 세계처럼 보이는 평범한 장소."
+    },
+    "letters-unsent": {
+      "name": "부치지 않은 편지",
+      "description": "오랜 친구나 어떤 장소, 어린 시절의 나에게 쓰는 글."
+    },
+    "moments-of-joy": {
+      "name": "기쁨의 순간",
+      "description": "소소한 즐거움과 뜻밖의 웃음, 기억하고 싶은 날들."
+    },
+    "astronomy": {
+      "name": "천문학",
+      "description": "가까운 행성부터 먼 은하까지 밤하늘을 살피는 일."
+    },
+    "biology": {
+      "name": "생물학",
+      "description": "작은 세포에서 생태계 전체에 이르는 생명 현상."
+    },
+    "chemistry": {
+      "name": "화학",
+      "description": "물질을 이루는 성분과 그 변화."
+    },
+    "earth-science": {
+      "name": "지구과학",
+      "description": "암석과 바다, 날씨와 지구의 역사."
+    },
+    "mathematics": {
+      "name": "수학",
+      "description": "규칙과 퍼즐, 증명."
+    },
+    "nature-chronicles": {
+      "name": "자연 관찰 노트",
+      "description": "새소리와 계절의 변화, 야외에서 관찰한 것들."
+    },
+    "neuroscience": {
+      "name": "신경과학",
+      "description": "뇌와 신경이 감각, 기억, 움직임을 가능하게 하는 원리."
+    },
+    "physics": {
+      "name": "물리학",
+      "description": "물질과 에너지, 자연의 힘에 관한 질문."
+    },
+    "computing": {
+      "name": "컴퓨터 과학",
+      "description": "코드와 하드웨어, 컴퓨터 작동 방식의 발전."
+    },
+    "design-and-industry": {
+      "name": "디자인과 산업",
+      "description": "일상용품을 설계하고 만들고 사용하는 방식."
+    },
+    "making-and-repair": {
+      "name": "제작과 수리",
+      "description": "물건을 만들고 고치는 데 쓰는 도구와 재료, 기술."
+    }
+  }
+}

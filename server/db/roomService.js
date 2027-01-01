@@ -1,3 +1,4 @@
+import { activeRooms, isActiveRoom } from './roomPolicy.js';
 import Room from './models/Room.js';
 import * as cache from '../services/cache.js';
 
@@ -72,8 +73,9 @@ export function toRoomI18nDTO(room, lang) {
 }
 
 // Creation must check the current collection even when discovery is serving stale data.
-export async function roomExists(roomId) {
-  return Boolean(await Room.exists({ _id: roomId }));
+export async function canSelectRoom(roomId) {
+  if (typeof roomId !== 'string' || !roomId.trim()) return false;
+  return Boolean(await Room.exists({ _id: roomId, ...activeRooms }));
 }
 
 export async function loadRoomMetadata(roomId, lang = null) {
@@ -133,7 +135,7 @@ export async function getAllRooms(lang = null) {
 export async function getTotalRooms() {
   return await cache.get(
     'total-rooms',
-    () => Room.countDocuments({}),
+    () => Room.countDocuments(activeRooms),
     [],
     { ttlMs: 10 * 60 * 1000, staleTtlMs: ROOM_STALE_TTL }
   );
@@ -152,7 +154,26 @@ export async function fetchAndGroupRooms(lang = null) {
 
   try {
     const rawRooms = await fetchRawRooms();
-    const rooms = lang ? rawRooms.map(r => toRoomI18nDTO(r, lang)) : rawRooms;
+    const rooms = rawRooms.filter(isActiveRoom).map(room => {
+      if (!lang) return room;
+      const localized = toRoomI18nDTO(room, lang);
+      const aliases = room.aliases_i18n || {};
+      localized.searchAliases = [...new Set([...(aliases[lang] || []), ...(aliases.en || [])])];
+      return localized;
+    });
+    // Retired names lead to the surviving destination only in localized search.
+    if (lang) {
+      const byId = new Map(rooms.map(room => [room._id, room]));
+      for (const archived of rawRooms) {
+        const target = archived.archived && byId.get(archived.suggestedRoomId);
+        if (!target) continue;
+        target.suggestions ??= [];
+        target.suggestions.push({
+          name: resolveRoomField(archived, 'name', lang),
+          english: archived.name_i18n?.en || archived.name || archived._id
+        });
+      }
+    }
 
     const topics = rooms.reduce((grouped, room) => {
       const topicLabel = lang ? (room.displayTopic || room.topic) : room.topic;
@@ -197,12 +218,14 @@ export function prepareRoomPicker(topics, starredIds = []) {
   const starred = [];
   const groups = topics.map(({ topic, rooms }) => ({
     topic,
-    rooms: rooms.map(room => {
+    rooms: rooms.filter(isActiveRoom).map(room => {
       const choice = {
         id: room._id,
         name: room.displayName || room.name || room._id,
         description: room.displayDescription || room.description,
+        suggestions: room.suggestions || [],
         aliases: [...new Set([
+          ...(room.searchAliases || []),
           room.name, room.topic, room.name_i18n?.en, room.topic_i18n?.en
         ].filter(Boolean))].join(' ')
       };

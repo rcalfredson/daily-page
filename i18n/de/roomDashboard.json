@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Dieser Raum ist archiviert. Neue Beiträge sind hier nicht mehr möglich.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "Entdecke neue und laufende Beitrage in {roomName}."

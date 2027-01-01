@@ -51,6 +51,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       await res.json();
 
+      if (starButton.dataset.archived === 'true') {
+        starButton.remove();
+        return;
+      }
       starButton.classList.toggle('starred');
       const iconElem = starButton.querySelector('i');
 

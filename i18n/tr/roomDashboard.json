@@ -1,5 +1,6 @@
 {
   "roomDashboard": {
+    "archived": "Bu oda arşivlendi. Yeni yazı gönderilemez.",
     "meta": {
       "title": "Daily Page — {roomName}",
       "description": "{roomName}'deki son ve devam eden gönderileri keşfedin."

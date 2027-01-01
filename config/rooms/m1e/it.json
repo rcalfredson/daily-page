@@ -1,0 +1,220 @@
+{
+  "topics": {
+    "arts-music": "Arte e musica",
+    "community": "Comunità",
+    "everyday-life": "Vita quotidiana",
+    "games-sports": "Giochi e sport",
+    "history-society": "Storia e società",
+    "language-writing": "Lingua e scrittura",
+    "places-cultures": "Luoghi e culture",
+    "reflection-journaling": "Riflessioni e diari",
+    "science-nature": "Scienza e natura",
+    "technology-engineering": "Tecnologia e ingegneria"
+  },
+  "rooms": {
+    "film-and-theatre": {
+      "name": "Cinema e teatro",
+      "description": "Scene, interpretazioni e l’arte di raccontare sullo schermo e sul palco."
+    },
+    "korn": {
+      "name": "Korn",
+      "description": "I dischi, i concerti e il posto della band nella storia del metal."
+    },
+    "making-music": {
+      "name": "Fare musica",
+      "description": "Scrivere una canzone, provare un passaggio e trovare il suono giusto."
+    },
+    "music-and-culture": {
+      "name": "Musica e cultura",
+      "description": "Canzoni, dischi e le comunità che nascono intorno alla musica."
+    },
+    "visual-arts": {
+      "name": "Arti visive",
+      "description": "Disegno, pittura, fotografia, scultura e modi di vedere."
+    },
+    "daily-page": {
+      "name": "Daily Page",
+      "description": "Una pagina libera per ciò che ti passa per la mente oggi."
+    },
+    "inside-daily-page": {
+      "name": "Dietro le quinte di Daily Page",
+      "description": "Novità, domande e idee su Daily Page."
+    },
+    "food-stories": {
+      "name": "Cibo e cucina",
+      "description": "Ricette, tecniche di cucina e storie dietro un piatto."
+    },
+    "home-and-garden": {
+      "name": "Casa e giardino",
+      "description": "Spazi da abitare, stagioni della semina e piante che crescono sul davanzale."
+    },
+    "money-and-life": {
+      "name": "Denaro e vita quotidiana",
+      "description": "Guadagnare, risparmiare, spendere e capire quanto basta."
+    },
+    "relationships": {
+      "name": "Relazioni",
+      "description": "Amicizia, famiglia, amore e la cura quotidiana per gli altri."
+    },
+    "game-design": {
+      "name": "Progettare giochi",
+      "description": "Regole, scelte e il modo in cui un gioco prende forma."
+    },
+    "games": {
+      "name": "Giochi",
+      "description": "Giochi da tavolo, carte, videogiochi e persone con cui giochiamo."
+    },
+    "sports": {
+      "name": "Sport",
+      "description": "Lo sport visto dal campo, dagli spalti e durante gli allenamenti."
+    },
+    "world-of-warcraft": {
+      "name": "World of Warcraft",
+      "description": "La vita ad Azeroth, dalla prima missione agli anni trascorsi in gilda."
+    },
+    "history": {
+      "name": "Storia",
+      "description": "Le persone e gli eventi che hanno plasmato il mondo e le tracce che hanno lasciato."
+    },
+    "market-signals": {
+      "name": "Mercati",
+      "description": "Prezzi, scambi e forze che muovono i mercati finanziari."
+    },
+    "philosophy-corner": {
+      "name": "Filosofia",
+      "description": "Domande sulla conoscenza, sull’esistenza e su come dovremmo vivere."
+    },
+    "social-psychology": {
+      "name": "Psicologia sociale",
+      "description": "Come gli altri influenzano ciò che notiamo, crediamo e facciamo."
+    },
+    "society-power-and-economy": {
+      "name": "Società, potere ed economia",
+      "description": "Chi decide le regole, chi lavora e come si distribuiscono le risorse."
+    },
+    "the-future": {
+      "name": "Il futuro",
+      "description": "Futuri possibili per il lavoro, la tecnologia e il nostro modo di vivere."
+    },
+    "tales-of-the-unexpected": {
+      "name": "Narrativa",
+      "description": "Storie di vite comuni, mondi immaginari e svolte inattese."
+    },
+    "languages": {
+      "name": "Lingue",
+      "description": "Parole, espressioni e l’arte di imparare le lingue e tradurre."
+    },
+    "literature": {
+      "name": "Letteratura",
+      "description": "Libri, poesie e opere teatrali letti da vicino o ricordati anni dopo."
+    },
+    "poetry": {
+      "name": "Poesia",
+      "description": "Poesie originali, esperimenti in versi e il suono di una riga."
+    },
+    "portraits-in-words": {
+      "name": "Ritratti a parole",
+      "description": "Schizzi di personaggi reali e immaginari."
+    },
+    "satirical-americana": {
+      "name": "Satira americana",
+      "description": "Vita, politica e folclore degli Stati Uniti attraverso la satira."
+    },
+    "afghanistan": {
+      "name": "Afghanistan",
+      "description": "Storia, cultura e quotidianità degli afghani in patria e all’estero."
+    },
+    "andorra": {
+      "name": "Andorra",
+      "description": "La storia di Andorra e la vita nelle valli dei Pirenei."
+    },
+    "cities-of-the-world": {
+      "name": "Città",
+      "description": "Strade, quartieri e città che cambiano intorno a noi."
+    },
+    "dominican-republic": {
+      "name": "Repubblica Dominicana",
+      "description": "Vita, storia e cultura dominicana sull’isola e nel mondo."
+    },
+    "geography-and-travel": {
+      "name": "Geografia e viaggi",
+      "description": "Paesaggi, viaggi e vita quotidiana in luoghi diversi del mondo."
+    },
+    "iraq": {
+      "name": "Iraq",
+      "description": "Le città e i fiumi dell’Iraq, la vita di ieri e di oggi."
+    },
+    "somalia": {
+      "name": "Somalia",
+      "description": "Storia somala, vita sulla costa e comunità in patria e all’estero."
+    },
+    "united-states": {
+      "name": "Stati Uniti",
+      "description": "Vita e storia americana attraverso regioni, paesi e strade."
+    },
+    "daily-gratitude": {
+      "name": "Gratitudine quotidiana",
+      "description": "Persone, gesti e piccole comodità per cui provi gratitudine."
+    },
+    "dreamscapes": {
+      "name": "Sogni",
+      "description": "I sogni che ricordi al risveglio e le immagini che restano."
+    },
+    "found-worlds": {
+      "name": "Mondi ritrovati",
+      "description": "Luoghi familiari che per un attimo sembrano di un altro mondo."
+    },
+    "letters-unsent": {
+      "name": "Lettere mai spedite",
+      "description": "Cosa scriveresti a un vecchio amico, a un luogo o alla persona che eri."
+    },
+    "moments-of-joy": {
+      "name": "Momenti di gioia",
+      "description": "Piccoli piaceri, risate inattese e giorni da ricordare."
+    },
+    "astronomy": {
+      "name": "Astronomia",
+      "description": "Il cielo notturno, dai pianeti vicini alle galassie lontane."
+    },
+    "biology": {
+      "name": "Biologia",
+      "description": "La vita, dalle cellule più piccole agli ecosistemi."
+    },
+    "chemistry": {
+      "name": "Chimica",
+      "description": "Di cosa sono fatte le sostanze e come si trasformano."
+    },
+    "earth-science": {
+      "name": "Scienze della Terra",
+      "description": "Rocce, oceani, fenomeni atmosferici e storia del pianeta."
+    },
+    "mathematics": {
+      "name": "Matematica",
+      "description": "Schemi, enigmi e dimostrazioni."
+    },
+    "nature-chronicles": {
+      "name": "Appunti sulla natura",
+      "description": "Canti di uccelli, stagioni che cambiano e altre osservazioni all’aperto."
+    },
+    "neuroscience": {
+      "name": "Neuroscienze",
+      "description": "Come il cervello e i nervi ci permettono di sentire, ricordare e muoverci."
+    },
+    "physics": {
+      "name": "Fisica",
+      "description": "Domande sulla materia, sull’energia e sulle forze della natura."
+    },
+    "computing": {
+      "name": "Informatica",
+      "description": "Codice, hardware e storia del funzionamento dei computer."
+    },
+    "design-and-industry": {
+      "name": "Design e industria",
+      "description": "Come si progettano, si producono e si usano gli oggetti quotidiani."
+    },
+    "making-and-repair": {
+      "name": "Costruire e riparare",
+      "description": "Attrezzi, materiali e abilità per costruire e riparare."
+    }
+  }
+}
