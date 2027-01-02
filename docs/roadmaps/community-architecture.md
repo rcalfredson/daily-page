@@ -1,8 +1,8 @@
 # Daily Page — Community Architecture & Product Development Roadmap
 
-**Version** 1.6 · Updated January 1, 2027
+**Version** 1.7 · Updated January 1, 2027
 
-M0 through [M2A](community-m2a-public-contract.md) are deployed in production. The independent [avatar upload security fix](avatar-upload-security.md) is in review ahead of M2B. The approved M2 sequence is unchanged. Each later slice requires separate authorization.
+M0 through [M2A](community-m2a-public-contract.md) are deployed in production. The independent [avatar upload security fix](avatar-upload-security.md) shipped in #588. [M2B — Public Profile and Writing](community-m2b-public-writing.md) is implemented locally and awaiting review. The approved M2 sequence is unchanged. Each later slice requires separate authorization.
 
 **Scope:** The writing platform, community experience, and interfaces connecting them to the Activity Forest; subscription-aware architecture and a provisional commercial launch.
 
@@ -631,10 +631,10 @@ Successfully deployed in production. This closes Milestone 1. The directory shar
 **Approved sequence**. Review and authorize implementation and release separately for each slice.
 
 1. [M2A — Public Contract and Viewer Isolation](community-m2a-public-contract.md) shipped in #587. Narrow public reads, isolate viewer navigation and owner actions, and keep the complete list on the private dashboard. Retain existing presentation, public posts link and earned recognition.
-2. M2B — Public Profile and Writing. Introduce the editorial layout, sparse states, shared avatar, byline and summary, paginated writing and a saved visitor preview.
+2. [M2B — Public Profile and Writing](community-m2b-public-writing.md) is in review. The editorial layout adapts to sparse accounts, shares identity presentation across profiles, articles and rooms, and includes paginated writing and a saved visitor preview.
 3. M2C — Identity Editing. Add optional fields and bundled cover choices, private editing, validation and unsaved preview. Preserve existing handles, photos and bios.
 4. M2D — Featured Writing. Add selection, ordering, preview and removal of up to three eligible pieces.
-5. M2E — Avatar Lifecycle. Harden photo replacement, removal, recovery and deletion. Build on the independent upload limits reviewed before M2B.
+5. M2E — Avatar Lifecycle. Harden photo replacement, removal, recovery and deletion. Retain the upload protections shipped in #588.
 
 **Approved portfolio policy**. Showcase locked, publicly discoverable authored and collaborative writing, including locked unlisted work under the existing visibility rules. Keep visible work in progress in the public archive. Preserve direct access and editing rights. Verify author IDs with exact legacy creator fallback only where the ID is absent. Credit the member’s actual role and identify the original author where available. Resolve language within eligible editions and count each family once. Anchor each feature to a distinct concrete post, one per family. Recheck attribution, lock, availability and visibility on save and every read. Silently omit disqualified selections from public views, without substituting a sibling or exposing stale metadata.
 
@@ -887,8 +887,8 @@ Track milestone status separately from design approval: `Not started`, `Audited`
 - [x] M1F — Room experience and discovery (deployed)
 - [ ] M2 — Public identity and profiles (direction approved)
   - [x] M2A — Public contract and viewer isolation (#587, deployed)
-  - [ ] Independent [avatar upload security fix](avatar-upload-security.md) (in review)
-  - [ ] M2B — Public profile and writing
+  - [x] Independent [avatar upload security fix](avatar-upload-security.md) (#588, deployed)
+  - [ ] [M2B — Public profile and writing](community-m2b-public-writing.md) (in review)
   - [ ] M2C — Identity editing and unsaved preview
   - [ ] M2D — Featured writing
   - [ ] M2E — Avatar lifecycle

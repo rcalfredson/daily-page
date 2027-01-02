@@ -16,6 +16,18 @@
       "nextTier": "{count}件の貢献で{tier}",
       "highestTier": "獲得した最高メダルランク",
       "none": "クエストバッジはまだありません。"
-    }
+    },
+    "member": "Daily Page メンバー",
+    "writing": "作品",
+    "all": "すべて",
+    "authored": "執筆作品",
+    "collaborated": "共同制作",
+    "newest": "新しい順",
+    "oldest": "古い順",
+    "with": "共著者",
+    "preview": "訪問者として表示",
+    "visitor": "訪問者向けプレビュー",
+    "created": "作成日時",
+    "working": "執筆中"
   }
 }

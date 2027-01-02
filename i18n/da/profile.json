@@ -16,6 +16,18 @@
       "nextTier": "{tier} ved {count} bidrag",
       "highestTier": "Højeste opnåede medaljeniveau",
       "none": "Ingen missionsbadges optjent endnu."
-    }
+    },
+    "member": "Medlem af Daily Page",
+    "writing": "Tekster",
+    "all": "Alle",
+    "authored": "Egne tekster",
+    "collaborated": "Samarbejder",
+    "newest": "Nyeste først",
+    "oldest": "Ældste først",
+    "with": "Med",
+    "preview": "Vis som besøgende",
+    "visitor": "Forhåndsvisning for besøgende",
+    "created": "Oprettet",
+    "working": "Undervejs"
   }
 }

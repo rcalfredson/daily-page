@@ -16,6 +16,18 @@
       "nextTier": "{tier} bei {count} Beiträgen",
       "highestTier": "Höchste erreichte Medaillenstufe",
       "none": "Noch keine Quest-Abzeichen verdient."
-    }
+    },
+    "member": "Mitglied bei Daily Page",
+    "writing": "Texte",
+    "all": "Alle",
+    "authored": "Eigene Texte",
+    "collaborated": "Mitarbeit",
+    "newest": "Neueste zuerst",
+    "oldest": "Älteste zuerst",
+    "with": "Mit",
+    "preview": "Als Gast ansehen",
+    "visitor": "Vorschau für Gäste",
+    "created": "Erstellt",
+    "working": "In Arbeit"
   }
 }

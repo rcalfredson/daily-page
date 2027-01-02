@@ -16,6 +16,18 @@
       "nextTier": "{tier} vid {count} bidrag",
       "highestTier": "Högsta uppnådda medaljnivå",
       "none": "Inga uppdragsmärken har tjänats in ännu."
-    }
+    },
+    "member": "Medlem på Daily Page",
+    "writing": "Texter",
+    "all": "Alla",
+    "authored": "Egna texter",
+    "collaborated": "Samarbeten",
+    "newest": "Nyaste först",
+    "oldest": "Äldsta först",
+    "with": "Med",
+    "preview": "Visa som besökare",
+    "visitor": "Besökarvy",
+    "created": "Skapad",
+    "working": "Pågående"
   }
 }

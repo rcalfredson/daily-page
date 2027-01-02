@@ -16,6 +16,18 @@
       "nextTier": "{tier} com {count} contribuições",
       "highestTier": "Nível de medalha mais alto alcançado",
       "none": "Ainda não ganhou emblemas de missões."
-    }
+    },
+    "member": "Membro do Daily Page",
+    "writing": "Textos",
+    "all": "Todos",
+    "authored": "Autoria própria",
+    "collaborated": "Colaborações",
+    "newest": "Mais recentes primeiro",
+    "oldest": "Mais antigos primeiro",
+    "with": "Com",
+    "preview": "Ver como visitante",
+    "visitor": "Prévia para visitantes",
+    "created": "Criado",
+    "working": "Em andamento"
   }
 }

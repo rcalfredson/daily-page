@@ -16,6 +16,18 @@
       "nextTier": "{tier}, kun panoksia on {count}",
       "highestTier": "Korkein saavutettu mitalitaso",
       "none": "Et ole vielä ansainnut tehtävämerkkejä."
-    }
+    },
+    "member": "Daily Pagen jäsen",
+    "writing": "Kirjoitukset",
+    "all": "Kaikki",
+    "authored": "Omat tekstit",
+    "collaborated": "Yhteistyöt",
+    "newest": "Uusimmat ensin",
+    "oldest": "Vanhimmat ensin",
+    "with": "Yhteistyössä",
+    "preview": "Näytä vierailijan näkymä",
+    "visitor": "Vierailijan esikatselu",
+    "created": "Luotu",
+    "working": "Työn alla"
   }
 }

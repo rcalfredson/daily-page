@@ -70,7 +70,8 @@ html(lang=htmlLang dir=(uiDir || 'ltr'))
       link(rel="stylesheet" href="/css/ui-lang-switcher.css")
       link(rel="stylesheet" href="/css/copy-btn.css")
       script(defer src="/js/navigation-drawer.js")
-      script(defer src="/js/auth.js")
+      unless visitorPreview
+        script(defer src="/js/auth.js")
       include partials/_icons
       include schema.pug
       script(defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js")
@@ -97,5 +98,6 @@ html(lang=htmlLang dir=(uiDir || 'ltr'))
         p #{t('layout.copyright', {year: new Date().getFullYear()})} #{t('layout.siteName')}
         a(href=uiPath('/privacy'))= t('layout.privacy')
 
-    include partials/_common_scripts
+    unless visitorPreview
+      include partials/_common_scripts
     block scripts

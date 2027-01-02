@@ -15,6 +15,7 @@ import { isActiveRoom } from '../db/roomPolicy.js';
 import { noCache } from '../middleware/auth.js';
 import optionalAuth, { optionalViewer } from '../middleware/optionalAuth.js';
 import { roomContext, roomDirectory } from '../services/roomPresentation.js';
+import { writingCredits } from '../services/memberIdentity.js';
 import { toBlockPreviewDTO } from '../utils/block.js';
 
 const router = express.Router();
@@ -97,9 +98,11 @@ router.get(
       // publication. Check for a public record before offering a first post.
       const hasKnownPosts = locked.blocks.length > 0 || working.blocks.length > 0
         || Boolean(await Block.exists(publiclyVisibleBlockMatch({ roomId })));
-      const preview = block => toBlockPreviewDTO(block, {
+      const rows = [...locked.blocks, ...working.blocks];
+      const credits = await writingCredits(rows, t);
+      const preview = (block, index) => ({ ...toBlockPreviewDTO(block, {
         userId: req.user?.id, previewChars: 220, plainText: true
-      });
+      }), credit: credits[index] });
       const roomName = room.displayName || room.name || roomId;
       res.render('rooms/blocks-dashboard', {
         ...roomContext(room, topics),
@@ -109,7 +112,7 @@ router.get(
         title: t('roomDashboard.meta.title', { roomName }),
         description: room.displayDescription || room.description || roomName,
         lockedBlocks: locked.blocks.map(preview),
-        inProgressBlocks: working.blocks.map(preview),
+        inProgressBlocks: working.blocks.map((block, index) => preview(block, locked.blocks.length + index)),
         lockedPeriod: locked.period?.type === 'all' ? 'all' : locked.period?.value ?? locked.period,
         inProgressPeriod: working.period,
         earlierDate,

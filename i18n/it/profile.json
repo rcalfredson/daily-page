@@ -16,6 +16,18 @@
       "nextTier": "{tier} a {count} contributi",
       "highestTier": "Livello di medaglia più alto ottenuto",
       "none": "Non hai ancora ottenuto badge delle missioni."
-    }
+    },
+    "member": "Membro di Daily Page",
+    "writing": "Scritti",
+    "all": "Tutti",
+    "authored": "Opere proprie",
+    "collaborated": "Collaborazioni",
+    "newest": "Prima i più recenti",
+    "oldest": "Prima i meno recenti",
+    "with": "Con",
+    "preview": "Vedi come visitatore",
+    "visitor": "Anteprima per i visitatori",
+    "created": "Creato",
+    "working": "In corso"
   }
 }

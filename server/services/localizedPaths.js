@@ -15,6 +15,7 @@ export function isLocalizedPath(path) {
     path === '/random-writer' ||
     path === '/login' ||
     path === '/dashboard' ||
+    path === '/dashboard/profile/preview' ||
     path === '/dashboard/blocks' ||
     path === '/dashboard/stats' ||
     path === '/dashboard/starred-rooms' ||

@@ -16,6 +16,18 @@
       "nextTier": "{tier} pada {count} kontribusi",
       "highestTier": "Tingkat medali tertinggi yang diraih",
       "none": "Belum ada lencana misi yang diraih."
-    }
+    },
+    "member": "Anggota Daily Page",
+    "writing": "Tulisan",
+    "all": "Semua",
+    "authored": "Karya sendiri",
+    "collaborated": "Kolaborasi",
+    "newest": "Terbaru dahulu",
+    "oldest": "Terlama dahulu",
+    "with": "Bersama",
+    "preview": "Lihat sebagai pengunjung",
+    "visitor": "Pratinjau pengunjung",
+    "created": "Dibuat",
+    "working": "Sedang ditulis"
   }
 }

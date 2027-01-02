@@ -150,25 +150,6 @@
 .room-guides a, .room-landing .room-history, .room-byline a, .room-empty .room-button { color: var(--room-blue); }
 .room-history time { margin-inline-start: auto; }
 .room-empty { text-align: center; padding: 2.4rem .75rem 3rem; }
-.room-illustration {
-  width: min(100%, 12.6rem);
-  color: var(--room-accent);
-  --sky: #dbeaff;
-  --sun: #f5ac42;
-  --paper: var(--primary-bg);
-  --ink: currentColor;
-  --leaf: #7fcaba;
-  --mint: #c1eee3;
-  --lilac: #dedaff;
-  --wash: color-mix(in srgb, currentColor 10%, transparent);
-}
-html[data-theme="dark"] .room-illustration {
-  --sky: #233d60;
-  --mint: #24524c;
-  --leaf: #387968;
-  --lilac: #403b68;
-  --sun: #ffbf5d;
-}
 .room-empty h2 { font-size: clamp(1.38rem, 3vw, 1.63rem); margin: .85rem 0 .55rem; text-wrap: balance; }
 .room-empty p { max-width: 48ch; line-height: 1.65; margin-inline: auto; }
 .room-empty .room-button { margin-top: 1.3rem; }

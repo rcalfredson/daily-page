@@ -1,9 +1,13 @@
 extends ../layout
 
+include ../partials/_member
+
 block nav
   include ../navLinks
 
 block append head
+  link(rel='stylesheet' href='/css/member.css')
+  script(defer src='/js/member.js')
   include ../partials/_article_json_ld
   link(rel='stylesheet' href='/css/block-common.css')
   link(rel='stylesheet' href='/css/block-view.css')
@@ -138,19 +142,14 @@ block content
 
           .block-meta-card(lang=(uiLang || 'en'))
             .block-meta-author
-              if authorProfile && authorProfile.profilePath
-                a.block-author-avatar(href=uiPath(authorProfile.profilePath) aria-label=t('blockView.labels.viewAuthorProfile', { username: authorProfile.displayName }))
-                  img(src=authorProfile.avatarUrl alt=t('blockView.labels.authorAvatarAlt', { username: authorProfile.displayName }))
-                .block-author-copy
-                  span.meta-label= t('blockView.labels.author')
-                  a.user-profile-link.block-author-name(href=uiPath(authorProfile.profilePath))= authorProfile.displayName
+              if authorProfile
+                +memberByline(authorProfile, t('blockView.labels.author'))
               else
-                span.block-author-avatar.block-author-avatar--placeholder(aria-hidden='true')
-                .block-author-copy
-                  span.meta-label= t('blockView.labels.author')
-                  span.block-author-name= (authorProfile && authorProfile.displayName) || t('blockView.labels.unknownAuthor')
+                span= t('blockView.labels.unknownAuthor')
 
             .block-meta-details
+              if originalCredit
+                +sourceCredit(originalCredit)
               .meta-item
                 span.meta-label= t('blockView.labels.room')
                 a.room-link(href=uiPath(`/rooms/${room_id}`))= roomName

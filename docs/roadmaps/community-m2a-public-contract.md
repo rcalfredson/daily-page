@@ -1,6 +1,6 @@
 # M2A — Public Contract and Viewer Isolation
 
-Implementation for review on `feat/community-m2a-public-contract` from the M1F checkout at `acf0ffc`. See the [community roadmap](community-architecture.md) for the approved M2 sequence. This slice requires release approval.
+Deployed in #587 after M1F. See the [community roadmap](community-architecture.md) for the approved M2 sequence.
 
 ## What a visitor can see
 

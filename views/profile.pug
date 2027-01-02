@@ -1,35 +1,99 @@
 extends layout
 
+include partials/_member
+include partials/_room_icon
+include partials/_room_art
+
 block nav
-  include navLinks
+  if visitorPreview
+    .profile-preview
+      span= t('profile.visitor')
+      a(href=uiPath('/dashboard'))= t('nav.dashboard')
+  else
+    include navLinks
 
 block append head
-  link(rel='stylesheet', href='/css/dashboard.css')
-  link(rel='stylesheet', href='/css/quests.css')
-
-include partials/_quest_badge
+  link(rel='stylesheet' href='/css/room-common.css')
+  link(rel='stylesheet' href='/css/member.css')
+  link(rel='stylesheet' href='/css/profile.css')
+  script(defer src='/js/member.js')
 
 block content
-  main.dashboard-container.public-profile(lang=(uiLang || 'en'))
-    .profile-section
-      img.profile-pic(
-        src=profileUser.profilePic || '/assets/img/default-pic.png',
-        referrerpolicy='no-referrer'
-        alt=t('profile.profile.profilePicAlt')
-        width="120"
-        height="120"
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-      )
-      h1(dir='auto')= profileUser.username
-      if profileUser.bio
-        p.bio-text(dir='auto')= profileUser.bio
-      .profile-actions
-        a(href=uiPath(`/users/${encodeURIComponent(profileUser.username)}/blocks`))= t('profile.viewPosts')
-        if isOwnProfile
+  - const archive = uiPath(profileUser.profilePath + '/blocks')
+  - const sparse = !writing.roles.length
+  main.public-profile.room-surface(class=sparse ? 'is-sparse' : null)
+    .member-summary
+      if sparse
+        .member-sky(aria-hidden='true')
+          img(src='/assets/img/logo.svg' alt='' width='66' height='66')
+      +memberSummary(profileUser)
+      if isOwnProfile
+        .profile-owner
+          a(href=uiPath(previewPath))= t('profile.preview')
           a(href=uiPath('/dashboard/blocks'))= t('profile.managePosts')
+      if questAchievements.length
+        ul.profile-medals(aria-label=t('profile.quests.title'))
+          each item in questAchievements
+            li
+              a(href=uiPath('/quests/' + encodeURIComponent(item.quest.slug)))
+                if item.quest.badgeAssetPath
+                  img(src=item.quest.badgeAssetPath width='42' height='42' alt='' loading='lazy')
+                span
+                  bdi= item.quest.displayName
+                  small= t('quests.medals.' + item.medalTier)
+      if writing.hasWorking || !sparse
+        .profile-archive
+          if writing.hasWorking
+            a(href=archive + '?state=working')= t('profile.working')
+          a(href=archive)= t('profile.viewPosts')
 
-    if questAchievements.length
-      .dashboard-main
-        include partials/_quest_achievements
+    unless sparse
+      section#writing.profile-writing(aria-labelledby='writing-heading')
+        .writing-heading
+          h2#writing-heading= t('profile.writing')
+          if writing.next || writing.prev || writing.entries.length > 1
+            details.writing-sort
+              summary= t(options.oldest ? 'profile.oldest' : 'profile.newest')
+              a(href=writingUrl({ oldest: !options.oldest }))= t(options.oldest ? 'profile.newest' : 'profile.oldest')
+        if writing.roles.length === 2
+          nav.writing-roles(aria-label=t('profile.writing'))
+            each role in ['all', 'authored', 'collaborated']
+              a(href=writingUrl({ role }) aria-current=options.role === role ? 'page' : null)= t('profile.' + role)
+        each entry, index in writing.entries
+          article.writing-entry(class=index === 0 ? 'writing-first' : null data-topic=entry.room.topicKey)
+            .writing-copy
+              .writing-meta
+                a.writing-room(href=uiPath('/rooms/' + encodeURIComponent(entry.room.id)))
+                  if entry.room.illustrated
+                    +roomIcon(entry.room.id, 17)
+                  bdi= entry.room.name
+                time(datetime=entry.createdAt.toISOString())
+                  span.sr-only= t('profile.created') + ' '
+                  = entry.createdAt.toLocaleDateString(uiLang, { dateStyle: 'medium' })
+                if entry.collaborator
+                  span.writing-with
+                    = t('profile.with') + ' '
+                    +memberByline(entry.collaborator, null, true)
+                else
+                  span.sr-only= t('profile.authored')
+              h3(lang=entry.lang dir='auto')
+                a(href=entry.href)= entry.title
+              if entry.excerpt
+                p.mathjax_ignore(lang=entry.lang dir='auto')= entry.excerpt
+              if entry.original
+                +sourceCredit(entry.original)
+              if entry.lang !== uiLang || entry.editions.length
+                .writing-languages
+                  bdi= entry.language
+                  each edition in entry.editions
+                    a(href=edition.href hreflang=edition.lang)= edition.language
+            if index === 0 && entry.room.illustrated
+              +illustratedRoom(entry.room.id)
+        if !writing.entries.length
+          a.room-action(href=writingUrl({ role: 'all' }))= t('profile.all')
+        if writing.prev || writing.next
+          nav.writing-pages(aria-label=t('userBlocks.header.allBlocks'))
+            if writing.prev
+              a(href=writingUrl({ cursor: writing.prev }))= t('userBlocks.pagination.prev')
+            if writing.next
+              a.writing-next(href=writingUrl({ cursor: writing.next }))= t('userBlocks.pagination.next')

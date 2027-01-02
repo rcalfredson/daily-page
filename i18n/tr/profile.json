@@ -16,6 +16,18 @@
       "nextTier": "{count} katkıda {tier}",
       "highestTier": "Kazanılan en yüksek madalya seviyesi",
       "none": "Henüz görev rozeti kazanılmadı."
-    }
+    },
+    "member": "Daily Page üyesi",
+    "writing": "Yazılar",
+    "all": "Tümü",
+    "authored": "Kendi yazıları",
+    "collaborated": "Ortak çalışmalar",
+    "newest": "Önce en yeni",
+    "oldest": "Önce en eski",
+    "with": "Birlikte yazan",
+    "preview": "Ziyaretçi olarak gör",
+    "visitor": "Ziyaretçi önizlemesi",
+    "created": "Oluşturuldu",
+    "working": "Yazılıyor"
   }
 }

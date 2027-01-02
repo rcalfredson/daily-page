@@ -16,6 +16,18 @@
       "nextTier": "{tier} przy {count} wkładach",
       "highestTier": "Najwyższy zdobyty poziom medalu",
       "none": "Nie zdobyto jeszcze odznak misji."
-    }
+    },
+    "member": "Członek społeczności Daily Page",
+    "writing": "Teksty",
+    "all": "Wszystkie",
+    "authored": "Autorskie",
+    "collaborated": "Współpraca",
+    "newest": "Od najnowszych",
+    "oldest": "Od najstarszych",
+    "with": "Współautor",
+    "preview": "Zobacz jako gość",
+    "visitor": "Podgląd dla gości",
+    "created": "Utworzono",
+    "working": "W trakcie pisania"
   }
 }

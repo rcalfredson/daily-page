@@ -507,11 +507,18 @@ export async function getUserQuestContributions({ userId, uiLang = 'en' }) {
   const quests = await Quest.find({ _id: { $in: rows.map(row => row._id) } }).lean();
   const questById = new Map(quests.map(quest => [id(quest._id), quest]));
 
-  return Promise.all(rows.map(async row => {
+  const setIds = quests.filter(q => q.type === 'set').map(q => id(q._id));
+  const counts = setIds.length ? await QuestItem.aggregate([
+    { $match: { questId: { $in: setIds }, active: true } },
+    { $group: { _id: '$questId', total: { $sum: 1 } } }
+  ]) : [];
+  const targets = new Map(counts.map(row => [row._id, row.total]));
+
+  return rows.map(row => {
     const quest = questById.get(id(row._id));
     if (!quest) return null;
     const targetCount = quest.type === 'set'
-      ? await QuestItem.countDocuments({ questId: id(quest._id), active: true })
+      ? targets.get(id(quest._id)) || 0
       : getQuestTargetCount(quest);
     const medalTier = getQuestMedalTier({
       contributionCount: row.contributionCount,
@@ -533,9 +540,9 @@ export async function getUserQuestContributions({ userId, uiLang = 'en' }) {
       nextTier,
       nextTierContributionCount: nextTier ? thresholdCounts[nextTier] : null
     };
-  })).then(results => results.filter(Boolean).sort((left, right) =>
+  }).filter(Boolean).sort((left, right) =>
     String(left.quest.displayName).localeCompare(String(right.quest.displayName), uiLang)
-  ));
+  );
 }
 
 // Public recognition follows the quest detail page, including historical badges.

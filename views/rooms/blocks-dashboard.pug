@@ -1,5 +1,7 @@
 extends ../layout
 
+include ../partials/_member
+
 include ../partials/_translation_attribution
 include ../partials/_block_list
 include ../partials/_banner_image
@@ -15,6 +17,8 @@ block append scripts
   script(src='/js/banner-images.js')
 
 block append head
+  link(rel='stylesheet' href='/css/member.css')
+  script(defer src='/js/member.js')
   link(rel='stylesheet' href='/css/block-common.css')
   link(rel='stylesheet' href='/css/vote-controls.css')
   link(rel='stylesheet' href='/css/reaction-counts.css')

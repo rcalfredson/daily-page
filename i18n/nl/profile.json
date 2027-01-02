@@ -16,6 +16,18 @@
       "nextTier": "{tier} bij {count} bijdragen",
       "highestTier": "Hoogste behaalde medailleniveau",
       "none": "Nog geen missiebadges verdiend."
-    }
+    },
+    "member": "Lid van Daily Page",
+    "writing": "Teksten",
+    "all": "Alle",
+    "authored": "Eigen werk",
+    "collaborated": "Samenwerkingen",
+    "newest": "Nieuwste eerst",
+    "oldest": "Oudste eerst",
+    "with": "Met",
+    "preview": "Bekijk als bezoeker",
+    "visitor": "Voorbeeld voor bezoekers",
+    "created": "Gemaakt",
+    "working": "In de maak"
   }
 }

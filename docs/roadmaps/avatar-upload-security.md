@@ -1,6 +1,6 @@
 # Avatar upload security
 
-Independent change for review after M2A (#587), before M2B. Applies only to new uploads to `POST /api/v1/users/:userId/uploadProfilePic`. Existing avatars, URLs and storage keys are untouched.
+Deployed in #588 after M2A (#587), before M2B. Applies only to new uploads to `POST /api/v1/users/:userId/uploadProfilePic`. Existing avatars, URLs and storage keys are untouched.
 
 ## Request and storage boundaries
 

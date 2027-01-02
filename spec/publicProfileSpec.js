@@ -81,6 +81,9 @@ describe('public profile contract', () => {
     spyOn(Block, 'find');
     spyOn(Block, 'countDocuments');
     spyOn(Block, 'aggregate').and.callFake(stages => {
+      if (stages.at(-1).$facet) return { exec: async () => [{
+        authored: [], collaborated: [], working: [{}], page: []
+      }] };
       if (stages.at(-1).$count) return Promise.resolve([{ total: 65 }]);
       return { exec: async () => [{ docs: [row], best: row }] };
     });
@@ -135,7 +138,8 @@ describe('public profile contract', () => {
       expectPrivateCache(response);
       expect(response.body).not.toMatch(/private-|72913|2001-05-10|<script>unsafe/);
       expect(model.profileUser).toEqual({
-        username: subject.username, bio: subject.bio, profilePic: subject.profilePic
+        displayName: subject.username, bio: subject.bio, avatarUrl: null, initial: 'L',
+        profilePath: '/users/' + encodeURIComponent(subject.username)
       });
       expect(model.user).toEqual(viewer && {
         id: viewer._id, username: viewer.username, profilePic: viewer.profilePic
@@ -143,7 +147,7 @@ describe('public profile contract', () => {
       const doc = new JSDOM(response.body).window.document;
       expect(doc.querySelector('h1').textContent).toBe(subject.username);
       expect(doc.querySelector('.bio-text').textContent).toBe(subject.bio);
-      expect(doc.querySelector('main a').getAttribute('href')).toBe(profile + '/blocks');
+      expect(doc.querySelector('.profile-archive a:last-child').getAttribute('href')).toBe(profile + '/blocks');
       expect(doc.querySelector('main a[href="/en/dashboard/blocks"]') !== null).toBe(viewer === subject);
       expect(doc.querySelector('main .quest-achievements, .activity-section, .starred-rooms, .account-stats')).toBeNull();
       expect(doc.querySelector('[data-nav-profile]').getAttribute('href'))
@@ -151,7 +155,8 @@ describe('public profile contract', () => {
       expect(doc.querySelector('link[rel=canonical]').href.endsWith(profile)).toBeTrue();
       expect(response.headers['x-robots-tag']).toBe('index, follow');
     }
-    for (const lookup of [Block.find, Block.countDocuments, Block.aggregate, Room.findOne]) {
+    expect(Block.aggregate).toHaveBeenCalledTimes(4);
+    for (const lookup of [Block.find, Block.countDocuments, Room.findOne]) {
       expect(lookup).not.toHaveBeenCalled();
     }
   });
@@ -179,7 +184,10 @@ describe('public profile contract', () => {
   it('keeps public result, count, translation lookup and pager scoped for guests, members and owners', async () => {
     const path = profile + '/blocks?page=2&sort=title&dir=asc';
     const match = publiclyVisibleBlockMatch({
-      $or: [{ creator: subject.username }, { collaborators: subject.username }]
+      $or: [{
+        authorshipState: { $in: ['live', null] },
+        $or: [{ userId: subject._id }, { userId: { $in: ['', null] }, creator: subject.username }]
+      }, { collaborators: subject.username }]
     });
     for (viewer of [null, subject, other]) {
       Block.aggregate.calls.reset();
@@ -189,9 +197,15 @@ describe('public profile contract', () => {
       const [page, count] = Block.aggregate.calls.allArgs().map(([pipeline]) => pipeline);
       expect(page[0].$match).toEqual(match);
       expect(count[0].$match).toEqual(match);
+      for (const stages of [page, count]) {
+        const rooms = stages.findIndex(s => s.$lookup?.localField === 'roomId');
+        expect(rooms).toBeGreaterThan(0);
+        expect(stages[rooms + 1].$match).toEqual({ 'matchedRoom.0': { $exists: true } });
+        expect(rooms).toBeLessThan(stages.findIndex(s => s.$group));
+      }
       expect(page.slice(-2)).toEqual([{ $skip: 20 }, { $limit: 20 }]);
       expect(model.blocks).toEqual([{
-        _id: row._id, title: row.title, createdAt: row.createdAt, roomId: row.roomId, lang: 'es', voteCount: 3
+        _id: row._id, title: row.title, createdAt: row.createdAt, roomId: row.roomId, lang: 'es', status: undefined, voteCount: 3
       }]);
       const doc = new JSDOM(response.body).window.document;
       expect(doc.querySelector('form.sort-bar').getAttribute('action')).toBe(profile + '/blocks');
@@ -240,12 +254,55 @@ describe('public profile contract', () => {
     expect(failure.body).not.toContain('private-error');
   });
 
+  it('returns a localized retry response on timeout without exposing the query', async () => {
+    spyOn(console, 'error');
+    Block.aggregate.and.returnValue({
+      exec: async () => { throw Object.assign(new Error('private-query'), { code: 50 }); }
+    });
+    const response = await inject(app, profile.replace('/en/', '/fr/'));
+    expectPrivateCache(response);
+    expect(response.status).toBe(503);
+    expect(response.headers['retry-after']).toBe('30');
+    expect(response.body).toContain(model.t('errors.generic.message'));
+    expect(response.body).not.toContain('private-query');
+  });
+
+  it('renders only the authenticated account in saved preview with guest content and no hydration', async () => {
+    const url = '/en/dashboard/profile/preview';
+    expect((await inject(app, url)).headers.location).toBe('/login');
+    const guest = await inject(app, profile);
+    const response = await inject(app, url + '?username=River', { headers });
+    expect(response.status).toBe(200);
+    expectPrivateCache(response);
+    expect(response.headers['x-robots-tag']).toBe('noindex, follow');
+    expect(User.findOne).toHaveBeenCalledWith({ _id: subject._id });
+    const doc = new JSDOM(response.body).window.document;
+    expect(doc.querySelector('main').outerHTML).toBe(new JSDOM(guest.body).window.document.querySelector('main').outerHTML);
+    expect(doc.querySelector('[data-user-id], [data-nav-member], [data-notifications-root], .profile-owner')).toBeNull();
+    expect(response.body).not.toMatch(/private-|72913|2001-05-10|js\/(auth|notifications)\.js|api\/v1\/auth/);
+    expect(doc.querySelector('.profile-preview a').getAttribute('href')).toBe('/en/dashboard');
+  });
+
+  it('keeps ongoing writing accessible before archive grouping and through sorting', async () => {
+    const response = await inject(app, profile + '/blocks?state=working&sort=title', { headers });
+    for (const [stages] of Block.aggregate.calls.allArgs()) {
+      expect(stages[0].$match.$and[0].$and[1]).toEqual({ status: 'in-progress' });
+    }
+    const doc = new JSDOM(response.body).window.document;
+    expect(doc.querySelector('input[name=state]').value).toBe('working');
+    expect(doc.querySelector('.pagination a').getAttribute('href')).toContain('state=working');
+    expect(doc.querySelector('link[rel=canonical]').href).toContain('state=working');
+  });
+
   it('has public profile and archive labels in every supported locale', () => {
     for (const lang of SUPPORTED_UI_LANGS) {
       const { profile: copy } = JSON.parse(fs.readFileSync(`i18n/${lang}/profile.json`, 'utf8'));
       expect(copy.meta.descriptionUser).withContext(lang).toContain('{username}');
       expect(copy.viewPosts.trim()).withContext(lang).toBeTruthy();
-      expect(copy.managePosts.trim()).withContext(lang).toBeTruthy();
+      for (const key of ['managePosts', 'writing', 'all', 'authored', 'collaborated', 'with', 'newest',
+        'oldest', 'member', 'working', 'created', 'visitor', 'preview']) {
+        expect(copy[key]?.trim()).withContext(lang + ' ' + key).toBeTruthy();
+      }
       expect(copy.starredRooms || copy.stats || copy.activity).toBeUndefined();
     }
   });

@@ -16,6 +16,18 @@
       "nextTier": "{tier} at {count} contributions",
       "highestTier": "Highest medal tier earned",
       "none": "No quest badges earned yet."
-    }
+    },
+    "member": "Daily Page member",
+    "writing": "Writing",
+    "all": "All",
+    "authored": "Authored",
+    "collaborated": "Collaborations",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "with": "With",
+    "preview": "View as visitor",
+    "visitor": "Visitor preview",
+    "created": "Created",
+    "working": "In progress"
   }
 }

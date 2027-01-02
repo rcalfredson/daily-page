@@ -17,7 +17,8 @@ import {
 } from '../db/commentService.js';
 import { getReactionCounts, getUserReactionsForBlock } from '../db/reactionService.js';
 import { getRoomMetadata } from '../db/roomService.js';
-import { findUserById, findUserByUsername } from '../db/userService.js';
+import { writingCredits } from '../services/memberIdentity.js';
+import { findUserById } from '../db/userService.js';
 import { getQuestMutationPolicyForBlock } from '../db/questBlockMutationService.js';
 import { listQuestSubmissionsForBlock } from '../db/questSubmissionReadService.js';
 import { getReadingTrailPostContext } from '../db/readingTrailService.js';
@@ -28,7 +29,6 @@ import { forestWritingReturn } from '../middleware/forestWritingReturn.js';
 import { resolveBlockLangParam } from '../middleware/resolveBlockLangParam.js';
 import { addI18n } from '../services/i18n.js';
 import {
-  blockAuthorProfilePath,
   canManageBlock,
   parseEditTokens
 } from '../utils/block.js';
@@ -169,6 +169,7 @@ router.get(
   optionalAuth,
   addI18n([
     'blockView',
+    'translation',
     'blockTags',
     'blockCommon',
     'modals',
@@ -221,7 +222,7 @@ router.get(
         commentsData,
         focusedCommentData,
         dbUser,
-        authorUser,
+        [credit],
         editorialContext,
         roomMetadata,
         questMutationPolicy,
@@ -249,10 +250,7 @@ router.get(
               thread: null
             }),
         req.user?.id ? findUserById(req.user.id) : Promise.resolve(null),
-        (!block.authorshipState || block.authorshipState === 'live')
-          && block.creator && block.creator !== 'anonymous'
-          ? findUserByUsername(block.creator)
-          : Promise.resolve(null),
+        writingCredits([block], t),
         getBlockEditorialContext(block),
         getRoomMetadata(room_id, uiLang || 'en'),
         getQuestMutationPolicyForBlock({
@@ -286,14 +284,7 @@ router.get(
       const recommendationItems = recommendations === null
         ? null
         : await addRecommendationRoomNames(recommendations, room_id, roomMetadata, uiLang || 'en');
-      const authorProfile = block.creator
-        ? {
-          username: block.creator,
-          displayName: res.locals.blockAuthorDisplayName(block),
-          profilePath: blockAuthorProfilePath(block),
-          avatarUrl: authorUser?.profilePic || '/assets/img/default-pic.png'
-        }
-        : null;
+      const authorProfile = credit.author;
 
       const articlePolicy = resolveSeo({
         path: res.locals.unprefixedPath || req.path,
@@ -326,6 +317,7 @@ router.get(
         room_id,
         roomName,
         authorProfile,
+        originalCredit: credit.original,
         block,
         recommendations: recommendationItems,
         editorialContext: trailContext ? null : editorialContext,

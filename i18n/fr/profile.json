@@ -16,6 +16,18 @@
       "nextTier": "{tier} à partir de {count} contributions",
       "highestTier": "Plus haut niveau de médaille obtenu",
       "none": "Aucun badge de quête obtenu pour le moment."
-    }
+    },
+    "member": "Membre de Daily Page",
+    "writing": "Écrits",
+    "all": "Tous",
+    "authored": "Textes personnels",
+    "collaborated": "Collaborations",
+    "newest": "Les plus récents",
+    "oldest": "Les plus anciens",
+    "with": "Avec",
+    "preview": "Voir comme un visiteur",
+    "visitor": "Aperçu visiteur",
+    "created": "Créé",
+    "working": "En cours"
   }
 }
