@@ -24,7 +24,7 @@ import useReactionsAPI from './server/api/v1/reactions.js';
 import useRoomAPI from './server/api/v1/rooms.js';
 import useSearchAPI from './server/api/v1/search.js';
 import useStripeAPI from './server/api/v1/stripe.js';
-import useUserAPI from './server/api/v1/users.js';
+import useUserAPI, { useProfilePicUpload } from './server/api/v1/users.js';
 import useVoteAPI from './server/api/v1/votes.js';
 
 import roomRoute from './server/routes/rooms.js'; // Routes
@@ -219,6 +219,7 @@ async function getSupportFundingViewModel() {
 
     app.use('/', seoRoute);
     app.use(express.static('public'));
+    useProfilePicUpload(app);
     app.use(express.urlencoded({ extended: true }));
     useStripeAPI(app);
     app.use(bodyParser.json());

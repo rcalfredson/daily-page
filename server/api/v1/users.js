@@ -12,12 +12,21 @@ import User from '../../db/models/User.js';
 import UsernameReservation from '../../db/models/UsernameReservation.js';
 import { isAuthenticated } from '../../middleware/auth.js'
 import { getUiLangFromReq } from '../../services/localeContext.js';
+import { MAX_PROFILE_BYTES, ProfileImageError } from '../../services/profileImage.js';
+import { addI18n } from '../../services/i18n.js';
 import { uploadProfilePic } from '../../services/uploadProfilePic.js';
 import { buildVerifyEmail } from '../../services/emailTemplates/verifyEmail.js';
 import { sendEmail } from '../../services/mailgunService.js';
 
 const router = Router();
-const upload = multer({ storage: multer.memoryStorage() });
+const parseProfilePic = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_PROFILE_BYTES, files: 1, fields: 0, parts: 1 },
+  fileFilter(req, file, done) {
+    if (['image/jpeg', 'image/png'].includes(file.mimetype)) return done(null, true);
+    done(new ProfileImageError('FORMAT'));
+  }
+}).single('profilePic');
 
 function mustMatchLoggedInUser(req, res, next) {
   const { userId } = req.params;
@@ -211,20 +220,47 @@ const useUserAPI = (app) => {
       res.status(500).json({ error: 'Failed to update starred rooms' });
     }
   });
+};
 
-  router.post('/:userId/uploadProfilePic', isAuthenticated, mustMatchLoggedInUser, upload.single('profilePic'),
+const uploadErrors = {
+  TOO_LARGE: [413, 'uploadSize'],
+  TOO_MANY_PIXELS: [422, 'uploadPixels'],
+  FORMAT: [415, 'uploadFormat'],
+  ANIMATED: [422, 'uploadAnimated'],
+  INVALID: [422, 'uploadInvalid'],
+  MULTIPART: [400, 'uploadInvalid'],
+  FAILED: [500, 'uploadFailed']
+};
+
+function rejectUpload(res, code) {
+  const [status, key] = uploadErrors[code];
+  return res.status(status).json({ code, error: res.locals.t('dashboard.alerts.' + key) });
+}
+
+function readProfilePic(req, res, next) {
+  if (!req.is('multipart/form-data')) return rejectUpload(res, 'MULTIPART');
+  parseProfilePic(req, res, error => {
+    if (!error) return next();
+    if (error instanceof ProfileImageError) return rejectUpload(res, error.code);
+    return rejectUpload(res, error.code === 'LIMIT_FILE_SIZE' ? 'TOO_LARGE' : 'MULTIPART');
+  });
+}
+
+// Register before generic body parsers so even a mislabeled request goes
+// through authentication and the multipart-only boundary first.
+export function useProfilePicUpload(app) {
+  app.post('/api/v1/users/:userId/uploadProfilePic',
+    isAuthenticated, mustMatchLoggedInUser, addI18n(['dashboard']), readProfilePic,
     async (req, res) => {
-      const { userId } = req.params;
-
       try {
-        const { imageUrl } = await uploadProfilePic(req, userId);
-
+        const { imageUrl } = await uploadProfilePic(req, req.params.userId);
         res.status(200).json({ success: true, imageUrl });
       } catch (error) {
-        console.error('Error uploading profile picture:', error.message);
-        res.status(500).json({ error: 'Failed to upload profile picture' });
+        if (error instanceof ProfileImageError) return rejectUpload(res, error.code);
+        console.error('Profile picture upload failed:', error.name);
+        return rejectUpload(res, 'FAILED');
       }
     });
-};
+}
 
 export default useUserAPI;

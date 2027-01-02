@@ -106,6 +106,18 @@
   background-color: unset;
 }
 
+.profile-pic-error:not(:empty) {
+  max-width: 42ch;
+  margin: .25rem auto 1rem;
+  padding: .5rem .75rem;
+  border-inline-start: 3px solid var(--danger-color);
+  background: color-mix(in srgb, var(--danger-color) 8%, transparent);
+  color: var(--text-color);
+  line-height: 1.5;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
 .profile-pic-label .edit-icon {
   display: none;
   /* Default state for non-touch devices */
@@ -208,7 +220,7 @@
 }
 
 .btn:focus-visible,
-.profile-pic-label:focus-visible {
+#profilePicInput:focus-visible + .profile-pic-label .profile-pic {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }

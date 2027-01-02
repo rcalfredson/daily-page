@@ -50,6 +50,11 @@
     },
     "alerts": {
       "uploadFailed": "Profiilikuvan lataaminen epäonnistui. Yritä uudelleen.",
+      "uploadSize": "Valitse enintään 5 MiB:n kokoinen tiedosto.",
+      "uploadPixels": "Pienennä kuva enintään 20 megapikseliin ja yritä uudelleen.",
+      "uploadFormat": "Valitse JPEG- tai PNG-kuva.",
+      "uploadAnimated": "Valitse tavallinen kuva ilman animaatiota.",
+      "uploadInvalid": "Kuvaa ei voitu lukea. Kokeile toista JPEG- tai PNG-tiedostoa.",
       "uploadUnexpected": "Tapahtui odottamaton virhe. Yritä uudelleen.",
       "bioUpdateFailed": "Esittelyn päivittäminen epäonnistui. Yritä uudelleen."
     }

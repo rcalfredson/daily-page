@@ -4,10 +4,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const profilePicInput = document.getElementById('profilePicInput');
   const profilePicImage = document.querySelector('.profile-pic');
 
-  if (!container || !profileSection || !profilePicInput || !profilePicImage) return;
+  const feedback = document.getElementById('profilePicError');
+  if (!container || !profileSection || !profilePicInput || !profilePicImage || !feedback) return;
 
   const userId = container.dataset.userId;
 
+  const messages = {
+    TOO_LARGE: container.dataset.uploadSize,
+    TOO_MANY_PIXELS: container.dataset.uploadPixels,
+    FORMAT: container.dataset.uploadFormat,
+    ANIMATED: container.dataset.uploadAnimated,
+    INVALID: container.dataset.uploadInvalid,
+    MULTIPART: container.dataset.uploadInvalid
+  };
   const msgUploadFailed = container.dataset.uploadFailed || 'Failed to upload profile picture. Please try again.';
   const msgUploadUnexpected = container.dataset.uploadUnexpected || 'An unexpected error occurred. Please try again.';
 
@@ -17,6 +26,15 @@ document.addEventListener('DOMContentLoaded', () => {
   profilePicInput.addEventListener('change', async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    profilePicInput.value = '';
+    feedback.textContent = '';
+    if (file.size > 5 * 1024 * 1024) {
+      feedback.textContent = messages.TOO_LARGE;
+      return;
+    }
+
+    const hadFocus = document.activeElement === profilePicInput;
+    profilePicInput.disabled = true;
 
     const formData = new FormData();
     formData.append('profilePic', file);
@@ -27,22 +45,21 @@ document.addEventListener('DOMContentLoaded', () => {
         body: formData,
       });
 
-      if (!response.ok) {
-        // Keep dev signal, but show localized user message
-        const errorData = await response.json().catch(() => null);
-        console.error('Error uploading profile picture:', errorData?.error || response.status);
-        alert(msgUploadFailed);
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.imageUrl) {
+        const code = response.status === 413 ? 'TOO_LARGE' : result?.code;
+        feedback.textContent = messages[code] || msgUploadFailed;
         return;
       }
 
-      const { imageUrl } = await response.json();
-      if (imageUrl) {
-        profilePicImage.src = imageUrl;
-        window.dispatchEvent(new CustomEvent('profile:photo-changed', { detail: { imageUrl } }));
-      }
-    } catch (error) {
-      console.error('Error uploading profile picture:', error);
-      alert(msgUploadUnexpected);
+      const { imageUrl } = result;
+      profilePicImage.src = imageUrl;
+      window.dispatchEvent(new CustomEvent('profile:photo-changed', { detail: { imageUrl } }));
+    } catch {
+      feedback.textContent = msgUploadUnexpected;
+    } finally {
+      profilePicInput.disabled = false;
+      if (hadFocus && document.activeElement === document.body) profilePicInput.focus({ preventScroll: true });
     }
   });
 });

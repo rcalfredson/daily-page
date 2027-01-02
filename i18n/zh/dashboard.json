@@ -38,6 +38,11 @@
     },
     "alerts": {
       "uploadFailed": "上传头像失败。请重试。",
+      "uploadSize": "请选择不超过 5 MiB 的文件。",
+      "uploadPixels": "请将图片缩小至 2000 万像素以内，然后重试。",
+      "uploadFormat": "请选择 JPEG 或 PNG 图片。",
+      "uploadAnimated": "请选择只有一帧的静态图片。",
+      "uploadInvalid": "无法读取此图片。请尝试其他 JPEG 或 PNG 文件。",
       "uploadUnexpected": "发生意外错误。请重试。",
       "bioUpdateFailed": "更新简介出错。请重试。"
     },

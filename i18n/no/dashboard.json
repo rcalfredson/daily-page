@@ -50,6 +50,11 @@
     },
     "alerts": {
       "uploadFailed": "Kunne ikke laste opp profilbilde. Vennligst prøv igjen.",
+      "uploadSize": "Velg en fil på maks 5 MiB.",
+      "uploadPixels": "Reduser bildet til maksimalt 20 megapiksler og prøv igjen.",
+      "uploadFormat": "Velg et bilde i JPEG- eller PNG-format.",
+      "uploadAnimated": "Velg et stillbilde uten animasjon.",
+      "uploadInvalid": "Kunne ikke lese bildet. Prøv en annen JPEG- eller PNG-fil.",
       "uploadUnexpected": "Det oppstod en uventet feil. Vennligst prøv igjen.",
       "bioUpdateFailed": "Feil under oppdatering av bio. Vennligst prøv igjen."
     }

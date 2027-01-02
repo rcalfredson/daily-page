@@ -50,6 +50,11 @@
     },
     "alerts": {
       "uploadFailed": "Failed to upload profile picture. Please try again.",
+      "uploadSize": "Choose a file no larger than 5 MiB.",
+      "uploadPixels": "Reduce the image to 20 megapixels or less and try again.",
+      "uploadFormat": "Choose a JPEG or PNG image.",
+      "uploadAnimated": "Choose a still image with just one frame.",
+      "uploadInvalid": "We couldn’t read this image. Try another JPEG or PNG file.",
       "uploadUnexpected": "An unexpected error occurred. Please try again.",
       "bioUpdateFailed": "Error updating bio. Please try again."
     }

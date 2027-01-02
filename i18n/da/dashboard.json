@@ -50,6 +50,11 @@
     },
     "alerts": {
       "uploadFailed": "Kunne ikke uploade profilbillede. Prøv venligst igen.",
+      "uploadSize": "Vælg en fil på højst 5 MiB.",
+      "uploadPixels": "Gør billedet mindre, så det højst er 20 megapixel, og prøv igen.",
+      "uploadFormat": "Vælg et JPEG- eller PNG-billede.",
+      "uploadAnimated": "Vælg et stillbillede uden animation.",
+      "uploadInvalid": "Billedet kunne ikke læses. Prøv en anden JPEG- eller PNG-fil.",
       "uploadUnexpected": "Der opstod en uventet fejl. Prøv venligst igen.",
       "bioUpdateFailed": "Fejl under opdatering af bio. Prøv venligst igen."
     }

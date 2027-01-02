@@ -38,6 +38,11 @@
     },
     "alerts": {
       "uploadFailed": "Falha ao enviar a foto do perfil. Tente novamente.",
+      "uploadSize": "Escolha um arquivo de até 5 MiB.",
+      "uploadPixels": "Reduza a imagem para no máximo 20 megapixels e tente novamente.",
+      "uploadFormat": "Escolha uma imagem JPEG ou PNG.",
+      "uploadAnimated": "Escolha uma imagem estática com apenas um quadro.",
+      "uploadInvalid": "Não foi possível ler a imagem. Tente outro arquivo JPEG ou PNG.",
       "uploadUnexpected": "Ocorreu um erro inesperado. Tente novamente.",
       "bioUpdateFailed": "Erro ao atualizar a biografia. Tente novamente."
     },

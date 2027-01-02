@@ -50,6 +50,11 @@
     },
     "alerts": {
       "uploadFailed": "Nie udało się przesłać zdjęcia profilowego. Spróbuj ponownie.",
+      "uploadSize": "Wybierz plik o rozmiarze do 5 MiB.",
+      "uploadPixels": "Zmniejsz obraz do maksymalnie 20 megapikseli i spróbuj ponownie.",
+      "uploadFormat": "Wybierz obraz w formacie JPEG lub PNG.",
+      "uploadAnimated": "Wybierz nieruchomy obraz z jedną klatką.",
+      "uploadInvalid": "Nie udało się odczytać obrazu. Spróbuj użyć innego pliku JPEG lub PNG.",
       "uploadUnexpected": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie.",
       "bioUpdateFailed": "Błąd podczas aktualizacji biogramu. Spróbuj ponownie."
     }
