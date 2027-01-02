@@ -2,35 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "Hồ sơ của {username}",
-      "descriptionUser": "Xem hoạt động gần đây, các phòng được gắn dấu sao và số liệu thống kê của {username}."
+      "descriptionUser": "Xem hồ sơ công khai và bài viết của {username}."
     },
     "profile": {
       "profilePicAlt": "Ảnh hồ sơ",
       "noBio": "(Không có sẵn tiểu sử.)"
     },
-    "activity": {
-      "title": "Hoạt động gần đây",
-      "updatedOn": "Cập nhật vào {date}",
-      "none": "Không có hoạt động gần đây.",
-      "viewAllBlocks": "Xem tất cả bài viết"
-    },
-    "starredRooms": {
-      "title": "Phòng được gắn dấu sao",
-      "none": "Chưa có phòng được gắn dấu sao.",
-      "unnamedRoom": "Phòng không tên"
-    },
+    "viewPosts": "Xem bài viết công khai",
+    "managePosts": "Quản lý bài viết của tôi",
     "quests": {
       "title": "Thành tích nhiệm vụ",
       "contributions": "{count} trong số {target} đóng góp",
       "nextTier": "{tier} khi đạt {count} đóng góp",
       "highestTier": "Cấp huy chương cao nhất đã đạt",
       "none": "Chưa nhận được huy hiệu nhiệm vụ nào."
-    },
-    "stats": {
-      "title": "Thống kê người dùng",
-      "totalBlocks": "Tổng số bài viết đã tạo",
-      "collaborations": "Cộng tác",
-      "daysActive": "Số ngày hoạt động"
     }
   }
 }

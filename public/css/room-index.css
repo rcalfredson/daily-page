@@ -160,3 +160,22 @@ html[data-theme="dark"] .block-toc .meta {
 .room-index-container .pagination { flex-wrap: wrap; align-items: center; }
 .room-index-container .block-toc li { flex-wrap: wrap; gap: .5rem; overflow-wrap: anywhere; }
 .room-index-container .sort-bar select { max-width: 100%; }
+
+.user-posts-heading { overflow-wrap: anywhere; }
+.user-posts .sort-bar button,
+.user-posts .page-link.active {
+  background-color: var(--highlight-hover);
+  color: var(--highlight-contrast);
+}
+
+.user-posts .block-toc li a,
+.user-posts .page-link:not(.disabled, .active) {
+  color: var(--highlight-hover);
+}
+
+.user-posts .block-toc .meta,
+.user-posts .pagination span.page-link.disabled { color: var(--muted-text-color); }
+.user-posts :is(a, select, button):focus-visible {
+  outline: 3px solid var(--highlight-hover);
+  outline-offset: 3px;
+}

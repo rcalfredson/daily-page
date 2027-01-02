@@ -2,29 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "{username} Profili",
-      "descriptionUser": "{username}'nin son etkinliğini, yıldızlı odalarını ve istatistiklerini görüntüleyin."
+      "descriptionUser": "{username} adlı kullanıcının herkese açık profilini ve gönderilerini görüntüleyin."
     },
     "profile": {
       "profilePicAlt": "Profil resmi",
       "noBio": "(Biyografi mevcut değil.)"
     },
-    "activity": {
-      "title": "Son Etkinlik",
-      "updatedOn": "{date} tarihinde güncellendi",
-      "none": "Yakın zamanda etkinlik yok.",
-      "viewAllBlocks": "Tüm Gönderileri Görüntüle"
-    },
-    "starredRooms": {
-      "title": "Yıldızlı Odalar",
-      "none": "Henüz yıldızlı oda yok.",
-      "unnamedRoom": "İsimsiz Oda"
-    },
-    "quests": {"title": "Görev başarıları", "contributions": "{target} katkıdan {count} tanesi", "nextTier": "{count} katkıda {tier}", "highestTier": "Kazanılan en yüksek madalya seviyesi", "none": "Henüz görev rozeti kazanılmadı."},
-    "stats": {
-      "title": "Kullanıcı İstatistikleri",
-      "totalBlocks": "Oluşturulan Toplam Gönderi",
-      "collaborations": "İşbirlikleri",
-      "daysActive": "Aktif Günler"
+    "viewPosts": "Herkese açık gönderileri gör",
+    "managePosts": "Gönderilerimi yönet",
+    "quests": {
+      "title": "Görev başarıları",
+      "contributions": "{target} katkıdan {count} tanesi",
+      "nextTier": "{count} katkıda {tier}",
+      "highestTier": "Kazanılan en yüksek madalya seviyesi",
+      "none": "Henüz görev rozeti kazanılmadı."
     }
   }
 }

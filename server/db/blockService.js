@@ -950,6 +950,12 @@ export async function getTrendingTagsWithFallback(options = {}) {
 }
 
 
+export function userBlocksMatch(username, { publicOnly = true, extraMatch = null } = {}) {
+  const userMatch = { $or: [{ creator: username }, { collaborators: username }] };
+  const scoped = extraMatch ? { $and: [userMatch, extraMatch] } : userMatch;
+  return publicOnly ? publiclyVisibleBlockMatch(scoped) : scoped;
+}
+
 export async function findByUserWithLangPref({
   username,
   preferredLang = 'en',
@@ -961,21 +967,13 @@ export async function findByUserWithLangPref({
   extraMatch = null,
   dedupeGroups = true
 }) {
-  const userMatch = {
-    $or: [{ creator: username }, { collaborators: username }]
-  };
-  const scopedMatch = extraMatch
-    ? { $and: [userMatch, extraMatch] }
-    : userMatch;
-  const matchStage = publicOnly ? publiclyVisibleBlockMatch(scopedMatch) : scopedMatch;
-
   const sortStage = { [sortBy]: sortDir };
   if (sortBy !== 'createdAt') {
     sortStage.createdAt = -1;
   }
 
   const pipeline = [
-    { $match: matchStage },
+    { $match: userBlocksMatch(username, { publicOnly, extraMatch }) },
     { $sort: sortStage }
   ];
 
@@ -987,10 +985,19 @@ export async function findByUserWithLangPref({
     return Block.aggregate(pipeline).exec();
   }
 
+  if (publicOnly) {
+    // Group only public archive fields. Keep the qualifying editions for locale
+    // fallback so a second lookup cannot substitute another writer's edition.
+    pipeline.push({ $project: {
+      groupId: 1, roomId: 1, lang: 1, title: 1, createdAt: 1, voteCount: 1,
+      originalBlock: 1, sourceLanguage: 1
+    } });
+  }
   pipeline.push(
     { $group: { _id: "$groupId", docs: { $push: "$$ROOT" } } },
     {
       $project: {
+        ...(publicOnly ? { docs: 1 } : {}),
         best: {
           $let: {
             vars: {
@@ -1013,14 +1020,16 @@ export async function findByUserWithLangPref({
         }
       }
     },
-    { $replaceRoot: { newRoot: "$best" } },
-    { $sort: sortStage },
+    { $sort: Object.fromEntries(Object.entries(sortStage).map(([key, dir]) => [`best.${key}`, dir])) },
     { $skip: skip },
     { $limit: limit }
   );
 
   const families = await Block.aggregate(pipeline).exec();
-  return resolvePostFamiliesForLocale(families, preferredLang);
+  if (publicOnly) {
+    return families.map(({ docs, best }) => resolvePostTranslation(docs, preferredLang)?.record || best);
+  }
+  return resolvePostFamiliesForLocale(families.map(({ best }) => best), preferredLang);
 }
 
 export async function findDraftsByUser({

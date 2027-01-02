@@ -2,35 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "Profil von {username}",
-      "descriptionUser": "Sieh dir die neuesten Aktivitaten, markierten Raume und Statistiken von {username} an."
+      "descriptionUser": "Öffentliches Profil und Beiträge von {username}."
     },
     "profile": {
       "profilePicAlt": "Profilbild",
       "noBio": "(Keine Bio verfugbar.)"
     },
-    "activity": {
-      "title": "Letzte Aktivitat",
-      "updatedOn": "Aktualisiert am {date}",
-      "none": "Keine neue Aktivitat.",
-      "viewAllBlocks": "Alle Beitrage anzeigen"
-    },
-    "starredRooms": {
-      "title": "Markierte Raume",
-      "none": "Noch keine markierten Raume.",
-      "unnamedRoom": "Unbenannter Raum"
-    },
+    "viewPosts": "Öffentliche Beiträge ansehen",
+    "managePosts": "Meine Beiträge verwalten",
     "quests": {
       "title": "Quest-Erfolge",
       "contributions": "{count} von {target} Beiträgen",
       "nextTier": "{tier} bei {count} Beiträgen",
       "highestTier": "Höchste erreichte Medaillenstufe",
       "none": "Noch keine Quest-Abzeichen verdient."
-    },
-    "stats": {
-      "title": "Benutzerstatistiken",
-      "totalBlocks": "Erstellte Beitrage insgesamt",
-      "collaborations": "Zusammenarbeiten",
-      "daysActive": "Aktive Tage"
     }
   }
 }

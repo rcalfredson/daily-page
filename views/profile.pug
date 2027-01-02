@@ -10,10 +10,11 @@ block append head
 include partials/_quest_badge
 
 block content
-  .dashboard-container(lang=(uiLang || 'en'))
+  main.dashboard-container.public-profile(lang=(uiLang || 'en'))
     .profile-section
       img.profile-pic(
         src=profileUser.profilePic || '/assets/img/default-pic.png',
+        referrerpolicy='no-referrer'
         alt=t('profile.profile.profilePicAlt')
         width="120"
         height="120"
@@ -21,56 +22,14 @@ block content
         fetchpriority="high"
         decoding="async"
       )
-      h2 #{profileUser.username}
+      h1(dir='auto')= profileUser.username
       if profileUser.bio
-        p.bio-text #{profileUser.bio}
-      else
-        p.bio-text= t('profile.profile.noBio')
+        p.bio-text(dir='auto')= profileUser.bio
+      .profile-actions
+        a(href=uiPath(`/users/${encodeURIComponent(profileUser.username)}/blocks`))= t('profile.viewPosts')
+        if isOwnProfile
+          a(href=uiPath('/dashboard/blocks'))= t('profile.managePosts')
 
-    .dashboard-main
-      include partials/_quest_achievements
-
-      .activity-section.dashboard-card
-        h3= t('profile.activity.title')
-        if recentActivity.length
-          ul.activity-list
-            each activity in recentActivity
-              li.activity-item
-                a(href=`/rooms/${activity.roomId}/blocks/${activity._id}`)= activity.title
-                - const formatted = new Date(activity.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-                p
-                  time(
-                    datetime=new Date(activity.updatedAt).toISOString()
-                    data-local-date-time
-                    data-date-style='medium'
-                    data-time-style='short'
-                    data-date-template=t('profile.activity.updatedOn', { date: '__DATE__' })
-                  )= t('profile.activity.updatedOn', { date: formatted })
-        else
-          p= t('profile.activity.none')
-
-        - const encodedProfileUser = encodeURIComponent(profileUser.username)
-        a(href=uiPath(`/users/${encodedProfileUser}/blocks`)).btn.stats-btn= t('profile.activity.viewAllBlocks')
-
-      .starred-rooms.dashboard-card
-        h3= t('profile.starredRooms.title')
-        if starredRooms.length
-          ul.starred-room-list
-            each room in starredRooms
-              li.starred-room-item
-                a(href=uiPath(`/rooms/${room.id}`))= room.name
-        else
-          p= t('profile.starredRooms.none')
-
-    .account-stats
-      h3= t('profile.stats.title')
-      ul.stats-list
-        li.stat-item
-          span.stat-label= t('profile.stats.totalBlocks')
-          span.stat-value #{userStats.totalBlocks}
-        li.stat-item
-          span.stat-label= t('profile.stats.collaborations')
-          span.stat-value #{userStats.totalCollaborations}
-        li.stat-item
-          span.stat-label= t('profile.stats.daysActive')
-          span.stat-value #{userStats.daysActive}
+    if questAchievements.length
+      .dashboard-main
+        include partials/_quest_achievements

@@ -27,6 +27,7 @@ import {
 } from './questSubmissionService.js';
 import * as cache from '../services/cache.js';
 
+const PUBLIC_QUEST_STATUSES = ['active', 'completed', 'archived'];
 const QUEST_OVERVIEW_TTL = 5 * 60 * 1000;
 const QUEST_OVERVIEW_STALE_TTL = 30 * 60 * 1000;
 
@@ -82,7 +83,7 @@ export async function createQuest(data) {
 
 export async function getQuestBySlug({ slug, uiLang = 'en', includeDraft = false }) {
   const match = { slug: String(slug || '').trim().toLowerCase() };
-  if (!includeDraft) match.status = { $in: ['active', 'completed', 'archived'] };
+  if (!includeDraft) match.status = { $in: PUBLIC_QUEST_STATUSES };
   const quest = await Quest.findOne(match).lean();
   return quest ? toQuestI18nDTO(quest, uiLang) : null;
 }
@@ -535,6 +536,22 @@ export async function getUserQuestContributions({ userId, uiLang = 'en' }) {
   })).then(results => results.filter(Boolean).sort((left, right) =>
     String(left.quest.displayName).localeCompare(String(right.quest.displayName), uiLang)
   ));
+}
+
+// Public recognition follows the quest detail page, including historical badges.
+// Progress, review data and administrator details stay out of the profile model.
+export async function getPublicQuestAchievements(options) {
+  const contributions = await getUserQuestContributions(options);
+  return contributions
+    .filter(({ quest, medalTier }) => medalTier && PUBLIC_QUEST_STATUSES.includes(quest.status))
+    .map(({ quest, medalTier }) => ({
+      medalTier,
+      quest: {
+        slug: quest.slug,
+        displayName: quest.displayName,
+        badgeAssetPath: quest.badgeAssetPath
+      }
+    }));
 }
 
 export async function validateQuestSubmissionBlock({ questId, blockId }) {

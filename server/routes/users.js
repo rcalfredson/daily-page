@@ -1,22 +1,49 @@
 import express from 'express';
 
 import { isAuthenticated } from '../middleware/auth.js';
-import optionalAuth from '../middleware/optionalAuth.js'
+import { optionalViewer } from '../middleware/optionalAuth.js';
 import { stripLegacyLang } from '../middleware/stripLegacyLang.js';
 import { addI18n } from '../services/i18n.js';
 import { getUiLang, getPreferredContentLang } from '../services/localeContext.js';
-import { findUserById, findUserByUsername } from "../db/userService.js";
+import { findUserById, findPublicUserByUsername } from "../db/userService.js";
 import {
   findDraftsByUser,
   findByUserWithLangPref,
   getRecentActivityByUser,
-  publiclyVisibleBlockMatch
+  userBlocksMatch
 } from '../db/blockService.js';
 import Block from '../db/models/Block.js';
-import { getUserQuestContributions } from '../db/questService.js';
+import { getPublicQuestAchievements, getUserQuestContributions } from '../db/questService.js';
 import { getRoomMetadata } from "../db/roomService.js";
 
 const router = express.Router();
+
+// Navigation describes the signed-in viewer, never the subject of the URL.
+function setNavigationViewer(req, res, next) {
+  const viewer = req.user;
+  res.locals.user = viewer
+    ? { id: viewer.id, username: viewer.username, profilePic: viewer.profilePic }
+    : null;
+  next();
+}
+
+async function loadPublicSubject(req, res, next) {
+  const { t } = res.locals;
+  try {
+    const subject = await findPublicUserByUsername(req.params.username);
+    if (!subject) return res.status(404).render('404', { title: t('errors.notFound.metaTitle') });
+    req.profileSubject = subject;
+    res.locals.isOwnProfile = req.user?.id === subject.id;
+    next();
+  } catch (error) {
+    renderProfileError(res, error);
+  }
+}
+
+function renderProfileError(res, error) {
+  console.error('Error loading public profile:', error.name);
+  res.status(500).render('error', { title: res.locals.t('errors.generic.title') });
+}
 
 function collaboratorOnlyMatch(username) {
   return {
@@ -101,7 +128,8 @@ router.get('/privacy', addI18n(['privacy']), (req, res) => {
 
 router.get(
   '/users/anonymous',
-  optionalAuth,
+  optionalViewer,
+  setNavigationViewer,
   addI18n(['anonymousUser']),
   stripLegacyLang({ canonicalPath: '/users/anonymous' }),
   async (req, res) => {
@@ -120,78 +148,27 @@ router.get(
 // View user profile (public)
 router.get(
   '/users/:username',
-  optionalAuth,
+  optionalViewer,
+  setNavigationViewer,
   addI18n(['profile', 'quests']),
-  stripLegacyLang({ canonicalPath: (req) => `/users/${req.params.username}` }),
+  stripLegacyLang({ canonicalPath: req => `/users/${encodeURIComponent(req.params.username)}` }),
+  loadPublicSubject,
   async (req, res) => {
     try {
       const { t } = res.locals;
       const uiLang = getUiLang(res);
-
-      const profileUsername = req.params.username;
-
-      const profileUser = await findUserByUsername(profileUsername);
-      if (!profileUser) {
-        return res.status(404).render('error', { title: 'User not found', message: 'User not found' });
-      }
-
-      const isOwnProfile = !!(req.user && req.user.username === profileUsername);
-      const publicOnly = !isOwnProfile;
-
-      const [recentActivity, questAchievements] = await Promise.all([
-        getRecentActivityByUser(profileUsername, {
-          days: 7,
-          limit: 10,
-          publicOnly
-        }),
-        getUserQuestContributions({ userId: profileUser._id, uiLang })
-      ]);
-
-      const starredRoomsPreview = await Promise.all(
-        (profileUser.starredRooms || []).slice(0, 3).map(async (roomId) => {
-          const metadata = await getRoomMetadata(roomId, uiLang);
-          return {
-            id: roomId,
-            name: metadata?.displayName || metadata?.name || t('profile.starredRooms.unnamedRoom')
-          };
-        })
-      );
-
-      const totalBlocksQuery = publicOnly
-        ? publiclyVisibleBlockMatch({ creator: profileUsername })
-        : { creator: profileUsername };
-      const totalCollaborationsQuery = publicOnly
-        ? publiclyVisibleBlockMatch(collaboratorOnlyMatch(profileUsername))
-        : collaboratorOnlyMatch(profileUsername);
-
-      const totalBlocks = await Block.countDocuments(totalBlocksQuery);
-      const totalCollaborations = await Block.countDocuments(totalCollaborationsQuery);
-
-      const daysActiveAgg = await Block.aggregate([
-        {
-          $match: publicOnly
-            ? publiclyVisibleBlockMatch({ $or: [{ creator: profileUsername }, { collaborators: profileUsername }] })
-            : { $or: [{ creator: profileUsername }, { collaborators: profileUsername }] }
-        },
-        { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } } } },
-        { $count: "activeDays" }
-      ]);
-      const daysActive = daysActiveAgg[0]?.activeDays || 0;
+      const { id, username, bio, profilePic } = req.profileSubject;
+      const questAchievements = await getPublicQuestAchievements({ userId: id, uiLang });
 
       res.render('profile', {
-        title: t('profile.meta.titleUser', { username: profileUsername }),
-        description: t('profile.meta.descriptionUser', { username: profileUsername }),
+        title: t('profile.meta.titleUser', { username }),
+        description: t('profile.meta.descriptionUser', { username }),
         uiLang,
-        profileUser,
-        recentActivity,
-        starredRooms: starredRoomsPreview,
-        userStats: { totalBlocks, totalCollaborations, daysActive },
-        questAchievements,
-        isOwnProfile
+        profileUser: { username, bio, profilePic },
+        questAchievements
       });
     } catch (error) {
-      console.error('Error loading profile:', error.message);
-      res.status(500).render('error', { message: 'Error loading user profile' });
+      renderProfileError(res, error);
     }
   }
 );
@@ -380,140 +357,80 @@ router.get(
 );
 
 
-// GET /dashboard/blocks?page=&sort=&dir=
+const ARCHIVE_LIMIT = 20;
+
+function archiveOptions(query) {
+  const page = typeof query.page === 'string' && /^\d+$/.test(query.page) ? Number(query.page) : 1;
+  return {
+    currentPage: page > 0 && Number.isSafeInteger(page * ARCHIVE_LIMIT) ? page : 1,
+    sortKey: ['title', 'createdAt', 'voteCount'].includes(query.sort) ? query.sort : 'createdAt',
+    dir: query.dir === 'asc' ? 'asc' : 'desc'
+  };
+}
+
+// Scope comes from the route, never the viewer's identity or a query parameter.
+function blockList({ dashboardList }) {
+  const publicOnly = !dashboardList;
+  return async (req, res) => {
+    try {
+      const { t } = res.locals;
+      const { username } = dashboardList ? req.user : req.profileSubject;
+      const { currentPage, sortKey, dir } = archiveOptions(req.query);
+      const preferredContentLang = getPreferredContentLang(res);
+      const blocks = await findByUserWithLangPref({
+        username,
+        preferredLang: preferredContentLang,
+        sortBy: sortKey,
+        sortDir: dir === 'asc' ? 1 : -1,
+        skip: (currentPage - 1) * ARCHIVE_LIMIT,
+        limit: ARCHIVE_LIMIT,
+        publicOnly
+      });
+
+      const [{ total = 0 } = {}] = await Block.aggregate([
+        { $match: userBlocksMatch(username, { publicOnly }) },
+        { $group: { _id: '$groupId' } },
+        { $count: 'total' }
+      ]);
+
+      res.render('users/blocks', {
+        title: dashboardList ? t('userBlocks.meta.title') : t('userBlocks.titleUser', { username }),
+        description: dashboardList ? t('userBlocks.meta.description') : t('profile.meta.descriptionUser', { username }),
+        username,
+        blocks: blocks.map(({ _id, roomId, lang, title, createdAt, voteCount }) => ({
+          _id, roomId, lang, title, createdAt, voteCount
+        })),
+        currentPage,
+        totalPages: Math.max(1, Math.ceil(total / ARCHIVE_LIMIT)),
+        sortKey,
+        dir,
+        dashboardList,
+        uiLang: getUiLang(res),
+        preferredContentLang
+      });
+    } catch (error) {
+      renderProfileError(res, error);
+    }
+  };
+}
+
 router.get(
   '/dashboard/blocks',
   isAuthenticated,
+  setNavigationViewer,
   addI18n(['userBlocks', 'archive']),
   stripLegacyLang({ canonicalPath: '/dashboard/blocks' }),
-  async (req, res) => {
-    try {
-      const { t } = res.locals;
-
-      const uiLang = getUiLang(res);
-      const preferredContentLang = getPreferredContentLang(res);
-
-      const username = req.user.username;
-
-      const page = +req.query.page || 1;
-      const limit = 20;
-
-      const sortKey = ['title', 'createdAt', 'voteCount'].includes(req.query.sort)
-        ? req.query.sort
-        : 'createdAt';
-
-      const dirStr = req.query.dir === 'asc' ? 'asc' : 'desc';
-      const sortDir = dirStr === 'asc' ? 1 : -1;
-
-      const blocks = await findByUserWithLangPref({
-        username,
-        preferredLang: preferredContentLang,
-        sortBy: sortKey,
-        sortDir,
-        skip: (page - 1) * limit,
-        limit,
-        publicOnly: false
-      });
-
-      const [{ total = 0 } = {}] = await Block.aggregate([
-        { $match: { $or: [{ creator: username }, { collaborators: username }] } },
-        { $group: { _id: "$groupId" } },
-        { $count: "total" }
-      ]);
-
-      const totalPages = Math.max(1, Math.ceil(total / limit));
-
-      res.render('users/blocks', {
-        title: t('userBlocks.meta.title'),
-        description: t('userBlocks.meta.description'),
-        username,
-        blocks,
-        currentPage: page,
-        totalPages,
-        sortKey,
-        dir: dirStr,
-        isOwnProfile: true,
-        uiLang,
-        preferredContentLang,
-      });
-    } catch (err) {
-      console.error('Error fetching user blocks:', err);
-      res.status(500).render('error', { message: 'Error fetching user blocks' });
-    }
-  }
+  blockList({ dashboardList: true })
 );
 
-// GET /users/:username/blocks?page=&sort=&dir=
 router.get(
   '/users/:username/blocks',
-  optionalAuth,
-  addI18n(['userBlocks', 'archive']),
-  stripLegacyLang({ canonicalPath: (req) => `/users/${req.params.username}/blocks` }),
-  async (req, res) => {
-    try {
-      const { t } = res.locals;
-      const uiLang = getUiLang(res);
-      const preferredContentLang = getPreferredContentLang(res);
-
-      const username = req.params.username;
-
-      const userExists = await findUserByUsername(username);
-      if (!userExists) {
-        return res.status(404).render('error', { title: 'User not found', message: 'User not found' });
-      }
-
-      const page = +req.query.page || 1;
-      const limit = 20;
-
-      const sortKey = ['title', 'createdAt', 'voteCount'].includes(req.query.sort)
-        ? req.query.sort
-        : 'createdAt';
-
-      const dirStr = req.query.dir === 'asc' ? 'asc' : 'desc';
-      const sortDir = dirStr === 'asc' ? 1 : -1;
-      const isOwnProfile = !!(req.user && req.user.username === username);
-
-      const blocks = await findByUserWithLangPref({
-        username,
-        preferredLang: preferredContentLang,
-        sortBy: sortKey,
-        sortDir,
-        skip: (page - 1) * limit,
-        limit,
-        publicOnly: !isOwnProfile
-      });
-      const userBlocksMatch = isOwnProfile
-        ? { $or: [{ creator: username }, { collaborators: username }] }
-        : publiclyVisibleBlockMatch({ $or: [{ creator: username }, { collaborators: username }] });
-
-      const [{ total = 0 } = {}] = await Block.aggregate([
-        { $match: userBlocksMatch },
-        { $group: { _id: "$groupId" } },
-        { $count: "total" }
-      ]);
-
-      const totalPages = Math.max(1, Math.ceil(total / limit));
-
-      res.render('users/blocks', {
-        title: isOwnProfile
-          ? t('userBlocks.meta.title')
-          : t('userBlocks.titleUser', { username }),
-        description: t('userBlocks.meta.description'),
-        username,
-        blocks,
-        currentPage: page,
-        totalPages,
-        sortKey,
-        dir: dirStr,
-        isOwnProfile,
-        uiLang,
-        preferredContentLang,
-      });
-    } catch (err) {
-      console.error('Error fetching user blocks:', err);
-      res.status(500).render('error', { message: 'Error fetching user blocks' });
-    }
-  }
+  optionalViewer,
+  setNavigationViewer,
+  addI18n(['userBlocks', 'archive', 'profile']),
+  stripLegacyLang({ canonicalPath: req => `/users/${encodeURIComponent(req.params.username)}/blocks` }),
+  loadPublicSubject,
+  blockList({ dashboardList: false })
 );
 
 export default router;

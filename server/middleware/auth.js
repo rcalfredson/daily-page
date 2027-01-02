@@ -17,9 +17,9 @@ export async function isAuthenticated(req, res, next) {
   }
 }
 
-// Middleware to prevent caching of auth endpoints
+// Preserve other cache dimensions (in particular Origin from CORS).
 export function noCache(req, res, next) {
-  res.set('Cache-Control', 'no-store');
-  res.set('Vary', 'Cookie');
+  res.set('Cache-Control', 'private, no-store');
+  res.vary('Cookie');
   next();
 }

@@ -2,35 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "הפרופיל של {username}",
-      "descriptionUser": "הצג את הפעילות האחרונה של {username}, החדרים המסומנים בכוכב והנתונים הסטטיסטיים."
+      "descriptionUser": "הפרופיל הציבורי והפוסטים של {username}."
     },
     "profile": {
       "profilePicAlt": "תמונת פרופיל",
       "noBio": "(אין ביוגרפיה זמינה.)"
     },
-    "activity": {
-      "title": "פעילות אחרונה",
-      "updatedOn": "עודכן ב-{date}",
-      "none": "אין פעילות אחרונה.",
-      "viewAllBlocks": "הצג את כל הפוסטים"
-    },
-    "starredRooms": {
-      "title": "חדרים עם כוכבים",
-      "none": "עדיין אין חדרים מסומנים בכוכב.",
-      "unnamedRoom": "חדר ללא שם"
-    },
+    "viewPosts": "לצפייה בפוסטים ציבוריים",
+    "managePosts": "ניהול הפוסטים שלי",
     "quests": {
       "title": "הישגים במשימות",
       "contributions": "{count} מתוך {target} תרומות",
       "nextTier": "{tier} ב-{count} תרומות",
       "highestTier": "דרגת המדליה הגבוהה ביותר שהושגה",
       "none": "עדיין לא הושגו תגי משימות."
-    },
-    "stats": {
-      "title": "סטטיסטיקות משתמשים",
-      "totalBlocks": "סך כל הפוסטים שנוצרו",
-      "collaborations": "שיתופי פעולה",
-      "daysActive": "ימים פעילים"
     }
   }
 }

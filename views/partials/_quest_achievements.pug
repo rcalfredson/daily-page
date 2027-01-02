@@ -1,5 +1,8 @@
 .quest-achievements.dashboard-card
-  h3= t('profile.quests.title')
+  if profileUser
+    h2= t('profile.quests.title')
+  else
+    h3= t('profile.quests.title')
   if questAchievements.length
     ul.quest-achievement-grid
       each achievement in questAchievements
@@ -8,11 +11,12 @@
           .quest-achievement-card__copy
             a(href=uiPath(`/quests/${achievement.quest.slug}`))= achievement.quest.displayName
             strong= t(`quests.medals.${achievement.medalTier}`)
-            span= t('profile.quests.contributions', { count: achievement.contributionCount, target: achievement.targetCount })
-            if achievement.nextTier
-              - const nextTierLabel = t(`quests.medals.${achievement.nextTier}`)
-              small= t('profile.quests.nextTier', { tier: nextTierLabel, count: achievement.nextTierContributionCount })
-            else
-              small= t('profile.quests.highestTier')
+            unless profileUser
+              span= t('profile.quests.contributions', { count: achievement.contributionCount, target: achievement.targetCount })
+              if achievement.nextTier
+                - const nextTierLabel = t(`quests.medals.${achievement.nextTier}`)
+                small= t('profile.quests.nextTier', { tier: nextTierLabel, count: achievement.nextTierContributionCount })
+              else
+                small= t('profile.quests.highestTier')
   else
     p= t('profile.quests.none')

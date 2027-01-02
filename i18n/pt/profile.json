@@ -2,35 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "Perfil de {username}",
-      "descriptionUser": "Veja a atividade recente, salas favoritas e estatísticas de {username}."
+      "descriptionUser": "Veja o perfil público e as publicações de {username}."
     },
     "profile": {
       "profilePicAlt": "Foto do perfil",
       "noBio": "(Nenhuma biografia disponível.)"
     },
-    "activity": {
-      "title": "Atividade Recente",
-      "updatedOn": "Atualizado em {date}",
-      "none": "Nenhuma atividade recente.",
-      "viewAllBlocks": "Ver todos os posts"
-    },
-    "starredRooms": {
-      "title": "Salas Favoritas",
-      "none": "Ainda não há salas favoritadas.",
-      "unnamedRoom": "Sala sem Nome"
-    },
+    "viewPosts": "Ver publicações públicas",
+    "managePosts": "Gerenciar minhas publicações",
     "quests": {
       "title": "Conquistas de missões",
       "contributions": "{count} de {target} contribuições",
       "nextTier": "{tier} com {count} contribuições",
       "highestTier": "Nível de medalha mais alto alcançado",
       "none": "Ainda não ganhou emblemas de missões."
-    },
-    "stats": {
-      "title": "Estatísticas do Usuário",
-      "totalBlocks": "Total de posts criados",
-      "collaborations": "Colaborações",
-      "daysActive": "Dias Ativos"
     }
   }
 }

@@ -2,35 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "{username} की प्रोफ़ाइल",
-      "descriptionUser": "{username} की हाल की गतिविधि, तारांकित कमरे और आँकड़े देखें।"
+      "descriptionUser": "{username} की सार्वजनिक प्रोफ़ाइल और पोस्ट देखें।"
     },
     "profile": {
       "profilePicAlt": "प्रोफ़ाइल फोटो",
       "noBio": "(कोई जीवनी उपलब्ध नहीं है।)"
     },
-    "activity": {
-      "title": "हाल की गतिविधि",
-      "updatedOn": "{date} पर अपडेट किया गया",
-      "none": "कोई हालिया गतिविधि नहीं।",
-      "viewAllBlocks": "सभी पोस्ट देखें"
-    },
-    "starredRooms": {
-      "title": "तारांकित कमरे",
-      "none": "अभी तक कोई तारांकित कमरा नहीं है.",
-      "unnamedRoom": "अनाम कमरा"
-    },
+    "viewPosts": "सार्वजनिक पोस्ट देखें",
+    "managePosts": "मेरी पोस्ट प्रबंधित करें",
     "quests": {
       "title": "अभियान उपलब्धियाँ",
       "contributions": "{target} में से {count} योगदान",
       "nextTier": "{count} योगदान पर {tier}",
       "highestTier": "प्राप्त सर्वोच्च पदक स्तर",
       "none": "अभी तक कोई अभियान बैज प्राप्त नहीं हुआ।"
-    },
-    "stats": {
-      "title": "उपयोगकर्ता आँकड़े",
-      "totalBlocks": "कुल निर्मित पोस्ट",
-      "collaborations": "सहयोग",
-      "daysActive": "सक्रिय दिन"
     }
   }
 }

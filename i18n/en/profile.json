@@ -2,35 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "{username}'s Profile",
-      "descriptionUser": "View {username}'s recent activity, starred rooms, and stats."
+      "descriptionUser": "View the public profile and posts of {username}."
     },
     "profile": {
       "profilePicAlt": "Profile picture",
       "noBio": "(No bio available.)"
     },
-    "activity": {
-      "title": "Recent Activity",
-      "updatedOn": "Updated on {date}",
-      "none": "No recent activity.",
-      "viewAllBlocks": "View All Posts"
-    },
-    "starredRooms": {
-      "title": "Starred Rooms",
-      "none": "No starred rooms yet.",
-      "unnamedRoom": "Unnamed Room"
-    },
+    "viewPosts": "View public posts",
+    "managePosts": "Manage my posts",
     "quests": {
       "title": "Quest Achievements",
       "contributions": "{count} of {target} contributions",
       "nextTier": "{tier} at {count} contributions",
       "highestTier": "Highest medal tier earned",
       "none": "No quest badges earned yet."
-    },
-    "stats": {
-      "title": "User Stats",
-      "totalBlocks": "Total Posts Created",
-      "collaborations": "Collaborations",
-      "daysActive": "Days Active"
     }
   }
 }

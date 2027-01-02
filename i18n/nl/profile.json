@@ -2,35 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "Het profiel van {username}",
-      "descriptionUser": "Bekijk de recente activiteit, kamers met ster en statistieken van {username}."
+      "descriptionUser": "Bekijk het openbare profiel en de berichten van {username}."
     },
     "profile": {
       "profilePicAlt": "Profielfoto",
       "noBio": "(Geen bio beschikbaar.)"
     },
-    "activity": {
-      "title": "Recente activiteit",
-      "updatedOn": "Bijgewerkt op {date}",
-      "none": "Geen recente activiteit.",
-      "viewAllBlocks": "Bekijk alle berichten"
-    },
-    "starredRooms": {
-      "title": "Kamers met ster",
-      "none": "Er zijn nog geen kamers met ster.",
-      "unnamedRoom": "Naamloze kamer"
-    },
+    "viewPosts": "Openbare berichten bekijken",
+    "managePosts": "Mijn berichten beheren",
     "quests": {
       "title": "Missieprestaties",
       "contributions": "{count} van {target} bijdragen",
       "nextTier": "{tier} bij {count} bijdragen",
       "highestTier": "Hoogste behaalde medailleniveau",
       "none": "Nog geen missiebadges verdiend."
-    },
-    "stats": {
-      "title": "Gebruikersstatistieken",
-      "totalBlocks": "Totaal aantal berichten gemaakt",
-      "collaborations": "Samenwerkingen",
-      "daysActive": "Dagen actief"
     }
   }
 }

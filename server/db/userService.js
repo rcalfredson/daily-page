@@ -1,5 +1,26 @@
 import User from './models/User.js';
 
+// User accepts extra fields. Limit both the database read and the returned object.
+async function readPublicUser(match) {
+  const user = await User.findOne(match).select('_id username profilePic bio').lean();
+  if (!user || typeof user.username !== 'string' || !user.username) return null;
+  return {
+    id: String(user._id),
+    username: user.username,
+    profilePic: typeof user.profilePic === 'string' && user.profilePic || '/assets/img/default-pic.png',
+    bio: typeof user.bio === 'string' ? user.bio : ''
+  };
+}
+
+export function findPublicUserByUsername(username) {
+  return readPublicUser({ username });
+}
+
+export function findPublicUserById(userId) {
+  if (!/^[a-f\d]{24}$/i.test(userId)) return null;
+  return readPublicUser({ _id: userId });
+}
+
 export async function createUser(userData) {
   // Option 1: build a new instance and save
   const user = new User(userData);
