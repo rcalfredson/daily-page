@@ -9,35 +9,38 @@ block nav
 
 block content
   - const encodedUser = encodeURIComponent(username || '')
-  - const baseUrl = isOwnProfile ? uiPath('/dashboard/blocks') : uiPath(`/users/${encodedUser}/blocks`)
+  - const baseUrl = dashboardList ? uiPath('/dashboard/blocks') : uiPath(`/users/${encodedUser}/blocks`)
 
-  h1
-    if isOwnProfile
+  h1.user-posts-heading
+    if dashboardList
       a.room-link(href=uiPath('/dashboard'))= t('userBlocks.header.dashboardLink')
       |  — #{t('userBlocks.header.allBlocks')}
     else
       a.room-link(href=uiPath(`/users/${encodedUser}`))= t('userBlocks.header.profileLink', { username })
       |  — #{t('userBlocks.header.allBlocks')}
 
-  .room-index-container
+  main.room-index-container.user-posts
+    if !dashboardList && isOwnProfile
+      p
+        a.room-link(href=uiPath('/dashboard/blocks'))= t('profile.managePosts')
+
     form.sort-bar(method='get' action=baseUrl)
       input(type='hidden' name='page' value='1')
-      | #{t('archive.index.sort.label')} 
-      select(name='sort')
+      span#sort-label= t('archive.index.sort.label')
+      select(name='sort' aria-labelledby='sort-label')
         option(value='createdAt' selected=sortKey=='createdAt')= t('archive.index.sort.options.date')
         option(value='title' selected=sortKey=='title')= t('archive.index.sort.options.title')
         option(value='voteCount' selected=sortKey=='voteCount')= t('archive.index.sort.options.votes')
-      |  
-      select(name='dir')
-        option(value='desc' selected=dir=='desc') ↓
-        option(value='asc'  selected=dir=='asc') ↑
+      select(name='dir' aria-label=t('archive.index.sort.order'))
+        option(value='desc' selected=dir=='desc' aria-label=t('archive.index.sort.desc')) ↓
+        option(value='asc'  selected=dir=='asc' aria-label=t('archive.index.sort.asc')) ↑
       button(type='submit')= t('archive.index.sort.submit')
 
     if blocks.length
       ul.block-toc
         each b in blocks
           li(lang=(b.lang || 'en'))
-            a(href=`/rooms/${b.roomId}/blocks/${b._id}` lang=(b.lang || 'en'))= b.title
+            a(href=`/rooms/${b.roomId}/blocks/${b._id}` dir='auto' lang=(b.lang || 'en'))= b.title
             span.meta(lang=(uiLang || 'en'))
               | (#{b.voteCount} ★ •
               = ' '
@@ -55,5 +58,5 @@ block content
       currentPage,
       totalPages,
       `${baseUrl}?sort=${sortKey}&dir=${dir}`,
-      { prev: t('userBlocks.pagination.prev'), next: t('userBlocks.pagination.next') }
+      { prev: t('userBlocks.pagination.prev'), next: t('userBlocks.pagination.next'), compact: true }
     )

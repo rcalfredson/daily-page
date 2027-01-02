@@ -518,3 +518,41 @@ html[data-theme="dark"] .btn.stats-btn:hover {
   color: var(--highlight-hover);
   text-underline-offset: 0.2em;
 }
+
+.public-profile {
+  overflow-wrap: anywhere;
+}
+
+.public-profile .profile-section h1 {
+  padding: 0;
+  font-size: 1.4rem;
+  color: var(--text-color);
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem 1rem;
+  margin-block-start: 1rem;
+}
+
+.profile-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--highlight-hover);
+}
+
+.profile-actions a:first-child {
+  padding-inline: 1rem;
+  border-radius: .5rem;
+  color: var(--highlight-contrast);
+  background: var(--highlight-hover);
+  text-decoration: none;
+}
+
+.profile-actions a:hover { text-decoration: underline; }
+.public-profile a:focus-visible { outline: 3px solid var(--highlight-hover); outline-offset: 3px; }
+.public-profile .quest-achievement-card__copy a { color: var(--highlight-hover); }

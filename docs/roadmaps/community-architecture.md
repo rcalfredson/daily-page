@@ -1,8 +1,8 @@
 # Daily Page — Community Architecture & Product Development Roadmap
 
-**Version** 1.4 · Updated December 31, 2026
+**Version** 1.5 · Updated January 1, 2027
 
-M0 through [M1E, Room Taxonomy and Editorial Refresh](community-m1e-rooms.md), are merged and deployed. M1F is the final foundational refinement before M2. Its implementation is in review.
+M0 through M1F are deployed in production. The M2 visual direction, product decisions and five-slice sequence are approved. [M2A, Public Contract and Viewer Isolation](community-m2a-public-contract.md), is in review. Each later slice requires separate authorization.
 
 **Scope:** The writing platform, community experience, and interfaces connecting them to the Activity Forest; subscription-aware architecture and a provisional commercial launch.
 
@@ -227,21 +227,13 @@ Prior project context suggests Node/Express, Mongoose, MarkdownIt, EasyMDE, Math
 
 ### 5.4 Public member profile
 
-**Current observation:** Public profile and private dashboard are architecturally distinct but visually similar. Public writing is not showcased prominently; visitors must navigate via an inconspicuous all-posts link. Empty activity/collaboration sections can diminish even a prolific profile.
+**Approved M2 direction**. A shareable editorial portfolio should make an established author, a creative writer and someone with only a handle equally welcome. Give personal identity and writing priority. Keep empty modules off the public page and offer guidance privately.
 
-**Agreed direction (A):** Turn the profile into a shareable intellectual and creative portfolio, not merely a record of account activity.
-
-**Recommended scope (R):**
-
-- Distinguish display name from stable unique handle; preserve existing usernames and public links. Display name, headline, about text, avatar, optional banner, interests, languages, and external links.
-- Private edit form with preview; allow member-controlled featured writing (a small number of chosen public posts).
-- First-class published-writing list with filters/pagination, readable cards and room associations. Do not hide writing behind activity statistics.
-- Public contributions, selected quests and achievements; intentional visibility for public activity, follower counts, and other statistics.
-- Follow/unfollow actions for other members; clear owner edit actions; no self-follow.
-- Optional project showcase with external links, eventually persistent project records.
-- Conditionally omit empty public modules; present helpful private prompts to add meaningful content.
-- Explicitly separate private starred/quick-access rooms from publicly declared interests. Do not retroactively broaden visibility of legacy preferences.
-- Later: optional creative history visualization; visit a member's forest or showcase their build, when permissions and game architecture support it.
+- Preserve the exact handle and existing links. Offer a display name, headline, bio, avatar, optional cover artwork, declared room interests, languages and safe external links.
+- Provide a private editor and a visitor preview. Keep the same public content for owners and visitors. Show owner controls separately.
+- Lead with eligible published writing, with filters, pagination, room context, role attribution and up to three featured pieces. Keep the existing public archive reachable.
+- Keep earned recognition for public quests. Keep private activity, progress, stars, streaks and account data off the public profile and public user API.
+- Leave following to M5, persistent projects to later review and Forest connections to M10.
 
 **Acceptance criteria:**
 
@@ -630,15 +622,25 @@ Shipped. The directory has 51 active rooms across ten topics in 25 languages. M1
 
 ### M1F — Room experience and discovery (P0)
 
-In review on `feat/community-m1f-room-experience`. This closes Milestone 1. The directory shares Create’s localized search and presents open topics, direct links, up to three active starred shortcuts and a short list of rooms with recent public writing. Each room leads with its icon, description and available actions. Ranked posts and visible work in progress retain their selection rules. Search stays in reach, with the index, calendar and Best of under Browse.
+Successfully deployed in production. This closes Milestone 1. The directory shares Create’s localized search and presents open topics, direct links, up to three active starred shortcuts and a short list of rooms with recent public writing. Each room leads with its icon, description and available actions. Ranked posts and visible work in progress retain their selection rules. Search stays in reach, with the index, calendar and Best of under Browse.
 
-**Ship criteria** include keyboard and mobile access, light and dark themes, all 25 languages, isolated member shortcuts, preserved search indexing and historical URLs, and a read-only dated-writing lookup. All 51 active rooms have individual illustrations and writing invitations. Empty rooms show both together. Populated rooms use the illustration in the header and keep the invitation behind an optional control. On narrow screens the star sits beside the breadcrumb. Archived rooms retain their notice, historical reading, valid active suggestion and removal of existing stars. No taxonomy migration or changes to publication, quests or Forest. After review and deployment, proceed to member identity and profiles.
+**Ship criteria** include keyboard and mobile access, light and dark themes, all 25 languages, isolated member shortcuts, preserved search indexing and historical URLs, and a read-only dated-writing lookup. All 51 active rooms have individual illustrations and writing invitations. Empty rooms show both together. Populated rooms use the illustration in the header and keep the invitation behind an optional control. On narrow screens the star sits beside the breadcrumb. Archived rooms retain their notice, historical reading, valid active suggestion and removal of existing stars. No taxonomy migration or changes to publication, quests or Forest.
 
 ### M2 — Public identity and profile (P0/P1, M)
 
-**PR slices:** (1) reusable byline/avatar and public profile shell; (2) optional display name/headline/about/interests/languages/links with validation and safe defaults; (3) public writing browse and featured posts; (4) profile preview and privacy-aware empty states/settings separation.
+**Approved sequence**. Review and authorize implementation and release separately for each slice.
 
-**Ship criteria:** Profiles communicate identity and surface real writing; current handles/URLs remain valid; legacy profiles look good; private data does not leak. No follow graph or persistent project model required to ship.
+1. [M2A — Public Contract and Viewer Isolation](community-m2a-public-contract.md) is in review. Narrow public reads, isolate viewer navigation and owner actions, and keep the complete list on the private dashboard. Retain existing presentation, public posts link and earned recognition.
+2. M2B — Public Profile and Writing. Introduce the editorial layout, sparse states, shared avatar, byline and summary, paginated writing and a saved visitor preview.
+3. M2C — Identity Editing. Add optional fields and bundled cover choices, private editing, validation and unsaved preview. Preserve existing handles, photos and bios.
+4. M2D — Featured Writing. Add selection, ordering, preview and removal of up to three eligible pieces.
+5. M2E — Avatar Lifecycle. Harden photo replacement, removal, recovery and deletion. Review parser and decoder limits earlier as an independent security fix.
+
+**Approved portfolio policy**. Showcase locked, publicly discoverable authored and collaborative writing, including locked unlisted work under the existing visibility rules. Keep visible work in progress in the public archive. Preserve direct access and editing rights. Verify author IDs with exact legacy creator fallback only where the ID is absent. Credit the member’s actual role and identify the original author where available. Resolve language within eligible editions and count each family once. Anchor each feature to a distinct concrete post, one per family. Recheck attribution, lock, availability and visibility on save and every read. Silently omit disqualified selections from public views, without substituting a sibling or exposing stale metadata.
+
+**Ship criteria** include working legacy URLs and sparse accounts, visitor parity, safe rendering, keyboard access, responsive layouts, both themes and all 25 languages. No following or persistent project model is required.
+
+**Provisional M2F — Illustrated Avatar Studio**. Subject to a separate design and implementation review. Offer an optional alternative alongside uploaded photos. The warm, geometric, slightly vintage storybook portrait of Lina Moss is the aesthetic reference. The subsequent illustration demonstrates customization only. Explore original, deterministic layered SVG artwork or equivalent composition with hairstyles, hair colors, skin tones, face shapes, eyes, noses, glasses, facial hair, clothing, accessories and backgrounds. No runtime generative AI. Keep avatar presentation independent of the authoring method. No studio infrastructure is planned in M2A–E.
 
 ### M3 — Unified composer + editorial reading foundation (P0, L)
 
@@ -712,14 +714,14 @@ Candidate incremental PR slices (R):
 
 **Excluded by default:** second paid tier, speculative game benefits, new advertising, marketplace commissions, paid currency and unrelated payment infrastructure.
 
-## 9. Unresolved decision register
+## 9. Decision register
 
 Do not silently settle these decisions while implementing a neighboring feature. Codex should surface a concrete recommendation plus alternatives, current-code implications, compatibility, and tests for decisions relevant to the active milestone.
 
-| ID | Decision | Proposed default / question | When |
+| ID | Decision | Approved direction or open question | When |
 |---|---|---|---|
-| D01 | Public handle vs display name | Preserve stable existing handles/URLs; optional display name. Handle rename policy undecided. | M2 |
-| D02 | Profile visibility and interests | Explicit public declarations distinct from private stars; choose visibility of language, activity, counts, followers. Preserve or deliberately narrow existing exposure with migration review. | M2/M5 |
+| D01 | Public handle vs display name | Approved. Preserve stable existing handles and URLs. Display names are optional and confer no ownership. | M2 |
+| D02 | Profile visibility | Approved. Remove stars, streaks, account creation date, recent edits and private activity statistics from public profiles and user responses. Keep earned public quest recognition. Follower visibility remains open under D09. | M2/M5 |
 | D03 | Room requirement | Begin writing anywhere; determine if one or multiple rooms are required at publication and how to handle unassigned drafts. | M1/M3 |
 | D04 | Existing locking/time-based lifecycle | Preserve initially; decide whether time-limited collaboration becomes optional format and whether published entries may be revised. | M3 |
 | D05 | Draft visibility and collaboration | Explicit separation of read/edit access/state; private by default for genuinely new personal drafts if compatible; define collaborative public drafts. | M3 |
@@ -736,7 +738,7 @@ Do not silently settle these decisions while implementing a neighboring feature.
 | D16 | Progress/karma | Checklist initially; optional achievements; points/reputation/levels and seasonal/secret challenges uncommitted. | M9 |
 | D17 | Persistent projects | Standalone project vs post link, ownership/collaboration, portfolio visibility; require need before adding new model. | M8/M9 |
 | D18 | External links and media | Upload limits, accepted formats, remote URL fetching/preview security, storage retention, image accessibility and copyright/reporting processes. | M3/M8 |
-| D19 | Internationalized taxonomy | M1E localizes room topics and picker aliases. Decide separately whether interests map to rooms or tags. | M2/M6 |
+| D19 | Internationalized interests | Approved. Members can explicitly declare up to five active rooms independently of private stars. Use localized M1E room labels. No automatic inference or backfill. | M2/M6 |
 | D20 | Metrics and privacy | Minimal event taxonomy, retention, deduplication, disclosure and opt-outs; no unnecessary precise location or raw private content. | M0/M7 |
 | D21 | Forest connections | Determine identity/access mapping, location visibility, tree mapping, symbolic rewards and fallback behavior. | M10 |
 | D22 | Private messaging and advanced collaboration | Defer until community need and moderation/privacy/abuse readiness. | M9/M10 |
@@ -882,8 +884,14 @@ Track milestone status separately from design approval: `Not started`, `Audited`
 - [x] M1C — Meridian and Orchard visual identities (#583)
 - [x] M1D — Activity Forest release gating (#584)
 - [x] M1E — [Room taxonomy and editorial refresh](community-m1e-rooms.md) (deployed)
-- [ ] M1F — Room experience and discovery (final M1 refinement, implementation in review)
-- [ ] M2: Public identity and profiles
+- [x] M1F — Room experience and discovery (deployed)
+- [ ] M2 — Public identity and profiles (direction approved)
+  - [ ] M2A — Public contract and viewer isolation (in review)
+  - [ ] M2B — Public profile and writing
+  - [ ] M2C — Identity editing and unsaved preview
+  - [ ] M2D — Featured writing
+  - [ ] M2E — Avatar lifecycle
+- [ ] M2F — Illustrated Avatar Studio (provisional, outside the approved sequence)
 - [ ] M3A: Unified creation/editing workspace
 - [ ] M3B: Editorial article reading experience
 - [ ] M4: Contextual authentication and registration refresh

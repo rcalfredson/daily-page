@@ -2,29 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "Профиль {username}",
-      "descriptionUser": "Просмотрите недавнюю активность {username}, избранные комнаты и статистику."
+      "descriptionUser": "Открытый профиль и публикации пользователя {username}."
     },
     "profile": {
       "profilePicAlt": "Фото профиля",
       "noBio": "(Биография недоступна.)"
     },
-    "activity": {
-      "title": "Недавняя активность",
-      "updatedOn": "Обновлено {date}",
-      "none": "Недавней активности нет.",
-      "viewAllBlocks": "Показать все публикации"
-    },
-    "starredRooms": {
-      "title": "Избранные комнаты",
-      "none": "Пока нет избранных комнат.",
-      "unnamedRoom": "Комната без названия"
-    },
-    "quests": {"title": "Достижения в квестах", "contributions": "{count} из {target} вкладов", "nextTier": "{tier} за {count} вкладов", "highestTier": "Высший полученный уровень медали", "none": "Значки за квесты пока не получены."},
-    "stats": {
-      "title": "Статистика пользователя",
-      "totalBlocks": "Всего создано публикаций",
-      "collaborations": "Совместные работы",
-      "daysActive": "Активных дней"
+    "viewPosts": "Смотреть открытые публикации",
+    "managePosts": "Управлять моими публикациями",
+    "quests": {
+      "title": "Достижения в квестах",
+      "contributions": "{count} из {target} вкладов",
+      "nextTier": "{tier} за {count} вкладов",
+      "highestTier": "Высший полученный уровень медали",
+      "none": "Значки за квесты пока не получены."
     }
   }
 }

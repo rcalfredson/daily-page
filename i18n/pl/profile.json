@@ -2,29 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "Profil użytkownika {username}",
-      "descriptionUser": "Zobacz ostatnią aktywność, wyróżnione pokoje i statystyki użytkownika {username}."
+      "descriptionUser": "Zobacz publiczny profil i wpisy użytkownika {username}."
     },
     "profile": {
       "profilePicAlt": "Zdjęcie profilowe",
       "noBio": "(Brak biogramu.)"
     },
-    "activity": {
-      "title": "Ostatnia aktywność",
-      "updatedOn": "Zaktualizowano {date}",
-      "none": "Brak ostatniej aktywności.",
-      "viewAllBlocks": "Zobacz wszystkie posty"
-    },
-    "starredRooms": {
-      "title": "Wyróżnione pokoje",
-      "none": "Brak wyróżnionych pokoi.",
-      "unnamedRoom": "Pokój bez nazwy"
-    },
-    "quests": {"title": "Osiągnięcia w misjach", "contributions": "{count} z {target} wkładów", "nextTier": "{tier} przy {count} wkładach", "highestTier": "Najwyższy zdobyty poziom medalu", "none": "Nie zdobyto jeszcze odznak misji."},
-    "stats": {
-      "title": "Statystyki użytkownika",
-      "totalBlocks": "Łączna liczba utworzonych postów",
-      "collaborations": "Współprace",
-      "daysActive": "Aktywne dni"
+    "viewPosts": "Zobacz publiczne wpisy",
+    "managePosts": "Zarządzaj moimi wpisami",
+    "quests": {
+      "title": "Osiągnięcia w misjach",
+      "contributions": "{count} z {target} wkładów",
+      "nextTier": "{tier} przy {count} wkładach",
+      "highestTier": "Najwyższy zdobyty poziom medalu",
+      "none": "Nie zdobyto jeszcze odznak misji."
     }
   }
 }

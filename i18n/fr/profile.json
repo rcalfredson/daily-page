@@ -2,35 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "Profil de {username}",
-      "descriptionUser": "Voir l'activité récente, les salons favoris et les statistiques de {username}."
+      "descriptionUser": "Découvrez le profil public et les publications de {username}."
     },
     "profile": {
       "profilePicAlt": "Photo de profil",
       "noBio": "(Aucune bio disponible.)"
     },
-    "activity": {
-      "title": "Activité récente",
-      "updatedOn": "Mis à jour le {date}",
-      "none": "Aucune activité récente.",
-      "viewAllBlocks": "Voir toutes les publications"
-    },
-    "starredRooms": {
-      "title": "Salons favoris",
-      "none": "Aucun salon favori pour le moment.",
-      "unnamedRoom": "Salon sans nom"
-    },
+    "viewPosts": "Voir les publications publiques",
+    "managePosts": "Gérer mes publications",
     "quests": {
       "title": "Réussites de quête",
       "contributions": "{count} contributions sur {target}",
       "nextTier": "{tier} à partir de {count} contributions",
       "highestTier": "Plus haut niveau de médaille obtenu",
       "none": "Aucun badge de quête obtenu pour le moment."
-    },
-    "stats": {
-      "title": "Statistiques utilisateur",
-      "totalBlocks": "Total de publications créées",
-      "collaborations": "Collaborations",
-      "daysActive": "Jours actifs"
     }
   }
 }

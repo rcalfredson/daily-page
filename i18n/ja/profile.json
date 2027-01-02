@@ -2,35 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "{username} のプロフィール",
-      "descriptionUser": "{username} の最近のアクティビティ、スター付きルーム、統計を見る。"
+      "descriptionUser": "{username} の公開プロフィールと投稿をご覧ください。"
     },
     "profile": {
       "profilePicAlt": "プロフィール画像",
       "noBio": "（自己紹介はありません。）"
     },
-    "activity": {
-      "title": "最近のアクティビティ",
-      "updatedOn": "{date} に更新",
-      "none": "最近のアクティビティはありません。",
-      "viewAllBlocks": "すべての投稿を見る"
-    },
-    "starredRooms": {
-      "title": "スター付きルーム",
-      "none": "スター付きルームはまだありません。",
-      "unnamedRoom": "名前のないルーム"
-    },
+    "viewPosts": "公開投稿を見る",
+    "managePosts": "自分の投稿を管理",
     "quests": {
       "title": "クエスト実績",
       "contributions": "{target}件中{count}件の貢献",
       "nextTier": "{count}件の貢献で{tier}",
       "highestTier": "獲得した最高メダルランク",
       "none": "クエストバッジはまだありません。"
-    },
-    "stats": {
-      "title": "ユーザー統計",
-      "totalBlocks": "作成した投稿数",
-      "collaborations": "共同編集",
-      "daysActive": "活動日数"
     }
   }
 }

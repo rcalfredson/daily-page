@@ -39,6 +39,7 @@ import questsRoute from './server/routes/quests.js';
 import readingTrailsRoute from './server/routes/readingTrails.js';
 import devViewsRoute from './server/routes/devViews.js';
 import { privateForestResponse } from './server/middleware/forestAccess.js';
+import { noCache } from './server/middleware/auth.js';
 import forestRoute from './server/routes/forest.js';
 import forestWritingRoute from './server/routes/forestWriting.js';
 import discoveryRoute from './server/routes/discovery.js';
@@ -199,6 +200,7 @@ async function getSupportFundingViewModel() {
     app.use(uiPrefixAndLangContext);
     // Include language redirects and body-parser errors in the private cache boundary.
     app.use(['/forest', '/api/v1/forest'], privateForestResponse);
+    app.use(['/users', '/dashboard', '/api/v1/users'], noCache);
     app.use(uiLangFallbackNotice);
     app.use(normalizeHtmlUrl);
     app.use(validateSeoUrl);

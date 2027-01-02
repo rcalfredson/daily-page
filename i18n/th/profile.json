@@ -2,35 +2,20 @@
   "profile": {
     "meta": {
       "titleUser": "โพรไฟล์ {username}",
-      "descriptionUser": "ดูกิจกรรมล่าสุดของ {username} ห้องเก็บดาว และสถิติ"
+      "descriptionUser": "ดูโปรไฟล์สาธารณะและโพสต์ของ {username}"
     },
     "profile": {
       "profilePicAlt": "ภาพโพรไฟล์",
       "noBio": "(ไม่มีไบโอ)"
     },
-    "activity": {
-      "title": "กิจกรรมล่าสุด",
-      "updatedOn": "ปรับปรุงเมื่อ {date}",
-      "none": "ไม่มีกิจกรรมล่าสุด",
-      "viewAllBlocks": "ดูโพสต์ทั้งหมด"
-    },
-    "starredRooms": {
-      "title": "ห้อง อาบ น้ํา",
-      "none": "ไม่มีห้องเก็บดาว",
-      "unnamedRoom": "ไม่มีชื่อห้อง"
-    },
+    "viewPosts": "ดูโพสต์สาธารณะ",
+    "managePosts": "จัดการโพสต์ของฉัน",
     "quests": {
       "title": "ความสำเร็จจากภารกิจ",
       "contributions": "ผลงาน {count} จาก {target}",
       "nextTier": "{tier} เมื่อมีผลงาน {count} ชิ้น",
       "highestTier": "ระดับเหรียญสูงสุดที่ได้รับ",
       "none": "ยังไม่ได้รับตราภารกิจ"
-    },
-    "stats": {
-      "title": "ตําแหน่งผู้ใช้",
-      "totalBlocks": "สร้างโพสต์ทั้งหมดขึ้นมา",
-      "collaborations": "ความร่วมมือ",
-      "daysActive": "วันทํางาน"
     }
   }
 }

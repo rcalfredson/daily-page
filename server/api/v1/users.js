@@ -5,7 +5,7 @@ import crypto from 'crypto';
 import multer from 'multer';
 
 import {
-  createUser, findUserByEmail, findUserById, findUserByUsername, starRoom, unstarRoom, updateUserProfile,
+  createUser, findUserByEmail, findPublicUserById, findUserByUsername, starRoom, unstarRoom, updateUserProfile,
   updateUserStreak
 } from '../../db/userService.js';
 import User from '../../db/models/User.js';
@@ -29,18 +29,6 @@ function mustMatchLoggedInUser(req, res, next) {
     return res.status(403).json({ error: 'You are not authorized to update this user.' });
   }
   next();
-}
-
-function toPublicUser(user) {
-  return {
-    id: user._id || user.id,
-    username: user.username,
-    profilePic: user.profilePic,
-    bio: user.bio,
-    streakLength: user.streakLength,
-    starredRooms: user.starredRooms || [],
-    createdAt: user.createdAt,
-  };
 }
 
 const useUserAPI = (app) => {
@@ -155,14 +143,14 @@ const useUserAPI = (app) => {
     const { userId } = req.params;
 
     try {
-      const user = await findUserById(userId);
+      const user = await findPublicUserById(userId);
       if (!user) {
         return res.status(404).json({ error: 'User not found' });
       }
 
-      res.status(200).json(toPublicUser(user));
+      res.status(200).json(user);
     } catch (error) {
-      console.error(`Error fetching user with ID: ${userId}`, error.message);
+      console.error('Error fetching public user:', error.name);
       res.status(500).json({ error: 'Failed to fetch user' });
     }
   });
