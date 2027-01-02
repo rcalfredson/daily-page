@@ -1,0 +1,34 @@
+.member-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--portrait);
+  height: var(--portrait);
+  border-radius: 50%;
+  overflow: hidden;
+  font: 400 calc(var(--portrait) * .39)/1 var(--font-ui-regular);
+  background: color-mix(in srgb, var(--highlight-hover) 7%, var(--primary-bg));
+  color: var(--highlight-hover);
+}
+.member-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--primary-bg);
+}
+.member-byline, .member-source {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.member-byline > span:last-child { min-width: 0; }
+.member-byline .meta-label { display: block; margin-bottom: .3rem; }
+.block-meta-author .member-byline { gap: .85rem; text-decoration: none; }
+.member-byline[href]:hover bdi { text-decoration: underline; }
+.member-source { flex-wrap: wrap; font-size: .87rem; }
+.member-source a { text-decoration: underline; text-underline-offset: .2em; }

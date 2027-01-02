@@ -18,7 +18,9 @@ mixin blockList(blocks, period, label, room_id)
           a.block-title(href=href)= block.title
         include _draft_badge
       .room-byline
-        if block.authorProfilePath
+        if block.credit
+          +memberByline(block.credit.author)
+        else if block.authorProfilePath
           a(href=uiPath(block.authorProfilePath))
             bdi= blockAuthorDisplayName(block)
         else
@@ -26,7 +28,11 @@ mixin blockList(blocks, period, label, room_id)
         if block.createdAt && !Number.isNaN(created.getTime())
           span(aria-hidden='true') ·
           time(datetime=created.toISOString() data-local-date-time data-date-style='medium')= created.toLocaleDateString(uiLang, { dateStyle: 'medium' })
-      +translationAttribution(block)
+      if block.credit
+        if block.credit.original
+          +sourceCredit(block.credit.original)
+      else
+        +translationAttribution(block)
       if block.excerptParts && block.excerptParts.length
         p.room-excerpt(lang=block.lang || 'en' dir='auto')
           each part in block.excerptParts

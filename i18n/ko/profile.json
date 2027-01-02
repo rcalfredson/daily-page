@@ -16,6 +16,18 @@
       "nextTier": "{count}개 기여 시 {tier}",
       "highestTier": "획득한 최고 메달 등급",
       "none": "아직 획득한 퀘스트 배지가 없습니다."
-    }
+    },
+    "member": "Daily Page 회원",
+    "writing": "글",
+    "all": "전체",
+    "authored": "작성한 글",
+    "collaborated": "함께 쓴 글",
+    "newest": "최신순",
+    "oldest": "오래된순",
+    "with": "공동 저자",
+    "preview": "방문자로 보기",
+    "visitor": "방문자 화면 미리보기",
+    "created": "작성일",
+    "working": "작성 중"
   }
 }

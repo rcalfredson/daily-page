@@ -22,7 +22,7 @@ describe('quest achievement service', () => {
       medalThresholds: { bronze: 0.25, silver: 0.5, gold: 0.75 },
       badgeAssetPath: '/assets/img/quests/road-trip.svg'
     }]));
-    spyOn(QuestItem, 'countDocuments').and.resolveTo(10);
+    spyOn(QuestItem, 'aggregate').and.resolveTo([{ _id: 'quest-1', total: 10 }]);
 
     const achievements = await getUserQuestContributions({ userId: 'user-1' });
     const match = QuestSubmission.aggregate.calls.mostRecent().args[0][0].$match;

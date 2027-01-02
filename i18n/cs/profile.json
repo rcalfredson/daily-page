@@ -16,6 +16,18 @@
       "nextTier": "{tier} při {count} příspěvcích",
       "highestTier": "Nejvyšší dosažená úroveň medaile",
       "none": "Zatím jste nezískali žádné odznaky za výpravy."
-    }
+    },
+    "member": "Člen komunity Daily Page",
+    "writing": "Texty",
+    "all": "Vše",
+    "authored": "Vlastní tvorba",
+    "collaborated": "Spolupráce",
+    "newest": "Od nejnovějších",
+    "oldest": "Od nejstarších",
+    "with": "Společně s",
+    "preview": "Zobrazit jako návštěvník",
+    "visitor": "Náhled pro návštěvníky",
+    "created": "Vytvořeno",
+    "working": "Rozepsané"
   }
 }

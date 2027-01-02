@@ -1,16 +1,20 @@
 import express from 'express';
 
+import { memberIdentity } from '../services/memberIdentity.js';
+import { profileWriting, writingOptions } from '../db/profileWriting.js';
 import { isAuthenticated } from '../middleware/auth.js';
 import { optionalViewer } from '../middleware/optionalAuth.js';
 import { stripLegacyLang } from '../middleware/stripLegacyLang.js';
 import { addI18n } from '../services/i18n.js';
 import { getUiLang, getPreferredContentLang } from '../services/localeContext.js';
-import { findUserById, findPublicUserByUsername } from "../db/userService.js";
+import { findUserById, findPublicUserById, findPublicUserByUsername } from "../db/userService.js";
 import {
   findDraftsByUser,
   findByUserWithLangPref,
   getRecentActivityByUser,
-  userBlocksMatch
+  userBlocksMatch,
+  existingRoomStages,
+  familyKey
 } from '../db/blockService.js';
 import Block from '../db/models/Block.js';
 import { getPublicQuestAchievements, getUserQuestContributions } from '../db/questService.js';
@@ -42,7 +46,8 @@ async function loadPublicSubject(req, res, next) {
 
 function renderProfileError(res, error) {
   console.error('Error loading public profile:', error.name);
-  res.status(500).render('error', { title: res.locals.t('errors.generic.title') });
+  if (error.code === 50) res.set('Retry-After', '30');
+  res.status(error.code === 50 ? 503 : 500).render('error', { title: res.locals.t('errors.generic.title') });
 }
 
 function collaboratorOnlyMatch(username) {
@@ -145,28 +150,58 @@ router.get(
 );
 
 
-// View user profile (public)
+const previewPath = '/dashboard/profile/preview';
+const profileBundles = ['profile', 'quests', 'translation', 'userBlocks'];
+
+async function renderMember(req, res, subject, visitorPreview) {
+  const { t } = res.locals;
+  const uiLang = getUiLang(res);
+  const { id, username, bio } = subject;
+  const options = writingOptions(req.query);
+  const [questAchievements, writing] = await Promise.all([
+    getPublicQuestAchievements({ userId: id, uiLang }),
+    profileWriting(subject, options, uiLang, t)
+  ]);
+  const identity = memberIdentity(subject);
+  const base = res.locals.uiPath(visitorPreview ? previewPath : identity.profilePath);
+  function writingUrl({ role = options.role, oldest = options.oldest, cursor } = {}) {
+    const query = new URLSearchParams();
+    if (role !== 'all') query.set('role', role);
+    if (oldest) query.set('order', 'oldest');
+    if (cursor) query.set('cursor', cursor);
+    return base + (query.size ? '?' + query : '') + '#writing';
+  }
+  res.render('profile', {
+    title: t('profile.meta.titleUser', { username }),
+    description: t('profile.meta.descriptionUser', { username }),
+    profileUser: { ...identity, bio },
+    questAchievements, writing, writingUrl, options, uiLang,
+    previewPath, visitorPreview,
+    isOwnProfile: !visitorPreview && res.locals.isOwnProfile
+  });
+}
+
 router.get(
   '/users/:username',
   optionalViewer,
   setNavigationViewer,
-  addI18n(['profile', 'quests']),
+  addI18n(profileBundles),
   stripLegacyLang({ canonicalPath: req => `/users/${encodeURIComponent(req.params.username)}` }),
   loadPublicSubject,
-  async (req, res) => {
-    try {
-      const { t } = res.locals;
-      const uiLang = getUiLang(res);
-      const { id, username, bio, profilePic } = req.profileSubject;
-      const questAchievements = await getPublicQuestAchievements({ userId: id, uiLang });
+  (req, res) => renderMember(req, res, req.profileSubject, false).catch(error => renderProfileError(res, error))
+);
 
-      res.render('profile', {
-        title: t('profile.meta.titleUser', { username }),
-        description: t('profile.meta.descriptionUser', { username }),
-        uiLang,
-        profileUser: { username, bio, profilePic },
-        questAchievements
-      });
+router.get(
+  previewPath,
+  isAuthenticated,
+  addI18n(profileBundles),
+  stripLegacyLang({ canonicalPath: previewPath }),
+  async (req, res) => {
+    res.locals.user = null;
+    try {
+      const subject = await findPublicUserById(req.user.id);
+      if (!subject) return res.status(404).render('404', { title: res.locals.t('errors.notFound.metaTitle') });
+      await renderMember(req, res, subject, true);
     } catch (error) {
       renderProfileError(res, error);
     }
@@ -377,6 +412,8 @@ function blockList({ dashboardList }) {
       const { username } = dashboardList ? req.user : req.profileSubject;
       const { currentPage, sortKey, dir } = archiveOptions(req.query);
       const preferredContentLang = getPreferredContentLang(res);
+      const workingOnly = publicOnly && req.query.state === 'working';
+      const scope = { publicOnly, subject: publicOnly ? req.profileSubject : null, extraMatch: workingOnly ? { status: 'in-progress' } : null };
       const blocks = await findByUserWithLangPref({
         username,
         preferredLang: preferredContentLang,
@@ -384,12 +421,13 @@ function blockList({ dashboardList }) {
         sortDir: dir === 'asc' ? 1 : -1,
         skip: (currentPage - 1) * ARCHIVE_LIMIT,
         limit: ARCHIVE_LIMIT,
-        publicOnly
+        ...scope
       });
 
       const [{ total = 0 } = {}] = await Block.aggregate([
-        { $match: userBlocksMatch(username, { publicOnly }) },
-        { $group: { _id: '$groupId' } },
+        { $match: userBlocksMatch(username, scope) },
+        ...(publicOnly ? existingRoomStages() : []),
+        { $group: { _id: publicOnly ? familyKey : '$groupId' } },
         { $count: 'total' }
       ]);
 
@@ -397,14 +435,14 @@ function blockList({ dashboardList }) {
         title: dashboardList ? t('userBlocks.meta.title') : t('userBlocks.titleUser', { username }),
         description: dashboardList ? t('userBlocks.meta.description') : t('profile.meta.descriptionUser', { username }),
         username,
-        blocks: blocks.map(({ _id, roomId, lang, title, createdAt, voteCount }) => ({
-          _id, roomId, lang, title, createdAt, voteCount
+        blocks: blocks.map(({ _id, roomId, lang, title, createdAt, status, voteCount }) => ({
+          _id, roomId, lang, title, createdAt, status, voteCount
         })),
         currentPage,
         totalPages: Math.max(1, Math.ceil(total / ARCHIVE_LIMIT)),
         sortKey,
         dir,
-        dashboardList,
+        dashboardList, workingOnly,
         uiLang: getUiLang(res),
         preferredContentLang
       });

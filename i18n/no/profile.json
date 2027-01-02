@@ -16,6 +16,18 @@
       "nextTier": "{tier} ved {count} bidrag",
       "highestTier": "Høyeste oppnådde medaljenivå",
       "none": "Ingen oppdragsmerker opptjent ennå."
-    }
+    },
+    "member": "Medlem på Daily Page",
+    "writing": "Tekster",
+    "all": "Alle",
+    "authored": "Egne tekster",
+    "collaborated": "Samarbeid",
+    "newest": "Nyeste først",
+    "oldest": "Eldste først",
+    "with": "Med",
+    "preview": "Vis som besøkende",
+    "visitor": "Forhåndsvisning for besøkende",
+    "created": "Opprettet",
+    "working": "Under arbeid"
   }
 }

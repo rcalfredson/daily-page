@@ -1,0 +1,30 @@
+mixin memberAvatar(member, size)
+  if member.initial
+    span.member-avatar(aria-hidden='true' style='--portrait:' + size + 'px')
+      bdi= member.initial
+      if member.avatarUrl
+        img(src=member.avatarUrl width=size height=size alt='' referrerpolicy='no-referrer' decoding='async' loading=size > 64 ? 'eager' : 'lazy')
+
+mixin memberByline(member, label, plain)
+  - const tag = member.profilePath ? 'a' : 'span'
+  #{tag}.member-byline(href=member.profilePath ? uiPath(member.profilePath) : null)
+    unless plain
+      +memberAvatar(member, label ? 52 : 26)
+    span
+      if label
+        span.meta-label= label
+      bdi(class=label ? 'block-author-name' : null)= member.displayName
+
+mixin sourceCredit(original)
+  .member-source.translation-attribution
+    span= t('translation.prefix')
+    +memberByline(original.author, null, true)
+    a(href=original.href)= t('translation.originalBlock')
+
+mixin memberSummary(member)
+  +memberAvatar(member, 114)
+  h1(dir='auto')= member.displayName
+  if member.bio.trim()
+    p.bio-text(dir='auto')= member.bio
+  else
+    p.member-label= t('profile.member')

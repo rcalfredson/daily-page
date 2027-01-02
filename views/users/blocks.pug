@@ -17,7 +17,7 @@ block content
       |  — #{t('userBlocks.header.allBlocks')}
     else
       a.room-link(href=uiPath(`/users/${encodedUser}`))= t('userBlocks.header.profileLink', { username })
-      |  — #{t('userBlocks.header.allBlocks')}
+      |  — #{workingOnly ? t('profile.working') : t('userBlocks.header.allBlocks')}
 
   main.room-index-container.user-posts
     if !dashboardList && isOwnProfile
@@ -26,6 +26,8 @@ block content
 
     form.sort-bar(method='get' action=baseUrl)
       input(type='hidden' name='page' value='1')
+      if workingOnly
+        input(type='hidden' name='state' value='working')
       span#sort-label= t('archive.index.sort.label')
       select(name='sort' aria-labelledby='sort-label')
         option(value='createdAt' selected=sortKey=='createdAt')= t('archive.index.sort.options.date')
@@ -41,6 +43,8 @@ block content
         each b in blocks
           li(lang=(b.lang || 'en'))
             a(href=`/rooms/${b.roomId}/blocks/${b._id}` dir='auto' lang=(b.lang || 'en'))= b.title
+            if !dashboardList && b.status === 'in-progress'
+              small= t('profile.working')
             span.meta(lang=(uiLang || 'en'))
               | (#{b.voteCount} ★ •
               = ' '
@@ -57,6 +61,6 @@ block content
     +pagination(
       currentPage,
       totalPages,
-      `${baseUrl}?sort=${sortKey}&dir=${dir}`,
+      `${baseUrl}?sort=${sortKey}&dir=${dir}${workingOnly ? '&state=working' : ''}`,
       { prev: t('userBlocks.pagination.prev'), next: t('userBlocks.pagination.next'), compact: true }
     )

@@ -87,3 +87,23 @@ html[data-theme="dark"] .room-surface {
   .room-surface h1 + p { font-size: .94rem; }
   .room-surface .room-chip { padding-inline: .7rem; }
 }
+
+.room-illustration {
+  width: min(100%, 12.6rem);
+  color: var(--room-accent);
+  --sky: #dbeaff;
+  --sun: #f5ac42;
+  --paper: var(--primary-bg);
+  --ink: currentColor;
+  --leaf: #7fcaba;
+  --mint: #c1eee3;
+  --lilac: #dedaff;
+  --wash: color-mix(in srgb, currentColor 10%, transparent);
+}
+html[data-theme="dark"] .room-illustration {
+  --sky: #233d60;
+  --mint: #24524c;
+  --leaf: #387968;
+  --lilac: #403b68;
+  --sun: #ffbf5d;
+}

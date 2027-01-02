@@ -16,6 +16,18 @@
       "nextTier": "{tier} khi đạt {count} đóng góp",
       "highestTier": "Cấp huy chương cao nhất đã đạt",
       "none": "Chưa nhận được huy hiệu nhiệm vụ nào."
-    }
+    },
+    "member": "Thành viên Daily Page",
+    "writing": "Bài viết",
+    "all": "Tất cả",
+    "authored": "Tự viết",
+    "collaborated": "Cộng tác",
+    "newest": "Mới nhất trước",
+    "oldest": "Cũ nhất trước",
+    "with": "Cùng với",
+    "preview": "Xem với tư cách khách",
+    "visitor": "Bản xem trước dành cho khách",
+    "created": "Đã tạo",
+    "working": "Đang viết"
   }
 }

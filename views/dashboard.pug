@@ -60,6 +60,8 @@ block content
           button#save-bio-btn.btn= t('dashboard.profile.save')
           button#cancel-bio-btn.btn= t('dashboard.profile.cancel')
 
+      a.dashboard-profile-preview(href=uiPath('/dashboard/profile/preview'))= t('profile.preview')
+
     .dashboard-main
       include partials/_quest_achievements
 

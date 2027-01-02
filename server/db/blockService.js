@@ -950,14 +950,43 @@ export async function getTrendingTagsWithFallback(options = {}) {
 }
 
 
-export function userBlocksMatch(username, { publicOnly = true, extraMatch = null } = {}) {
-  const userMatch = { $or: [{ creator: username }, { collaborators: username }] };
+export function contributionMatch({ id, username }) {
+  const authored = {
+    authorshipState: { $in: ['live', null] },
+    $or: [
+      { userId: id },
+      { userId: { $in: ['', null] }, creator: username }
+    ]
+  };
+  // Anonymous editing cookies share the legacy collaborators array with handles.
+  if (/^anonymous_[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(username)) {
+    return { authored, collaborated: { _id: { $in: [] } }, all: authored };
+  }
+  const collaborated = { collaborators: username, $nor: [authored] };
+  return { authored, collaborated, all: { $or: [authored, { collaborators: username }] } };
+}
+
+// Archived rooms still have article routes. Missing rooms do not.
+export function existingRoomStages() {
+  return [
+    { $lookup: { from: Room.collection.name, localField: 'roomId', foreignField: '_id',
+      pipeline: [{ $project: { _id: 1 } }], as: 'matchedRoom' } },
+    { $match: { 'matchedRoom.0': { $exists: true } } },
+    { $unset: 'matchedRoom' }
+  ];
+}
+
+export const familyKey = { $cond: [{ $eq: [{ $ifNull: ['$groupId', ''] }, ''] }, '$_id', '$groupId'] };
+
+export function userBlocksMatch(username, { publicOnly = true, extraMatch = null, subject } = {}) {
+  const userMatch = subject ? contributionMatch(subject).all : { $or: [{ creator: username }, { collaborators: username }] };
   const scoped = extraMatch ? { $and: [userMatch, extraMatch] } : userMatch;
   return publicOnly ? publiclyVisibleBlockMatch(scoped) : scoped;
 }
 
 export async function findByUserWithLangPref({
   username,
+  subject,
   preferredLang = 'en',
   sortBy = 'createdAt',
   sortDir = -1,
@@ -973,7 +1002,7 @@ export async function findByUserWithLangPref({
   }
 
   const pipeline = [
-    { $match: userBlocksMatch(username, { publicOnly, extraMatch }) },
+    { $match: userBlocksMatch(username, { publicOnly, extraMatch, subject }) },
     { $sort: sortStage }
   ];
 
@@ -989,12 +1018,12 @@ export async function findByUserWithLangPref({
     // Group only public archive fields. Keep the qualifying editions for locale
     // fallback so a second lookup cannot substitute another writer's edition.
     pipeline.push({ $project: {
-      groupId: 1, roomId: 1, lang: 1, title: 1, createdAt: 1, voteCount: 1,
+      groupId: 1, roomId: 1, lang: 1, title: 1, createdAt: 1, voteCount: 1, status: 1,
       originalBlock: 1, sourceLanguage: 1
-    } });
+    } }, ...existingRoomStages());
   }
   pipeline.push(
-    { $group: { _id: "$groupId", docs: { $push: "$$ROOT" } } },
+    { $group: { _id: publicOnly ? familyKey : "$groupId", docs: { $push: "$$ROOT" } } },
     {
       $project: {
         ...(publicOnly ? { docs: 1 } : {}),

@@ -16,6 +16,18 @@
       "nextTier": "贡献 {count} 项可获 {tier}",
       "highestTier": "已获得的最高奖牌等级",
       "none": "尚未获得任务徽章。"
-    }
+    },
+    "member": "Daily Page 成员",
+    "writing": "作品",
+    "all": "全部",
+    "authored": "本人创作",
+    "collaborated": "合作作品",
+    "newest": "最新在前",
+    "oldest": "最早在前",
+    "with": "合作作者",
+    "preview": "以访客身份查看",
+    "visitor": "访客预览",
+    "created": "创建时间",
+    "working": "撰写中"
   }
 }

@@ -46,11 +46,12 @@ function canonicalQuery(family, path, query) {
   const allowed = /^\/quests(?:\/|$)/.test(path)
     ? ['page', 'view', 'state', 'q']
     : /^\/users\/[^/]+\/blocks$/.test(path)
-      ? ['page', 'sort', 'dir'] : [];
+      ? ['page', 'sort', 'dir', 'state'] : [];
   const params = new URLSearchParams();
   for (const key of allowed) {
     const value = query[key];
     if (typeof value !== 'string' || !value.trim()) continue;
+    if (key === 'state' && path.endsWith('/blocks') && value !== 'working') continue;
     if (key === 'page') {
       if (/^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) > 1) {
         params.set(key, String(Number(value)));
@@ -84,6 +85,10 @@ export function resolveSeo({
   if (family === 'forest-about' && !availableLocales.includes(locale)) {
     indexable = false;
     reason = 'missing-forest-edition';
+  }
+  if (/^\/users\/[^/]+$/.test(path) && (query.role || query.order || query.cursor)) {
+    indexable = false;
+    reason = 'profile-browse';
   }
   if (family === 'article') {
     indexable = isPubliclyVisibleBlock(block);
