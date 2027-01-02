@@ -38,6 +38,11 @@
     },
     "alerts": {
       "uploadFailed": "Profilbild konnte nicht hochgeladen werden. Bitte versuche es erneut.",
+      "uploadSize": "Wähle eine Datei mit höchstens 5 MiB.",
+      "uploadPixels": "Verkleinere das Bild auf höchstens 20 Megapixel und versuche es erneut.",
+      "uploadFormat": "Wähle ein JPEG- oder PNG-Bild.",
+      "uploadAnimated": "Wähle ein einzelnes Standbild ohne Animation.",
+      "uploadInvalid": "Dieses Bild konnte nicht gelesen werden. Versuche es mit einer anderen JPEG- oder PNG-Datei.",
       "uploadUnexpected": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.",
       "bioUpdateFailed": "Fehler beim Aktualisieren der Bio. Bitte versuche es erneut."
     },

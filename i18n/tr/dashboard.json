@@ -50,6 +50,11 @@
     },
     "alerts": {
       "uploadFailed": "Profil resmi yüklenemedi. Lütfen tekrar deneyin.",
+      "uploadSize": "En fazla 5 MiB boyutunda bir dosya seçin.",
+      "uploadPixels": "Görseli 20 megapiksel veya altına küçültüp tekrar deneyin.",
+      "uploadFormat": "JPEG veya PNG biçiminde bir görsel seçin.",
+      "uploadAnimated": "Tek kareden oluşan hareketsiz bir görsel seçin.",
+      "uploadInvalid": "Bu görsel okunamadı. Başka bir JPEG veya PNG dosyası deneyin.",
       "uploadUnexpected": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
       "bioUpdateFailed": "Biyografi güncellenirken hata oluştu. Lütfen tekrar deneyin."
     }

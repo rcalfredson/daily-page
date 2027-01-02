@@ -8,6 +8,15 @@
     "starredRooms": { "title": "Oblíbené místnosti", "none": "Zatím jste žádnou místnost nepřidali do oblíbených. Začněte prozkoumávat a najděte své favority!", "viewAll": "Zobrazit všechny oblíbené místnosti", "unnamedRoom": "Místnost bez názvu" },
     "security": { "title": "Zabezpečení účtu", "summary": "Změňte heslo a spravujte dvoufázové ověření.", "manage": "Spravovat zabezpečení" },
     "stats": { "title": "Vaše statistiky", "totalBlocks": "Celkem vytvořených příspěvků", "collaborations": "Spolupráce", "votesGiven": "Odevzdané hlasy", "daysActive": "Aktivní dny", "viewDetailed": "Zobrazit podrobné statistiky 📊" },
-    "alerts": { "uploadFailed": "Profilový obrázek se nepodařilo nahrát. Zkuste to znovu.", "uploadUnexpected": "Došlo k neočekávané chybě. Zkuste to prosím znovu.", "bioUpdateFailed": "Chyba při aktualizaci medailonku. Zkuste to znovu." }
+    "alerts": {
+      "uploadFailed": "Profilový obrázek se nepodařilo nahrát. Zkuste to znovu.",
+      "uploadSize": "Vyberte soubor o velikosti nejvýše 5 MiB.",
+      "uploadPixels": "Zmenšete obrázek na nejvýše 20 megapixelů a zkuste to znovu.",
+      "uploadFormat": "Vyberte obrázek ve formátu JPEG nebo PNG.",
+      "uploadAnimated": "Vyberte statický obrázek s jediným snímkem.",
+      "uploadInvalid": "Obrázek se nepodařilo načíst. Zkuste jiný soubor JPEG nebo PNG.",
+      "uploadUnexpected": "Došlo k neočekávané chybě. Zkuste to prosím znovu.",
+      "bioUpdateFailed": "Chyba při aktualizaci medailonku. Zkuste to znovu."
+    }
   }
 }

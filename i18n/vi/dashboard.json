@@ -50,6 +50,11 @@
     },
     "alerts": {
       "uploadFailed": "Không thể tải lên ảnh hồ sơ. Vui lòng thử lại.",
+      "uploadSize": "Chọn tệp có dung lượng tối đa 5 MiB.",
+      "uploadPixels": "Giảm ảnh xuống còn tối đa 20 megapixel rồi thử lại.",
+      "uploadFormat": "Chọn ảnh JPEG hoặc PNG.",
+      "uploadAnimated": "Chọn ảnh tĩnh chỉ có một khung hình.",
+      "uploadInvalid": "Không thể đọc ảnh này. Hãy thử một tệp JPEG hoặc PNG khác.",
       "uploadUnexpected": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.",
       "bioUpdateFailed": "Lỗi cập nhật tiểu sử. Vui lòng thử lại."
     }

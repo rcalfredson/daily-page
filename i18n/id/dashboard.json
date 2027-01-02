@@ -38,6 +38,11 @@
     },
     "alerts": {
       "uploadFailed": "Gagal mengunggah foto profil. Silakan coba lagi.",
+      "uploadSize": "Pilih berkas berukuran maksimal 5 MiB.",
+      "uploadPixels": "Perkecil gambar hingga 20 megapiksel atau kurang, lalu coba lagi.",
+      "uploadFormat": "Pilih gambar JPEG atau PNG.",
+      "uploadAnimated": "Pilih gambar diam dengan satu bingkai saja.",
+      "uploadInvalid": "Gambar ini tidak dapat dibaca. Coba berkas JPEG atau PNG lain.",
       "uploadUnexpected": "Terjadi kesalahan tak terduga. Silakan coba lagi.",
       "bioUpdateFailed": "Kesalahan saat memperbarui bio. Silakan coba lagi."
     },

@@ -38,6 +38,11 @@
     },
     "alerts": {
       "uploadFailed": "Échec du téléversement de la photo de profil. Veuillez réessayer.",
+      "uploadSize": "Choisissez un fichier de 5 Mio maximum.",
+      "uploadPixels": "Réduisez l’image à 20 mégapixels ou moins, puis réessayez.",
+      "uploadFormat": "Choisissez une image JPEG ou PNG.",
+      "uploadAnimated": "Choisissez une image fixe sans animation.",
+      "uploadInvalid": "Impossible de lire cette image. Essayez un autre fichier JPEG ou PNG.",
       "uploadUnexpected": "Une erreur inattendue est survenue. Veuillez réessayer.",
       "bioUpdateFailed": "Erreur lors de la mise à jour de la bio. Veuillez réessayer."
     },

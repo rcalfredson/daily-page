@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import { prepareProfileImage } from './profileImage.js';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { findUserById, updateUserProfile } from '../db/userService.js';
 
@@ -11,33 +11,13 @@ const s3 = new S3Client({
 });
 
 export const uploadProfilePic = async (req, userId) => {
-  const { file } = req;
-
-  if (!file) {
-    throw new Error('No file uploaded');
-  }
-
-  const maxWidth = 500;
-  const maxHeight = 500;
-
-  // Resize the image to fit within max dimensions
-  const resizedBuffer = await sharp(file.buffer)
-    .resize(maxWidth, maxHeight, { fit: 'inside' }) // Maintain aspect ratio
-    .toBuffer();
-
-  if (!['image/jpeg', 'image/png'].includes(file.mimetype)) {
-    throw new Error('Only JPEG and PNG images are allowed.');
-  }
-
-  const extensionMap = { 'image/jpeg': 'jpg', 'image/png': 'png' };
-  const fileExtension = extensionMap[file.mimetype] || 'bin'; // Fallback to 'bin' for unknown mimetypes
-
-  const fileKey = `profile-pics/${userId}-${Date.now()}.${fileExtension}`;
+  const { body, contentType, extension } = await prepareProfileImage(req.file);
+  const fileKey = `profile-pics/${userId}-${Date.now()}.${extension}`;
   const params = {
     Bucket: process.env.S3_BUCKET_NAME,
     Key: fileKey,
-    Body: resizedBuffer,
-    ContentType: file.mimetype,
+    Body: body,
+    ContentType: contentType,
   };
 
   const command = new PutObjectCommand(params);

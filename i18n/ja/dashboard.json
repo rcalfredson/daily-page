@@ -38,6 +38,11 @@
     },
     "alerts": {
       "uploadFailed": "プロフィール画像のアップロードに失敗しました。もう一度お試しください。",
+      "uploadSize": "5 MiB 以下のファイルを選んでください。",
+      "uploadPixels": "画像を 2,000 万画素以下に縮小して、もう一度お試しください。",
+      "uploadFormat": "JPEG または PNG 形式の画像を選んでください。",
+      "uploadAnimated": "1 フレームだけの静止画を選んでください。",
+      "uploadInvalid": "この画像を読み込めませんでした。別の JPEG または PNG ファイルをお試しください。",
       "uploadUnexpected": "予期しないエラーが発生しました。もう一度お試しください。",
       "bioUpdateFailed": "自己紹介の更新中にエラーが発生しました。もう一度お試しください。"
     },

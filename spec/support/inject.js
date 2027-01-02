@@ -2,7 +2,7 @@ import { IncomingMessage, ServerResponse } from 'node:http';
 import { Duplex } from 'node:stream';
 
 // Exercise Express and its real renderer without opening a listening socket.
-export function inject(app, url, { headers = {}, method = 'GET' } = {}) {
+export function inject(app, url, { headers = {}, method = 'GET', body } = {}) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     const socket = new Duplex({
@@ -22,6 +22,11 @@ export function inject(app, url, { headers = {}, method = 'GET' } = {}) {
       resolve({ status: res.statusCode, headers: res.getHeaders(), body: raw.slice(raw.indexOf('\r\n\r\n') + 4) });
       socket.destroy();
     });
+    if (body !== undefined) {
+      req.complete = true;
+      req.push(body);
+      req.push(null);
+    }
     app.handle(req, res);
   });
 }

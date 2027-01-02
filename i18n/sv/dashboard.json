@@ -50,6 +50,11 @@
     },
     "alerts": {
       "uploadFailed": "Det gick inte att ladda upp profilbilden. Försök igen.",
+      "uploadSize": "Välj en fil på högst 5 MiB.",
+      "uploadPixels": "Minska bilden till högst 20 megapixlar och försök igen.",
+      "uploadFormat": "Välj en bild i JPEG- eller PNG-format.",
+      "uploadAnimated": "Välj en stillbild utan animering.",
+      "uploadInvalid": "Det gick inte att läsa bilden. Prova en annan JPEG- eller PNG-fil.",
       "uploadUnexpected": "Ett oväntat fel inträffade. Försök igen.",
       "bioUpdateFailed": "Fel vid uppdatering av bio. Försök igen."
     }

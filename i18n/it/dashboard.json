@@ -38,6 +38,11 @@
     },
     "alerts": {
       "uploadFailed": "Caricamento dell'immagine del profilo non riuscito. Riprova.",
+      "uploadSize": "Scegli un file di massimo 5 MiB.",
+      "uploadPixels": "Riduci l’immagine a 20 megapixel o meno e riprova.",
+      "uploadFormat": "Scegli un’immagine JPEG o PNG.",
+      "uploadAnimated": "Scegli un’immagine statica con un solo fotogramma.",
+      "uploadInvalid": "Impossibile leggere l’immagine. Prova un altro file JPEG o PNG.",
       "uploadUnexpected": "Si e verificato un errore imprevisto. Riprova.",
       "bioUpdateFailed": "Errore durante l'aggiornamento della bio. Riprova."
     },

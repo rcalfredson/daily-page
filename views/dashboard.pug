@@ -18,12 +18,21 @@ block content
     data-user-id=user.id
     data-upload-failed=t('dashboard.alerts.uploadFailed')
     data-upload-unexpected=t('dashboard.alerts.uploadUnexpected')
+    data-upload-size=t('dashboard.alerts.uploadSize')
+    data-upload-pixels=t('dashboard.alerts.uploadPixels')
+    data-upload-format=t('dashboard.alerts.uploadFormat')
+    data-upload-animated=t('dashboard.alerts.uploadAnimated')
+    data-upload-invalid=t('dashboard.alerts.uploadInvalid')
     data-bio-update-failed=t('dashboard.alerts.bioUpdateFailed')
     data-no-bio=t('dashboard.profile.noBio')
     lang=(uiLang || 'en')
   )
     .profile-section
-      label.profile-pic-label(for="profilePicInput")
+      input#profilePicInput.sr-only(
+        type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+        aria-describedby="profilePicError"
+      )
+      label.profile-pic-label(for="profilePicInput" title=t('dashboard.alerts.uploadFormat'))
         img.profile-pic(
           src=user.profilePic || '/assets/img/default-pic.png',
           alt=t('dashboard.profile.profilePicAlt')
@@ -34,7 +43,7 @@ block content
           decoding="async"
         )
         i.fa.fa-pencil.edit-icon
-      input#profilePicInput(type="file", accept="image/*", hidden)
+      #profilePicError.profile-pic-error(role="alert")
 
       h2 #{user.username}
 

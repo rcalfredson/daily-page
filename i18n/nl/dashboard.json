@@ -50,6 +50,11 @@
     },
     "alerts": {
       "uploadFailed": "Kan profielfoto niet uploaden. Probeer het opnieuw.",
+      "uploadSize": "Kies een bestand van maximaal 5 MiB.",
+      "uploadPixels": "Verklein de afbeelding tot maximaal 20 megapixels en probeer het opnieuw.",
+      "uploadFormat": "Kies een JPEG- of PNG-afbeelding.",
+      "uploadAnimated": "Kies een stilstaande afbeelding zonder animatie.",
+      "uploadInvalid": "Deze afbeelding kan niet worden gelezen. Probeer een ander JPEG- of PNG-bestand.",
       "uploadUnexpected": "Er is een onverwachte fout opgetreden. Probeer het opnieuw.",
       "bioUpdateFailed": "Fout bij updaten biografie. Probeer het opnieuw."
     }
